@@ -1,4 +1,4 @@
-From d7a35b90211723bf8bfb15841f6f93d4fdc4661f Mon Sep 17 00:00:00 2001
+From 922c3ac84039f301856e21535acefd6fd8a97876 Mon Sep 17 00:00:00 2001
 From: zed-patches <zed-patches@localhost>
 Date: Sat, 28 Nov 2026 15:52:50 -0300
 Subject: [PATCH] agent_sandbox, settings_ui: a Claude Accounts (kyomei) page
@@ -36,8 +36,15 @@ manages the accounts and the Agent Sandbox page only chooses one per project.
 - Messages in the nine languages; agent-sandbox-account-none, now unused, is gone.
 
 Tests: settings_ui `kyomei_accounts_page_tests` (row title, details, the default by alias, slot or
-e-mail and never by an empty value, the page listed only for a kyomei that is a file);
+e-mail and never by an empty value, the default named by its listed account, the page listed
+only for a kyomei that is a file);
 agent_jail_account_tests and agent_sandbox's unchanged but for the two new fields.
+
+Proved on Xvfb with a fake kyomei on 2026-11-28: the page is found by searching "kyomei", lists
+both accounts with their details, Renew runs `renew work` and lists again, Make Default writes
+agent_sandbox.account and moves the Default mark, and Remove asks first, then runs `remove 2`.
+Not proved on screen: the Agent Sandbox block's "Manage Accounts…", which needs an open jailed
+project.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -385,10 +392,10 @@ index 68ad403..8899d33 100644
                  cx,
 diff --git a/crates/settings_ui/src/pages/kyomei_accounts_page.rs b/crates/settings_ui/src/pages/kyomei_accounts_page.rs
 new file mode 100644
-index 0000000..9169d6e
+index 0000000..2318228
 --- /dev/null
 +++ b/crates/settings_ui/src/pages/kyomei_accounts_page.rs
-@@ -0,0 +1,442 @@
+@@ -0,0 +1,462 @@
 +//! The "Claude Accounts (kyomei)" sub-page (Zeo next §6.65 and §6.70; the operator's ask of
 +//! 2026-11-28): the accounts kyomei holds, managed in one place. Connect a new one (`kyomei add`
 +//! in a terminal of the workspace), renew one now, remove one, and choose the default every
@@ -458,6 +465,22 @@ index 0000000..9169d6e
 +    default
 +        .filter(|reference| !reference.is_empty())
 +        .is_some_and(|reference| account.answers_to(reference))
++}
++
++/// How the page names the default: the listed account's title when kyomei answers for the
++/// reference (a slot number alone says little), else the reference as the setting holds it.
++pub(crate) fn default_account_name(
++    accounts: &[KyomeiAccount],
++    default: Option<&str>,
++) -> Option<String> {
++    let reference = default.filter(|reference| !reference.is_empty())?;
++    Some(
++        accounts
++            .iter()
++            .find(|account| account.answers_to(reference))
++            .map(kyomei_account_title)
++            .unwrap_or_else(|| reference.to_string()),
++    )
 +}
 +
 +pub(crate) struct KyomeiAccountsPage {
@@ -750,8 +773,12 @@ index 0000000..9169d6e
 +            }
 +        }
 +
-+        let default_line = match default.as_deref().filter(|reference| !reference.is_empty()) {
-+            Some(reference) => t!("kyomei-accounts-default", account = reference.to_string()),
++        let listed = match &self.accounts {
++            Some(Ok(accounts)) => accounts.as_slice(),
++            _ => &[],
++        };
++        let default_line = match default_account_name(listed, default.as_deref()) {
++            Some(name) => t!("kyomei-accounts-default", account = name),
 +            None => t!("kyomei-accounts-default-none"),
 +        };
 +        let clear_default = Button::new(
@@ -833,16 +860,16 @@ index 0000000..9169d6e
 +mod kyomei_accounts_page_tests;
 diff --git a/crates/settings_ui/src/pages/kyomei_accounts_page_tests.rs b/crates/settings_ui/src/pages/kyomei_accounts_page_tests.rs
 new file mode 100644
-index 0000000..d407128
+index 0000000..00b3204
 --- /dev/null
 +++ b/crates/settings_ui/src/pages/kyomei_accounts_page_tests.rs
-@@ -0,0 +1,73 @@
+@@ -0,0 +1,91 @@
 +use std::path::Path;
 +
 +use agent_sandbox::jail_account::KyomeiAccount;
 +
 +use super::{
-+    kyomei_account_details, kyomei_account_is_default, kyomei_account_title,
++    default_account_name, kyomei_account_details, kyomei_account_is_default, kyomei_account_title,
 +    kyomei_accounts_page_visible,
 +};
 +
@@ -909,6 +936,24 @@ index 0000000..d407128
 +    assert!(kyomei_accounts_page_visible(Some(&fake)));
 +    // A directory named kyomei is not kyomei.
 +    assert!(!kyomei_accounts_page_visible(Some(dir.path())));
++}
++
++#[test]
++fn default_is_named_by_the_listed_account_else_as_written() {
++    let accounts = vec![
++        account(1, Some("work"), Some("w@example.invalid"), "valid"),
++        account(2, None, Some("h@example.invalid"), "valid"),
++    ];
++    assert_eq!(
++        default_account_name(&accounts, Some("2")).as_deref(),
++        Some("h@example.invalid")
++    );
++    assert_eq!(
++        default_account_name(&accounts, Some("gone")).as_deref(),
++        Some("gone")
++    );
++    assert_eq!(default_account_name(&accounts, Some("")), None);
++    assert_eq!(default_account_name(&accounts, None), None);
 +}
 diff --git a/crates/zed_actions/src/lib.rs b/crates/zed_actions/src/lib.rs
 index 0122041..9879917 100644
