@@ -31,6 +31,25 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.34.0_p20261128] — 2026-11-28
+
+Zeo `0.34.0`, on Zed snapshot `0f009536` (was `46375fbf`, 12 commits / 38 files later). The
+series is 211: one patch added, two amended, 52 refreshed with offsets only, none dropped.
+Full suite on bentoo-lab: 9648 passed, 29 skipped, 134 doctests; clippy only `0002`'s known
+`claude_code_ide` findings; Windows build green (172 patches, the kyomei group excluded).
+
+- **Rebase onto `0f009536`**: refresh.sh had no conflicts; every header byte-identical. `0124`
+  inherits upstream #67528 (dev-container upload as the remote user) through the same call.
+- **`0194`** amended: the Language picker is a tab stop (`.tab_index(0)`). Clicking Language or
+  Interface bounced to General on a real desktop; Xvfb and gpui test windows do not reproduce
+  it, so it has no unit test -- the header records the live debug-build proof. `0203`
+  regenerated for its index line only.
+- **`0219`** (new): the Claude Accounts (kyomei) settings page -- connect, renew, remove, the
+  default account; 0218's block keeps the per-project choice and links to it.
+- **New group `# @feature: kyomei`** (`@platform: linux`), right after `ai-jail`'s, holding
+  `0218` (moved out of `ai-jail`) and `0219`. The ebuilds gain `+kyomei`, which pulls
+  `app-crypt/kyomei` and requires `ai-jail`; `release_patches` ships it on Linux, not Windows.
+
 ## [0.33.0_p20261127] — 2026-11-28
 
 Zeo `0.33.0`, same Zed snapshot `46375fbf`. The series is 210: one patch added, none
