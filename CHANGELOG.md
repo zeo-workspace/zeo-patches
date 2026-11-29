@@ -31,6 +31,36 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.35.0_p20261128] — 2026-11-29
+
+Zeo `0.35.0`, same Zed snapshot `0f009536`. The series is still 211: none added or dropped,
+eleven amended. Full suite on bentoo-lab: 9652 passed, 29 skipped, 134 doctests; clippy only
+`0002`'s known `claude_code_ide` findings; `i18n-check` 0 problems; selftest fails only the 12
+cases that fail on `main` in the lab container (no `.zp-overlay`, Portage or `claude` there).
+
+- **`0219`** amended: the expiry is shown on the viewer's clock (chrono's `Local`; `settings_ui`
+  gains chrono's `clock` feature, already in the lock), and the page is in
+  `zeo_badge::ZEO_PAGE_TITLES`. Red/Green on the lab: 20:00 vs 17:00 for a viewer at -3 h.
+- **`0217`** amended: Z7's per-call check is `mcp_over_acp::zeo_terminals_call_allowed`, now tested
+  (setting off; Capabilities choice dropped). The header no longer says "no test".
+- **`0195`–`0202`** amended: the catalog regenerated with the extractor fix below (35 ids that were
+  never UI text gone, from all nine catalogs) and nine new strings translated in all eight
+  languages.
+- **`scripts/i18n-extract.py`**: a test module behind further attributes is cut (remote_server's
+  `tcp.rs` has a multi-line `#[expect(..., reason = ...)]` between `#[cfg(test)]` and `mod`), and
+  `reason =`, `expect_err(` and `ensure!` lines are not text. Cases in `i18n_extract_test.py`.
+- **Z4 of the 0.31.0 review**: `scripts/private-dir.sh` (`zp_private_dir`, sourced by `lib.sh` and
+  the two Windows guest scripts) accepts a directory only when it is this user's alone, and makes
+  new ones 0700. **Defaults moved**: `test.sh`'s `ZP_TEST_ROOT` is `~/.cache/zeo-test` (was
+  `/var/tmp/zeo-test`), `release-windows.sh`'s `ZP_WINDOWS_DIR` / `ZEO_WIN_BUILD_CACHE` and the
+  guest's `ZEO_WIN_CACHE` are under `~/.cache/zeo-win` (were `/var/tmp/zeo-win/...`). A run here
+  starts from an empty target, and the guest inputs are downloaded again (checked by hash), unless
+  the old directories are moved over or the variables set. `scripts/tests/private-dir.sh` in
+  selftest (Red on the old defaults).
+- Not done, by decision: dropping `REQUIRED_USE="kyomei? ( ai-jail )"` waits for the
+  `ai_accounts` crate (Zeo next §6.70, batch 7): `jail_account.rs` and the page live in
+  `agent_sandbox`, which only the `ai-jail` group builds.
+
 ## [0.34.0_p20261128] — 2026-11-28
 
 Zeo `0.34.0`, on Zed snapshot `0f009536` (was `46375fbf`, 12 commits / 38 files later). The
