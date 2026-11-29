@@ -31,6 +31,21 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.36.0_p20261128] — 2026-11-29
+
+Zeo `0.36.0`, same Zed snapshot `0f009536`. The series grows to 212: one patch added, none
+amended. Full suite on bentoo-lab: 9666 passed, 29 skipped, 134 doctests; clippy only `0002`'s
+known `claude_code_ide` findings.
+
+- **`0220`** added, in the `claude-agent-acp-plus` group right after `0216` (Zeo next §6.7, ask
+  25): a thread whose first message runs an Epico story (`/epico:epico stories run <id>`, 0054's
+  Run or typed) switches to the story's `run-model:` through `session/set_config_option` before
+  sending; never mid-thread, never over a model the operator picked in the toolbar
+  (`OperatorPickRecorder` in `ConfigOptionsView`). 14 tests; three Red probes each failed the
+  test it targets. A test from `0073` builds `ConfigOptionsView` as a struct literal, so a new
+  field of that view has to be added there too. GUI proof:
+  `docs/assets/zeo-6.7-story-model-2026-11-29/` in the hub.
+
 ## [0.35.0_p20261128] — 2026-11-29
 
 Zeo `0.35.0`, same Zed snapshot `0f009536`. The series is still 211: none added or dropped,

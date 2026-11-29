@@ -821,6 +821,9 @@
 # 0216: a list name is typed whole (0069's field was missing from the sidebar's key
 # context), and the minimized question bar counts questions, not cards (0082). On 0214.
 0216-sidebar-agent-ui-a-list-name-is-typed-whole-the-question-bar-counts-questions.patch
+# 0220 (§6.7, ask 25): a thread whose first message runs an Epico story switches to the
+# story's run-model: before sending; never mid-thread, never over the operator's pick. On 0054.
+0220-agent-ui-a-story-run-s-first-message-switches-the-thread-to-the-story-s-model.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch
