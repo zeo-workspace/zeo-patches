@@ -23,9 +23,9 @@
 # its SHA256SUMS-portable. --no-remote-server builds without it (the installer then skips it,
 # and SSH projects need a server installed on the host by hand).
 #
-# Paths: ZP_WINDOWS_DIR (default /var/tmp/zeo-win/release) holds <PF>/ -- the tree, the tarball,
-# the build log and dist/; ZEO_WIN_BUILD_CACHE (default /var/tmp/zeo-win/build-inputs) the
-# pinned inputs, shared by every version. ZP_CHAIN_ROOT finds zeo/ (brand art, CHANGELOG) when
+# Paths: ZP_WINDOWS_DIR (default ~/.cache/zeo-win/release) holds <PF>/ -- the tree, the tarball,
+# the build log and dist/; ZEO_WIN_BUILD_CACHE (default ~/.cache/zeo-win/build-inputs) the
+# pinned inputs, shared by every version. Both must be this user's alone (finding Z4). ZP_CHAIN_ROOT finds zeo/ (brand art, CHANGELOG) when
 # this runs from a worktree outside the hub. ZP_WINDOWS_JOBS caps cargo's jobs (default: the
 # guest's processor count).
 #
@@ -76,8 +76,13 @@ main() {
 	pv="${pvr%-r[0-9]*}"
 	local here="${ZP_REPO}/release/windows"
 	local guest=(bash "${here}/guest.sh")
-	local root="${ZP_WINDOWS_DIR:-/var/tmp/zeo-win/release}/${pf}"
-	local cache="${ZEO_WIN_BUILD_CACHE:-/var/tmp/zeo-win/build-inputs}"
+	# Not under the shared /var/tmp by default, and only directories of this user's own: dist/ is
+	# what gets published (finding Z4 of the 0.31.0 review).
+	local windows_dir="${ZP_WINDOWS_DIR:-${HOME}/.cache/zeo-win/release}"
+	local root="${windows_dir}/${pf}"
+	local cache="${ZEO_WIN_BUILD_CACHE:-${HOME}/.cache/zeo-win/build-inputs}"
+	zp_private_dir "${windows_dir}" || die 2 "unsafe ZP_WINDOWS_DIR ${windows_dir}"
+	zp_private_dir "${cache}" || die 2 "unsafe ZEO_WIN_BUILD_CACHE ${cache}"
 	local patches="${ZP_REPO}/patches/${pf}"
 	local files="${ZP_OVERLAY}/${ZP_CATEGORY_PATH}/files"
 	local brand="${chain}/zeo/brand"

@@ -44,7 +44,9 @@ CONSTRUCTOR = re.compile(
 PROSE = re.compile(r'"((?:[A-Z][a-z]+(?: [A-Za-z0-9.,:;()\'/~?!-]+)+|[^"\n\\]*[a-z][.…?!]))"')
 NOT_TEXT_LINE = re.compile(
     r"\blog::|event=|anyhow!|\.context\(|\.with_context\(|expect\(|panic!|debug_assert|"
-    r"unreachable!|debug_selector|KeyBinding|actions!|#\[|bail!|assert"
+    r"unreachable!|debug_selector|KeyBinding|actions!|#\[|bail!|assert|expect_err\(|ensure!|"
+    # A lint attribute's `reason = "..."` is its own line when the attribute spans several.
+    r"^\s*reason\s*="
 )
 ESCAPES = {'\\"': '"', "\\\\": "\\", "\\'": "'"}
 
@@ -266,9 +268,14 @@ def collect(tree: pathlib.Path) -> dict[str, tuple[str, str]]:
     found: dict[str, tuple[str, str]] = {}
     for rel, rs in rust_files(tree):
         text = rs.read_text(encoding="utf-8", errors="replace")
-        # A file's tests usually sit at its end, behind `#[cfg(test)] mod`.
+        # A file's tests usually sit at its end, behind `#[cfg(test)] mod`. Other attributes
+        # may stand between the two, over several lines (remote_server's tcp.rs puts a
+        # multi-line `#[expect(..., reason = "...")]` there).
         cut = re.search(
-            r"^#\[cfg\(test\)\]\s*\n\s*(?:pub(?:\([^)]*\))?\s+)?mod \w+\s*\{", text, re.M
+            r"^#\[cfg\(test\)\]\s*\n(?:\s*#\[(?:[^\[\]]|\[[^\[\]]*\])*\]\s*\n)*"
+            r"\s*(?:pub(?:\([^)]*\))?\s+)?mod \w+\s*\{",
+            text,
+            re.M,
         )
         if cut:
             text = text[: cut.start()]

@@ -45,7 +45,10 @@ conn="qemu:///system"
 name="zeo-win"
 pool_dir="/var/lib/libvirt/images/${name}"
 config="${ZEO_WIN_CONFIG:-${HOME}/.config/zeo-win}"
-cache="${ZEO_WIN_CACHE:-/var/tmp/zeo-win/inputs}"
+# The provisioning inputs: this user's alone, not the shared /var/tmp (finding Z4).
+cache="${ZEO_WIN_CACHE:-${HOME}/.cache/zeo-win/inputs}"
+# shellcheck source=scripts/private-dir.sh
+source "${here}/../../scripts/private-dir.sh"
 # Microsoft's software-download page, 2026-11-17: Windows 11 multi-edition ISO, English 64-bit.
 iso_sha256="bd4307df32bc8af33b39ccecb1174aeb345386630f89a2b86c7a4e36b55ea650"
 # 24 vCPUs and 24 GB, the operator's choice of 2026-11-17 after an 8-vCPU first build: the host has
@@ -266,7 +269,7 @@ lab)
 *) die 2 "ZEO_WIN_HOST must be local or lab, got: ${host_mode}" ;;
 esac
 
-install -d "${cache}"
+zp_private_dir "${cache}" || die 2 "unsafe ZEO_WIN_CACHE ${cache}"
 case "${1:-}" in
 create)
 	shift

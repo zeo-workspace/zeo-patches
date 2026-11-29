@@ -34,7 +34,10 @@ case "${edition}" in
 	;;
 esac
 config="${ZEO_WIN_CONFIG:-${HOME}/.config/zeo-win}"
-cache="${ZEO_WIN_CACHE:-/var/tmp/zeo-win/inputs}"
+# The installer inputs: this user's alone, not the shared /var/tmp (finding Z4).
+cache="${ZEO_WIN_CACHE:-${HOME}/.cache/zeo-win/inputs}"
+# shellcheck source=scripts/private-dir.sh
+source "${here}/../../scripts/private-dir.sh"
 
 for tool in curl sha256sum xorriso ssh-keygen openssl; do
 	command -v "${tool}" >/dev/null || {
@@ -44,7 +47,10 @@ for tool in curl sha256sum xorriso ssh-keygen openssl; do
 done
 
 install -d -m 0700 "${config}"
-install -d "${cache}"
+zp_private_dir "${cache}" || {
+	echo "build-answers event=unsafe-cache dir=\"${cache}\"" >&2
+	exit 2
+}
 [[ -f "${config}/id_ed25519" ]] || ssh-keygen -q -t ed25519 -N '' -C zeo-win-builder -f "${config}/id_ed25519"
 if [[ ! -f "${config}/password" ]]; then
 	(umask 077 && openssl rand -base64 24 | tr -d '/+=' >"${config}/password")

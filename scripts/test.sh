@@ -42,7 +42,7 @@
 #
 # Arguments after `--` go to every nextest run (e.g. `-E 'test(foo)'`).
 #
-# Environment: ZP_TEST_ROOT (default /var/tmp/zeo-test: src/, target/, portage/,
+# Environment: ZP_TEST_ROOT (default ~/.cache/zeo-test: src/, target/, portage/,
 # meta/); ZP_TEST_TARGET and ZP_TEST_WORKDIR to reuse a target directory and an
 # unpacked Portage work directory of the same Zed commit -- cargo fingerprints the
 # vendored crates' paths, so a new work directory rebuilds every dependency;
@@ -121,10 +121,16 @@ main() {
 	done
 
 	resolve_version "${pf}"
-	local root="${ZP_TEST_ROOT:-/var/tmp/zeo-test}"
+	# Not under the shared /var/tmp by default, and whichever root is used must be this user's
+	# alone: the tree built and tested here comes from it (finding Z4 of the 0.31.0 review).
+	local root="${ZP_TEST_ROOT:-${HOME}/.cache/zeo-test}"
+	zp_private_dir "${root}" || die 2 "unsafe test root ${root} (set ZP_TEST_ROOT to a directory of your own)"
 	local src="${root}/src" meta="${root}/meta" portage_tmp="${root}/portage"
 	local target="${ZP_TEST_TARGET:-${root}/target}"
 	local workdir="${ZP_TEST_WORKDIR:-${portage_tmp}/portage/${ZP_CATEGORY_PATH%/*}/${pf}/work}"
+	if [[ -n "${ZP_TEST_TARGET:-}" ]]; then
+		zp_private_dir "${target}" || die 2 "unsafe ZP_TEST_TARGET ${target}"
+	fi
 	mkdir -p "${src}" "${target}" "${meta}" "${portage_tmp}"
 	if [[ ! -d "${ZP_WORKTREE}/.git" && "${ZP_AUTO_PREPARE:-}" == 1 ]]; then
 		if [[ ! -f "${ZP_DISTFILE}" ]]; then

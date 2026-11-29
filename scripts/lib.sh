@@ -45,6 +45,10 @@ die() {
 	exit "${status}"
 }
 
+# zp_private_dir <dir>: a build or release directory only this user controls (finding Z4).
+# shellcheck source=scripts/private-dir.sh
+source "$(dirname "${BASH_SOURCE[0]}")/private-dir.sh"
+
 # --- environment resolution --------------------------------------------------
 
 # _zp_repo_root — the repository this script belongs to, via bash builtins only.

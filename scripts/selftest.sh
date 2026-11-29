@@ -2362,6 +2362,15 @@ test_release_portable_untilde_artefacts() {
 	assert_status 0 "${status}" && assert_contains "${out}" "PASS:" && ok
 }
 
+# --- private-dir.sh: build and release directories only this user controls (Z4) -----
+test_private_dir_refuses_shared_directories() {
+	case_start "private-dir: zp_private_dir makes 0700 dirs, refuses symlinks, open modes and non-sticky open parents; no script defaults to /var/tmp/zeo*"
+	local out status
+	out="$(ZP_REPO="${REPO_ROOT}" bash "${SCRIPTS}/tests/private-dir.sh" 2>&1)"
+	status=$?
+	assert_status 0 "${status}" && assert_contains "${out}" "PASS:" && ok
+}
+
 test_xvfb_proof_launch_isolates_bus_and_runtime_dir() {
 	case_start "xvfb-proof: Zeo runs on a private session bus with its own XDG_RUNTIME_DIR, mode 700"
 	local tmp out wd log
@@ -3066,6 +3075,7 @@ main() {
 		test_release_patches_skips_default_off_groups
 		test_release_patches_skips_other_platforms_groups
 		test_release_portable_untilde_artefacts
+		test_private_dir_refuses_shared_directories
 		test_lab_builds_detached_and_fetches_checked
 		test_guest_lab_start_waits_for_a_slow_qemu
 	)

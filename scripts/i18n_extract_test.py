@@ -90,6 +90,51 @@ class ExtractTest(unittest.TestCase):
         self.assertNotIn("Hidden papaya reasoning.", found)
         self.assertEqual(self.collect(crate="component_preview"), set())
 
+    def test_a_test_module_behind_more_attributes_is_left_out(self):
+        # remote_server's tcp.rs (Zed 0f009536): `#[cfg(test)]`, then a multi-line
+        # `#[expect(..., reason = "...")]`, then `mod tests`. The cut wanted `mod` on the
+        # very next line, so the module's strings were reported as untranslated UI.
+        code = """
+        fn render() { Label::new("Kept Here"); }
+
+        #[cfg(test)]
+        #[expect(
+            clippy::disallowed_methods,
+            reason = "These tests drive real sockets and processes with smol::block_on"
+        )]
+        #[allow(dead_code)]
+        mod tests {
+            fn t() { Label::new("Hidden mango reasoning."); }
+        }
+        """
+        found = self.collect(code)
+        self.assertIn("Kept Here", found)
+        self.assertNotIn("Hidden mango reasoning.", found)
+        self.assertNotIn("These tests drive real sockets and processes with smol::block_on", found)
+
+    def test_attribute_reasons_and_test_only_failures_are_not_text(self):
+        code = """
+        #[expect(
+            clippy::large_enum_variant,
+            reason = "Boxing the variant costs an allocation per frame."
+        )]
+        enum E { A }
+
+        fn f() -> anyhow::Result<()> {
+            let err = parse("x").expect_err("The parser must reject a lone x.");
+            anyhow::ensure!(n > 0, "The count must be positive.");
+            ensure!(n > 0, "The count must stay positive.");
+            Label::new("Kept Too");
+            Ok(())
+        }
+        """
+        found = self.collect(code)
+        self.assertIn("Kept Too", found)
+        for text in ("Boxing the variant costs an allocation per frame.",
+                     "The parser must reject a lone x.", "The count must be positive.",
+                     "The count must stay positive."):
+            self.assertNotIn(text, found)
+
     def test_action_names_are_humanized_like_the_palette(self):
         # The vectors of command_palette.rs's test_humanize_action_name.
         h = i18n_extract.humanize_action_name
