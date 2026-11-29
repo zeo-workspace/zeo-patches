@@ -46,8 +46,10 @@ die() {
 }
 
 # zp_private_dir <dir>: a build or release directory only this user controls (finding Z4).
+# Loaded with a parameter expansion, not dirname: this file must source with no external
+# command reachable (see the header).
 # shellcheck source=scripts/private-dir.sh
-source "$(dirname "${BASH_SOURCE[0]}")/private-dir.sh"
+source "${BASH_SOURCE[0]%/*}/private-dir.sh"
 
 # --- environment resolution --------------------------------------------------
 

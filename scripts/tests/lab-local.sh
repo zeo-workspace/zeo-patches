@@ -11,7 +11,7 @@ set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo="${ZP_REPO:-$(cd "${here}/../.." && pwd)}"
-for f in scripts/lab.sh scripts/lib.sh; do
+for f in scripts/lab.sh scripts/lib.sh scripts/private-dir.sh; do
 	[[ -f "${repo}/${f}" ]] || {
 		echo "FAIL: ${repo}/${f} not found" >&2
 		exit 1
@@ -31,7 +31,7 @@ commit="1111111111111111111111111111111111111111"
 # --- the local side: a git repository, an overlay, a DISTDIR, a changelog -------
 src="${tmp}/ws/zed-patches"
 mkdir -p "${src}/scripts" "${src}/patches/${pf}" "${tmp}/ws/zeo"
-cp "${repo}/scripts/lab.sh" "${repo}/scripts/lib.sh" "${src}/scripts/"
+cp "${repo}/scripts/lab.sh" "${repo}/scripts/lib.sh" "${repo}/scripts/private-dir.sh" "${src}/scripts/"
 cat >"${src}/scripts/release-portable.sh" <<'EOS'
 #!/usr/bin/env bash
 # stub: record the call, honour LAB_STUB_SLEEP / LAB_STUB_RC, write a dist/
