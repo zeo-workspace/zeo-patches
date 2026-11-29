@@ -46,6 +46,13 @@ agent_sandbox.account and moves the Default mark, and Remove asks first, then ru
 Not proved on screen: the Agent Sandbox block's "Manage Accounts…", which needs an open jailed
 project.
 
+Round 0.35.0: the expiry is shown on the viewer's clock (`kyomei_expiry_shown`, chrono's
+`Local`): kyomei writes UTC and the list sliced the string, so a viewer three hours west read
+20:00 for 17:00 -- tested with a fixed zone (Red 20:00, Green 17:00), a midnight crossing and
+text that is not RFC 3339. The page carries the Zeo badge (`zeo_badge::ZEO_PAGE_TITLES`, in this
+group like 0173's jail pages); the badge guard points `agent_sandbox.kyomei_path` at a stand-in
+file so the window lists the page.
+
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 

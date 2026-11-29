@@ -10,6 +10,10 @@ not reviewed by a native speaker. French typography throughout: a no-break space
 
 Ungrouped and new files only, so any USE set applies it; a build without a group ships
 that group's fr messages unused.
+
+Round 0.35.0: 35 ids that were never UI text dropped with the catalog (0195); nine new
+strings translated (the Claude Accounts page's title and description, Share / Stop Sharing
+with Agent, the input-latency report's two labels, three git config details).
 ---
 
 diff --git a/crates/zeo_i18n/locales/fr/agent-jail.ftl b/crates/zeo_i18n/locales/fr/agent-jail.ftl

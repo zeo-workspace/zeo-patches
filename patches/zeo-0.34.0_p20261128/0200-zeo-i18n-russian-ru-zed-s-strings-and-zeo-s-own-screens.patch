@@ -6,6 +6,10 @@ Subject: [PATCH] zeo_i18n: Russian (ru) -- Zed's strings and Zeo's own screens
 locales/ru/: zed-core.ftl (Zed's strings, palette action names and run-time templates) and the ten files of Zeo's own screens, with Russian's four plural categories (one, few, many, other) in every number selector. Drafted with Lara (no_trace) and revised by hand; not reviewed by a native speaker. "jail", "sandbox" and "thread" stay English.
 
 Ungrouped and new files only, so any USE set applies it; a build without a group ships that group's ru messages unused.
+
+Round 0.35.0: 35 ids that were never UI text dropped with the catalog (0195); nine new
+strings translated (the Claude Accounts page's title and description, Share / Stop Sharing
+with Agent, the input-latency report's two labels, three git config details).
 ---
 
 diff --git a/crates/zeo_i18n/locales/ru/agent-jail.ftl b/crates/zeo_i18n/locales/ru/agent-jail.ftl

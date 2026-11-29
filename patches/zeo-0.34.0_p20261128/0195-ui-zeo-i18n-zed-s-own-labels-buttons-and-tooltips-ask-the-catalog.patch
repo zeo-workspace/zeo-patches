@@ -21,6 +21,11 @@ text once, not every frame; in English the cost is one atomic load.
 ZEO_I18N_COVERAGE=<file> writes one hit/miss line per distinct text seen,
 which is how the spike measures coverage. Text built at run time has no id
 and stays English.
+
+Round 0.35.0: regenerated with i18n-extract.py's fix for a test module behind further
+attributes (remote_server's tcp.rs) and with `reason =`, `expect_err(` and `ensure!` text left
+out: 35 ids that were never UI text are gone, from every translation too; nine new strings
+translated.
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock

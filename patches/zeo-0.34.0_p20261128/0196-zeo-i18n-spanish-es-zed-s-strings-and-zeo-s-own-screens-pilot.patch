@@ -19,6 +19,10 @@ Ungrouped and made of new files only, so it applies under any USE set. The scree
 come whole, unlike pt-BR's, which each screen patch carries: in a build without a group
 the messages of that group's screens ship unused, which costs nothing at run time; the
 full tree (test.sh) is where i18n-check compares them with en-US.
+
+Round 0.35.0: 35 ids that were never UI text dropped with the catalog (0195); nine new
+strings translated (the Claude Accounts page's title and description, Share / Stop Sharing
+with Agent, the input-latency report's two labels, three git config details).
 ---
 
 diff --git a/crates/zeo_i18n/locales/es/agent-jail.ftl b/crates/zeo_i18n/locales/es/agent-jail.ftl

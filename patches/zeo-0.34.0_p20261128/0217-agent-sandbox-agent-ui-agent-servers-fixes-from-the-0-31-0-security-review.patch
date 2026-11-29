@@ -40,7 +40,10 @@ ignored. The kill switch empties that socket and logs ssh-add's own exit status.
 
 Z7 -- zeo-terminals turned off for a running session. Its route was declared once; each call
 now checks `agent.zeo_terminals` and the jail's Capabilities again, with the same policy the
-declaration used (`v1::policy_for_launch`). No test: there is no harness for a routed call.
+declaration used (`v1::policy_for_launch`). The check is `mcp_over_acp::zeo_terminals_call_allowed`, which `serve`
+calls on every call; tests (filter `mcp_over_acp_jail`) turn `agent.zeo_terminals` off, and take
+zeo-terminals off a jail's Capabilities, after a session declared it, and see the next call
+refused (round 0.35.0: Red with the declaration-only answer, Green with the check).
 
 Z8 -- a secret's variable may not take a name the unjailed supervisor reads: `LD_*`,
 `AI_JAIL*`, `SSL_*`, `*_PROXY` join the reserved names, case-insensitively.

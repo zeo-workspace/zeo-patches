@@ -7,6 +7,10 @@ Subject: [PATCH] zeo_i18n: Japanese (ja) -- Zed's strings and Zeo's own
 locales/ja/: zed-core.ftl (Zed's strings, palette action names and run-time templates) and the ten files of Zeo's own screens; number selectors keep a single *[other] variant, as Japanese has no plural forms. Drafted with Lara (no_trace) and revised by hand; not reviewed by a native speaker. "jail", "sandbox" and "thread" stay in Latin script.
 
 Ungrouped and new files only, so any USE set applies it; a build without a group ships that group's ja messages unused.
+
+Round 0.35.0: 35 ids that were never UI text dropped with the catalog (0195); nine new
+strings translated (the Claude Accounts page's title and description, Share / Stop Sharing
+with Agent, the input-latency report's two labels, three git config details).
 ---
 
 diff --git a/crates/zeo_i18n/locales/ja/agent-jail.ftl b/crates/zeo_i18n/locales/ja/agent-jail.ftl
