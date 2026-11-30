@@ -824,6 +824,10 @@
 # 0220 (§6.7, ask 25): a thread whose first message runs an Epico story switches to the
 # story's run-model: before sending; never mid-thread, never over the operator's pick. On 0054.
 0220-agent-ui-a-story-run-s-first-message-switches-the-thread-to-the-story-s-model.patch
+# 0222 (§6.2, batch 4, ask 20): one task tag that follows the execution -- eight words, right
+# after the kind in the tasks card, in the Agent Tasks panel, and its last value kept in the
+# history (step 8, `purpose`). Plus 0.41.0 changes it while the task runs. On 0097/0035/0181.
+0222-agent-ui-agent-tasks-panel-one-task-tag-that-follows-the-execution.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch
@@ -958,16 +962,27 @@
 
 # @feature: kyomei
 # @platform: linux
-# kyomei's Claude accounts for the jails (§6.65, §6.70). Its own group since 2026-11-28
-# (operator): USE=kyomei, on by default, pulls app-crypt/kyomei and requires USE=ai-jail --
-# the accounts reach jailed projects only until §6.70's unjailed launches -- which is why the
-# group comes right after ai-jail's and applies on top of it.
-# 0218 (§6.65): a jail logs in with a kyomei account -- kyomei writes an access-token-only
-# credential into the project's claude/ before each start; the page picks the account. On 0217.
-0218-agent-sandbox-settings-ui-a-jail-logs-in-with-a-kyomei-account.patch
+# kyomei's Claude accounts (§6.65, §6.70), for every project, jailed or not, since 0.38.0
+# (batch 7; operator, 2026-11-29: kyomei must work in Zeo with or without the sandbox).
+# USE=kyomei, on by default, pulls app-crypt/kyomei and needs only claude-agent-acp-plus. It
+# comes after ai-jail's group but applies with or without it: its hunks sit where no optional
+# group writes nearby, and verify.sh proves both orders.
+# 0223 (§6.70 7.1-7.3): the zeo_kyomei crate -- kyomei behind AccountBackend, claude_accounts
+# (the default for every project, a project's own entry), an unjailed agent's own seeded
+# config dir with the badge delivered into it, and the account in the agent menu. On 0221.
+0223-zeo-kyomei-claude-accounts-from-kyomei-for-every-project-jailed-or-not.patch
 # 0219: the Claude Accounts (kyomei) page -- connect, renew, remove, the default account --
-# listed only when kyomei is found; 0218's block keeps the per-project choice and links here.
+# listed only when kyomei is found; on zeo_kyomei since 0.38.0, so it no longer needs the jail.
 0219-agent-sandbox-settings-ui-a-claude-accounts-kyomei-page-manages-the-accounts.patch
+
+# @feature: kyomei-jail
+# @platform: linux
+# The jail's side of kyomei (§6.65): applied only with both USE=kyomei and USE=ai-jail. The
+# jail delivers the project's account into its own config dir and claims its projects, so
+# 0223's unjailed step stands aside for them.
+# 0218 (§6.65): a jail logs in with the project's kyomei account -- claude_accounts first, the
+# older agent_sandbox.account fields after; the Agent Sandbox page chooses it per project.
+0218-agent-sandbox-settings-ui-a-jail-logs-in-with-a-kyomei-account.patch
 
 # @feature: browser-extension
 # 0058: the browser sidebar (story 045) -- zeo-browser, a local Chrome/Firefox

@@ -31,6 +31,26 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+Same Zed snapshot `0f009536`. The series grows to 215: `0222` and `0223` added; `0218` and `0219`
+rewritten and regrouped; later patches regenerated (context and line numbers only).
+
+- **`0222`** added, last of the `claude-agent-acp-plus` group after `0220` (batch 4 of the
+  2026-11-29 proposal, ask 20): eight purpose words, the chip right after the kind, the Agent
+  Tasks panel's chip, and history step 8 (`purpose`, the last value). Red on the lab: an ending
+  without a tag overwriting the stored one, and the panel ignoring the live tag, each failed its
+  test.
+- **`0223`** added, opening the `kyomei` group (batch 7: §6.70 7.1-7.3): the `zeo_kyomei` crate
+  (named for Cargo.lock's order: `ai_accounts` and `zeo_accounts` both landed beside lines only
+  some builds have), `claude_accounts`, an unjailed agent's seeded config dir, and
+  `project::zeo_launch_hook`, which agent_servers runs and zeo_kyomei sets.
+- **`0219`** moved onto zeo_kyomei and before `0218`, in the `kyomei` group; **`0218`** moved to a
+  new group, **`kyomei-jail`**, applied only with both USE flags -- the ebuild drops
+  `REQUIRED_USE="kyomei? ( ai-jail )"` for `kyomei? ( claude-agent-acp-plus )`.
+- The series applies in three USE combinations with fuzz 0 except one older case: all groups;
+  `-kyomei`; `-ai-jail` needs eapply's default fuzz only for `0058`'s `agent_ui.rs` hunk, as it did
+  in 0.37.0 (its context names `agent_sandbox_actions`).
+- **`scripts/test.sh`** tests `zeo_kyomei` too.
+
 ## [0.37.0_p20261128] — 2026-11-30
 
 Zeo `0.37.0`, same Zed snapshot `0f009536`. The series grows to 213: `0221` added; `0218`, `0219`
