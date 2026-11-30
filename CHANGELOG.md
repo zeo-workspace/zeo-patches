@@ -31,6 +31,8 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.38.0_p20261128] — 2026-11-30
+
 Same Zed snapshot `0f009536`. The series grows to 215: `0222` and `0223` added; `0218` and `0219`
 rewritten and regrouped; later patches regenerated (context and line numbers only).
 
