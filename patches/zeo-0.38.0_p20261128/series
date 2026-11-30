@@ -959,6 +959,17 @@
 # (+10G / +4G steps up to 50G / 32G), memory.high at the limit with MemoryMax at the ceiling, and
 # agent_sandbox.ro_maps. On 0141/0165.
 0221-agent-sandbox-agent-ui-jail-limits-by-default-grow-mode-the-memory-limit-pauses-the-jail.patch
+# 0224 (0.39.0, batch 3): a jail log per project in ~/.local/state/zeo/jail-log/, outside every
+# jail -- Zeo's journal (starts, stops, pauses, limit steps, restarts, settings keys never values)
+# and ai-jail's --egress-log/--run-summary per start; agent_sandbox.log and .notify. On 0221.
+0224-agent-sandbox-settings-ui-a-jail-log-per-project-zeo-s-journal-and-ai-jail-s-reports.patch
+# 0225 (batch 3): a connection the jail blocked -- read back from 0224's egress log, grouped by
+# host and minute; a card beside the lock with Allow for This Project and Ignore; zeo-systray's
+# `jail` datagram (>= 0.6.0) and the desktop notification while out of view. On 0224.
+0225-agent-sandbox-agent-ui-a-connection-the-jail-blocked-a-card-with-allow-the-tray-the-desktop.patch
+# 0226 (batch 3): a failed tool call of a jailed agent naming EACCES or EROFS gets "Probably
+# blocked by the jail" under its card (agent_sandbox.notify.file_heuristic). On 0225.
+0226-agent-ui-a-file-the-jail-probably-refused-a-hint-under-the-tool-call.patch
 
 # @feature: kyomei
 # @platform: linux
