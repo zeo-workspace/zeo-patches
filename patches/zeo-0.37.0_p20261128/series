@@ -954,7 +954,7 @@
 # 0221 (0.37.0, batch 2): a 10G disk quota by default over everything the jail writes, limits.grow
 # (+10G / +4G steps up to 50G / 32G), memory.high at the limit with MemoryMax at the ceiling, and
 # agent_sandbox.ro_maps. On 0141/0165.
-0221-agent-sandbox-agent-ui-jail-limits-by-default-grow-mode-memory-slows-instead-of-killing.patch
+0221-agent-sandbox-agent-ui-jail-limits-by-default-grow-mode-the-memory-limit-pauses-the-jail.patch
 
 # @feature: kyomei
 # @platform: linux
