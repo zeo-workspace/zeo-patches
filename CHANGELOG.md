@@ -31,6 +31,33 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.39.0_p20261128] — 2026-11-30
+
+Zeo `0.39.0`, same Zed snapshot `0f009536`. The series grows to 218: `0224`, `0225` and `0226` added, the
+last three of the `ai-jail` group after `0221` (batch 3 of the 2026-11-29 proposal, asks 16 and
+17); `0223`, `0218`, `0058`, `0063` and `0067` regenerated (context and line numbers only). Full suite on
+bentoo-lab: 9735 passed, 29 skipped, 134 doctests; clippy only `0002`'s five; i18n-check 0.
+
+- **`0224`** added: a jail log per project in `~/.local/state/zeo/jail-log/<name>-<hash>/`,
+  outside every jail mount -- Zeo's `journal.jsonl` (launch with the argv redacted, ended, kill
+  switch, paused/resumed with the cause, limit steps, restart, settings writes by key only) and
+  ai-jail's `--egress-log`/`--run-summary` per start; `agent_sandbox.log` and `.notify`; the
+  Agent Sandbox page's Jail Log section.
+- **`0225`** added: the egress log's `deny` lines grouped by host and minute become a card beside
+  the lock (Allow for This Project, Ignore), a `jail` datagram to zeo-systray >= 0.6.0 (the shared
+  fixture `jail_notice.json`) and the desktop notification, the last two only out of view.
+- **`0226`** added: "Probably blocked by the jail" under a failed tool call naming EACCES or
+  EROFS in a jailed thread.
+- Red on the lab, five breaks each failing its test: argv redaction skipping `--token`, the
+  grouper notifying every denial, the registry ignoring Ignore, the file hint marking ENOENT, and
+  the settings diff naming a list's entries. Xvfb proof on the host with a stub adapter in a real
+  ai-jail 3.7.1: hub `docs/assets/zeo-0.39.0-jail-log-2026-11-30/`.
+- The series applies in the three USE combinations with fuzz 0 except `0058`'s known
+  `agent_ui.rs` hunk without `ai-jail`, as in 0.37.0 and 0.38.0.
+- Trap met: rustfmt sorts `mod` declarations alphabetically even when each carries an
+  attribute, so a new `mod` must be placed in order -- `0224`'s `jail_log_tests` sits where `0218`
+  later inserts `jail_kyomei_tests`, which is safe only because `0218` always applies on `0224`.
+
 ## [0.38.0_p20261128] — 2026-11-30
 
 Same Zed snapshot `0f009536`. The series grows to 215: `0222` and `0223` added; `0218` and `0219`
