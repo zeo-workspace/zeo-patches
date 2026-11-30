@@ -31,6 +31,20 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.37.0_p20261128] — 2026-11-30
+
+Zeo `0.37.0`, same Zed snapshot `0f009536`. The series grows to 213: `0221` added; `0218`, `0219`
+and twenty later patches regenerated (context and line numbers only, including the offsets
+`0220` left in 0.36.0). Full suite on bentoo-lab: 9676 passed, 29 skipped, 134 doctests; clippy
+only `0002`'s known `claude_code_ide` findings; `i18n-check` 0 problems.
+
+- **`0221`** added, last of the `ai-jail` group (batch 2 of the 2026-11-29 proposal): a 10G disk
+  quota on by default over the project and every writable folder; `limits.grow` (+10G / +4G up
+  to 50G / 32G); the memory limit as the scope's `memory.high` with `MemoryMax` at the ceiling;
+  `agent_sandbox.ro_maps`; limit notices beside the lock; the Agent Sandbox page's Read-only
+  Folders list, Grow switch and state-root picker. Two Red probes on the lab (only the first
+  writable folder measured; read-only folders dropped) each failed its test. The fixtures that
+  turned every limit off now set `"disk_quota": "0"` too.
 - **`scripts/lock-edges-check.py`**, run by `test.sh` before it compiles: the rewritten test tree
   cannot run cargo `--locked` (its git dependencies become paths), so the check compares, for every
   workspace crate, the dependency names in the series' `Cargo.lock` with the ones cargo resolves,
