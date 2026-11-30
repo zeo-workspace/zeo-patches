@@ -31,6 +31,14 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+- **`scripts/lock-edges-check.py`**, run by `test.sh` before it compiles: the rewritten test tree
+  cannot run cargo `--locked` (its git dependencies become paths), so the check compares, for every
+  workspace crate, the dependency names in the series' `Cargo.lock` with the ones cargo resolves,
+  and stops on a missing or stale edge or a new crate with no lock entry. On 2026-11-29 0219's
+  `chrono` edge passed the whole suite and failed only the zeo-bin build. Red on the lab with that
+  edge removed (`settings_ui: cargo added chrono`), green on the 0.36.0 series; 6 cases in
+  `scripts/lock_edges_check_test.py`, run by `selftest.sh`.
+
 ## [0.36.0_p20261128] — 2026-11-29
 
 Zeo `0.36.0`, same Zed snapshot `0f009536`. The series grows to 212: one patch added, none

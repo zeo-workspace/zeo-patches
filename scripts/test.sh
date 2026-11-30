@@ -175,6 +175,8 @@ main() {
 	rm -rf "${src}/extensions/test-extension/grammars"
 	rsync -a --delete --exclude .git --exclude target --exclude '*.orig' "${tree}/" "${src}/"
 	cp "${ZP_OVERLAY}/${ZP_CATEGORY_PATH}/files/"app-icon-zeo*.png "${src}/crates/zed/resources/"
+	# The lock as the series leaves it, before cargo resolves the rewritten tree (below).
+	cp "${src}/Cargo.lock" "${meta}/Cargo.lock.series"
 	local body
 	body="$(sed -n '/# Cargo offline fetch workaround/,/Cargo fetch workaround failed/p' "${ZP_EBUILD}")"
 	[[ -n "${body}" ]] || die 2 "the ebuild's offline fetch rewrite was not found in ${ZP_EBUILD}"
@@ -203,6 +205,14 @@ main() {
 	local -a sysenv=(env -u RUSTC_WRAPPER CARGO_HOME="${workdir}/cargo_home" CARGO_TARGET_DIR="${target}"
 		LK_CUSTOM_WEBRTC="${workdir}/linux-x64-release" RUSTFLAGS="--cfg tokio_unstable --cap-lints=warn"
 		GGML_NATIVE=OFF WHISPER_DONT_GENERATE_BINDINGS=1)
+	# The series must carry every Cargo.lock edge itself: the release build runs --locked and
+	# this rewritten tree cannot (git dependencies became paths). On 2026-11-29 0219's chrono
+	# edge passed the whole suite here and failed only the zeo-bin build.
+	step "Cargo.lock edges: scripts/lock-edges-check.py"
+	(cd "${src}" && "${sysenv[@]}" cargo metadata --offline --format-version 1 >/dev/null) ||
+		die 2 "cargo metadata failed on the rewritten tree"
+	python3 -I "${ZP_REPO}/scripts/lock-edges-check.py" "${meta}/Cargo.lock.series" "${src}/Cargo.lock" ||
+		die 1 "the series' Cargo.lock lacks edges cargo resolves -- add them to the patch's Cargo.lock hunk"
 	local -a pkgs=()
 	local crate
 	for crate in "${CRATES[@]}"; do pkgs+=(-p "${crate}"); done
