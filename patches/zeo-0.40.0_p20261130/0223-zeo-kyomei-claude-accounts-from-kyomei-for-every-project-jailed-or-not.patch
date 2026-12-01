@@ -146,7 +146,7 @@ index 2bc8530..2fb5d8d 100644
  anthropic = { path = "crates/anthropic" }
  askpass = { path = "crates/askpass" }
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 8f6eefc..fcfbddc 100644
+index e7a0380..8301a54 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
 @@ -3104,6 +3104,21 @@
@@ -392,7 +392,7 @@ index 0000000..aab2ca7
 +    pub projects: Option<BTreeMap<String, String>>,
 +}
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index b78655c..c558634 100644
+index 704f328..0f38b8c 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
 @@ -1,5 +1,6 @@
@@ -419,7 +419,7 @@ index b78655c..c558634 100644
  
      /// Configuration of audio in Zed.
      pub audio: Option<AudioSettingsContent>,
-@@ -713,6 +717,7 @@ impl SettingsContent {
+@@ -720,6 +724,7 @@ impl SettingsContent {
  fallible_options::flattened_deserialize!(SettingsContent {
      sections: { project, theme, extension, workspace, editor, remote },
      options: {

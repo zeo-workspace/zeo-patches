@@ -841,13 +841,14 @@
 # unchanged, with or without it.
 0052-devtools-bridge.patch
 
-# @feature: ai-jail
+# @feature: kekkai
 # @platform: linux
 # 0057: the Agent Sandbox settings (story 043) -- Zeo starts the Claude adapters
-# of a project through ai-jail, with a command it builds from user-only settings,
+# of a project through kekkai, with a command it builds from user-only settings,
 # and refuses to start them when the jail is on and unusable. Its own group, after
-# devtools-bridge and before test. USE ai-jail is on by default since 0.19.2, so the
-# Linux releases ship it; ai-jail does not exist on Windows, whose build skips it
+# devtools-bridge and before test. USE kekkai (named ai-jail, like this group, until
+# 0.40.0) is on by default since 0.19.2, so the Linux releases ship it; kekkai does
+# not exist on Windows, whose build skips it
 # (@platform: linux). Shipping it turns nothing on: agent_sandbox.enabled stays false.
 # 0050/0051 apply on top of it, with or without it.
 0057-agent-sandbox-settings.patch
@@ -984,7 +985,9 @@
 0230-settings-ui-a-secret-is-added-from-the-agent-sandbox-page-too.patch
 # 0235 (0.40.0): the sandbox is kekkai -- looked up first, ai-jail after for one release (WARN);
 # both version lines and scope names; --kernel-release for agent_sandbox.kernel_release; the tool
-# named kekkai in the nine locales. The USE flag and this group keep the name ai-jail. On 0230.
+# named kekkai in the nine locales: the page, its texts, the scope errors, the settings docs;
+# agent_sandbox.kekkai_path (ai_jail_path still read); this USE flag and group, ai-jail until
+# 0.40.0. On 0230.
 0235-agent-sandbox-settings-ui-zeo-runs-kekkai-and-ai-jail-for-one-release.patch
 
 # @feature: kyomei
@@ -992,7 +995,7 @@
 # kyomei's Claude accounts (§6.65, §6.70), for every project, jailed or not, since 0.38.0
 # (batch 7; operator, 2026-11-29: kyomei must work in Zeo with or without the sandbox).
 # USE=kyomei, on by default, pulls app-crypt/kyomei and needs only claude-agent-acp-plus. It
-# comes after ai-jail's group but applies with or without it: its hunks sit where no optional
+# comes after kekkai's group but applies with or without it: its hunks sit where no optional
 # group writes nearby, and verify.sh proves both orders.
 # 0223 (§6.70 7.1-7.3): the zeo_kyomei crate -- kyomei behind AccountBackend, claude_accounts
 # (the default for every project, a project's own entry), an unjailed agent's own seeded
@@ -1002,9 +1005,9 @@
 # listed only when kyomei is found; on zeo_kyomei since 0.38.0, so it no longer needs the jail.
 0219-agent-sandbox-settings-ui-a-claude-accounts-kyomei-page-manages-the-accounts.patch
 
-# @feature: kyomei-jail
+# @feature: kyomei-kekkai
 # @platform: linux
-# The jail's side of kyomei (§6.65): applied only with both USE=kyomei and USE=ai-jail. The
+# The jail's side of kyomei (§6.65): applied only with both USE=kyomei and USE=kekkai. The
 # jail delivers the project's account into its own config dir and claims its projects, so
 # 0223's unjailed step stands aside for them.
 # 0218 (§6.65): a jail logs in with the project's kyomei account -- claude_accounts first, the
@@ -1016,7 +1019,7 @@
 # extension, shows and drives the same agent thread through the new
 # zeo-browser-host native-messaging relay and a v2 session protocol on 0052's
 # devtools bridge socket, after a one-time approval in Zeo. Its own group, after
-# devtools-bridge and ai-jail and before test: USE browser-extension (default on)
+# devtools-bridge and kekkai and before test: USE browser-extension (default on)
 # needs devtools-bridge, which the ebuild's REQUIRED_USE ties to it. It applies on
 # top of 0052 with or without 0057, and 0050/0051 apply on top of it unchanged.
 0058-browser-extension.patch
@@ -1067,7 +1070,7 @@
 # devtools group and epic, and before test: USE voice (default on) needs
 # claude-agent-acp-plus, whose composer hunks (0043-0045) it sits beside, and
 # the ebuild's REQUIRED_USE ties the two. It needs none of the optional groups:
-# it applies with claude-code-ide, devtools-bridge, ai-jail, browser-extension,
+# it applies with claude-code-ide, devtools-bridge, kekkai, browser-extension,
 # devtools-panel and epic each on or off, and 0050/0051 apply on top of it
 # unchanged.
 0067-voice-input.patch

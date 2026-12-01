@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The ai-jail group ships in every Linux release but not on Windows, where ai-jail does not
+# The kekkai group ships in every Linux release but not on Windows, where kekkai does not
 # exist (operator, 2026-11-22). release_patches takes the target platform as its second
 # argument (default linux) and skips a group whose `# @platform:` list does not name it.
 set -euo pipefail
@@ -17,7 +17,7 @@ trap 'rm -rf "${tmp}"' EXIT
 
 cat >"${tmp}/series" <<'SERIES'
 0001-base.patch
-# @feature: ai-jail
+# @feature: kekkai
 # @platform: linux
 0057-jail.patch
 0141-limits.patch

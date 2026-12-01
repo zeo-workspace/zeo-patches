@@ -77,9 +77,8 @@ its header). The series grows from 218 to 223 (`0231`-`0234` dropped, see below)
 - **`0235`** (ai-jail, last of the group): the sandbox is kekkai -- `kekkai` looked up first,
   `ai-jail` after for one release (WARN); both version lines and scope names; `--kernel-release`
   for the new `agent_sandbox.kernel_release`; the tool named kekkai in the nine locales'
-  agent-jail/agent-sandbox/secrets catalogs. The USE flag and the group keep the name ai-jail;
-  the zed-core strings (page title, scope error) keep it too, their ids being hashes of the
-  English. The ebuild's RDEPEND becomes `ai-jail? ( || ( sys-apps/kekkai >=sys-apps/ai-jail-3.5.0-r5 ) )`.
+  agent-jail/agent-sandbox/secrets catalogs. Then the whole rename (operator, 2026-12-01:
+  "translate everything in the new release"), see below.
 - Regenerated on top of them (context, line numbers and `index` lines only): `0002`, `0035`,
   `0052`, `0057`, `0058`, `0066`, `0067`, `0162`, `0183`, `0185`, `0218`, `0219`, `0223`.
 - **`0231`-`0234` dropped before the release** (operator, 2026-12-01): the history migration
@@ -90,6 +89,33 @@ its header). The series grows from 218 to 223 (`0231`-`0234` dropped, see below)
   `transcript_carry`, and `0235` sits on `0230`. Regenerated (context and line numbers only): `0002`,
   `0035`, `0052`, `0057`, `0058`, `0066`, `0067`, `0162`, `0183`, `0185`, `0218`, `0219`, `0223`,
   `0235`.
+
+**The ai-jail -> kekkai rename, finished in `0235`** (operator, 2026-12-01: every user-visible
+"ai-jail" becomes "kekkai"):
+
+- Strings, nine locales: the three zed-core strings whose ids hash the English -- the page title
+  "Agent Sandbox (kekkai)", its description, "%1 is not a kekkai scope" -- get new ids (old ones
+  removed, each translation kept but for the name; every locale keeps its id count); the
+  agent-jail/agent-sandbox catalogs' `agent_sandbox.kekkai_path` and USE `kekkai`; two German
+  messages that `0235` had missed; the section header, the disk-pause error, settings_content's
+  doc comments (the settings schema) and default.json's comments. Search aliases: `kekkai` added,
+  `ai-jail` kept.
+- Setting: `agent_sandbox.kekkai_path`; `ai_jail_path` is still read as a field of its own, not a
+  serde alias (an alias makes a file holding both keys a duplicate-field error, and
+  fallible_options then drops the whole `agent_sandbox` section); `kekkai_path` wins.
+- USE flag and groups: USE `ai-jail` -> `kekkai` in the ebuild (IUSE, REQUIRED_USE, RDEPEND
+  `kekkai? ( || ( sys-apps/kekkai >=sys-apps/ai-jail-3.5.0-r5 ) )`, `use kekkai`, metadata.xml,
+  a pkg_postinst notice on an upgrade from < 0.40.0); series groups `kekkai` and `kyomei-kekkai`
+  (were `ai-jail`, `kyomei-jail`); the selftest fixtures follow. `0218`'s header notes the rename.
+  The groups are labels only (`read_series`, `release_patches`); no script keys on their names.
+- **zeo-bin 0.40.0** (its ebuild is written at release): the same flag rename -- IUSE `+kekkai`
+  instead of `+ai-jail`, RDEPEND `kekkai? ( || ( sys-apps/kekkai >=sys-apps/ai-jail-3.5.0-r5 ) )`,
+  every `use ai-jail` -> `use kekkai`, metadata.xml's flag, and the same pkg_postinst upgrade
+  notice (`ver_test "${v}" -lt 0.40.0` over `REPLACING_VERSIONS`).
+- Kept as ai-jail: the `.ai-jail` project file (kekkai reads it), the binary's own name on the
+  fallback, the `ai-jail-<pid>` scope prefix, internal identifiers, the journal reason code
+  `ai_jail_lacks_options`, dated history in headers and in `release/next/zeo-next.ebuild` (unused
+  since 0.8.0).
 
 Checked: verify.sh 227/227; check-sync in sync; apply-combo all 227, -kyomei 222, -ai-jail 180,
 both 177 (fuzz only `0058` without ai-jail, as before); i18n-check 0. Lab, targeted (the new patches' tests and

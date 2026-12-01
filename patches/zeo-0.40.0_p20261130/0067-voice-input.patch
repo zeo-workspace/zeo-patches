@@ -445,7 +445,7 @@ index 6a1ac3b..db2cff7 100644
    {
      "context": "SettingsWindow > NavigationMenu && !search",
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 7068b66..93437bc 100644
+index 74df3c5..e648127 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
 @@ -3167,6 +3167,25 @@
@@ -4773,7 +4773,7 @@ index aca1ede..5fb1c0f 100644
              which_key: None,
              modeline_lines: None,
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index 7f69769..bf358e0 100644
+index 6555235..45298c0 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
 @@ -335,6 +335,10 @@ pub struct SettingsContent {
@@ -4787,7 +4787,7 @@ index 7f69769..bf358e0 100644
      /// Number of lines to search for modelines at the beginning and end of files.
      /// Modelines contain editor directives (e.g., vim/emacs settings) that configure
      /// the editor behavior for specific files.
-@@ -726,6 +730,61 @@ impl std::ops::DerefMut for FeatureFlagsMap {
+@@ -733,6 +737,61 @@ impl std::ops::DerefMut for FeatureFlagsMap {
      }
  }
  
@@ -4849,7 +4849,7 @@ index 7f69769..bf358e0 100644
  impl SettingsContent {
      pub fn languages_mut(&mut self) -> &mut HashMap<String, LanguageSettingsContent> {
          &mut self.project.all_languages.languages.0
-@@ -739,6 +798,7 @@ fallible_options::flattened_deserialize!(SettingsContent {
+@@ -746,6 +805,7 @@ fallible_options::flattened_deserialize!(SettingsContent {
          call_hierarchy, command_palette, file_finder, git_panel, git_graph, tabs, tab_bar, tab_switcher, status_bar, preview_tabs, agent,
          agent_servers, audio, auto_update, base_keymap, collaboration_panel, debugger, diagnostics,
          git,

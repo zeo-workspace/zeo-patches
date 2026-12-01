@@ -185,7 +185,7 @@ class I18nCheckTest(TreeCase):
             "use zeo_i18n::t;\n"
             + CODE_OK
             + 'log::warn!("Could not read the file");\n'
-            + 'let key = "Agent Sandbox (ai-jail)"; // i18n: not text\n'
+            + 'let key = "Agent Sandbox (kekkai)"; // i18n: not text\n'
             + '// Label::new("Hide the Host")\n'
             + '#[cfg(test)]\nmod tests { const A: &str = "Hide the Host"; }\n'
         )

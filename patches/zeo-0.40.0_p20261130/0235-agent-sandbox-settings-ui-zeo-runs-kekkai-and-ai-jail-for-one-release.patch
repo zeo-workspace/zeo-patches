@@ -13,7 +13,8 @@ Operator, 2026-12-01: the ai-jail fork is now the project kekkai -- binary
   (`event=sandbox_binary_fallback binary=ai-jail`). One release of overlap:
   kekkai's ebuild installs an `ai-jail` compatibility symlink (USE
   `ai-jail-symlink`), and a machine not yet updated has only ai-jail.
-  `agent_sandbox.ai_jail_path`, when set, is used as it is, whatever its name.
+  `agent_sandbox.kekkai_path` (or the older `ai_jail_path`), when set, is
+  used as it is, whatever its name.
   Every start, the page's probe and the lock's status go through `locate`, so
   this is the one lookup (`locate_with` takes the PATH lookup, for tests).
 - The version line: `kekkai X.Y.Z` or `ai-jail X.Y.Z` (`parse_version_line`);
@@ -36,36 +37,60 @@ Operator, 2026-12-01: the ai-jail fork is now the project kekkai -- binary
   cosmetics over --syscall-view, so it refuses nothing. The page's
   generated-command preview shows it as a start would pass it.
 
-User-visible text that names the tool says "kekkai": every message of the
-Zeo-owned catalogs agent-jail.ftl, agent-sandbox.ftl and secrets.ftl, in all
-nine locales ("sys-apps/ai-jail 3.5.0-rN or later" becomes "sys-apps/kekkai
-3.7.1 or later" -- kekkai 3.7.1 carries every option those messages name).
-Left as they are, on purpose: the USE flag `ai-jail` and the series group (an
-overlay decision for the operator); the setting names (`ai_jail_path`, ...);
-the project's `.ai-jail` file and ~/.config/ai-jail; and three strings in
-zed-core's catalog -- the settings page's title "Agent Sandbox (ai-jail)", its
-description, and the scope error "%1 is not an ai-jail scope" -- whose ids are
-a hash of the English (0195), so renaming them drops every translation until
-zed-core is regenerated in nine locales; the page's "ai-jail" section header
-is such a string too. default.json's and settings_content's comments describe
-the lookup order.
+Every user-visible "ai-jail" becomes "kekkai" (operator, 2026-12-01:
+"translate everything in the new release"), in all nine locales:
 
-The ebuild: RDEPEND `ai-jail? ( || ( sys-apps/kekkai >=sys-apps/ai-jail-3.5.0-r5 ) )`
-(scratch overlay only in this round; the USE flag keeps its name).
+- The Zeo-owned catalogs agent-jail.ftl, agent-sandbox.ftl and secrets.ftl
+  ("sys-apps/ai-jail 3.5.0-rN or later" becomes "sys-apps/kekkai 3.7.1 or
+  later" -- kekkai 3.7.1 carries every option those messages name; "enable USE
+  `ai-jail`" becomes USE `kekkai`; two German messages that still said ai-jail).
+- Three zed-core strings, whose ids are a hash of the English (0195): the
+  settings page's title "Agent Sandbox (kekkai)", its description ("... inside
+  kekkai: ..."), and the scope error "%1 is not a kekkai scope". Each locale's
+  old id is replaced by the new one with its translation unchanged but for the
+  name, so no locale loses or gains an entry. The page's section header
+  "kekkai" and the disk-pause error "no kekkai scope" follow. The page's search
+  aliases keep "ai-jail" and add "kekkai".
+- settings_content's doc comments, which become the settings JSON schema's
+  descriptions, and default.json's comments: kekkai's `--mask-host`, a kekkai
+  with `--state-root`, and so on; "kekkai (formerly ai-jail)" where the history
+  matters.
+
+The setting `agent_sandbox.ai_jail_path` is now `agent_sandbox.kekkai_path`;
+default.json writes the new key. The old key is still read -- not as a serde
+alias but as a field of its own, and `kekkai_path` wins when a file holds both:
+with an alias, a file holding both keys is serde's duplicate-field error, which
+fallible_options turns into the whole `agent_sandbox` section dropped. Nothing
+in Zeo writes the key, so no writer changes.
+
+Left as they are, on purpose: the project's `.ai-jail` file (kekkai still reads
+it) and ~/.config/ai-jail; the binary's own name on the fallback ("ai-jail
+3.7.1 at ..."); the `ai-jail-<pid>` scope prefix, still accepted; internal
+identifiers (`AgentSandboxSettings::ai_jail_path`, `LaunchRecord::ai_jail_*`,
+the ftl ids, the journal's reason code `ai_jail_lacks_options`).
+
+The ebuild: USE `ai-jail` becomes USE `kekkai` (IUSE `+kekkai`, REQUIRED_USE
+`kekkai? ( claude-agent-acp-plus devtools-bridge )`, `use kyomei && use kekkai`
+for 0218), RDEPEND `kekkai? ( || ( sys-apps/kekkai >=sys-apps/ai-jail-3.5.0-r5 ) )`,
+and pkg_postinst tells an upgrade from before 0.40.0 to rename the flag in
+package.use. The series groups follow: `kekkai` and `kyomei-kekkai` (were
+`ai-jail` and `kyomei-jail`).
 
 Restart semantics: `kernel_release_for_key` enters `settings_fingerprint`, so
 setting it is drift and 0171's notice offers the restart. A changed binary
 (kekkai installed beside ai-jail) is the existing `binary_drifted` check.
 
-Tests (filter `kekkai`): lookup order with fake PATH dirs -- kekkai first, even
-behind an earlier ai-jail; ai-jail alone as the fallback; neither; a configured
-path as is -- both version lines and lookalikes; a probe of a fake kekkai that
-prints `deprecated:` on stderr and lists --kernel-release, and of an ai-jail
-that does not; both scope names found, a lookalike refused; the release pair
-only when offered and plain; a jailed start's argv carries
-`--kernel-release 6.12.0` with Hide the Kernel and not without it. Tests that
-asserted "sys-apps/ai-jail 3.5.0-r2" and "ai-jail is not installed" now say
-kekkai.
+Tests (filter `kekkai`, which also matches `kekkai_path`): lookup order with
+fake PATH dirs -- kekkai first, even behind an earlier ai-jail; ai-jail alone
+as the fallback; neither; a configured path as is -- both version lines and
+lookalikes; a probe of a fake kekkai that prints `deprecated:` on stderr and
+lists --kernel-release, and of an ai-jail that does not; both scope names
+found, a lookalike refused; the release pair only when offered and plain; a
+jailed start's argv carries `--kernel-release 6.12.0` with Hide the Kernel and
+not without it. Tests that asserted "sys-apps/ai-jail 3.5.0-r2" and "ai-jail
+is not installed" now say kekkai, as do those that look for the page by its
+title. `kekkai_path`: the new key names the binary, the old key is still read,
+and with both the new one wins while the rest of the section is still read.
 
 Xvfb proof (2026-12-01): on the fallback the settings page read "kekkai 3.7.1
 at /usr/bin/ai-jail". The probe now keeps the name the binary gives itself on
@@ -75,22 +100,77 @@ renamed.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 39f3b6d..8f6eefc 100644
+index 39f3b6d..e7a0380 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3174,7 +3174,8 @@
+@@ -3169,27 +3169,29 @@
+   "devtools_bridge": {
+     "enabled": true,
+   },
+-  // Run the Claude agent adapters inside ai-jail. Read from the user settings
++  // Run the Claude agent adapters inside kekkai. Read from the user settings
+   // file only: the same key in a project's `.zed/settings.json` is ignored.
    "agent_sandbox": {
      // Whether projects without an entry in `projects` run their agent jailed.
      "enabled": false,
 -    // The ai-jail binary. `null` looks it up on `PATH`.
+-    "ai_jail_path": null,
 +    // The sandbox binary. `null` looks up `kekkai` on `PATH`, then `ai-jail` (its name until
-+    // 0.40.0, still found for one release).
-     "ai_jail_path": null,
++    // 0.40.0, still found for one release). Named `ai_jail_path` until 0.40.0; that key is
++    // still read, and this one wins when both are set.
++    "kekkai_path": null,
      // The Claude config directory mapped into the jail, instead of `~/.claude`.
      "claude_config_dir": "~/.claude-jailed",
-@@ -3226,6 +3227,9 @@
-     // (ai-jail --minimal-etc). On by default since 0.40.0 (operator, 2026-12-01); skipped on an
-     // ai-jail without the option.
+     // Writable folders every jailed project gets, before its own.
+     "rw_maps": [],
+-    // Read-only folders every jailed project gets, before its own (ai-jail's --ro-map).
++    // Read-only folders every jailed project gets, before its own (kekkai's --ro-map).
+     "ro_maps": [],
+     // Hosts every jailed project may reach, before its own.
+     "allow_hosts": ["anthropic.com", "platform.claude.com"],
+     // Where each jailed project keeps its own home, /tmp and Claude config (its own
+-    // login): a directory per project under this one. Needs an ai-jail with --state-root;
++    // login): a directory per project under this one. Needs a kekkai with --state-root;
+     // without one, the jail uses `claude_config_dir`.
+     "state_root": "~/.local/state/zeo/jail",
+     // Resource limits for every jailed project; a project's own replace them one by one,
+-    // and 0 (or "0") turns one off. A limit the installed ai-jail cannot apply keeps the
++    // and 0 (or "0") turns one off. A limit the installed kekkai cannot apply keeps the
+     // agent from starting.
+     "limits": {
+       "memory": "8G",
+@@ -3206,26 +3208,29 @@
+       // reserving jail while enough are free. Off, the quota alone limits it.
+       "reserve_cpus": false
+     },
+-    // Whether jailed projects get ai-jail's synthetic host view (--mask-host): the CPUs and
++    // Whether jailed projects get kekkai's synthetic host view (--mask-host): the CPUs and
+     // memory the limits allow, only the jail's own cgroup, a machine id of its own. It hides
+     // hardware and cgroup details; nested sandboxes are unavailable in the jail either way.
+-    // Needs an ai-jail with --mask-host; without one, a jail that asks for it does not start.
++    // Needs a kekkai with --mask-host; without one, a jail that asks for it does not start.
+     // On by default (operator, 2026-11-22: hide the host from the jailed agent); it also
+     // reserves the jail's cores, which its CPU files must match.
+     "mask_host": true,
+     // Also serve /usr, /etc and /opt through read-only overlays under the host view, so the
+-    // mount table names no host disk for them (ai-jail --overlay-system). On by default: a cargo
+-    // build measured no cost (operator, 2026-11-23); skipped on an ai-jail without the option.
++    // mount table names no host disk for them (kekkai --overlay-system). On by default: a cargo
++    // build measured no cost (operator, 2026-11-23); skipped on a kekkai without the option.
+     "overlay_system": true,
+-    // Also answer uname(2) and sysinfo(2) from ai-jail under the host view, so the kernel
+-    // release, memory and uptime they report match it (ai-jail --syscall-view). On by default
+-    // since 0.40.0 (operator, 2026-12-01); skipped on an ai-jail without the option.
++    // Also answer uname(2) and sysinfo(2) from kekkai under the host view, so the kernel
++    // release, memory and uptime they report match it (kekkai --syscall-view). On by default
++    // since 0.40.0 (operator, 2026-12-01); skipped on a kekkai without the option.
+     "syscall_view": true,
+     // Also make /etc a list of the host's entries the tools need (passwd, DNS, certificates,
+     // time zone, the loader, the shell's startup) instead of all of it, under the host view
+-    // (ai-jail --minimal-etc). On by default since 0.40.0 (operator, 2026-12-01); skipped on an
+-    // ai-jail without the option.
++    // (kekkai --minimal-etc). On by default since 0.40.0 (operator, 2026-12-01); skipped on a
++    // kekkai without the option.
      "minimal_etc": true,
 +    // The kernel release uname(2) reports in a jail that hides the kernel, such as "6.12.0"
 +    // (kekkai --kernel-release). `null` leaves kekkai's own.
@@ -98,21 +178,51 @@ index 39f3b6d..8f6eefc 100644
      // Whether jailed agents load the account's claude.ai connectors, which reach their
      // vendors through anthropic.com, past `allow_hosts`.
      "claude_ai_connectors": false,
+@@ -3243,7 +3248,7 @@
+     },
+     // The jail log, in ~/.local/state/zeo/jail-log/<project>/, outside every jail: Zeo's
+     // journal (starts, stops, pauses, limits, restarts, settings keys -- never values) and
+-    // ai-jail's egress log and run summary for each start.
++    // kekkai's egress log and run summary for each start.
+     "log": {
+       "enabled": true,
+       // Days a log file is kept; 0 keeps every file.
+diff --git a/crates/agent_sandbox/Cargo.toml b/crates/agent_sandbox/Cargo.toml
+index 9c85a08..6ade0ff 100644
+--- a/crates/agent_sandbox/Cargo.toml
++++ b/crates/agent_sandbox/Cargo.toml
+@@ -4,7 +4,7 @@ version = "0.1.0"
+ edition.workspace = true
+ publish = false
+ license = "GPL-3.0-or-later"
+-description = "Runs the Claude agent adapters inside ai-jail, with settings read from the user file only"
++description = "Runs the Claude agent adapters inside kekkai (formerly ai-jail), with settings read from the user file only"
+ 
+ [lints]
+ workspace = true
 diff --git a/crates/agent_sandbox/src/agent_sandbox.rs b/crates/agent_sandbox/src/agent_sandbox.rs
-index 3016b29..415eacb 100644
+index 3016b29..c2b16e8 100644
 --- a/crates/agent_sandbox/src/agent_sandbox.rs
 +++ b/crates/agent_sandbox/src/agent_sandbox.rs
-@@ -77,6 +77,8 @@ mod jail_log_tests;
+@@ -1,4 +1,4 @@
+-//! Runs the Claude agent adapters inside ai-jail.
++//! Runs the Claude agent adapters inside kekkai (formerly ai-jail).
+ //!
+ //! The `agent_sandbox` and `agent_memory` settings are fields of the user-level `SettingsContent`
+ //! only, so a project's `.zed/settings.json` can neither switch the jail on or off nor turn
+@@ -77,6 +77,10 @@ mod jail_log_tests;
  #[cfg(test)]
  mod jail_secrets_tests;
  #[cfg(test)]
++mod kekkai_path_tests;
++#[cfg(test)]
 +mod kekkai_tests;
 +#[cfg(test)]
  mod launch_tests;
  #[cfg(test)]
  mod limits_tests;
 diff --git a/crates/agent_sandbox/src/control.rs b/crates/agent_sandbox/src/control.rs
-index aabd603..8795a0d 100644
+index aabd603..6c63a86 100644
 --- a/crates/agent_sandbox/src/control.rs
 +++ b/crates/agent_sandbox/src/control.rs
 @@ -115,6 +115,15 @@ pub fn stop_jail(_pid: u32) -> io::Result<()> {
@@ -131,7 +241,7 @@ index aabd603..8795a0d 100644
  /// The cgroup v2 directory of ai-jail's systemd scope for the process `pid`, under the
  /// filesystem roots given (`/proc` and `/sys/fs/cgroup` outside tests). Only a scope named
  /// `ai-jail-*.scope` is returned: pausing anything else -- Zeo's own cgroup, when no limit made
-@@ -132,7 +141,7 @@ pub fn jail_scope_dir_in(
+@@ -132,12 +141,12 @@ pub fn jail_scope_dir_in(
      let dir = cgroup_root.join(relative.trim_start_matches('/'));
      let is_jail_scope = dir.file_name().is_some_and(|name| {
          let name = name.to_string_lossy();
@@ -140,6 +250,21 @@ index aabd603..8795a0d 100644
      });
      if !is_jail_scope {
          return Err(io::Error::new(
+             io::ErrorKind::NotFound,
+-            format!("{} is not an ai-jail scope", dir.display()),
++            format!("{} is not a kekkai scope", dir.display()),
+         ));
+     }
+     Ok(dir)
+@@ -296,7 +305,7 @@ mod tests {
+         );
+         let err = jail_scope_dir_in(&root.path().join("proc"), &root.path().join("cgroup"), 42)
+             .unwrap_err();
+-        assert!(err.to_string().contains("not an ai-jail scope"), "{err}");
++        assert!(err.to_string().contains("not a kekkai scope"), "{err}");
+     }
+ 
+     #[test]
 diff --git a/crates/agent_sandbox/src/host_view.rs b/crates/agent_sandbox/src/host_view.rs
 index d43dfe3..611bd41 100644
 --- a/crates/agent_sandbox/src/host_view.rs
@@ -174,6 +299,107 @@ index d43dfe3..611bd41 100644
  /// Masks `--mask-host` gives better answers for once ai-jail has its identity layer (3.5.0-r3,
  /// the release that brings `--overlay-system`): a swap table with its header instead of an empty
  /// file, and a boot id of the jail's own instead of none. Zeo's `--mask` lands after ai-jail's
+diff --git a/crates/agent_sandbox/src/kekkai_path_tests.rs b/crates/agent_sandbox/src/kekkai_path_tests.rs
+new file mode 100644
+index 0000000..55d14b0
+--- /dev/null
++++ b/crates/agent_sandbox/src/kekkai_path_tests.rs
+@@ -0,0 +1,95 @@
++// Round 0.40.0 (operator, 2026-12-01: "translate everything in the new release"): the binary's
++// setting is `agent_sandbox.kekkai_path`; `ai_jail_path`, its name until 0.40.0, is still read.
++// Filter: `kekkai_path`.
++//
++// Hostile halves: wrongly LOST -- a settings file that still says `ai_jail_path` keeps its
++// binary; wrongly OLD -- a file holding both keys runs the one `kekkai_path` names; wrongly
++// DROPPED -- that file parses without an error, so the rest of `agent_sandbox` survives (a
++// serde alias would have made it a duplicate-field error and dropped the whole section).
++
++use std::path::{Path, PathBuf};
++
++use gpui::{TestAppContext, UpdateGlobal as _};
++use serde_json::json;
++use settings::{Settings as _, SettingsStore};
++
++use crate::AgentSandboxSettings;
++
++fn init(cx: &mut TestAppContext) {
++    cx.update(|cx| {
++        let store = SettingsStore::test(cx);
++        cx.set_global(store);
++        release_channel::init(semver::Version::new(0, 0, 0), cx);
++        crate::init(cx);
++    });
++}
++
++/// Sets the user file, failing the test when it does not parse cleanly.
++fn set_user_settings(json: serde_json::Value, cx: &mut TestAppContext) {
++    cx.update(|cx| {
++        SettingsStore::update_global(cx, |store, cx| {
++            store
++                .set_user_settings(&json.to_string(), cx)
++                .result()
++                .expect("user settings parse without an error");
++        })
++    });
++}
++
++fn binary(cx: &mut TestAppContext) -> Option<PathBuf> {
++    cx.update(|cx| AgentSandboxSettings::get_global(cx).ai_jail_path.clone())
++}
++
++fn enabled(cx: &mut TestAppContext) -> bool {
++    cx.update(|cx| AgentSandboxSettings::get_global(cx).enabled)
++}
++
++#[gpui::test]
++fn kekkai_path_names_the_binary(cx: &mut TestAppContext) {
++    init(cx);
++    assert_eq!(binary(cx), None, "null by default: looked up on PATH");
++    set_user_settings(
++        json!({ "agent_sandbox": { "kekkai_path": "/opt/kekkai/bin/kekkai" } }),
++        cx,
++    );
++    assert_eq!(
++        binary(cx).as_deref(),
++        Some(Path::new("/opt/kekkai/bin/kekkai"))
++    );
++}
++
++#[gpui::test]
++fn kekkai_path_old_key_ai_jail_path_is_still_read(cx: &mut TestAppContext) {
++    init(cx);
++    set_user_settings(
++        json!({ "agent_sandbox": { "ai_jail_path": "/usr/local/bin/ai-jail" } }),
++        cx,
++    );
++    assert_eq!(
++        binary(cx).as_deref(),
++        Some(Path::new("/usr/local/bin/ai-jail")),
++        "a settings file written before 0.40.0 keeps its binary"
++    );
++}
++
++#[gpui::test]
++fn kekkai_path_wins_when_both_keys_are_set_and_the_section_survives(cx: &mut TestAppContext) {
++    init(cx);
++    set_user_settings(
++        json!({ "agent_sandbox": {
++            "enabled": true,
++            "ai_jail_path": "/usr/local/bin/ai-jail",
++            "kekkai_path": "/opt/kekkai/bin/kekkai",
++        } }),
++        cx,
++    );
++    assert_eq!(
++        binary(cx).as_deref(),
++        Some(Path::new("/opt/kekkai/bin/kekkai")),
++        "the new key wins over the old one"
++    );
++    assert!(
++        enabled(cx),
++        "the rest of the section is read: both keys together are not an error"
++    );
++}
 diff --git a/crates/agent_sandbox/src/kekkai_tests.rs b/crates/agent_sandbox/src/kekkai_tests.rs
 new file mode 100644
 index 0000000..7609c05
@@ -373,7 +599,7 @@ index 0000000..7609c05
 +    );
 +}
 diff --git a/crates/agent_sandbox/src/launch.rs b/crates/agent_sandbox/src/launch.rs
-index f3d7e15..09f2c0d 100644
+index f3d7e15..d36fbc8 100644
 --- a/crates/agent_sandbox/src/launch.rs
 +++ b/crates/agent_sandbox/src/launch.rs
 @@ -6,7 +6,6 @@
@@ -450,19 +676,44 @@ index f3d7e15..09f2c0d 100644
      sandbox.claude_ai_connectors_for_key(key).hash(&mut hasher);
      sandbox.reserve_cpus_for_key(key).hash(&mut hasher);
      // The skills' maps are made at start; the MCP list is read at each session/new, so a change
+@@ -2335,7 +2352,7 @@ pub fn watch_limits(id: LaunchId, plan: LimitWatchPlan, cx: &mut App) {
+                     cx.update(|cx| LaunchRegistry::set_notice(id, JailNotice::DiskGrew { quota }, cx));
+                 }
+                 crate::disk_watch::DiskStep::Pause => match scope
+-                    .ok_or_else(|| std::io::Error::other("no ai-jail scope"))
++                    .ok_or_else(|| std::io::Error::other("no kekkai scope"))
+                     .and_then(|scope| crate::control::set_frozen(&scope, true))
+                 {
+                     Ok(()) => {
 diff --git a/crates/agent_sandbox/src/limits_tests.rs b/crates/agent_sandbox/src/limits_tests.rs
-index dfd9094..3750861 100644
+index dfd9094..5c7819b 100644
 --- a/crates/agent_sandbox/src/limits_tests.rs
 +++ b/crates/agent_sandbox/src/limits_tests.rs
-@@ -164,7 +164,7 @@ async fn a_limit_the_installed_ai_jail_cannot_apply_refuses_the_start(cx: &mut T
+@@ -164,7 +164,10 @@ async fn a_limit_the_installed_ai_jail_cannot_apply_refuses_the_start(cx: &mut T
      let project = project(&f, cx).await;
      let text = refused(run(&project, agent_cmd("/usr/bin/claude-agent-acp-plus"), cx).await);
      assert!(text.contains("cannot apply them"), "{text}");
 -    assert!(text.contains("3.5.0-r1"), "says what to install: {text}");
-+    assert!(text.contains("sys-apps/kekkai 3.7.1"), "says what to install: {text}");
++    assert!(
++        text.contains("sys-apps/kekkai 3.7.1"),
++        "says what to install: {text}"
++    );
  }
  
  #[gpui::test]
+diff --git a/crates/agent_sandbox/src/operator_pause_tests.rs b/crates/agent_sandbox/src/operator_pause_tests.rs
+index 3bafb8b..39fe368 100644
+--- a/crates/agent_sandbox/src/operator_pause_tests.rs
++++ b/crates/agent_sandbox/src/operator_pause_tests.rs
+@@ -68,7 +68,7 @@ fn operator_pause_that_cannot_freeze_does_not_mark_a_pause(cx: &mut TestAppConte
+     let id = cx.update(|cx| LaunchRegistry::register(running(Some(4242)), cx));
+     let result = cx.update(|cx| {
+         LaunchRegistry::pause_by_operator_with(id, cx, |_| {
+-            Err(io::Error::new(io::ErrorKind::NotFound, "no ai-jail scope"))
++            Err(io::Error::new(io::ErrorKind::NotFound, "no kekkai scope"))
+         })
+     });
+     assert!(result.is_err());
 diff --git a/crates/agent_sandbox/src/probe.rs b/crates/agent_sandbox/src/probe.rs
 index 066e8c7..0b2753b 100644
 --- a/crates/agent_sandbox/src/probe.rs
@@ -620,10 +871,20 @@ index 066e8c7..0b2753b 100644
  
  /// A binary printing 64 KiB without a newline must not flood the settings page or the log.
 diff --git a/crates/agent_sandbox/src/settings.rs b/crates/agent_sandbox/src/settings.rs
-index faeb7a2..08a7df6 100644
+index faeb7a2..5f9c545 100644
 --- a/crates/agent_sandbox/src/settings.rs
 +++ b/crates/agent_sandbox/src/settings.rs
-@@ -78,6 +78,9 @@ pub struct AgentSandboxSettings {
+@@ -41,7 +41,8 @@ const DEFAULT_MEMORY_ENDPOINT: &str = "http://127.0.0.1:49374/mcp";
+ pub struct AgentSandboxSettings {
+     /// The switch for projects without an entry in `projects`. Default: `false`.
+     pub enabled: bool,
+-    /// The ai-jail binary; `None` looks it up on `PATH`.
++    /// The sandbox binary (`agent_sandbox.kekkai_path`, or the older `ai_jail_path` key); `None`
++    /// looks up kekkai, then ai-jail, on `PATH`. The field keeps its old name: it is internal.
+     pub ai_jail_path: Option<PathBuf>,
+     /// The Claude config directory mapped into the jail, as written (`~` not expanded).
+     pub claude_config_dir: String,
+@@ -78,6 +79,9 @@ pub struct AgentSandboxSettings {
      /// an allowlist of the host's entries (bug 13 of the operator's list of 2026-11-23). Default:
      /// `true` since 0.40.0 (operator, 2026-12-01), skipped on an ai-jail without it.
      pub minimal_etc: bool,
@@ -633,7 +894,7 @@ index faeb7a2..08a7df6 100644
      /// What every jail may use besides its project (§6.64 step 2).
      pub capabilities: SandboxCapabilities,
      /// The jail log (batch 3): Zeo's journal and ai-jail's per-launch reports. Read at each
-@@ -214,6 +217,8 @@ pub struct AgentSandboxProjectSettings {
+@@ -214,6 +218,8 @@ pub struct AgentSandboxProjectSettings {
      /// ai-jail's `--gpu` for this project (0.40.0); `None` is off. Per project only: a GPU in
      /// every jail would hand each agent the graphics driver's kernel surface.
      pub gpu: Option<bool>,
@@ -642,7 +903,7 @@ index faeb7a2..08a7df6 100644
      /// What the project's jail may use, each `Some` replacing the default (§6.64 step 2).
      pub capabilities: ProjectCapabilities,
  }
-@@ -348,6 +353,16 @@ impl AgentSandboxSettings {
+@@ -348,6 +354,16 @@ impl AgentSandboxSettings {
              .unwrap_or(false)
      }
  
@@ -659,7 +920,17 @@ index faeb7a2..08a7df6 100644
      /// Whether the jail of the project under `key` gets the GPU (`--gpu`, 0.40.0): its own
      /// choice, off when it made none.
      pub fn gpu_for_key(&self, key: Option<&str>) -> bool {
-@@ -552,6 +567,7 @@ impl Settings for AgentSandboxSettings {
+@@ -510,7 +526,8 @@ impl Settings for AgentSandboxSettings {
+         let sandbox = content.agent_sandbox.clone().unwrap_or_default();
+         Self {
+             enabled: sandbox.enabled.unwrap_or(false),
+-            ai_jail_path: sandbox.ai_jail_path,
++            // The key's old name is still read; the new one wins when a file holds both.
++            ai_jail_path: sandbox.kekkai_path.or(sandbox.ai_jail_path),
+             claude_config_dir: sandbox
+                 .claude_config_dir
+                 .unwrap_or_else(|| DEFAULT_CLAUDE_CONFIG_DIR.to_string()),
+@@ -552,6 +569,7 @@ impl Settings for AgentSandboxSettings {
              // as it can by default); an ai-jail without them skips the default (launch.rs).
              syscall_view: sandbox.syscall_view.unwrap_or(true),
              minimal_etc: sandbox.minimal_etc.unwrap_or(true),
@@ -667,7 +938,7 @@ index faeb7a2..08a7df6 100644
              claude_ai_connectors: sandbox.claude_ai_connectors.unwrap_or(false),
              capabilities: {
                  let defaults = SandboxCapabilities::default();
-@@ -607,6 +623,7 @@ impl Settings for AgentSandboxSettings {
+@@ -607,6 +625,7 @@ impl Settings for AgentSandboxSettings {
                          syscall_view: project.syscall_view,
                          minimal_etc: project.minimal_etc,
                          gpu: project.gpu,
@@ -698,20 +969,99 @@ index f067cfb..88ab3fc 100644
          summary.lines
      );
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index 7eec3ab..b78655c 100644
+index 7eec3ab..704f328 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
-@@ -369,7 +369,8 @@ pub struct AgentSandboxSettingsContent {
+@@ -349,7 +349,7 @@ pub struct SettingsContent {
+     /// sends element selections to.
+     pub devtools_bridge: Option<DevtoolsBridgeSettingsContent>,
+ 
+-    /// Settings for running the Claude agent adapters inside ai-jail. Read from
++    /// Settings for running the Claude agent adapters inside kekkai. Read from
+     /// the user settings file only: a project file cannot loosen its own jail.
+     pub agent_sandbox: Option<AgentSandboxSettingsContent>,
+ 
+@@ -358,7 +358,7 @@ pub struct SettingsContent {
+     pub agent_memory: Option<AgentMemorySettingsContent>,
+ }
+ 
+-/// Configuration for running the Claude agent adapters inside ai-jail.
++/// Configuration for running the Claude agent adapters inside kekkai (formerly ai-jail).
+ ///
+ /// Only the user settings file feeds this section; the same key in a project
+ /// settings file is ignored with a warning.
+@@ -369,7 +369,15 @@ pub struct AgentSandboxSettingsContent {
      ///
      /// Default: false
      pub enabled: Option<bool>,
 -    /// The ai-jail binary to run. `null` looks it up on `PATH`.
-+    /// The sandbox binary to run (kekkai, formerly ai-jail). `null` looks up `kekkai` on `PATH`,
++    /// The sandbox binary to run: kekkai (formerly ai-jail). `null` looks up `kekkai` on `PATH`,
 +    /// then `ai-jail`, which kekkai installs as a compatibility link for one release.
++    ///
++    /// Default: null
++    pub kekkai_path: Option<PathBuf>,
++    /// The name `kekkai_path` had until Zeo 0.40.0, still read so an older settings file keeps
++    /// its binary. When both are set, `kekkai_path` wins. A separate key rather than a serde
++    /// alias: with an alias, a file holding both would be a duplicate-field error, and the
++    /// whole `agent_sandbox` section would be dropped with it.
      ///
      /// Default: null
      pub ai_jail_path: Option<PathBuf>,
-@@ -441,6 +442,12 @@ pub struct AgentSandboxSettingsContent {
+@@ -381,7 +389,7 @@ pub struct AgentSandboxSettingsContent {
+     ///
+     /// Default: []
+     pub rw_maps: Option<Vec<String>>,
+-    /// Read-only folders every jailed project gets, before its own (ai-jail's `--ro-map`).
++    /// Read-only folders every jailed project gets, before its own (kekkai's `--ro-map`).
+     ///
+     /// Default: []
+     pub ro_maps: Option<Vec<String>>,
+@@ -390,7 +398,7 @@ pub struct AgentSandboxSettingsContent {
+     /// Default: ["anthropic.com", "platform.claude.com"]
+     pub allow_hosts: Option<Vec<String>>,
+     /// Where each jailed project keeps its own home, /tmp and Claude config (and so its own
+-    /// login): a directory per project under this one. Used when the installed ai-jail offers
++    /// login): a directory per project under this one. Used when the installed kekkai offers
+     /// `--state-root`; otherwise the jail uses `claude_config_dir`.
+     ///
+     /// Default: "~/.local/state/zeo/jail"
+@@ -412,35 +420,41 @@ pub struct AgentSandboxSettingsContent {
+     pub ssh_agent: Option<bool>,
+     /// Resource limits for every jailed project.
+     pub limits: Option<AgentSandboxLimitsContent>,
+-    /// Whether jailed projects get ai-jail's synthetic host view (`--mask-host`): the CPUs and
++    /// Whether jailed projects get kekkai's synthetic host view (`--mask-host`): the CPUs and
+     /// memory the limits allow instead of the host's, only the jail's own cgroup, and a machine
+     /// id of its own. It hides hardware and cgroup details; nested sandboxes are unavailable in
+-    /// the jail either way. Needs an ai-jail with `--mask-host`; without one, a jail that asks
++    /// the jail either way. Needs a kekkai with `--mask-host`; without one, a jail that asks
+     /// for it does not start.
+     ///
+     /// Default: false
+     pub mask_host: Option<bool>,
+     /// Whether jailed projects that hide the host also serve `/usr`, `/etc` and `/opt` through
+-    /// read-only overlays (ai-jail's `--overlay-system`), so the mount table names no host disk
+-    /// for them. Needs an ai-jail with `--overlay-system`; without one the default is skipped and
++    /// read-only overlays (kekkai's `--overlay-system`), so the mount table names no host disk
++    /// for them. Needs a kekkai with `--overlay-system`; without one the default is skipped and
+     /// a project's own choice of it refuses the start.
+     ///
+     /// Default: true
+     pub overlay_system: Option<bool>,
+     /// Whether jailed projects that hide the host also get `uname(2)` and `sysinfo(2)` answered
+-    /// by ai-jail (`--syscall-view`), so the kernel release, memory, load and uptime they report
+-    /// match the host view. Needs an ai-jail with `--syscall-view`; without one the default is
++    /// by kekkai (`--syscall-view`), so the kernel release, memory, load and uptime they report
++    /// match the host view. Needs a kekkai with `--syscall-view`; without one the default is
+     /// skipped and a project's own choice of it refuses the start.
+     ///
+     /// Default: true
+     pub syscall_view: Option<bool>,
+     /// Whether jailed projects that hide the host see only an allowlist of the host's `/etc`
+     /// (accounts, DNS, certificates, time zone, the loader, the shell's startup) instead of all
+-    /// of it (ai-jail's `--minimal-etc`). Needs an ai-jail with `--minimal-etc`; without one the
++    /// of it (kekkai's `--minimal-etc`). Needs a kekkai with `--minimal-etc`; without one the
+     /// default is skipped and a project's own choice of it refuses the start.
      ///
      /// Default: true
      pub minimal_etc: Option<bool>,
@@ -724,7 +1074,25 @@ index 7eec3ab..b78655c 100644
      /// Whether jailed agents load the account's claude.ai connectors. They reach their vendors
      /// through anthropic.com, past `allow_hosts`.
      ///
-@@ -520,6 +527,8 @@ pub struct AgentSandboxProjectSettingsContent {
+@@ -449,7 +463,7 @@ pub struct AgentSandboxSettingsContent {
+     /// What every jailed project may use besides the project; a project's own replace these
+     /// field by field.
+     pub capabilities: Option<AgentSandboxCapabilitiesContent>,
+-    /// The jail log: Zeo's journal of each project's jails and ai-jail's reports, in
++    /// The jail log: Zeo's journal of each project's jails and kekkai's reports, in
+     /// `~/.local/state/zeo/jail-log/`, outside every jail.
+     pub log: Option<AgentSandboxLogContent>,
+     /// Where a jail's notices go: a blocked connection, a file the jail probably refused.
+@@ -460,7 +474,7 @@ pub struct AgentSandboxSettingsContent {
+     pub projects: Option<BTreeMap<String, AgentSandboxProjectSettingsContent>>,
+ }
+ 
+-/// Resource limits for a jailed agent. A limit the installed ai-jail cannot apply keeps the
++/// Resource limits for a jailed agent. A limit the installed kekkai cannot apply keeps the
+ /// agent from starting. `0` (or `"0"`) turns a limit off, here or for one project.
+ #[with_fallible_options]
+ #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, JsonSchema, MergeFrom)]
+@@ -520,9 +534,11 @@ pub struct AgentSandboxProjectSettingsContent {
      pub syscall_view: Option<bool>,
      /// This project's choice of `agent_sandbox.minimal_etc`. Unset follows the default.
      pub minimal_etc: Option<bool>,
@@ -732,7 +1100,52 @@ index 7eec3ab..b78655c 100644
 +    pub kernel_release: Option<String>,
      /// This project's choice of `agent_sandbox.claude_ai_connectors`. Unset follows the default.
      pub claude_ai_connectors: Option<bool>,
-     /// Whether this project's jail gets the GPU (ai-jail's `--gpu`: the render devices under
+-    /// Whether this project's jail gets the GPU (ai-jail's `--gpu`: the render devices under
++    /// Whether this project's jail gets the GPU (kekkai's `--gpu`: the render devices under
+     /// `/dev/dri`, and the NVIDIA devices where present). For a project that runs GPU work in the
+     /// jail; the devices let the agent reach the graphics driver, a large kernel surface.
+     ///
+@@ -535,7 +551,7 @@ pub struct AgentSandboxProjectSettingsContent {
+ 
+ /// The jail log. Each project gets a private folder (mode 700) holding `journal.jsonl` --
+ /// starts, stops, pauses, limit steps, restarts and settings writes, by key only -- and, per start,
+-/// ai-jail's egress log and run summary.
++/// kekkai's egress log and run summary.
+ #[with_fallible_options]
+ #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, JsonSchema, MergeFrom)]
+ pub struct AgentSandboxLogContent {
+@@ -599,7 +615,7 @@ pub struct AgentSandboxCapabilitiesContent {
+     pub agents: Option<bool>,
+     /// Secrets from Zeo's vault the jailed agent receives, as `secret://SERVICE/ACCOUNT`
+     /// references. Each must declare its jail use on the Secrets page (a variable and the hosts
+-    /// it is for): the agent sees the variable set to a placeholder, and ai-jail's egress proxy
++    /// it is for): the agent sees the variable set to a placeholder, and kekkai's egress proxy
+     /// puts the real value only into requests to those hosts, over HTTP or HTTPS. The real value
+     /// never enters the jail. A chosen secret that cannot be read refuses the start.
+     ///
+diff --git a/crates/settings_ui/src/page_data.rs b/crates/settings_ui/src/page_data.rs
+index db9d141..14bf549 100644
+--- a/crates/settings_ui/src/page_data.rs
++++ b/crates/settings_ui/src/page_data.rs
+@@ -9377,14 +9377,16 @@ fn ai_page(cx: &App) -> SettingsPage {
+                 render: render_sandbox_settings_page,
+             }),
+             SettingsPageItem::SubPageLink(SubPageLink {
+-                title: "Agent Sandbox (ai-jail)".into(),
++                title: "Agent Sandbox (kekkai)".into(),
+                 r#type: Default::default(),
+                 json_path: Some(zed_actions::AGENT_JAIL_SETTINGS_PATH),
+                 description: Some(
+-                    "Run the Claude agents of a project inside ai-jail: writable folders, allowed hosts and ai-memory."
++                    "Run the Claude agents of a project inside kekkai: writable folders, allowed hosts and ai-memory."
+                         .into(),
+                 ),
+                 search_aliases: &[
++                    "kekkai",
++                    // The sandbox's name until 0.40.0: a search for it still finds the page.
+                     "ai-jail",
+                     "jail",
+                     "memory",
 diff --git a/crates/settings_ui/src/pages/agent_jail_host_tests.rs b/crates/settings_ui/src/pages/agent_jail_host_tests.rs
 index d895f15..058e5af 100644
 --- a/crates/settings_ui/src/pages/agent_jail_host_tests.rs
@@ -746,10 +1159,19 @@ index d895f15..058e5af 100644
          log: Default::default(),
          notify: Default::default(),
 diff --git a/crates/settings_ui/src/pages/agent_jail_page.rs b/crates/settings_ui/src/pages/agent_jail_page.rs
-index db488aa..be2a744 100644
+index db488aa..db573d7 100644
 --- a/crates/settings_ui/src/pages/agent_jail_page.rs
 +++ b/crates/settings_ui/src/pages/agent_jail_page.rs
-@@ -249,7 +249,7 @@ pub(crate) fn preview_command(
+@@ -1,5 +1,6 @@
+-//! The "Agent Sandbox (ai-jail)" sub-page (R3, R4, R7.3): the jail switches, the writable folders
+-//! and allowed hosts of the active local project, the ai-jail binary, and the generated command.
++//! The "Agent Sandbox (kekkai)" sub-page (R3, R4, R7.3): the jail switches, the writable folders
++//! and allowed hosts of the active local project, the sandbox binary (kekkai, or its fallback
++//! ai-jail), and the generated command.
+ //! Below them, and alone on the "Agent Memory (ai-memory)" sub-page, the Memory section (R6).
+ //!
+ //! The switches are written by `agent_sandbox::confirm` only, which asks before turning the jail
+@@ -249,7 +250,7 @@ pub(crate) fn preview_command(
          limit_args: &extras.limit_args,
          host_args: &extras.host_args,
          ro_maps: &[],
@@ -758,7 +1180,7 @@ index db488aa..be2a744 100644
          project_root: root,
          claude_dir: &claude_dir,
          rw_maps: &rw_maps,
-@@ -1012,6 +1012,12 @@ pub(crate) fn render_agent_jail_page(
+@@ -1012,6 +1013,12 @@ pub(crate) fn render_agent_jail_page(
                      if sandbox.gpu_for_key(key) {
                          args.push(agent_sandbox::host_view::GPU_OPTION.to_string());
                      }
@@ -771,7 +1193,7 @@ index db488aa..be2a744 100644
                      args
                  },
              };
-@@ -1266,6 +1272,7 @@ fn render_binary(jail: &JailProbe, cx: &App) -> AnyElement {
+@@ -1266,6 +1273,7 @@ fn render_binary(jail: &JailProbe, cx: &App) -> AnyElement {
              .child(
                  Label::new(t!(
                      "agent-sandbox-binary-found",
@@ -779,10 +1201,47 @@ index db488aa..be2a744 100644
                      version = binary.version.to_string(),
                      path = path.display().to_string()
                  ))
+@@ -1296,7 +1304,7 @@ fn render_binary(jail: &JailProbe, cx: &App) -> AnyElement {
+     };
+     v_flex()
+         .gap_2()
+-        .child(SettingsSectionHeader::new("ai-jail").no_padding(true))
++        .child(SettingsSectionHeader::new("kekkai").no_padding(true))
+         .child(body)
+         .into_any_element()
+ }
+diff --git a/crates/settings_ui/src/pages/agent_jail_page_click_tests.rs b/crates/settings_ui/src/pages/agent_jail_page_click_tests.rs
+index c858dee..9154e97 100644
+--- a/crates/settings_ui/src/pages/agent_jail_page_click_tests.rs
++++ b/crates/settings_ui/src/pages/agent_jail_page_click_tests.rs
+@@ -131,7 +131,7 @@ async fn click_blank_then_tab(
+ #[gpui::test]
+ async fn agent_jail_page_click_on_blank_space_keeps_the_scroll(cx: &mut TestAppContext) {
+     click_blank_then_tab(
+-        "Agent Sandbox (ai-jail)",
++        "Agent Sandbox (kekkai)",
+         "agent_sandbox",
+         super::render_agent_jail_page,
+         "agent-jail-page",
 diff --git a/crates/settings_ui/src/pages/agent_jail_page_tests.rs b/crates/settings_ui/src/pages/agent_jail_page_tests.rs
-index 10808e6..05ef750 100644
+index 10808e6..7d2845b 100644
 --- a/crates/settings_ui/src/pages/agent_jail_page_tests.rs
 +++ b/crates/settings_ui/src/pages/agent_jail_page_tests.rs
+@@ -1,4 +1,4 @@
+-// Story 043, tasks 5.2 and 7.1 — the "Agent Sandbox (ai-jail)" sub-page and its Memory section
++// Story 043, tasks 5.2 and 7.1 — the "Agent Sandbox (kekkai)" sub-page and its Memory section
+ // (R3.1, R3.3, R3.4, R3.5, R3.6, R4.4, R6.1, R6.2, R6.3, R6.4, R6.5, R6.6, R6.8, R7.3). Wired
+ // from `src/pages/agent_jail_page.rs` as
+ //
+@@ -115,7 +115,7 @@ mod page {
+                 .position(|(title, ..)| title == "Sandbox")
+                 .expect("Zed's own Sandbox link");
+             let (title, json_path, aliases, user_only) = &links[sandbox + 1];
+-            assert_eq!(title, "Agent Sandbox (ai-jail)", "right after Sandbox");
++            assert_eq!(title, "Agent Sandbox (kekkai)", "right after Sandbox");
+             assert_eq!(*json_path, Some("agent_sandbox"));
+             assert!(user_only, "user file only (R2.1)");
+             for alias in ["ai-jail", "memory", "ai-memory"] {
 @@ -132,8 +132,8 @@ mod page {
      #[test]
      fn agent_jail_page_banner_for_missing_and_outdated_only() {
@@ -811,8 +1270,42 @@ index 10808e6..05ef750 100644
              capabilities: Default::default(),
              log: Default::default(),
              notify: Default::default(),
+@@ -784,7 +785,7 @@ mod page {
+         // The size of the settings window as it opens, at which the proof saw the gap.
+         let (_settings_window, cx) = open_jail_sub_page(
+             user,
+-            "Agent Sandbox (ai-jail)",
++            "Agent Sandbox (kekkai)",
+             "agent_sandbox",
+             super::super::render_agent_jail_page,
+             gpui::size(px(900.), px(750.)),
+diff --git a/crates/settings_ui/src/zeo_badge.rs b/crates/settings_ui/src/zeo_badge.rs
+index 1be40bd..df99ac9 100644
+--- a/crates/settings_ui/src/zeo_badge.rs
++++ b/crates/settings_ui/src/zeo_badge.rs
+@@ -25,7 +25,7 @@ pub(crate) const ZEO_SETTING_PATHS: &[&str] = &[
+ /// The title of every sub-page that is Zeo's alone.
+ pub(crate) const ZEO_PAGE_TITLES: &[&str] = &[
+     "Panel Button Order",
+-    "Agent Sandbox (ai-jail)",
++    "Agent Sandbox (kekkai)",
+     "Agent Memory (ai-memory)",
+     "Secrets",
+ ];
+diff --git a/crates/settings_ui/src/zeo_badge_tests.rs b/crates/settings_ui/src/zeo_badge_tests.rs
+index 30f194f..129bd2b 100644
+--- a/crates/settings_ui/src/zeo_badge_tests.rs
++++ b/crates/settings_ui/src/zeo_badge_tests.rs
+@@ -64,6 +64,6 @@ fn zeo_badge_marks_zeo_settings_and_pages_only() {
+     );
+     assert!(!is_zeo_setting(None), "a row with no settings.json path");
+     assert!(is_zeo_page("Panel Button Order"));
+-    assert!(is_zeo_page("Agent Sandbox (ai-jail)"));
++    assert!(is_zeo_page("Agent Sandbox (kekkai)"));
+     assert!(!is_zeo_page("Edit Predictions"), "Zed's own page");
+ }
 diff --git a/crates/zeo_i18n/locales/de/agent-jail.ftl b/crates/zeo_i18n/locales/de/agent-jail.ftl
-index 80db9ff..087990b 100644
+index 80db9ff..e3d2abd 100644
 --- a/crates/zeo_i18n/locales/de/agent-jail.ftl
 +++ b/crates/zeo_i18n/locales/de/agent-jail.ftl
 @@ -10,8 +10,8 @@ agent-jail-walk-stop = { $stop ->
@@ -833,8 +1326,8 @@ index 80db9ff..087990b 100644
 -agent-jail-launch-not-installed-at = ai-jail wurde unter { $path } nicht gefunden (agent_sandbox.ai_jail_path).
 -agent-jail-launch-not-installed = ai-jail wurde im PATH nicht gefunden; installieren Sie es oder setzen Sie agent_sandbox.ai_jail_path.
 -agent-jail-launch-version-unreadable = Die Version von ai-jail konnte nicht gelesen werden: { $error }.
-+agent-jail-launch-not-installed-at = kekkai wurde unter { $path } nicht gefunden (agent_sandbox.ai_jail_path).
-+agent-jail-launch-not-installed = kekkai wurde im PATH nicht gefunden; installieren Sie es oder setzen Sie agent_sandbox.ai_jail_path.
++agent-jail-launch-not-installed-at = kekkai wurde unter { $path } nicht gefunden (agent_sandbox.kekkai_path).
++agent-jail-launch-not-installed = kekkai wurde im PATH nicht gefunden; installieren Sie es oder setzen Sie agent_sandbox.kekkai_path.
 +agent-jail-launch-version-unreadable = Die Version von kekkai konnte nicht gelesen werden: { $error }.
  agent-jail-launch-claude-dir-invalid = Das Claude-Konfigurationsverzeichnis (agent_sandbox.claude_config_dir) kann nicht eingebunden werden: { $error }
  agent-jail-launch-claude-dir-missing = Das Claude-Konfigurationsverzeichnis { $dir } existiert nicht. Legen Sie es an und melden Sie sich mit `CLAUDE_CONFIG_DIR={ $dir } claude` an.
@@ -915,7 +1408,7 @@ index 80db9ff..087990b 100644
      [not-absolute] Der ssh-agent-Socket { $socket } (agent_sandbox.ssh_agent_socket) ist kein absoluter Pfad.
      [not-a-socket] An { $socket } (agent_sandbox.ssh_agent_socket) lauscht nichts: Starten Sie dort zuerst den ssh-agent der Jails.
 diff --git a/crates/zeo_i18n/locales/de/agent-sandbox.ftl b/crates/zeo_i18n/locales/de/agent-sandbox.ftl
-index bd6d703..e9ff5c8 100644
+index bd6d703..db9091d 100644
 --- a/crates/zeo_i18n/locales/de/agent-sandbox.ftl
 +++ b/crates/zeo_i18n/locales/de/agent-sandbox.ftl
 @@ -4,23 +4,23 @@
@@ -925,7 +1418,7 @@ index bd6d703..e9ff5c8 100644
 -agent-sandbox-not-installed = ai-jail ist nicht installiert. Installieren Sie es mit `emerge sys-apps/ai-jail` oder aktivieren Sie das USE-Flag `ai-jail` für `app-editors/zeo`.
 -agent-sandbox-ai-jail-file = Dieses Projekt hat eine .ai-jail-Datei. ai-jail liest sie ebenfalls und lässt sie das erzeugte Jail nur einschränken, nie erweitern.
 -agent-sandbox-preview-off = Sandbox aus: Der Agent startet ohne ai-jail.
-+agent-sandbox-not-installed = kekkai ist nicht installiert. Installieren Sie es mit `emerge sys-apps/kekkai` oder aktivieren Sie das USE-Flag `ai-jail` für `app-editors/zeo`.
++agent-sandbox-not-installed = kekkai ist nicht installiert. Installieren Sie es mit `emerge sys-apps/kekkai` oder aktivieren Sie das USE-Flag `kekkai` für `app-editors/zeo`.
 +agent-sandbox-ai-jail-file = Dieses Projekt hat eine .ai-jail-Datei. kekkai liest sie ebenfalls und lässt sie das erzeugte Jail nur einschränken, nie erweitern.
 +agent-sandbox-preview-off = Sandbox aus: Der Agent startet ohne kekkai.
  agent-sandbox-memory-endpoint-invalid = Kein Port wird in das Jail weitergeleitet: Der ai-memory-Endpunkt ist keine gültige URL.
@@ -935,10 +1428,11 @@ index bd6d703..e9ff5c8 100644
      .tooltip = Startet die Agenten dieses Projekts neu, die mit älteren Einstellungen laufen. Ein Thread mitten in einem Durchgang fragt zuerst nach.
  
 -agent-sandbox-binary-looking = Suche nach ai-jail…
-+agent-sandbox-binary-looking = Suche nach kekkai…
- agent-sandbox-binary-not-found = Nicht gefunden unter { $path } (agent_sandbox.ai_jail_path).
+-agent-sandbox-binary-not-found = Nicht gefunden unter { $path } (agent_sandbox.ai_jail_path).
 -agent-sandbox-binary-found = ai-jail { $version } unter { $path }
 -agent-sandbox-binary-unreadable = Die Version von ai-jail konnte nicht gelesen werden: { $error }.
++agent-sandbox-binary-looking = Suche nach kekkai…
++agent-sandbox-binary-not-found = Nicht gefunden unter { $path } (agent_sandbox.kekkai_path).
 +agent-sandbox-binary-found = { $name } { $version } unter { $path }
 +agent-sandbox-binary-unreadable = Die Version von kekkai konnte nicht gelesen werden: { $error }.
  
@@ -977,8 +1471,12 @@ index bd6d703..e9ff5c8 100644
  agent-sandbox-host-layer-off = Gilt nur, solange „Host verbergen“ aktiviert ist.
  agent-sandbox-reserve-cpus = CPUs reservieren
      .note = Bindet das Jail an eigene Kerne, die mit keinem anderen reservierenden Jail geteilt werden, solange genug frei sind. Ausgeschaltet begrenzt es nur das CPU-Kontingent. Starten Sie den Agenten neu, um die Änderung anzuwenden.
-@@ -133,7 +133,7 @@ agent-sandbox-command = Erzeugter Befehl
-     .copy-tooltip = Den erzeugten ai-jail-Befehl kopieren
+@@ -130,10 +130,10 @@ agent-sandbox-connectors = claude.ai-Connectors
+ agent-sandbox-command = Erzeugter Befehl
+     .note = Was ein Start des Agenten dieses Projekts ausführt. Werte von Umgebungsvariablen werden nie angezeigt.
+     .copy = Befehl kopieren
+-    .copy-tooltip = Den erzeugten ai-jail-Befehl kopieren
++    .copy-tooltip = Den erzeugten kekkai-Befehl kopieren
  
  agent-sandbox-other-projects = Andere Projekte
 -agent-sandbox-default-enabled = Agenten in ai-jail ausführen für Projekte ohne eigene Einstellung
@@ -986,6 +1484,15 @@ index bd6d703..e9ff5c8 100644
      .note = Der Standard für jedes Projekt, für das der Schalter oben nie gesetzt wurde. Beim Deaktivieren wird zuerst nachgefragt.
  agent-sandbox-default-rw-maps = Beschreibbare Ordner für alle Projekte (agent_sandbox.rw_maps)
  agent-sandbox-default-allow-hosts = Zulässige Hosts für alle Projekte (agent_sandbox.allow_hosts)
+@@ -183,7 +183,7 @@ agent-sandbox-state-root-prompt = Statusstamm wählen
+ # Batch 3 (0.39.0): das Jail-Protokoll und die Hinweiskanäle.
+ agent-sandbox-jail-log = Jail-Protokoll
+ agent-sandbox-jail-log-enabled = Jail-Protokoll führen
+-    .note = Zeos Journal der Jails jedes Projekts -- Starts, Stopps, Pausen, Limits, Neustarts und die geschriebenen Einstellungsschlüssel, nie ihre Werte -- sowie ai-jails Egress-Protokoll und Laufzusammenfassung für jeden Start, in { $dir }, außerhalb jedes Jails.
++    .note = Zeos Journal der Jails jedes Projekts -- Starts, Stopps, Pausen, Limits, Neustarts und die geschriebenen Einstellungsschlüssel, nie ihre Werte -- sowie kekkais Egress-Protokoll und Laufzusammenfassung für jeden Start, in { $dir }, außerhalb jedes Jails.
+ agent-sandbox-jail-log-retention = Protokolldateien { $days } Tage behalten
+ agent-sandbox-jail-log-retention-forever = Protokolldateien für immer behalten
+ agent-sandbox-jail-log-open = Protokolldatei öffnen
 diff --git a/crates/zeo_i18n/locales/de/secrets.ftl b/crates/zeo_i18n/locales/de/secrets.ftl
 index 1c969b9..cb9245b 100644
 --- a/crates/zeo_i18n/locales/de/secrets.ftl
@@ -999,10 +1506,47 @@ index 1c969b9..cb9245b 100644
  secrets-field-env = Variable im Jail (optional, z. B. GH_TOKEN)
  secrets-field-hosts = erlaubte Hosts (optional, z. B. api.github.com, github.com)
  secrets-jail-use = { $name } → { $hosts }
+diff --git a/crates/zeo_i18n/locales/de/zed-core.ftl b/crates/zeo_i18n/locales/de/zed-core.ftl
+index 0e3b5b8..70a6308 100644
+--- a/crates/zeo_i18n/locales/de/zed-core.ftl
++++ b/crates/zeo_i18n/locales/de/zed-core.ftl
+@@ -290,7 +290,7 @@ zed-8b659f69b35e9522 = Ungültiges JSON: %1
+ zed-d3fd793a772734b8 = Ungültiges Ausschlussmuster: %1
+ zed-1e9f471aef705f14 = Ungültiges Einschluss-Glob-Muster: %1
+ zed-f8c01dfd63f37fd7 = mehr als %1
+-zed-10231f6d8e8194a6 = %1 ist kein ai-jail-Scope
++zed-5ca59c706b2285d5 = %1 ist kein kekkai-Scope
+ zed-a5dc52f953eaebc5 = URL-Parameter %1
+ zed-d14c46fe0b3598e0 = Umgebungsvariable %1
+ zed-6146e7db1ca8e0d0 = Erweiterungseinstellung %1
+@@ -4139,7 +4139,7 @@ zed-69ffe8d3fc3db1ef = Andockposition des Agent-Panels
+ zed-ae1d1d8c18a4b2b3 = Flexible Größe des Agent-Panels
+ zed-5582bfe50959807d = Schriftart des Agent-Panels
+ zed-ab52851fc019b46a = Agent-Review
+-zed-c98b091dd1c94591 = Agent-Sandbox (ai-jail)
++zed-9c94035745c9a79c = Agent-Sandbox (kekkai)
+ zed-4dd46db7e634d182 = Agentname ist erforderlich.
+ zed-f9e405d84675b6cc = Über das Agent Client Protocol verbundene Agents.
+ zed-6aec1fc1a1d96c2f = Über allen Elementen steht immer eine Abschnittsüberschrift
+@@ -4781,7 +4781,7 @@ zed-887648f41ddac929 = Anzeigen, falls geöffnet
+ zed-e6d8d2217182c7ea = Erweiterte Sandbox-Berechtigungen des Terminals prüfen und ändern, die immer ohne Rückfrage zugelassen sind.
+ zed-faf4a17fbd8ede35 = Rechter Innenabstand für das zentrierte Layout.
+ zed-c02c07cc1a0d5338 = Abgerundete Auswahl
+-zed-c681ad0b6c952190 = Die Claude-Agents eines Projekts in ai-jail ausführen: beschreibbare Ordner, zugelassene Hosts und ai-memory.
++zed-5f5029d92e85e265 = Die Claude-Agents eines Projekts in kekkai ausführen: beschreibbare Ordner, zugelassene Hosts und ai-memory.
+ zed-83a2dfd4d973b8d4 = Haltepunkte speichern
+ zed-2d72b2522794d595 = Anbieter speichern
+ zed-986eedbc37a84ba5 = Skill speichern
 diff --git a/crates/zeo_i18n/locales/en-US/agent-jail.ftl b/crates/zeo_i18n/locales/en-US/agent-jail.ftl
-index 154d62d..7158c11 100644
+index 154d62d..7dbd8c4 100644
 --- a/crates/zeo_i18n/locales/en-US/agent-jail.ftl
 +++ b/crates/zeo_i18n/locales/en-US/agent-jail.ftl
+@@ -1,4 +1,4 @@
+-### The jail's messages outside the settings page (patch 0179, USE ai-jail): why a start was
++### The jail's messages outside the settings page (patch 0179, USE kekkai): why a start was
+ ### refused, why an entry was refused, the Turn Off / Forget / Allow dialogs, the thread's lock
+ ### and its tooltip, the quick modal, the paused controls and the MCP not-enabled notice. The
+ ### English is the code's own, byte for byte. These errors are Display texts, so a log line that
 @@ -18,8 +18,8 @@ agent-jail-walk-stop = { $stop ->
  ## A refused start
  
@@ -1021,8 +1565,8 @@ index 154d62d..7158c11 100644
 -agent-jail-launch-not-installed-at = ai-jail was not found at { $path } (agent_sandbox.ai_jail_path).
 -agent-jail-launch-not-installed = ai-jail was not found on PATH; install it or set agent_sandbox.ai_jail_path.
 -agent-jail-launch-version-unreadable = The version of ai-jail could not be read: { $error }.
-+agent-jail-launch-not-installed-at = kekkai was not found at { $path } (agent_sandbox.ai_jail_path).
-+agent-jail-launch-not-installed = kekkai was not found on PATH; install it or set agent_sandbox.ai_jail_path.
++agent-jail-launch-not-installed-at = kekkai was not found at { $path } (agent_sandbox.kekkai_path).
++agent-jail-launch-not-installed = kekkai was not found on PATH; install it or set agent_sandbox.kekkai_path.
 +agent-jail-launch-version-unreadable = The version of kekkai could not be read: { $error }.
  agent-jail-launch-claude-dir-invalid = The Claude config directory (agent_sandbox.claude_config_dir) cannot be mapped: { $error }
  agent-jail-launch-claude-dir-missing = The Claude config directory { $dir } does not exist. Create it and log in with `CLAUDE_CONFIG_DIR={ $dir } claude`.
@@ -1105,31 +1649,41 @@ index 154d62d..7158c11 100644
      [not-absolute] The ssh-agent socket { $socket } (agent_sandbox.ssh_agent_socket) is not an absolute path.
      [not-a-socket] Nothing listens at { $socket } (agent_sandbox.ssh_agent_socket): start the jails' ssh-agent there first.
 diff --git a/crates/zeo_i18n/locales/en-US/agent-sandbox.ftl b/crates/zeo_i18n/locales/en-US/agent-sandbox.ftl
-index 304bf8e..88bf16a 100644
+index 304bf8e..3a519c3 100644
 --- a/crates/zeo_i18n/locales/en-US/agent-sandbox.ftl
 +++ b/crates/zeo_i18n/locales/en-US/agent-sandbox.ftl
-@@ -6,9 +6,9 @@
+@@ -1,32 +1,32 @@
+-### The Agent Sandbox (ai-jail) settings page: settings_ui/src/pages/agent_jail_*.rs
+-### (patch 0178, USE ai-jail). The English is the page's own text, byte for byte, so the
++### The Agent Sandbox (kekkai) settings page: settings_ui/src/pages/agent_jail_*.rs
++### (patch 0178, USE kekkai). The English is the page's own text, byte for byte, so the
+ ### page reads the same in en-US as before 0178. Errors and confirmations that come from the
+ ### agent_sandbox crate (validation, the Turn Off / Forget dialogs) are not here yet.
+ 
  ## Page: notices
  
  agent-sandbox-no-project = Open a local project to configure it.
 -agent-sandbox-not-installed = ai-jail is not installed. Install it with `emerge sys-apps/ai-jail`, or enable USE `ai-jail` on `app-editors/zeo`.
 -agent-sandbox-ai-jail-file = This project has an .ai-jail file. ai-jail reads it too, and lets it only narrow the generated jail, never widen it.
 -agent-sandbox-preview-off = Sandbox off: the agent starts without ai-jail.
-+agent-sandbox-not-installed = kekkai is not installed. Install it with `emerge sys-apps/kekkai`, or enable USE `ai-jail` on `app-editors/zeo`.
++agent-sandbox-not-installed = kekkai is not installed. Install it with `emerge sys-apps/kekkai`, or enable USE `kekkai` on `app-editors/zeo`.
 +agent-sandbox-ai-jail-file = This project has an .ai-jail file. kekkai reads it too, and lets it only narrow the generated jail, never widen it.
 +agent-sandbox-preview-off = Sandbox off: the agent starts without kekkai.
  agent-sandbox-memory-endpoint-invalid = No port is forwarded into the jail: the ai-memory endpoint is not a valid URL.
  agent-sandbox-memory-endpoint-remote = No port is forwarded into the jail for ai-memory at { $host }. Add { $host } to the allowed hosts for the jailed agent to reach it.
  agent-sandbox-restart-notice = Restart the agent to apply.
-@@ -17,16 +17,16 @@ agent-sandbox-restart-button = Restart Agent
+ agent-sandbox-restart-button = Restart Agent
+     .tooltip = Restart this project's agents that run on older settings. A thread in the middle of a turn asks first.
  
- ## Page: ai-jail binary
+-## Page: ai-jail binary
++## Page: the sandbox binary
  
 -agent-sandbox-binary-looking = Looking for ai-jail…
-+agent-sandbox-binary-looking = Looking for kekkai…
- agent-sandbox-binary-not-found = Not found at { $path } (agent_sandbox.ai_jail_path).
+-agent-sandbox-binary-not-found = Not found at { $path } (agent_sandbox.ai_jail_path).
 -agent-sandbox-binary-found = ai-jail { $version } at { $path }
 -agent-sandbox-binary-unreadable = The version of ai-jail could not be read: { $error }.
++agent-sandbox-binary-looking = Looking for kekkai…
++agent-sandbox-binary-not-found = Not found at { $path } (agent_sandbox.kekkai_path).
 +agent-sandbox-binary-found = { $name } { $version } at { $path }
 +agent-sandbox-binary-unreadable = The version of kekkai could not be read: { $error }.
  
@@ -1195,9 +1749,15 @@ index 304bf8e..88bf16a 100644
  agent-sandbox-jail-log-retention-forever = Keep log files forever
  agent-sandbox-jail-log-open = Open Log File
 diff --git a/crates/zeo_i18n/locales/en-US/secrets.ftl b/crates/zeo_i18n/locales/en-US/secrets.ftl
-index 0f826ea..457a76c 100644
+index 0f826ea..b4691bc 100644
 --- a/crates/zeo_i18n/locales/en-US/secrets.ftl
 +++ b/crates/zeo_i18n/locales/en-US/secrets.ftl
+@@ -1,4 +1,4 @@
+-### The Secrets settings page: settings_ui/src/pages/secrets_page.rs (patch 0180, USE ai-jail).
++### The Secrets settings page: settings_ui/src/pages/secrets_page.rs (patch 0180, USE kekkai).
+ ### The English is the page's own, byte for byte. The page's title in the settings navigation
+ ### ("Secrets") stays English, as the Agent Sandbox page's does.
+ 
 @@ -19,7 +19,7 @@ secrets-save = Save
  secrets-type-value-first = Type the value first.
  secrets-saved = Saved { $reference }.
@@ -1207,8 +1767,39 @@ index 0f826ea..457a76c 100644
  secrets-field-env = variable a jail sees (optional, e.g. GH_TOKEN)
  secrets-field-hosts = hosts it may go to (optional, e.g. api.github.com, github.com)
  secrets-jail-use = { $name } → { $hosts }
+diff --git a/crates/zeo_i18n/locales/en-US/zed-core.ftl b/crates/zeo_i18n/locales/en-US/zed-core.ftl
+index f5ef0e2..ef795f9 100644
+--- a/crates/zeo_i18n/locales/en-US/zed-core.ftl
++++ b/crates/zeo_i18n/locales/en-US/zed-core.ftl
+@@ -611,7 +611,7 @@ zed-f8c01dfd63f37fd7 = more than %1
+ # agent
+ zed-9cbc5036a2347a85 = replay-compaction-%1
+ # agent_sandbox
+-zed-10231f6d8e8194a6 = %1 is not an ai-jail scope
++zed-5ca59c706b2285d5 = %1 is not a kekkai scope
+ # agent_sandbox
+ zed-84a55805f06c633a = Bearer %1
+ # agent_sandbox
+@@ -9609,7 +9609,7 @@ zed-5582bfe50959807d = Agent Panel Font
+ # settings_ui
+ zed-ab52851fc019b46a = Agent Review
+ # settings_ui
+-zed-c98b091dd1c94591 = Agent Sandbox (ai-jail)
++zed-9c94035745c9a79c = Agent Sandbox (kekkai)
+ # settings_ui
+ zed-4dd46db7e634d182 = Agent name is required.
+ # settings_ui
+@@ -10927,7 +10927,7 @@ zed-faf4a17fbd8ede35 = Right padding for centered layout.
+ # settings_ui
+ zed-c02c07cc1a0d5338 = Rounded Selection
+ # settings_ui
+-zed-c681ad0b6c952190 = Run the Claude agents of a project inside ai-jail: writable folders, allowed hosts and ai-memory.
++zed-5f5029d92e85e265 = Run the Claude agents of a project inside kekkai: writable folders, allowed hosts and ai-memory.
+ # settings_ui
+ zed-53c12df2ad48b2a4 = Sandbox
+ # settings_ui
 diff --git a/crates/zeo_i18n/locales/es/agent-jail.ftl b/crates/zeo_i18n/locales/es/agent-jail.ftl
-index fb63b4b..43b0165 100644
+index fb63b4b..72b4feb 100644
 --- a/crates/zeo_i18n/locales/es/agent-jail.ftl
 +++ b/crates/zeo_i18n/locales/es/agent-jail.ftl
 @@ -9,8 +9,8 @@ agent-jail-walk-stop = { $stop ->
@@ -1229,8 +1820,8 @@ index fb63b4b..43b0165 100644
 -agent-jail-launch-not-installed-at = No se ha encontrado ai-jail en { $path } (agent_sandbox.ai_jail_path).
 -agent-jail-launch-not-installed = No se ha encontrado ai-jail en PATH; instálalo o establece agent_sandbox.ai_jail_path.
 -agent-jail-launch-version-unreadable = No se ha podido leer la versión de ai-jail: { $error }.
-+agent-jail-launch-not-installed-at = No se ha encontrado kekkai en { $path } (agent_sandbox.ai_jail_path).
-+agent-jail-launch-not-installed = No se ha encontrado kekkai en PATH; instálalo o establece agent_sandbox.ai_jail_path.
++agent-jail-launch-not-installed-at = No se ha encontrado kekkai en { $path } (agent_sandbox.kekkai_path).
++agent-jail-launch-not-installed = No se ha encontrado kekkai en PATH; instálalo o establece agent_sandbox.kekkai_path.
 +agent-jail-launch-version-unreadable = No se ha podido leer la versión de kekkai: { $error }.
  agent-jail-launch-claude-dir-invalid = No se puede asignar el directorio de configuración de Claude (agent_sandbox.claude_config_dir): { $error }
  agent-jail-launch-claude-dir-missing = El directorio de configuración de Claude { $dir } no existe. Créalo e inicia sesión con `CLAUDE_CONFIG_DIR={ $dir } claude`.
@@ -1311,7 +1902,7 @@ index fb63b4b..43b0165 100644
      [not-absolute] El socket de ssh-agent { $socket } (agent_sandbox.ssh_agent_socket) no es una ruta absoluta.
      [not-a-socket] Nada escucha en { $socket } (agent_sandbox.ssh_agent_socket): inicia primero allí el ssh-agent de los jails.
 diff --git a/crates/zeo_i18n/locales/es/agent-sandbox.ftl b/crates/zeo_i18n/locales/es/agent-sandbox.ftl
-index dfdcd4b..050ab6f 100644
+index dfdcd4b..2fe8ba7 100644
 --- a/crates/zeo_i18n/locales/es/agent-sandbox.ftl
 +++ b/crates/zeo_i18n/locales/es/agent-sandbox.ftl
 @@ -3,23 +3,23 @@
@@ -1321,7 +1912,7 @@ index dfdcd4b..050ab6f 100644
 -agent-sandbox-not-installed = ai-jail no está instalado. Instálalo con `emerge sys-apps/ai-jail` o habilita la USE `ai-jail` en `app-editors/zeo`.
 -agent-sandbox-ai-jail-file = Este proyecto tiene un archivo .ai-jail. ai-jail también lo lee, y solo le permite restringir el jail generado, nunca ampliarlo.
 -agent-sandbox-preview-off = Sandbox desactivado: el agente se inicia sin ai-jail.
-+agent-sandbox-not-installed = kekkai no está instalado. Instálalo con `emerge sys-apps/kekkai` o habilita la USE `ai-jail` en `app-editors/zeo`.
++agent-sandbox-not-installed = kekkai no está instalado. Instálalo con `emerge sys-apps/kekkai` o habilita la USE `kekkai` en `app-editors/zeo`.
 +agent-sandbox-ai-jail-file = Este proyecto tiene un archivo .ai-jail. kekkai también lo lee, y solo le permite restringir el jail generado, nunca ampliarlo.
 +agent-sandbox-preview-off = Sandbox desactivado: el agente se inicia sin kekkai.
  agent-sandbox-memory-endpoint-invalid = No se redirige ningún puerto al jail: el endpoint de ai-memory no es una URL válida.
@@ -1331,10 +1922,11 @@ index dfdcd4b..050ab6f 100644
      .tooltip = Reinicia los agentes de este proyecto que se ejecutan con una configuración anterior. Un thread en medio de un turno pregunta primero.
  
 -agent-sandbox-binary-looking = Buscando ai-jail…
-+agent-sandbox-binary-looking = Buscando kekkai…
- agent-sandbox-binary-not-found = No se ha encontrado en { $path } (agent_sandbox.ai_jail_path).
+-agent-sandbox-binary-not-found = No se ha encontrado en { $path } (agent_sandbox.ai_jail_path).
 -agent-sandbox-binary-found = ai-jail { $version } en { $path }
 -agent-sandbox-binary-unreadable = No se ha podido leer la versión de ai-jail: { $error }.
++agent-sandbox-binary-looking = Buscando kekkai…
++agent-sandbox-binary-not-found = No se ha encontrado en { $path } (agent_sandbox.kekkai_path).
 +agent-sandbox-binary-found = { $name } { $version } en { $path }
 +agent-sandbox-binary-unreadable = No se ha podido leer la versión de kekkai: { $error }.
  
@@ -1408,8 +2000,39 @@ index 419558a..66a7246 100644
  secrets-field-env = variable que ve el jail (opcional, p. ej. GH_TOKEN)
  secrets-field-hosts = hosts a los que puede ir (opcional, p. ej. api.github.com, github.com)
  secrets-jail-use = { $name } → { $hosts }
+diff --git a/crates/zeo_i18n/locales/es/zed-core.ftl b/crates/zeo_i18n/locales/es/zed-core.ftl
+index 79fa700..e3287ca 100644
+--- a/crates/zeo_i18n/locales/es/zed-core.ftl
++++ b/crates/zeo_i18n/locales/es/zed-core.ftl
+@@ -293,7 +293,7 @@ zed-8b659f69b35e9522 = JSON no válido: %1
+ zed-d3fd793a772734b8 = patrón de exclusión no válido: %1
+ zed-1e9f471aef705f14 = patrón glob de inclusión no válido: %1
+ zed-f8c01dfd63f37fd7 = más de %1
+-zed-10231f6d8e8194a6 = %1 no es un ámbito de ai-jail
++zed-5ca59c706b2285d5 = %1 no es un ámbito de kekkai
+ zed-a5dc52f953eaebc5 = Parámetro de URL %1
+ zed-d14c46fe0b3598e0 = variable de entorno %1
+ zed-6146e7db1ca8e0d0 = ajuste de la extensión %1
+@@ -4195,7 +4195,7 @@ zed-69ffe8d3fc3db1ef = Acoplamiento del panel del agente
+ zed-ae1d1d8c18a4b2b3 = Tamaño flexible del panel del agente
+ zed-5582bfe50959807d = Fuente del panel del agente
+ zed-ab52851fc019b46a = Revisión del agente
+-zed-c98b091dd1c94591 = Sandbox del agente (ai-jail)
++zed-9c94035745c9a79c = Sandbox del agente (kekkai)
+ zed-4dd46db7e634d182 = El nombre del agente es obligatorio.
+ zed-f9e405d84675b6cc = Agentes conectados a través del Agent Client Protocol.
+ zed-6aec1fc1a1d96c2f = Todos los elementos siempre tienen un encabezado de sección encima
+@@ -4839,7 +4839,7 @@ zed-887648f41ddac929 = Mostrar si está abierto
+ zed-e6d8d2217182c7ea = Revisar y cambiar los permisos elevados del sandbox del terminal que siempre se permiten sin preguntar.
+ zed-faf4a17fbd8ede35 = Margen derecho para el diseño centrado.
+ zed-c02c07cc1a0d5338 = Selección redondeada
+-zed-c681ad0b6c952190 = Ejecutar los agentes de Claude de un proyecto dentro de ai-jail: carpetas con escritura, hosts permitidos y ai-memory.
++zed-5f5029d92e85e265 = Ejecutar los agentes de Claude de un proyecto dentro de kekkai: carpetas con escritura, hosts permitidos y ai-memory.
+ zed-83a2dfd4d973b8d4 = Guardar breakpoints
+ zed-2d72b2522794d595 = Guardar proveedor
+ zed-986eedbc37a84ba5 = Guardar skill
 diff --git a/crates/zeo_i18n/locales/fr/agent-jail.ftl b/crates/zeo_i18n/locales/fr/agent-jail.ftl
-index cfbc8a5..b79ed94 100644
+index cfbc8a5..f0d9321 100644
 --- a/crates/zeo_i18n/locales/fr/agent-jail.ftl
 +++ b/crates/zeo_i18n/locales/fr/agent-jail.ftl
 @@ -8,8 +8,8 @@ agent-jail-walk-stop = { $stop ->
@@ -1430,8 +2053,8 @@ index cfbc8a5..b79ed94 100644
 -agent-jail-launch-not-installed-at = ai-jail est introuvable à l'emplacement { $path } (agent_sandbox.ai_jail_path).
 -agent-jail-launch-not-installed = ai-jail est introuvable dans le PATH ; installez-le ou définissez agent_sandbox.ai_jail_path.
 -agent-jail-launch-version-unreadable = Impossible de lire la version d'ai-jail : { $error }.
-+agent-jail-launch-not-installed-at = kekkai est introuvable à l'emplacement { $path } (agent_sandbox.ai_jail_path).
-+agent-jail-launch-not-installed = kekkai est introuvable dans le PATH ; installez-le ou définissez agent_sandbox.ai_jail_path.
++agent-jail-launch-not-installed-at = kekkai est introuvable à l'emplacement { $path } (agent_sandbox.kekkai_path).
++agent-jail-launch-not-installed = kekkai est introuvable dans le PATH ; installez-le ou définissez agent_sandbox.kekkai_path.
 +agent-jail-launch-version-unreadable = Impossible de lire la version d'kekkai : { $error }.
  agent-jail-launch-claude-dir-invalid = Le répertoire de configuration de Claude (agent_sandbox.claude_config_dir) ne peut pas être monté : { $error }
  agent-jail-launch-claude-dir-missing = Le répertoire de configuration de Claude { $dir } n'existe pas. Créez-le et connectez-vous avec `CLAUDE_CONFIG_DIR={ $dir } claude`.
@@ -1511,7 +2134,7 @@ index cfbc8a5..b79ed94 100644
      [not-absolute] Le socket ssh-agent { $socket } (agent_sandbox.ssh_agent_socket) n’est pas un chemin absolu.
      [not-a-socket] Rien n’écoute sur { $socket } (agent_sandbox.ssh_agent_socket) : lancez-y d’abord le ssh-agent des jails.
 diff --git a/crates/zeo_i18n/locales/fr/agent-sandbox.ftl b/crates/zeo_i18n/locales/fr/agent-sandbox.ftl
-index 6579927..a4c9a4c 100644
+index 6579927..5c5106b 100644
 --- a/crates/zeo_i18n/locales/fr/agent-sandbox.ftl
 +++ b/crates/zeo_i18n/locales/fr/agent-sandbox.ftl
 @@ -3,21 +3,21 @@
@@ -1521,7 +2144,7 @@ index 6579927..a4c9a4c 100644
 -agent-sandbox-not-installed = ai-jail n'est pas installé. Installez-le avec `emerge sys-apps/ai-jail`, ou activez le USE `ai-jail` sur `app-editors/zeo`.
 -agent-sandbox-ai-jail-file = Ce projet contient un fichier .ai-jail. ai-jail le lit aussi, et ne le laisse que restreindre le jail généré, jamais l'élargir.
 -agent-sandbox-preview-off = Sandbox désactivé : l'agent démarre sans ai-jail.
-+agent-sandbox-not-installed = kekkai n'est pas installé. Installez-le avec `emerge sys-apps/kekkai`, ou activez le USE `ai-jail` sur `app-editors/zeo`.
++agent-sandbox-not-installed = kekkai n'est pas installé. Installez-le avec `emerge sys-apps/kekkai`, ou activez le USE `kekkai` sur `app-editors/zeo`.
 +agent-sandbox-ai-jail-file = Ce projet contient un fichier .ai-jail. kekkai le lit aussi, et ne le laisse que restreindre le jail généré, jamais l'élargir.
 +agent-sandbox-preview-off = Sandbox désactivé : l'agent démarre sans kekkai.
  agent-sandbox-memory-endpoint-invalid = Aucun port n'est redirigé dans le jail : le point d'accès ai-memory n'est pas une URL valide.
@@ -1530,10 +2153,11 @@ index 6579927..a4c9a4c 100644
  agent-sandbox-restart-button = Redémarrer l'agent
      .tooltip = Redémarre les agents de ce projet qui tournent avec d'anciens réglages. Un thread en plein tour demande d'abord confirmation.
 -agent-sandbox-binary-looking = Recherche d'ai-jail…
-+agent-sandbox-binary-looking = Recherche d'kekkai…
- agent-sandbox-binary-not-found = Introuvable à l'emplacement { $path } (agent_sandbox.ai_jail_path).
+-agent-sandbox-binary-not-found = Introuvable à l'emplacement { $path } (agent_sandbox.ai_jail_path).
 -agent-sandbox-binary-found = ai-jail { $version } dans { $path }
 -agent-sandbox-binary-unreadable = Impossible de lire la version d'ai-jail : { $error }.
++agent-sandbox-binary-looking = Recherche d'kekkai…
++agent-sandbox-binary-not-found = Introuvable à l'emplacement { $path } (agent_sandbox.kekkai_path).
 +agent-sandbox-binary-found = { $name } { $version } dans { $path }
 +agent-sandbox-binary-unreadable = Impossible de lire la version d'kekkai : { $error }.
  agent-sandbox-this-project = Ce projet
@@ -1605,8 +2229,39 @@ index 8596880..3143d41 100644
  secrets-field-env = variable vue par le jail (facultatif, ex. GH_TOKEN)
  secrets-field-hosts = hôtes autorisés (facultatif, ex. api.github.com, github.com)
  secrets-jail-use = { $name } → { $hosts }
+diff --git a/crates/zeo_i18n/locales/fr/zed-core.ftl b/crates/zeo_i18n/locales/fr/zed-core.ftl
+index 5f91ec4..f3fb84d 100644
+--- a/crates/zeo_i18n/locales/fr/zed-core.ftl
++++ b/crates/zeo_i18n/locales/fr/zed-core.ftl
+@@ -292,7 +292,7 @@ zed-8b659f69b35e9522 = JSON non valide : %1
+ zed-d3fd793a772734b8 = motif d'exclusion non valide : %1
+ zed-1e9f471aef705f14 = motif glob d'inclusion non valide : %1
+ zed-f8c01dfd63f37fd7 = plus de %1
+-zed-10231f6d8e8194a6 = %1 n'est pas une portée ai-jail
++zed-5ca59c706b2285d5 = %1 n'est pas une portée kekkai
+ zed-a5dc52f953eaebc5 = paramètre d'URL %1
+ zed-d14c46fe0b3598e0 = variable d'environnement %1
+ zed-6146e7db1ca8e0d0 = paramètre d'extension %1
+@@ -4174,7 +4174,7 @@ zed-69ffe8d3fc3db1ef = Ancrage du panneau d'agent
+ zed-ae1d1d8c18a4b2b3 = Dimensionnement flexible du panneau d'agent
+ zed-5582bfe50959807d = Police du panneau de l'agent
+ zed-ab52851fc019b46a = Revue par l'agent
+-zed-c98b091dd1c94591 = Sandbox de l'agent (ai-jail)
++zed-9c94035745c9a79c = Sandbox de l'agent (kekkai)
+ zed-4dd46db7e634d182 = Le nom de l'agent est obligatoire.
+ zed-f9e405d84675b6cc = Agents connectés via l'Agent Client Protocol.
+ zed-6aec1fc1a1d96c2f = Tous les éléments ont toujours un en-tête de section au-dessus d'eux
+@@ -4812,7 +4812,7 @@ zed-887648f41ddac929 = Révéler si ouvert
+ zed-e6d8d2217182c7ea = Consulter et modifier les permissions élevées de la sandbox du terminal, toujours accordées sans demande.
+ zed-faf4a17fbd8ede35 = Marge droite de la disposition centrée.
+ zed-c02c07cc1a0d5338 = Sélection arrondie
+-zed-c681ad0b6c952190 = Exécuter les agents Claude d'un projet dans ai-jail : dossiers accessibles en écriture, hôtes autorisés et ai-memory.
++zed-5f5029d92e85e265 = Exécuter les agents Claude d'un projet dans kekkai : dossiers accessibles en écriture, hôtes autorisés et ai-memory.
+ zed-83a2dfd4d973b8d4 = Enregistrer les points d'arrêt
+ zed-2d72b2522794d595 = Enregistrer le fournisseur
+ zed-986eedbc37a84ba5 = Enregistrer la compétence
 diff --git a/crates/zeo_i18n/locales/it/agent-jail.ftl b/crates/zeo_i18n/locales/it/agent-jail.ftl
-index 8686d20..df62844 100644
+index 8686d20..babd3af 100644
 --- a/crates/zeo_i18n/locales/it/agent-jail.ftl
 +++ b/crates/zeo_i18n/locales/it/agent-jail.ftl
 @@ -8,8 +8,8 @@ agent-jail-walk-stop = { $stop ->
@@ -1627,8 +2282,8 @@ index 8686d20..df62844 100644
 -agent-jail-launch-not-installed-at = ai-jail non trovato in { $path } (agent_sandbox.ai_jail_path).
 -agent-jail-launch-not-installed = ai-jail non trovato nel PATH; installalo o imposta agent_sandbox.ai_jail_path.
 -agent-jail-launch-version-unreadable = Impossibile leggere la versione di ai-jail: { $error }.
-+agent-jail-launch-not-installed-at = kekkai non trovato in { $path } (agent_sandbox.ai_jail_path).
-+agent-jail-launch-not-installed = kekkai non trovato nel PATH; installalo o imposta agent_sandbox.ai_jail_path.
++agent-jail-launch-not-installed-at = kekkai non trovato in { $path } (agent_sandbox.kekkai_path).
++agent-jail-launch-not-installed = kekkai non trovato nel PATH; installalo o imposta agent_sandbox.kekkai_path.
 +agent-jail-launch-version-unreadable = Impossibile leggere la versione di kekkai: { $error }.
  agent-jail-launch-claude-dir-invalid = Impossibile mappare la directory di configurazione di Claude (agent_sandbox.claude_config_dir): { $error }
  agent-jail-launch-claude-dir-missing = La directory di configurazione di Claude { $dir } non esiste. Creala e accedi con `CLAUDE_CONFIG_DIR={ $dir } claude`.
@@ -1708,7 +2363,7 @@ index 8686d20..df62844 100644
      [not-absolute] Il socket di ssh-agent { $socket } (agent_sandbox.ssh_agent_socket) non è un percorso assoluto.
      [not-a-socket] Niente è in ascolto su { $socket } (agent_sandbox.ssh_agent_socket): avvia prima lì l'ssh-agent dei jail.
 diff --git a/crates/zeo_i18n/locales/it/agent-sandbox.ftl b/crates/zeo_i18n/locales/it/agent-sandbox.ftl
-index df10afd..3af6ce3 100644
+index df10afd..5686a5c 100644
 --- a/crates/zeo_i18n/locales/it/agent-sandbox.ftl
 +++ b/crates/zeo_i18n/locales/it/agent-sandbox.ftl
 @@ -3,21 +3,21 @@
@@ -1718,7 +2373,7 @@ index df10afd..3af6ce3 100644
 -agent-sandbox-not-installed = ai-jail non è installato. Installalo con `emerge sys-apps/ai-jail`, oppure abilita la USE `ai-jail` su `app-editors/zeo`.
 -agent-sandbox-ai-jail-file = Questo progetto ha un file .ai-jail. Anche ai-jail lo legge, e gli consente solo di restringere il jail generato, mai di ampliarlo.
 -agent-sandbox-preview-off = Sandbox disattivata: l'agente si avvia senza ai-jail.
-+agent-sandbox-not-installed = kekkai non è installato. Installalo con `emerge sys-apps/kekkai`, oppure abilita la USE `ai-jail` su `app-editors/zeo`.
++agent-sandbox-not-installed = kekkai non è installato. Installalo con `emerge sys-apps/kekkai`, oppure abilita la USE `kekkai` su `app-editors/zeo`.
 +agent-sandbox-ai-jail-file = Questo progetto ha un file .ai-jail. Anche kekkai lo legge, e gli consente solo di restringere il jail generato, mai di ampliarlo.
 +agent-sandbox-preview-off = Sandbox disattivata: l'agente si avvia senza kekkai.
  agent-sandbox-memory-endpoint-invalid = Nessuna porta viene inoltrata nel jail: l'endpoint di ai-memory non è un URL valido.
@@ -1727,10 +2382,11 @@ index df10afd..3af6ce3 100644
  agent-sandbox-restart-button = Riavvia agente
      .tooltip = Riavvia gli agenti di questo progetto che usano impostazioni precedenti. Un thread a metà di un turno chiede prima conferma.
 -agent-sandbox-binary-looking = Ricerca di ai-jail…
-+agent-sandbox-binary-looking = Ricerca di kekkai…
- agent-sandbox-binary-not-found = Non trovato in { $path } (agent_sandbox.ai_jail_path).
+-agent-sandbox-binary-not-found = Non trovato in { $path } (agent_sandbox.ai_jail_path).
 -agent-sandbox-binary-found = ai-jail { $version } in { $path }
 -agent-sandbox-binary-unreadable = Impossibile leggere la versione di ai-jail: { $error }.
++agent-sandbox-binary-looking = Ricerca di kekkai…
++agent-sandbox-binary-not-found = Non trovato in { $path } (agent_sandbox.kekkai_path).
 +agent-sandbox-binary-found = { $name } { $version } in { $path }
 +agent-sandbox-binary-unreadable = Impossibile leggere la versione di kekkai: { $error }.
  agent-sandbox-this-project = Questo progetto
@@ -1802,8 +2458,39 @@ index b01b2f0..dbc0720 100644
  secrets-field-env = variabile vista dal jail (facoltativa, es. GH_TOKEN)
  secrets-field-hosts = host consentiti (facoltativi, es. api.github.com, github.com)
  secrets-jail-use = { $name } → { $hosts }
+diff --git a/crates/zeo_i18n/locales/it/zed-core.ftl b/crates/zeo_i18n/locales/it/zed-core.ftl
+index 90e8875..d116296 100644
+--- a/crates/zeo_i18n/locales/it/zed-core.ftl
++++ b/crates/zeo_i18n/locales/it/zed-core.ftl
+@@ -293,7 +293,7 @@ zed-8b659f69b35e9522 = JSON non valido: %1
+ zed-d3fd793a772734b8 = pattern di esclusione non valido: %1
+ zed-1e9f471aef705f14 = pattern glob di inclusione non valido: %1
+ zed-f8c01dfd63f37fd7 = più di %1
+-zed-10231f6d8e8194a6 = %1 non è un ambito ai-jail
++zed-5ca59c706b2285d5 = %1 non è un ambito kekkai
+ zed-a5dc52f953eaebc5 = parametro URL %1
+ zed-d14c46fe0b3598e0 = variabile d'ambiente %1
+ zed-6146e7db1ca8e0d0 = impostazione dell'estensione %1
+@@ -4185,7 +4185,7 @@ zed-69ffe8d3fc3db1ef = Dock del pannello agente
+ zed-ae1d1d8c18a4b2b3 = Dimensionamento flessibile del pannello agente
+ zed-5582bfe50959807d = Font del pannello dell'agente
+ zed-ab52851fc019b46a = Revisione dell'agente
+-zed-c98b091dd1c94591 = Sandbox dell'agente (ai-jail)
++zed-9c94035745c9a79c = Sandbox dell'agente (kekkai)
+ zed-4dd46db7e634d182 = Il nome dell'agente è obbligatorio.
+ zed-f9e405d84675b6cc = Agenti connessi tramite l'Agent Client Protocol.
+ zed-6aec1fc1a1d96c2f = Tutti gli elementi hanno sempre un'intestazione di sezione sopra
+@@ -4827,7 +4827,7 @@ zed-887648f41ddac929 = Mostrare se aperto
+ zed-e6d8d2217182c7ea = Controlla e modifica i permessi elevati della sandbox del terminale, sempre consentiti senza chiedere conferma.
+ zed-faf4a17fbd8ede35 = Margine destro del layout centrato.
+ zed-c02c07cc1a0d5338 = Selezione arrotondata
+-zed-c681ad0b6c952190 = Esegue gli agenti Claude di un progetto dentro ai-jail: cartelle scrivibili, host consentiti e ai-memory.
++zed-5f5029d92e85e265 = Esegue gli agenti Claude di un progetto dentro kekkai: cartelle scrivibili, host consentiti e ai-memory.
+ zed-83a2dfd4d973b8d4 = Salvare i breakpoint
+ zed-2d72b2522794d595 = Salvare il provider
+ zed-986eedbc37a84ba5 = Salvare la skill
 diff --git a/crates/zeo_i18n/locales/ja/agent-jail.ftl b/crates/zeo_i18n/locales/ja/agent-jail.ftl
-index 6301a8b..128e783 100644
+index 6301a8b..d3957d8 100644
 --- a/crates/zeo_i18n/locales/ja/agent-jail.ftl
 +++ b/crates/zeo_i18n/locales/ja/agent-jail.ftl
 @@ -9,8 +9,8 @@ agent-jail-walk-stop = { $stop ->
@@ -1824,8 +2511,8 @@ index 6301a8b..128e783 100644
 -agent-jail-launch-not-installed-at = ai-jail が { $path } に見つかりませんでした (agent_sandbox.ai_jail_path)。
 -agent-jail-launch-not-installed = ai-jail が PATH 上に見つかりませんでした。インストールするか、agent_sandbox.ai_jail_path を設定してください。
 -agent-jail-launch-version-unreadable = ai-jail のバージョンを読み取れませんでした: { $error }。
-+agent-jail-launch-not-installed-at = kekkai が { $path } に見つかりませんでした (agent_sandbox.ai_jail_path)。
-+agent-jail-launch-not-installed = kekkai が PATH 上に見つかりませんでした。インストールするか、agent_sandbox.ai_jail_path を設定してください。
++agent-jail-launch-not-installed-at = kekkai が { $path } に見つかりませんでした (agent_sandbox.kekkai_path)。
++agent-jail-launch-not-installed = kekkai が PATH 上に見つかりませんでした。インストールするか、agent_sandbox.kekkai_path を設定してください。
 +agent-jail-launch-version-unreadable = kekkai のバージョンを読み取れませんでした: { $error }。
  agent-jail-launch-claude-dir-invalid = Claude の設定ディレクトリ (agent_sandbox.claude_config_dir) をマッピングできません: { $error }
  agent-jail-launch-claude-dir-missing = Claude の設定ディレクトリ { $dir } が存在しません。作成してから `CLAUDE_CONFIG_DIR={ $dir } claude` でログインしてください。
@@ -1906,7 +2593,7 @@ index 6301a8b..128e783 100644
      [not-absolute] ssh-agent のソケット { $socket } (agent_sandbox.ssh_agent_socket) が絶対パスではありません。
      [not-a-socket] { $socket } (agent_sandbox.ssh_agent_socket) で待ち受けているものがありません。先に jail 用の ssh-agent をそこで起動してください。
 diff --git a/crates/zeo_i18n/locales/ja/agent-sandbox.ftl b/crates/zeo_i18n/locales/ja/agent-sandbox.ftl
-index a578606..3d304e2 100644
+index a578606..6a7b953 100644
 --- a/crates/zeo_i18n/locales/ja/agent-sandbox.ftl
 +++ b/crates/zeo_i18n/locales/ja/agent-sandbox.ftl
 @@ -3,23 +3,23 @@
@@ -1916,7 +2603,7 @@ index a578606..3d304e2 100644
 -agent-sandbox-not-installed = ai-jail がインストールされていません。`emerge sys-apps/ai-jail` でインストールするか、`app-editors/zeo` で USE `ai-jail` を有効にしてください。
 -agent-sandbox-ai-jail-file = このプロジェクトには .ai-jail ファイルがあります。ai-jail はこのファイルも読み込みますが、生成された jail を狭めることだけを許可し、広げることはありません。
 -agent-sandbox-preview-off = sandbox オフ: エージェントは ai-jail なしで起動します。
-+agent-sandbox-not-installed = kekkai がインストールされていません。`emerge sys-apps/kekkai` でインストールするか、`app-editors/zeo` で USE `ai-jail` を有効にしてください。
++agent-sandbox-not-installed = kekkai がインストールされていません。`emerge sys-apps/kekkai` でインストールするか、`app-editors/zeo` で USE `kekkai` を有効にしてください。
 +agent-sandbox-ai-jail-file = このプロジェクトには .ai-jail ファイルがあります。kekkai はこのファイルも読み込みますが、生成された jail を狭めることだけを許可し、広げることはありません。
 +agent-sandbox-preview-off = sandbox オフ: エージェントは kekkai なしで起動します。
  agent-sandbox-memory-endpoint-invalid = jail に転送されるポートはありません: ai-memory のエンドポイントが有効な URL ではありません。
@@ -1926,10 +2613,11 @@ index a578606..3d304e2 100644
      .tooltip = 古い設定で実行中のこのプロジェクトのエージェントを再起動します。ターンの途中の thread では先に確認します。
  
 -agent-sandbox-binary-looking = ai-jail を探しています…
-+agent-sandbox-binary-looking = kekkai を探しています…
- agent-sandbox-binary-not-found = { $path } に見つかりません (agent_sandbox.ai_jail_path)。
+-agent-sandbox-binary-not-found = { $path } に見つかりません (agent_sandbox.ai_jail_path)。
 -agent-sandbox-binary-found = ai-jail { $version } ({ $path })
 -agent-sandbox-binary-unreadable = ai-jail のバージョンを読み取れませんでした: { $error }。
++agent-sandbox-binary-looking = kekkai を探しています…
++agent-sandbox-binary-not-found = { $path } に見つかりません (agent_sandbox.kekkai_path)。
 +agent-sandbox-binary-found = { $name } { $version } ({ $path })
 +agent-sandbox-binary-unreadable = kekkai のバージョンを読み取れませんでした: { $error }。
  
@@ -2003,8 +2691,39 @@ index a9b117e..3b4a2b8 100644
  secrets-field-env = jail に見える変数（任意、例: GH_TOKEN）
  secrets-field-hosts = 送信先ホスト（任意、例: api.github.com, github.com）
  secrets-jail-use = { $name } → { $hosts }
+diff --git a/crates/zeo_i18n/locales/ja/zed-core.ftl b/crates/zeo_i18n/locales/ja/zed-core.ftl
+index 000a166..b6c56b5 100644
+--- a/crates/zeo_i18n/locales/ja/zed-core.ftl
++++ b/crates/zeo_i18n/locales/ja/zed-core.ftl
+@@ -295,7 +295,7 @@ zed-8b659f69b35e9522 = 無効な JSON: %1
+ zed-d3fd793a772734b8 = 無効な除外パターン: %1
+ zed-1e9f471aef705f14 = 無効な包含 glob パターン: %1
+ zed-f8c01dfd63f37fd7 = %1 超
+-zed-10231f6d8e8194a6 = %1 は ai-jail のスコープではありません
++zed-5ca59c706b2285d5 = %1 は kekkai のスコープではありません
+ zed-a5dc52f953eaebc5 = URL パラメーター %1
+ zed-d14c46fe0b3598e0 = 環境変数 %1
+ zed-6146e7db1ca8e0d0 = 拡張機能の設定 %1
+@@ -4198,7 +4198,7 @@ zed-69ffe8d3fc3db1ef = エージェントパネルのドック位置
+ zed-ae1d1d8c18a4b2b3 = エージェントパネルの柔軟なサイズ調整
+ zed-5582bfe50959807d = エージェントパネルのフォント
+ zed-ab52851fc019b46a = エージェントレビュー
+-zed-c98b091dd1c94591 = エージェント sandbox (ai-jail)
++zed-9c94035745c9a79c = エージェント sandbox (kekkai)
+ zed-4dd46db7e634d182 = エージェント名は必須です。
+ zed-f9e405d84675b6cc = Agent Client Protocol で接続されたエージェント。
+ zed-6aec1fc1a1d96c2f = すべての項目の上に常にセクション見出しを表示
+@@ -4851,7 +4851,7 @@ zed-887648f41ddac929 = 開いていれば表示
+ zed-e6d8d2217182c7ea = 確認なしで常に許可される、ターミナル sandbox の昇格権限を確認・変更します。
+ zed-faf4a17fbd8ede35 = 中央レイアウトの右余白。
+ zed-c02c07cc1a0d5338 = 角丸の選択範囲
+-zed-c681ad0b6c952190 = プロジェクトの Claude エージェントを ai-jail 内で実行します: 書き込み可能なフォルダー、許可されたホスト、ai-memory。
++zed-5f5029d92e85e265 = プロジェクトの Claude エージェントを kekkai 内で実行します: 書き込み可能なフォルダー、許可されたホスト、ai-memory。
+ zed-53c12df2ad48b2a4 = sandbox
+ zed-83a2dfd4d973b8d4 = ブレークポイントを保存
+ zed-2d72b2522794d595 = プロバイダーを保存
 diff --git a/crates/zeo_i18n/locales/pt-BR/agent-jail.ftl b/crates/zeo_i18n/locales/pt-BR/agent-jail.ftl
-index 6acce04..d395a7c 100644
+index 6acce04..568159f 100644
 --- a/crates/zeo_i18n/locales/pt-BR/agent-jail.ftl
 +++ b/crates/zeo_i18n/locales/pt-BR/agent-jail.ftl
 @@ -15,8 +15,8 @@ agent-jail-walk-stop = { $stop ->
@@ -2025,8 +2744,8 @@ index 6acce04..d395a7c 100644
 -agent-jail-launch-not-installed-at = O ai-jail não foi encontrado em { $path } (agent_sandbox.ai_jail_path).
 -agent-jail-launch-not-installed = O ai-jail não foi encontrado no PATH; instale-o ou defina agent_sandbox.ai_jail_path.
 -agent-jail-launch-version-unreadable = Não foi possível ler a versão do ai-jail: { $error }.
-+agent-jail-launch-not-installed-at = O kekkai não foi encontrado em { $path } (agent_sandbox.ai_jail_path).
-+agent-jail-launch-not-installed = O kekkai não foi encontrado no PATH; instale-o ou defina agent_sandbox.ai_jail_path.
++agent-jail-launch-not-installed-at = O kekkai não foi encontrado em { $path } (agent_sandbox.kekkai_path).
++agent-jail-launch-not-installed = O kekkai não foi encontrado no PATH; instale-o ou defina agent_sandbox.kekkai_path.
 +agent-jail-launch-version-unreadable = Não foi possível ler a versão do kekkai: { $error }.
  agent-jail-launch-claude-dir-invalid = O diretório de configuração do Claude (agent_sandbox.claude_config_dir) não pode ser mapeado: { $error }
  agent-jail-launch-claude-dir-missing = O diretório de configuração do Claude { $dir } não existe. Crie-o e faça login com `CLAUDE_CONFIG_DIR={ $dir } claude`.
@@ -2109,31 +2828,40 @@ index 6acce04..d395a7c 100644
      [not-absolute] O socket do ssh-agent { $socket } (agent_sandbox.ssh_agent_socket) não é um caminho absoluto.
      [not-a-socket] Nada escuta em { $socket } (agent_sandbox.ssh_agent_socket): inicie lá primeiro o ssh-agent dos jails.
 diff --git a/crates/zeo_i18n/locales/pt-BR/agent-sandbox.ftl b/crates/zeo_i18n/locales/pt-BR/agent-sandbox.ftl
-index 19f3cae..ff49c51 100644
+index 19f3cae..f59532e 100644
 --- a/crates/zeo_i18n/locales/pt-BR/agent-sandbox.ftl
 +++ b/crates/zeo_i18n/locales/pt-BR/agent-sandbox.ftl
-@@ -6,9 +6,9 @@
+@@ -1,4 +1,4 @@
+-### The Agent Sandbox (ai-jail) settings page in Brazilian Portuguese (patch 0178).
++### The Agent Sandbox (kekkai) settings page in Brazilian Portuguese (patch 0178).
+ ### Drafted with Lara Translate on 2026-11-24 and revised by hand; awaiting the operator's
+ ### review as a native speaker. Glossary: "jail", "sandbox" (o sandbox) and "thread" (a thread)
+ ### stay in English. "MCP Servers" names Zed's own page, which is not translated, so it stays too.
+@@ -6,27 +6,27 @@
  ## Page: notices
  
  agent-sandbox-no-project = Abra um projeto local para configurá-lo.
 -agent-sandbox-not-installed = O ai-jail não está instalado. Instale com `emerge sys-apps/ai-jail` ou ative a USE `ai-jail` em `app-editors/zeo`.
 -agent-sandbox-ai-jail-file = Este projeto tem um arquivo .ai-jail. O ai-jail também o lê e só o deixa restringir o jail gerado, nunca ampliá-lo.
 -agent-sandbox-preview-off = Sandbox desligado: o agente inicia sem o ai-jail.
-+agent-sandbox-not-installed = O kekkai não está instalado. Instale com `emerge sys-apps/kekkai` ou ative a USE `ai-jail` em `app-editors/zeo`.
++agent-sandbox-not-installed = O kekkai não está instalado. Instale com `emerge sys-apps/kekkai` ou ative a USE `kekkai` em `app-editors/zeo`.
 +agent-sandbox-ai-jail-file = Este projeto tem um arquivo .ai-jail. O kekkai também o lê e só o deixa restringir o jail gerado, nunca ampliá-lo.
 +agent-sandbox-preview-off = Sandbox desligado: o agente inicia sem o kekkai.
  agent-sandbox-memory-endpoint-invalid = Nenhuma porta é encaminhada para o jail: o endpoint do ai-memory não é uma URL válida.
  agent-sandbox-memory-endpoint-remote = Nenhuma porta do ai-memory em { $host } é encaminhada para o jail. Adicione { $host } aos hosts permitidos para que o agente no jail o alcance.
  agent-sandbox-restart-notice = Reinicie o agente para aplicar.
-@@ -17,16 +17,16 @@ agent-sandbox-restart-button = Reiniciar agente
+ agent-sandbox-restart-button = Reiniciar agente
+     .tooltip = Reinicia os agentes deste projeto que rodam com configurações antigas. Uma thread no meio de um turno pergunta antes.
  
- ## Page: ai-jail binary
+-## Page: ai-jail binary
++## Page: the sandbox binary
  
 -agent-sandbox-binary-looking = Procurando o ai-jail…
-+agent-sandbox-binary-looking = Procurando o kekkai…
- agent-sandbox-binary-not-found = Não encontrado em { $path } (agent_sandbox.ai_jail_path).
+-agent-sandbox-binary-not-found = Não encontrado em { $path } (agent_sandbox.ai_jail_path).
 -agent-sandbox-binary-found = ai-jail { $version } em { $path }
 -agent-sandbox-binary-unreadable = Não foi possível ler a versão do ai-jail: { $error }.
++agent-sandbox-binary-looking = Procurando o kekkai…
++agent-sandbox-binary-not-found = Não encontrado em { $path } (agent_sandbox.kekkai_path).
 +agent-sandbox-binary-found = { $name } { $version } em { $path }
 +agent-sandbox-binary-unreadable = Não foi possível ler a versão do kekkai: { $error }.
  
@@ -2211,8 +2939,39 @@ index f5a787d..141e133 100644
  secrets-field-env = variável que o jail vê (opcional, ex.: GH_TOKEN)
  secrets-field-hosts = hosts para onde pode ir (opcional, ex.: api.github.com, github.com)
  secrets-jail-use = { $name } → { $hosts }
+diff --git a/crates/zeo_i18n/locales/pt-BR/zed-core.ftl b/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
+index f9993ce..e73ef8e 100644
+--- a/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
++++ b/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
+@@ -294,7 +294,7 @@ zed-8b659f69b35e9522 = JSON inválido: %1
+ zed-d3fd793a772734b8 = padrão de exclusão inválido: %1
+ zed-1e9f471aef705f14 = padrão glob de inclusão inválido: %1
+ zed-f8c01dfd63f37fd7 = mais de %1
+-zed-10231f6d8e8194a6 = %1 não é um escopo de ai-jail
++zed-5ca59c706b2285d5 = %1 não é um escopo de kekkai
+ zed-a5dc52f953eaebc5 = Parâmetro de URL %1
+ zed-d14c46fe0b3598e0 = variável de ambiente %1
+ zed-6146e7db1ca8e0d0 = configuração da extensão %1
+@@ -4162,7 +4162,7 @@ zed-69ffe8d3fc3db1ef = Dock do painel de agente
+ zed-ae1d1d8c18a4b2b3 = Dimensionamento flexível do painel de agente
+ zed-5582bfe50959807d = Fonte do painel de agente
+ zed-ab52851fc019b46a = Revisão do agente
+-zed-c98b091dd1c94591 = Sandbox do agente (ai-jail)
++zed-9c94035745c9a79c = Sandbox do agente (kekkai)
+ zed-4dd46db7e634d182 = O nome do agente é obrigatório.
+ zed-f9e405d84675b6cc = Agentes conectados pelo Agent Client Protocol.
+ zed-6aec1fc1a1d96c2f = Todos os itens sempre têm um cabeçalho de seção acima deles
+@@ -4803,7 +4803,7 @@ zed-887648f41ddac929 = Revelar se aberto
+ zed-e6d8d2217182c7ea = Revise e altere as permissões elevadas do sandbox do terminal que são sempre permitidas sem perguntar.
+ zed-faf4a17fbd8ede35 = Margem direita do layout centralizado.
+ zed-c02c07cc1a0d5338 = Seleção arredondada
+-zed-c681ad0b6c952190 = Executa os agentes Claude de um projeto dentro do ai-jail: pastas graváveis, hosts permitidos e ai-memory.
++zed-5f5029d92e85e265 = Executa os agentes Claude de um projeto dentro do kekkai: pastas graváveis, hosts permitidos e ai-memory.
+ zed-83a2dfd4d973b8d4 = Salvar breakpoints
+ zed-2d72b2522794d595 = Salvar provedor
+ zed-986eedbc37a84ba5 = Salvar skill
 diff --git a/crates/zeo_i18n/locales/ru/agent-jail.ftl b/crates/zeo_i18n/locales/ru/agent-jail.ftl
-index 5d57e73..b4b1f58 100644
+index 5d57e73..7897b21 100644
 --- a/crates/zeo_i18n/locales/ru/agent-jail.ftl
 +++ b/crates/zeo_i18n/locales/ru/agent-jail.ftl
 @@ -8,8 +8,8 @@ agent-jail-walk-stop = { $stop ->
@@ -2233,8 +2992,8 @@ index 5d57e73..b4b1f58 100644
 -agent-jail-launch-not-installed-at = ai-jail не найден по пути { $path } (agent_sandbox.ai_jail_path).
 -agent-jail-launch-not-installed = ai-jail не найден в PATH; установите его или задайте agent_sandbox.ai_jail_path.
 -agent-jail-launch-version-unreadable = Не удалось прочитать версию ai-jail: { $error }.
-+agent-jail-launch-not-installed-at = kekkai не найден по пути { $path } (agent_sandbox.ai_jail_path).
-+agent-jail-launch-not-installed = kekkai не найден в PATH; установите его или задайте agent_sandbox.ai_jail_path.
++agent-jail-launch-not-installed-at = kekkai не найден по пути { $path } (agent_sandbox.kekkai_path).
++agent-jail-launch-not-installed = kekkai не найден в PATH; установите его или задайте agent_sandbox.kekkai_path.
 +agent-jail-launch-version-unreadable = Не удалось прочитать версию kekkai: { $error }.
  agent-jail-launch-claude-dir-invalid = Каталог конфигурации Claude (agent_sandbox.claude_config_dir) нельзя подключить: { $error }
  agent-jail-launch-claude-dir-missing = Каталог конфигурации Claude { $dir } не существует. Создайте его и войдите командой `CLAUDE_CONFIG_DIR={ $dir } claude`.
@@ -2314,7 +3073,7 @@ index 5d57e73..b4b1f58 100644
      [not-absolute] Сокет ssh-agent { $socket } (agent_sandbox.ssh_agent_socket) — не абсолютный путь.
      [not-a-socket] По адресу { $socket } (agent_sandbox.ssh_agent_socket) никто не слушает: сначала запустите там ssh-agent для jail.
 diff --git a/crates/zeo_i18n/locales/ru/agent-sandbox.ftl b/crates/zeo_i18n/locales/ru/agent-sandbox.ftl
-index 1e7c047..c931777 100644
+index 1e7c047..c9362c2 100644
 --- a/crates/zeo_i18n/locales/ru/agent-sandbox.ftl
 +++ b/crates/zeo_i18n/locales/ru/agent-sandbox.ftl
 @@ -3,21 +3,21 @@
@@ -2324,7 +3083,7 @@ index 1e7c047..c931777 100644
 -agent-sandbox-not-installed = ai-jail не установлен. Установите его командой `emerge sys-apps/ai-jail` или включите USE-флаг `ai-jail` для `app-editors/zeo`.
 -agent-sandbox-ai-jail-file = В этом проекте есть файл .ai-jail. ai-jail тоже читает его и позволяет ему только сузить сгенерированный jail, но не расширить.
 -agent-sandbox-preview-off = Sandbox выключен: агент запускается без ai-jail.
-+agent-sandbox-not-installed = kekkai не установлен. Установите его командой `emerge sys-apps/kekkai` или включите USE-флаг `ai-jail` для `app-editors/zeo`.
++agent-sandbox-not-installed = kekkai не установлен. Установите его командой `emerge sys-apps/kekkai` или включите USE-флаг `kekkai` для `app-editors/zeo`.
 +agent-sandbox-ai-jail-file = В этом проекте есть файл .ai-jail. kekkai тоже читает его и позволяет ему только сузить сгенерированный jail, но не расширить.
 +agent-sandbox-preview-off = Sandbox выключен: агент запускается без kekkai.
  agent-sandbox-memory-endpoint-invalid = В jail не проброшен ни один порт: адрес ai-memory не является допустимым URL.
@@ -2333,10 +3092,11 @@ index 1e7c047..c931777 100644
  agent-sandbox-restart-button = Перезапустить агента
      .tooltip = Перезапустить агентов этого проекта, работающих со старыми настройками. Thread посреди хода сначала спросит.
 -agent-sandbox-binary-looking = Поиск ai-jail…
-+agent-sandbox-binary-looking = Поиск kekkai…
- agent-sandbox-binary-not-found = Не найден по пути { $path } (agent_sandbox.ai_jail_path).
+-agent-sandbox-binary-not-found = Не найден по пути { $path } (agent_sandbox.ai_jail_path).
 -agent-sandbox-binary-found = ai-jail { $version } по пути { $path }
 -agent-sandbox-binary-unreadable = Не удалось прочитать версию ai-jail: { $error }.
++agent-sandbox-binary-looking = Поиск kekkai…
++agent-sandbox-binary-not-found = Не найден по пути { $path } (agent_sandbox.kekkai_path).
 +agent-sandbox-binary-found = { $name } { $version } по пути { $path }
 +agent-sandbox-binary-unreadable = Не удалось прочитать версию kekkai: { $error }.
  agent-sandbox-this-project = Этот проект
@@ -2408,8 +3168,39 @@ index 4444f70..afff81f 100644
  secrets-field-env = переменная в jail (необязательно, напр. GH_TOKEN)
  secrets-field-hosts = разрешённые хосты (необязательно, напр. api.github.com, github.com)
  secrets-jail-use = { $name } → { $hosts }
+diff --git a/crates/zeo_i18n/locales/ru/zed-core.ftl b/crates/zeo_i18n/locales/ru/zed-core.ftl
+index caa259a..740e26e 100644
+--- a/crates/zeo_i18n/locales/ru/zed-core.ftl
++++ b/crates/zeo_i18n/locales/ru/zed-core.ftl
+@@ -295,7 +295,7 @@ zed-8b659f69b35e9522 = недопустимый JSON: %1
+ zed-d3fd793a772734b8 = недопустимый шаблон исключения: %1
+ zed-1e9f471aef705f14 = недопустимый glob-шаблон включения: %1
+ zed-f8c01dfd63f37fd7 = более %1
+-zed-10231f6d8e8194a6 = %1 не является областью ai-jail
++zed-5ca59c706b2285d5 = %1 не является областью kekkai
+ zed-a5dc52f953eaebc5 = параметр URL %1
+ zed-d14c46fe0b3598e0 = переменная окружения %1
+ zed-6146e7db1ca8e0d0 = настройка расширения %1
+@@ -4199,7 +4199,7 @@ zed-69ffe8d3fc3db1ef = Док панели агента
+ zed-ae1d1d8c18a4b2b3 = Гибкий размер панели агента
+ zed-5582bfe50959807d = Шрифт панели агента
+ zed-ab52851fc019b46a = Проверка изменений агента
+-zed-c98b091dd1c94591 = Sandbox агента (ai-jail)
++zed-9c94035745c9a79c = Sandbox агента (kekkai)
+ zed-4dd46db7e634d182 = Требуется имя агента.
+ zed-f9e405d84675b6cc = Агенты, подключённые через Agent Client Protocol.
+ zed-6aec1fc1a1d96c2f = Над всеми элементами всегда есть заголовок раздела
+@@ -4852,7 +4852,7 @@ zed-887648f41ddac929 = Показывать, если открыт
+ zed-e6d8d2217182c7ea = Просмотр и изменение расширенных разрешений sandbox терминала, которые всегда даются без запроса.
+ zed-faf4a17fbd8ede35 = Правый отступ центрированной компоновки.
+ zed-c02c07cc1a0d5338 = Скруглённое выделение
+-zed-c681ad0b6c952190 = Запускать агентов Claude проекта внутри ai-jail: папки с правом записи, разрешённые хосты и ai-memory.
++zed-5f5029d92e85e265 = Запускать агентов Claude проекта внутри kekkai: папки с правом записи, разрешённые хосты и ai-memory.
+ zed-83a2dfd4d973b8d4 = Сохранять точки останова
+ zed-2d72b2522794d595 = Сохранить поставщика
+ zed-986eedbc37a84ba5 = Сохранить навык
 diff --git a/crates/zeo_i18n/locales/zh-CN/agent-jail.ftl b/crates/zeo_i18n/locales/zh-CN/agent-jail.ftl
-index 7c17049..bb20178 100644
+index 7c17049..112e599 100644
 --- a/crates/zeo_i18n/locales/zh-CN/agent-jail.ftl
 +++ b/crates/zeo_i18n/locales/zh-CN/agent-jail.ftl
 @@ -13,8 +13,8 @@ agent-jail-walk-stop = { $stop ->
@@ -2430,8 +3221,8 @@ index 7c17049..bb20178 100644
 -agent-jail-launch-not-installed-at = 在{ $path }未找到ai-jail（agent_sandbox.ai_jail_path）。
 -agent-jail-launch-not-installed = 在PATH中未找到ai-jail；请安装它或设置agent_sandbox.ai_jail_path。
 -agent-jail-launch-version-unreadable = 无法读取ai-jail的版本：{ $error }。
-+agent-jail-launch-not-installed-at = 在{ $path }未找到kekkai（agent_sandbox.ai_jail_path）。
-+agent-jail-launch-not-installed = 在PATH中未找到kekkai；请安装它或设置agent_sandbox.ai_jail_path。
++agent-jail-launch-not-installed-at = 在{ $path }未找到kekkai（agent_sandbox.kekkai_path）。
++agent-jail-launch-not-installed = 在PATH中未找到kekkai；请安装它或设置agent_sandbox.kekkai_path。
 +agent-jail-launch-version-unreadable = 无法读取kekkai的版本：{ $error }。
  agent-jail-launch-claude-dir-invalid = 无法映射Claude配置目录（agent_sandbox.claude_config_dir）：{ $error }
  agent-jail-launch-claude-dir-missing = Claude配置目录{ $dir }不存在。请创建该目录，并使用`CLAUDE_CONFIG_DIR={ $dir } claude`登录。
@@ -2514,31 +3305,39 @@ index 7c17049..bb20178 100644
      [not-absolute] ssh-agent 套接字 { $socket }（agent_sandbox.ssh_agent_socket）不是绝对路径。
      [not-a-socket] { $socket }（agent_sandbox.ssh_agent_socket）上没有任何程序在监听：请先在那里启动 jail 专用的 ssh-agent。
 diff --git a/crates/zeo_i18n/locales/zh-CN/agent-sandbox.ftl b/crates/zeo_i18n/locales/zh-CN/agent-sandbox.ftl
-index 63a7c0c..25e2354 100644
+index 63a7c0c..bcf1dd6 100644
 --- a/crates/zeo_i18n/locales/zh-CN/agent-sandbox.ftl
 +++ b/crates/zeo_i18n/locales/zh-CN/agent-sandbox.ftl
-@@ -5,9 +5,9 @@
+@@ -1,31 +1,31 @@
+-### The Agent Sandbox (ai-jail) settings page, in Simplified Chinese (zh-CN).
++### The Agent Sandbox (kekkai) settings page, in Simplified Chinese (zh-CN).
+ ### Drafted with Lara Translate and revised; not reviewed by a native speaker.
+ ### Glossary: "jail", "sandbox" and "thread" stay in English; "agent" is 智能体.
+ 
  ## Page: notices
  
  agent-sandbox-no-project = 请打开一个本地项目以进行配置。
 -agent-sandbox-not-installed = 未安装ai-jail。请使用`emerge sys-apps/ai-jail`安装，或在`app-editors/zeo`上启用USE `ai-jail`。
 -agent-sandbox-ai-jail-file = 此项目包含.ai-jail文件。ai-jail也会读取它，但只允许它收窄生成的jail，绝不允许放宽。
 -agent-sandbox-preview-off = Sandbox已关闭：智能体在没有ai-jail的情况下启动。
-+agent-sandbox-not-installed = 未安装kekkai。请使用`emerge sys-apps/kekkai`安装，或在`app-editors/zeo`上启用USE `ai-jail`。
++agent-sandbox-not-installed = 未安装kekkai。请使用`emerge sys-apps/kekkai`安装，或在`app-editors/zeo`上启用USE `kekkai`。
 +agent-sandbox-ai-jail-file = 此项目包含.ai-jail文件。kekkai也会读取它，但只允许它收窄生成的jail，绝不允许放宽。
 +agent-sandbox-preview-off = Sandbox已关闭：智能体在没有kekkai的情况下启动。
  agent-sandbox-memory-endpoint-invalid = 没有端口转发到jail中：ai-memory端点不是有效的URL。
  agent-sandbox-memory-endpoint-remote = 没有为位于{ $host }的ai-memory向jail转发端口。请将{ $host }加入允许的主机，以便jail中的智能体访问它。
  agent-sandbox-restart-notice = 重启智能体以应用。
-@@ -16,16 +16,16 @@ agent-sandbox-restart-button = 重启智能体
+ agent-sandbox-restart-button = 重启智能体
+     .tooltip = 重启此项目中仍使用旧设置运行的智能体。正处于轮次中的thread会先询问。
  
- ## Page: ai-jail binary
+-## Page: ai-jail binary
++## Page: the sandbox binary
  
 -agent-sandbox-binary-looking = 正在查找ai-jail…
-+agent-sandbox-binary-looking = 正在查找kekkai…
- agent-sandbox-binary-not-found = 在{ $path }未找到（agent_sandbox.ai_jail_path）。
+-agent-sandbox-binary-not-found = 在{ $path }未找到（agent_sandbox.ai_jail_path）。
 -agent-sandbox-binary-found = ai-jail { $version }，位于{ $path }
 -agent-sandbox-binary-unreadable = 无法读取ai-jail的版本：{ $error }。
++agent-sandbox-binary-looking = 正在查找kekkai…
++agent-sandbox-binary-not-found = 在{ $path }未找到（agent_sandbox.kekkai_path）。
 +agent-sandbox-binary-found = { $name } { $version }，位于{ $path }
 +agent-sandbox-binary-unreadable = 无法读取kekkai的版本：{ $error }。
  
@@ -2616,3 +3415,34 @@ index 8fe85aa..f5fa60b 100644
  secrets-field-env = jail 中的变量（可选，例如 GH_TOKEN）
  secrets-field-hosts = 允许的主机（可选，例如 api.github.com, github.com）
  secrets-jail-use = { $name } → { $hosts }
+diff --git a/crates/zeo_i18n/locales/zh-CN/zed-core.ftl b/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
+index 1639926..fa3fec4 100644
+--- a/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
++++ b/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
+@@ -296,7 +296,7 @@ zed-8b659f69b35e9522 = 无效的JSON：%1
+ zed-d3fd793a772734b8 = 无效的排除模式：%1
+ zed-1e9f471aef705f14 = 无效的包含glob模式：%1
+ zed-f8c01dfd63f37fd7 = 超过%1
+-zed-10231f6d8e8194a6 = %1不是ai-jail作用域
++zed-5ca59c706b2285d5 = %1不是kekkai作用域
+ zed-a5dc52f953eaebc5 = URL参数%1
+ zed-d14c46fe0b3598e0 = 环境变量%1
+ zed-6146e7db1ca8e0d0 = 扩展设置%1
+@@ -4212,7 +4212,7 @@ zed-69ffe8d3fc3db1ef = 智能体面板停靠位置
+ zed-ae1d1d8c18a4b2b3 = 智能体面板灵活调整大小
+ zed-5582bfe50959807d = 智能体面板字体
+ zed-ab52851fc019b46a = 智能体审查
+-zed-c98b091dd1c94591 = 智能体sandbox（ai-jail）
++zed-9c94035745c9a79c = 智能体sandbox（kekkai）
+ zed-4dd46db7e634d182 = 智能体名称为必填项。
+ zed-f9e405d84675b6cc = 通过Agent Client Protocol连接的智能体。
+ zed-6aec1fc1a1d96c2f = 所有项目上方始终显示分区标题
+@@ -4865,7 +4865,7 @@ zed-887648f41ddac929 = 已打开时定位
+ zed-e6d8d2217182c7ea = 查看并更改无需提示即始终允许的终端sandbox提升权限。
+ zed-faf4a17fbd8ede35 = 居中布局的右内边距。
+ zed-c02c07cc1a0d5338 = 圆角选区
+-zed-c681ad0b6c952190 = 在ai-jail中运行项目的Claude智能体：可写文件夹、允许的主机和ai-memory。
++zed-5f5029d92e85e265 = 在kekkai中运行项目的Claude智能体：可写文件夹、允许的主机和ai-memory。
+ zed-83a2dfd4d973b8d4 = 保存断点
+ zed-2d72b2522794d595 = 保存提供商
+ zed-986eedbc37a84ba5 = 保存技能

@@ -20,7 +20,7 @@ cat > "${tmp}/series" <<'SERIES'
 0001-base.patch
 # @feature: claude-agent-acp-plus
 0035-on.patch
-# @feature: ai-jail
+# @feature: kekkai
 # @default: off
 0053-jail.patch
 # @feature: voice

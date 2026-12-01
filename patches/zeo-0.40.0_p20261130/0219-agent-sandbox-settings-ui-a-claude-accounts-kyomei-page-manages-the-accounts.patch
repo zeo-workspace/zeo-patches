@@ -104,7 +104,7 @@ index a5ec346..cd1ae60 100644
  cloud_api_types.workspace = true
  component.workspace = true
 diff --git a/crates/settings_ui/src/page_data.rs b/crates/settings_ui/src/page_data.rs
-index db9d141..de881b2 100644
+index 14bf549..4e23332 100644
 --- a/crates/settings_ui/src/page_data.rs
 +++ b/crates/settings_ui/src/page_data.rs
 @@ -1,3 +1,4 @@
@@ -129,7 +129,7 @@ index db9d141..de881b2 100644
          let mut items = vec![SettingsPageItem::SectionHeader("Agent Configuration")];
  
          items.extend([
-@@ -9436,6 +9438,26 @@ fn ai_page(cx: &App) -> SettingsPage {
+@@ -9438,6 +9440,26 @@ fn ai_page(cx: &App) -> SettingsPage {
                  render: render_tool_permissions_setup_page,
              }),
          ]);
@@ -843,7 +843,7 @@ index a1154d0..c6c1596 100644
          let original_window = self.original_window.as_ref()?;
          let multi_workspace = original_window.read(cx).ok()?;
 diff --git a/crates/settings_ui/src/zeo_badge.rs b/crates/settings_ui/src/zeo_badge.rs
-index 1be40bd..721ff89 100644
+index df99ac9..7c09a3c 100644
 --- a/crates/settings_ui/src/zeo_badge.rs
 +++ b/crates/settings_ui/src/zeo_badge.rs
 @@ -41,7 +41,9 @@ pub(crate) fn is_zeo_setting(json_path: Option<&str>) -> bool {

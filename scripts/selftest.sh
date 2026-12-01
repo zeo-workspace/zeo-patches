@@ -2326,7 +2326,7 @@ test_release_patches_skips_default_off_groups() {
 	assert_status 0 "${status}" && assert_contains "${out}" "PASS:" && ok
 }
 
-# --- release/portable: release_patches honours `# @platform:` (ai-jail is Linux-only) ---
+# --- release/portable: release_patches honours `# @platform:` (kekkai is Linux-only) ----
 test_release_patches_skips_other_platforms_groups() {
 	case_start "portable release_patches: a group marked '# @platform: linux' ships on linux and is skipped on windows"
 	local out status
