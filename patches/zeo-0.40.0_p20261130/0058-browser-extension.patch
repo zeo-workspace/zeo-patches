@@ -102,10 +102,10 @@ where the listener that calls it is not built; the tests keep using it.
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 420bddc..f51d8ef 100644
+index 01794f8..51429e6 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -583,6 +583,7 @@ dependencies = [
+@@ -584,6 +584,7 @@ dependencies = [
   "http_client",
   "idna",
   "image",
@@ -113,7 +113,7 @@ index 420bddc..f51d8ef 100644
   "indoc",
   "itertools 0.14.0",
   "jsonschema",
-@@ -623,6 +624,7 @@ dependencies = [
+@@ -624,6 +625,7 @@ dependencies = [
   "serde_json_lenient",
   "settings",
   "shlex 2.0.1",
@@ -121,7 +121,7 @@ index 420bddc..f51d8ef 100644
   "streaming_diff",
   "task",
   "telemetry",
-@@ -23356,6 +23358,18 @@ version = "0.3.3"
+@@ -23367,6 +23369,18 @@ version = "0.3.3"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "6df3dc4292935e51816d896edcd52aa30bc297907c26167fec31e2b0c6a32524"
  
@@ -141,10 +141,10 @@ index 420bddc..f51d8ef 100644
  name = "zeo_i18n"
  version = "0.1.0"
 diff --git a/Cargo.toml b/Cargo.toml
-index 2fb5d8d..9010663 100644
+index 46c4915..3406d68 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
-@@ -257,6 +257,7 @@ members = [
+@@ -258,6 +258,7 @@ members = [
      "crates/zed_actions",
      "crates/zed_credentials_provider",
      "crates/zed_env_vars",
@@ -604,7 +604,7 @@ index af11f34..1d94f92 100644
  
                      language_model::MessageContent::Text(uri.as_link().to_string())
 diff --git a/crates/agent_ui/Cargo.toml b/crates/agent_ui/Cargo.toml
-index 085343b..1bb08c3 100644
+index 2b62fc6..2a4dcc4 100644
 --- a/crates/agent_ui/Cargo.toml
 +++ b/crates/agent_ui/Cargo.toml
 @@ -102,6 +102,7 @@ serde.workspace = true
@@ -615,7 +615,7 @@ index 085343b..1bb08c3 100644
  streaming_diff.workspace = true
  task.workspace = true
  telemetry.workspace = true
-@@ -121,6 +122,7 @@ workspace.workspace = true
+@@ -122,6 +123,7 @@ workspace.workspace = true
  git_ui_core.workspace = true
  zed_actions.workspace = true
  image.workspace = true
@@ -7161,7 +7161,7 @@ index 0000000..fb36f80
 +    assert_eq!(decoded, msg);
 +}
 diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
-index 23ab688..5a4b472 100644
+index ebb1a77..322df15 100644
 --- a/crates/agent_ui/src/conversation_view.rs
 +++ b/crates/agent_ui/src/conversation_view.rs
 @@ -752,7 +752,7 @@ pub struct StateChange;

@@ -130,7 +130,7 @@ its uri. An unknown `minSeverity` is an INVALID_REQUEST naming the four choices.
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 3b9554d..f65354b 100644
+index d663837..1c599ee 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -3082,6 +3082,35 @@ version = "0.7.6"
@@ -169,7 +169,7 @@ index 3b9554d..f65354b 100644
  [[package]]
  name = "cli"
  version = "0.1.0"
-@@ -22880,6 +22909,7 @@ dependencies = [
+@@ -22889,6 +22918,7 @@ dependencies = [
   "channel",
   "chrono",
   "clap",
@@ -178,7 +178,7 @@ index 3b9554d..f65354b 100644
   "client",
   "clock",
 diff --git a/Cargo.toml b/Cargo.toml
-index 0601871..4974adc 100644
+index bec205b..e80a8c2 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -29,6 +29,7 @@ members = [
@@ -189,7 +189,7 @@ index 0601871..4974adc 100644
      "crates/cli",
      "crates/client",
      "crates/clock",
-@@ -314,6 +315,7 @@ buffer_diff = { path = "crates/buffer_diff" }
+@@ -315,6 +316,7 @@ buffer_diff = { path = "crates/buffer_diff" }
  call = { path = "crates/call" }
  call_hierarchy = { path = "crates/call_hierarchy" }
  channel = { path = "crates/channel" }

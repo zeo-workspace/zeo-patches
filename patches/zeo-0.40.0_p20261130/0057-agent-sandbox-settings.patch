@@ -167,7 +167,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 5272f9c..e23724e 100644
+index a31165b..5eb0d6c 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -373,6 +373,39 @@ dependencies = [
@@ -279,7 +279,7 @@ index 5272f9c..e23724e 100644
   "theme",
   "theme_settings",
   "ui",
-@@ -22917,6 +22960,7 @@ dependencies = [
+@@ -22926,6 +22969,7 @@ dependencies = [
   "activity_indicator",
   "agent",
   "agent-client-protocol",
@@ -288,7 +288,7 @@ index 5272f9c..e23724e 100644
   "agent_settings",
   "agent_skills",
 diff --git a/Cargo.toml b/Cargo.toml
-index 5fe7884..e0ce59c 100644
+index e6102ee..288a5ae 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -6,6 +6,7 @@ members = [
@@ -299,7 +299,7 @@ index 5fe7884..e0ce59c 100644
      "crates/agent_servers",
      "crates/agent_settings",
      "crates/agent_skills",
-@@ -296,6 +297,7 @@ acp_tools = { path = "crates/acp_tools" }
+@@ -297,6 +298,7 @@ acp_tools = { path = "crates/acp_tools" }
  action_log = { path = "crates/action_log" }
  activity_indicator = { path = "crates/activity_indicator" }
  agent = { path = "crates/agent" }

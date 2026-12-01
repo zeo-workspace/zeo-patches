@@ -1,0 +1,304 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lucascouts <lucascs@protonmail.com>
+Date: Tue, 1 Dec 2026 02:32:33 -0300
+Subject: [PATCH] zeo_kyomei: an account's config dir gets the project's
+ history and MCP servers, and gives them back
+
+Round 0.40.0 (operator, 2026-12-01: history migration, kyomei's half). Since
+0223 an unjailed project with a kyomei account runs Claude with
+`CLAUDE_CONFIG_DIR` pointing at the account's dir for that project
+(`account_config_dir`: `<data dir>/accounts/<folder>-<hash>/claude`), seeded
+with CLAUDE.md, settings.json and rules/ (`seed.rs`). Its sessions were never
+carried, so a resume of a thread begun before the account answered "No
+conversation found"; and the user-scope MCP servers in `~/.claude.json` were
+missing there too.
+
+In `prepare_with`, after the seed and before the badge is delivered -- inside
+the same background task, so the UI thread never walks a history:
+
+- the project's history is copied from the host's config dir into the
+  account's with 0231's `migrate_project_history` (direction
+  `host_to_account`): sessions, sub-agent folders, `memory/`, for the root as
+  opened and as resolved, never overwriting. Every start, which carries a
+  session begun outside the account since the last one;
+- the host's user-scope `mcpServers` are merged into the account dir's
+  `.claude.json` (`seed_mcp_servers`): only servers it lacks, by name; its own
+  keys and servers stay; nothing else of the host's file (the login, per-project
+  state) is carried. The host's file is the one beside the host config dir --
+  `~/.claude.json` for `~/.claude`, `<dir>/.claude.json` for a
+  `CLAUDE_CONFIG_DIR` (`claude_json_for`), as Claude Code reads it.
+
+And the reverse: a Claude agent of a project with no account now -- the
+account removed from the project, or `claude_accounts` no longer naming one --
+gets the account dir's sessions copied back into the host's config dir
+(direction `account_to_host`, its own marker), so they stay resumable with the
+operator's own login. It costs one `stat` for a project whose account dir holds
+no history, and never overwrites the host's files. A jailed project is left
+alone either way: its history is the jail's (0232).
+
+None of it refuses a start: a failed copy is a WARN
+(`event=history_migration_failed`, `event=mcp_servers_seed_failed`) and the
+agent starts with what is there. Each run logs 0231's one JSON line.
+
+Lazy migration before a resume is not done here: the eager copy runs at every
+agent start, which precedes every resume through it, and the restart for the
+jail carries its one session itself (0141, on 0231 since 0232). A session
+created elsewhere while the agent is running reaches it at the next start.
+
+No setting changes: nothing enters a fingerprint; a project's account was
+already one (0218/0223).
+
+Tests (zeo_kyomei `launch_tests`, scratch source and dir through
+`prepare_with`): with the default account, a host session and a user MCP
+server reach the account's dir, the host's login does not; with no account,
+the account dir's session comes back to the host with the reverse marker;
+`claude_json_for` for `~/.claude` and for another dir.
+---
+
+diff --git a/Cargo.lock b/Cargo.lock
+index f302555..3966055 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -23401,6 +23401,7 @@ dependencies = [
+  "smol",
+  "task",
+  "tempfile",
++ "transcript_carry",
+  "which",
+  "workspace",
+  "zeo_i18n",
+diff --git a/crates/zeo_kyomei/Cargo.toml b/crates/zeo_kyomei/Cargo.toml
+index 44c9ef8..2a6518d 100644
+--- a/crates/zeo_kyomei/Cargo.toml
++++ b/crates/zeo_kyomei/Cargo.toml
+@@ -27,6 +27,7 @@ settings.workspace = true
+ sha2.workspace = true
+ smol.workspace = true
+ task.workspace = true
++transcript_carry.workspace = true
+ which.workspace = true
+ workspace.workspace = true
+ zeo_i18n.workspace = true
+diff --git a/crates/zeo_kyomei/src/launch.rs b/crates/zeo_kyomei/src/launch.rs
+index e2b2412..9758183 100644
+--- a/crates/zeo_kyomei/src/launch.rs
++++ b/crates/zeo_kyomei/src/launch.rs
+@@ -129,6 +129,68 @@ fn host_config_dir() -> PathBuf {
+         .unwrap_or_else(|| paths::home_dir().join(".claude"))
+ }
+ 
++/// The working directories Claude keys a project's history by: the root as opened and, when it
++/// differs, as the file system resolves it -- an agent may have run in either.
++fn history_cwds(root: Option<&Path>) -> Vec<PathBuf> {
++    let Some(root) = root else {
++        return Vec::new();
++    };
++    let mut cwds = vec![root.to_path_buf()];
++    if let Ok(canonical) = std::fs::canonicalize(root)
++        && canonical != root
++    {
++        cwds.push(canonical);
++    }
++    cwds
++}
++
++/// The `.claude.json` beside a Claude config dir: `~/.claude.json` for `~/.claude`, else the
++/// one inside it, where Claude Code reads it when `CLAUDE_CONFIG_DIR` names the dir.
++pub(crate) fn claude_json_for(config_dir: &Path) -> PathBuf {
++    match (config_dir.file_name(), config_dir.parent()) {
++        (Some(name), Some(parent)) if name == ".claude" => parent.join(".claude.json"),
++        _ => config_dir.join(".claude.json"),
++    }
++}
++
++/// Round 0.40.0: the host's history of the project and the user's MCP servers, into the
++/// account's dir, after the seed and before the badge (transcript_carry, 0231). Neither refuses
++/// the start: a failure is a WARN, and the agent starts with what is there.
++fn carry_history_in(source: &Path, dir: &Path, root: Option<&Path>) {
++    let cwds = history_cwds(root);
++    if let Err(error) = transcript_carry::migrate_project_history(
++        source,
++        dir,
++        &cwds,
++        transcript_carry::Direction::HostToAccount,
++    ) {
++        log::warn!("zeo_kyomei event=history_migration_failed error={error}");
++    }
++    let target_json = dir.join(".claude.json");
++    if let Err(error) = transcript_carry::seed_mcp_servers(&claude_json_for(source), &target_json) {
++        log::warn!("zeo_kyomei event=mcp_servers_seed_failed error={error}");
++    }
++}
++
++/// Round 0.40.0: the reverse, once the project has no account -- only when the account's dir
++/// holds history at all, so a project that never had one costs a single `stat`.
++fn carry_history_back(dir: &Path, source: &Path, root: Option<&Path>) {
++    if !dir.join("projects").is_dir() {
++        return;
++    }
++    let cwds = history_cwds(root);
++    if let Err(error) = transcript_carry::migrate_project_history(
++        dir,
++        source,
++        &cwds,
++        transcript_carry::Direction::AccountToHost,
++    ) {
++        log::warn!(
++            "zeo_kyomei event=history_migration_failed direction=account_to_host error={error}"
++        );
++    }
++}
++
+ /// Prepares an unjailed Claude agent's start: `Ok(None)` when nothing applies -- not a Claude
+ /// agent, no account for the project, or a jailed project -- else the delivery, with `env`
+ /// pointing the agent at the project's config dir and no competing credential left in it.
+@@ -170,22 +232,37 @@ pub(crate) async fn prepare_with(
+             .is_some_and(|root| JailClaims::claims(root, cx));
+         (account, jailed)
+     });
+-    let Some(account) = account else {
+-        return Ok(None);
+-    };
+     if jailed {
+         return Ok(None);
+     }
++    let Some(account) = account else {
++        // Round 0.40.0: a project that no longer uses an account -- removed from it, or kyomei
++        // turned off for it -- gets back the sessions it held in the account's dir, so they stay
++        // resumable with the operator's own login. Nothing is overwritten on the host.
++        let (source_owned, dir_owned, root_owned) =
++            (source.to_path_buf(), dir.to_path_buf(), root.clone());
++        cx.background_executor()
++            .spawn(
++                async move { carry_history_back(&dir_owned, &source_owned, root_owned.as_deref()) },
++            )
++            .await;
++        return Ok(None);
++    };
+     let refused = |problem| AccountLaunchError {
+         account: account.clone(),
+         problem,
+     };
+     let backend = backend.ok_or_else(|| refused(AccountProblem::NotInstalled))?;
+ 
+-    let (source_owned, dir_owned) = (source.to_path_buf(), dir.to_path_buf());
++    let (source_owned, dir_owned, root_owned) =
++        (source.to_path_buf(), dir.to_path_buf(), root.clone());
+     let report = cx
+         .background_executor()
+-        .spawn(async move { seed_config_dir(&source_owned, &dir_owned) })
++        .spawn(async move {
++            let report = seed_config_dir(&source_owned, &dir_owned)?;
++            carry_history_in(&source_owned, &dir_owned, root_owned.as_deref());
++            Ok::<_, std::io::Error>(report)
++        })
+         .await
+         .map_err(|error| refused(AccountProblem::ConfigDir(error.kind().to_string())))?;
+     let executor = cx.background_executor().clone();
+diff --git a/crates/zeo_kyomei/src/launch_tests.rs b/crates/zeo_kyomei/src/launch_tests.rs
+index 69d82c8..08dfa30 100644
+--- a/crates/zeo_kyomei/src/launch_tests.rs
++++ b/crates/zeo_kyomei/src/launch_tests.rs
+@@ -241,3 +241,102 @@ fn the_claude_agents_are_known_by_id() {
+     }
+     assert!(!is_claude_agent("gemini") && !is_claude_agent("codex-acp"));
+ }
++
++// --- Round 0.40.0: the project's history follows it into the account's dir, and back ---------
++
++/// A session of `/w/app` in the rig's host config dir, and a user MCP server beside it.
++fn host_history(rig: &Rig) -> PathBuf {
++    let folder = rig
++        .source
++        .join("projects")
++        .join(transcript_carry::project_key(Path::new("/w/app")));
++    std::fs::create_dir_all(&folder).unwrap();
++    std::fs::write(folder.join("s1.jsonl"), "{\"turn\":1}\n").unwrap();
++    // The rig's host dir is not named `.claude`, so its `.claude.json` is the one inside it, as
++    // with a `CLAUDE_CONFIG_DIR`.
++    std::fs::write(
++        rig.source.join(".claude.json"),
++        json!({ "oauthAccount": {}, "mcpServers": { "figma": { "command": "azukari" } } })
++            .to_string(),
++    )
++    .unwrap();
++    folder
++}
++
++#[gpui::test]
++async fn the_projects_history_and_mcp_servers_reach_the_accounts_dir(cx: &mut TestAppContext) {
++    cx.executor().allow_parking();
++    init(cx);
++    set_user_settings(json!({ "claude_accounts": { "default": "work" } }), cx);
++    let rig = rig();
++    host_history(&rig);
++    let backend = Arc::new(FakeAccountBackend::delivering(1));
++    let (result, _) = prepare(
++        "claude-agent-acp-plus",
++        Some("/w/app"),
++        Some(backend),
++        &rig,
++        cx,
++    )
++    .await;
++    assert!(result.expect("prepared").is_some());
++    let carried = rig
++        .dir
++        .join("projects")
++        .join(transcript_carry::project_key(Path::new("/w/app")))
++        .join("s1.jsonl");
++    assert!(
++        carried.is_file(),
++        "a resume with the account finds the session"
++    );
++    let seeded: serde_json::Value =
++        serde_json::from_str(&std::fs::read_to_string(rig.dir.join(".claude.json")).unwrap())
++            .unwrap();
++    assert_eq!(seeded["mcpServers"]["figma"]["command"], "azukari");
++    assert!(
++        seeded.get("oauthAccount").is_none(),
++        "the host's login stays"
++    );
++}
++
++#[gpui::test]
++async fn without_the_account_its_sessions_come_back_to_the_host(cx: &mut TestAppContext) {
++    cx.executor().allow_parking();
++    init(cx);
++    let rig = rig();
++    let key = transcript_carry::project_key(Path::new("/w/app"));
++    let in_account = rig.dir.join("projects").join(&key);
++    std::fs::create_dir_all(&in_account).unwrap();
++    std::fs::write(in_account.join("s2.jsonl"), "{\"turn\":7}\n").unwrap();
++    let (result, env) = prepare("claude-agent-acp-plus", Some("/w/app"), None, &rig, cx).await;
++    assert_eq!(
++        result,
++        Ok(None),
++        "no account: the agent starts with its own login"
++    );
++    assert!(!env.contains_key("CLAUDE_CONFIG_DIR"));
++    let back = rig.source.join("projects").join(&key);
++    assert_eq!(
++        std::fs::read_to_string(back.join("s2.jsonl")).unwrap(),
++        "{\"turn\":7}\n"
++    );
++    assert!(
++        back.join(transcript_carry::marker_name(
++            transcript_carry::Direction::AccountToHost
++        ))
++        .is_file()
++    );
++}
++
++#[test]
++fn the_claude_json_beside_a_config_dir() {
++    use crate::launch::claude_json_for;
++    assert_eq!(
++        claude_json_for(Path::new("/home/u/.claude")),
++        PathBuf::from("/home/u/.claude.json")
++    );
++    assert_eq!(
++        claude_json_for(Path::new("/srv/claude-config")),
++        PathBuf::from("/srv/claude-config/.claude.json")
++    );
++}

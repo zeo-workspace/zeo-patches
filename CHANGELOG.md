@@ -59,6 +59,49 @@ Overlay: the ebuild changes only `EGIT_COMMIT` and the wgpu git revision (`cddb2
 skipped, 134 doctests; clippy only `0002`'s five; i18n-check 0; `verify.sh` 218/218;
 apply-combo all / -kyomei / -ai-jail as before (fuzz only `0058` without `ai-jail`).
 
+New patches of the round (asks of 2026-12-01; every one's reasoning, tests and restart semantics in
+its header). The series grows from 218 to 227:
+
+- **`0227`** (ai-jail, after `0226`): a click on blank space of the Agent Sandbox and Agent Memory
+  pages keeps their scroll -- the page roots prevent the mouse down that reached upstream's
+  `NonFocusableHandle` (`focus_next` -> first Tab stop -> `RevealOnFocus` scroll). The Tab walk's
+  window setup moved to a shared test harness.
+- **`0228`** (ai-jail): `syscall_view` and `minimal_etc` on by default, the default skipped on a
+  sandbox without the option (as `0163`), a project's own choice still refused;
+  `agent_sandbox.projects.<key>.gpu` passes `--gpu`; Give the GPU switch.
+- **`0229`** (ai-jail): `capabilities.agents` -- `~/.claude/agents` mapped read-only and linked
+  into the jail's config dir (`agent_sandbox::agent_maps`); off by default.
+- **`0230`** (ai-jail): `SecretsVaultForm`, the Secrets page's listing and form as one entity
+  behind a `VaultBackend`, inline under "Add a Secret" in the jail page's Secrets block, an
+  example row, Open Secrets Page.
+- **`0231`** (UNGROUPED, after `0203`): the `transcript_carry` crate -- Claude history (sessions,
+  sub-agents, memory) and user MCP servers copied between config dirs, never overwriting, a
+  per-direction marker, one JSON log line. Ungrouped because the ai-jail and kyomei groups both
+  use it, each with or without the other. `test.sh`'s `CRATES` gains it.
+- **`0232`** (ai-jail): every jailed start migrates the project's history into the jail's config
+  dir; `0141`'s restart carries its session with `0231`.
+- **`0233`** (kyomei, after `0219`): an account's config dir gets the project's history and the
+  user MCP servers at each start; a project without its account gets its sessions back.
+- **`0234`** (kyomei-jail, after `0218`): `0141`'s restart uses the account's dir for an agent
+  outside the jail.
+- **`0235`** (ai-jail, last of the group): the sandbox is kekkai -- `kekkai` looked up first,
+  `ai-jail` after for one release (WARN); both version lines and scope names; `--kernel-release`
+  for the new `agent_sandbox.kernel_release`; the tool named kekkai in the nine locales'
+  agent-jail/agent-sandbox/secrets catalogs. The USE flag and the group keep the name ai-jail;
+  the zed-core strings (page title, scope error) keep it too, their ids being hashes of the
+  English. The ebuild's RDEPEND becomes `ai-jail? ( || ( sys-apps/kekkai >=sys-apps/ai-jail-3.5.0-r5 ) )`.
+- Regenerated on top of them (context, line numbers and `index` lines only): `0002`, `0035`,
+  `0052`, `0057`, `0058`, `0066`, `0067`, `0162`, `0183`, `0185`, `0218`, `0219`, `0223`.
+
+Checked: verify.sh 227/227; check-sync in sync; apply-combo all 227, -kyomei 222, -ai-jail 180,
+both 177 (fuzz only `0058` without ai-jail, as before); i18n-check 0. Lab, targeted (the new patches' tests and
+their neighbours): 171 run, 170 passed then 171 after `0230`'s fix (`agent_jail`, `jail_defaults`,
+`minimal_etc`, `host_view`, `agent_maps`, `secrets_`); 267 passed (`history`, `mcp_servers`,
+`agent_jail_restart`, `account`, `secrets`, `agent_jail_page_click`, all of `transcript_carry` and
+`zeo_kyomei`). NOT yet run: the full suite + clippy over all 227, the Red probe
+(`red/9999-red.patch`, nine breaks) and anything of `0235` -- the lab refused the slot (work disk
+29 GiB, floor 30 GiB).
+
 ## [0.39.0_p20261128] — 2026-11-30
 
 Zeo `0.39.0`, same Zed snapshot `0f009536`. The series grows to 218: `0224`, `0225` and `0226` added, the

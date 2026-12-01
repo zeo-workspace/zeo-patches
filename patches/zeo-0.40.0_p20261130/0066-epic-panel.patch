@@ -98,10 +98,10 @@ the fs symlink log line).
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index f51d8ef..a00424b 100644
+index 51429e6..0627333 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -5964,6 +5964,30 @@ dependencies = [
+@@ -5966,6 +5966,30 @@ dependencies = [
   "serde",
  ]
  
@@ -132,7 +132,7 @@ index f51d8ef..a00424b 100644
  [[package]]
  name = "equator"
  version = "0.4.2"
-@@ -23030,6 +23054,7 @@ dependencies = [
+@@ -23041,6 +23065,7 @@ dependencies = [
   "editor",
   "encoding_selector",
   "env_logger 0.11.8",
@@ -141,7 +141,7 @@ index f51d8ef..a00424b 100644
   "extension",
   "extension_host",
 diff --git a/Cargo.toml b/Cargo.toml
-index 9010663..5c48db8 100644
+index 3406d68..dee9467 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -72,6 +72,7 @@ members = [
@@ -152,7 +152,7 @@ index 9010663..5c48db8 100644
      "crates/etw_tracing",
      "crates/eval_cli",
      "crates/eval_utils",
-@@ -364,6 +365,7 @@ edit_prediction_ui = { path = "crates/edit_prediction_ui" }
+@@ -365,6 +366,7 @@ edit_prediction_ui = { path = "crates/edit_prediction_ui" }
  editor = { path = "crates/editor" }
  encoding_selector = { path = "crates/encoding_selector" }
  env_var = { path = "crates/env_var" }

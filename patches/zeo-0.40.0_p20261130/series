@@ -188,6 +188,10 @@
 # 0203: the Language page marks a translation no native speaker has reviewed -- the mark is a
 # line in that language's own zeo.ftl, deleted by its reviewer. UNGROUPED (operator, 2026-11-26).
 0203-zeo-i18n-the-language-page-marks-machine-translated-languages.patch
+# 0231 (0.40.0): the transcript_carry crate -- a project's Claude sessions, sub-agents, memory and
+# user MCP servers copied between config dirs, never overwriting. UNGROUPED: both the ai-jail and
+# the kyomei groups use it, each with or without the other.
+0231-transcript-carry-claude-s-history-carried-between-config-dirs-never-overwriting.patch
 
 # @feature: claude-agent-acp-plus
 0001-force-enable-claude-agent-acp-plus.patch
@@ -970,6 +974,25 @@
 # 0226 (batch 3): a failed tool call of a jailed agent naming EACCES or EROFS gets "Probably
 # blocked by the jail" under its card (agent_sandbox.notify.file_heuristic). On 0225.
 0226-agent-ui-a-file-the-jail-probably-refused-a-hint-under-the-tool-call.patch
+# 0227 (0.40.0): a click on blank space of the Agent Sandbox or Agent Memory page keeps
+# the scroll -- the page roots prevent the press reaching upstream's NonFocusableHandle. On 0057.
+0227-settings-ui-a-click-on-the-jail-pages-blank-space-keeps-their-scroll.patch
+# 0228 (0.40.0): Hide the Kernel (syscall_view) and Hide the System Config (minimal_etc) on by
+# default, skipped on an ai-jail without them; agent_sandbox.projects.<key>.gpu passes --gpu. On 0227.
+0228-agent-sandbox-settings-ui-hide-the-kernel-and-the-system-config-by-default-a-gpu-per-project.patch
+# 0229 (0.40.0): capabilities.agents -- the host's ~/.claude/agents (Plus's Agent option) mapped
+# read-only and linked into the jail's config dir; off by default. On 0228.
+0229-agent-sandbox-settings-ui-a-jail-can-get-the-host-s-custom-agents.patch
+# 0230 (0.40.0): SecretsVaultForm -- the Secrets page's listing and form as one entity, shown inline
+# under "Add a Secret" in the Agent Sandbox page's Secrets block, an example row, Open Secrets Page. On 0229.
+0230-settings-ui-a-secret-is-added-from-the-agent-sandbox-page-too.patch
+# 0232 (0.40.0): every jailed start copies the project's Claude history (sessions, sub-agents,
+# memory) from ~/.claude into the jail's config dir, never overwriting; 0141's restart uses 0231. On 0231/0230.
+0232-agent-sandbox-agent-ui-a-jail-s-config-dir-gets-the-project-s-claude-history.patch
+# 0235 (0.40.0): the sandbox is kekkai -- looked up first, ai-jail after for one release (WARN);
+# both version lines and scope names; --kernel-release for agent_sandbox.kernel_release; the tool
+# named kekkai in the nine locales. The USE flag and this group keep the name ai-jail. On 0232.
+0235-agent-sandbox-settings-ui-zeo-runs-kekkai-and-ai-jail-for-one-release.patch
 
 # @feature: kyomei
 # @platform: linux
@@ -985,6 +1008,9 @@
 # 0219: the Claude Accounts (kyomei) page -- connect, renew, remove, the default account --
 # listed only when kyomei is found; on zeo_kyomei since 0.38.0, so it no longer needs the jail.
 0219-agent-sandbox-settings-ui-a-claude-accounts-kyomei-page-manages-the-accounts.patch
+# 0233 (0.40.0): an account's config dir gets the project's Claude history and the user's MCP
+# servers at each start (0231), and a project without its account gets its sessions back. On 0219/0231.
+0233-zeo-kyomei-an-account-s-config-dir-gets-the-project-s-history-and-gives-it-back.patch
 
 # @feature: kyomei-jail
 # @platform: linux
@@ -994,6 +1020,9 @@
 # 0218 (§6.65): a jail logs in with the project's kyomei account -- claude_accounts first, the
 # older agent_sandbox.account fields after; the Agent Sandbox page chooses it per project.
 0218-agent-sandbox-settings-ui-a-jail-logs-in-with-a-kyomei-account.patch
+# 0234 (0.40.0): 0141's restart for the jail uses the project's kyomei account dir, not ~/.claude,
+# for an agent outside the jail. On 0218.
+0234-agent-ui-a-restart-for-the-jail-finds-the-session-in-a-kyomei-account-s-dir.patch
 
 # @feature: browser-extension
 # 0058: the browser sidebar (story 045) -- zeo-browser, a local Chrome/Firefox

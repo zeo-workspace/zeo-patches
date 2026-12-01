@@ -1,0 +1,365 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lucascouts <lucascs@protonmail.com>
+Date: Tue, 1 Dec 2026 02:30:44 -0300
+Subject: [PATCH] agent_sandbox, agent_ui: a jail's config dir gets the
+ project's Claude history
+
+Round 0.40.0 (operator, 2026-12-01: history migration, the jail's half). Since
+0141 a jailed project runs Claude with a config dir of its own, the state
+folder's `claude/`, so its first start found none of the sessions the project
+had outside the jail, and a resume of one answered "No conversation found".
+
+- At every jailed start with a state root (`--state-root`), the start copies
+  the project's history from the host's `~/.claude` into the jail's
+  `claude/` with 0231's `migrate_project_history` (direction `host_to_jail`):
+  sessions, sub-agent folders and `memory/`, for both the canonical root and
+  the root as opened. Never overwriting -- a session the jail continued keeps
+  the jail's copy -- so running it at every start is safe, and carries a
+  session begun outside the jail since the last start. It runs inside the
+  launch's background decision (`LocalLaunch::check`), right after the state
+  folder is made and before the jail is spawned. A copy that fails is a WARN
+  (`event=history_migration_failed`) and refuses nothing: the agent starts
+  without that history, as it did before.
+- 0141's restart for the jail carried one session with code of its own
+  (`carry_transcript`, `has_transcript`, `transcript_folder`); it now calls
+  0231's `carry_session`, `has_session` and `project_key`, the same rules
+  (private folders, no overwrite, no symlinks) the whole-project copy uses.
+  Its tests run unchanged against them.
+
+The source is `~/.claude` under the launch's home (`LaunchEnv::home`, which
+tests substitute); a Zeo started with its own `CLAUDE_CONFIG_DIR` is not read
+for this -- the restart (0141) still honours it for the one session it
+carries.
+
+Not here, by group: the kyomei account dir's migration (eager at start,
+reverse when the account goes, MCP servers) is in the kyomei group's next
+patch, and the restart choosing the account dir when the jail is turned off is
+in the kyomei-jail group's, since it needs both.
+
+No setting changes: nothing enters the settings fingerprint, no restart notice.
+
+Tests: `jail_history` (a jailed start with a fake home carries a host session
+and the memory page into the jail's config dir, leaves the marker, keeps the
+host's copy); `agent_jail_restart` (0141's, now on the shared crate).
+---
+
+diff --git a/Cargo.lock b/Cargo.lock
+index c7e6162..834d771 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -405,6 +405,7 @@ dependencies = [
+  "smol",
+  "tempfile",
+  "toml 0.9.8",
++ "transcript_carry",
+  "url",
+  "which",
+  "workspace",
+@@ -631,6 +632,7 @@ dependencies = [
+  "text",
+  "theme",
+  "theme_settings",
++ "transcript_carry",
+  "ui",
+  "unicode-script",
+  "unicode-segmentation",
+diff --git a/crates/agent_sandbox/Cargo.toml b/crates/agent_sandbox/Cargo.toml
+index 9c85a08..b417139 100644
+--- a/crates/agent_sandbox/Cargo.toml
++++ b/crates/agent_sandbox/Cargo.toml
+@@ -34,6 +34,7 @@ sha2.workspace = true
+ shlex.workspace = true
+ smol.workspace = true
+ toml.workspace = true
++transcript_carry.workspace = true
+ url.workspace = true
+ which.workspace = true
+ workspace.workspace = true
+diff --git a/crates/agent_sandbox/src/agent_sandbox.rs b/crates/agent_sandbox/src/agent_sandbox.rs
+index 3016b29..3f0e2e4 100644
+--- a/crates/agent_sandbox/src/agent_sandbox.rs
++++ b/crates/agent_sandbox/src/agent_sandbox.rs
+@@ -71,6 +71,8 @@ mod host_view_layer_tests;
+ #[cfg(test)]
+ mod jail_defaults_tests;
+ #[cfg(test)]
++mod jail_history_tests;
++#[cfg(test)]
+ mod jail_hostname_tests;
+ #[cfg(test)]
+ mod jail_log_tests;
+diff --git a/crates/agent_sandbox/src/jail_history_tests.rs b/crates/agent_sandbox/src/jail_history_tests.rs
+new file mode 100644
+index 0000000..735e8ed
+--- /dev/null
++++ b/crates/agent_sandbox/src/jail_history_tests.rs
+@@ -0,0 +1,69 @@
++// Round 0.40.0: a jailed start carries the project's Claude history from the host's config into
++// the jail's own (0231's `transcript_carry`), never overwriting. Filter: `jail_history`.
++
++use gpui::TestAppContext;
++use project::agent_registry_store::ZEO_PLUS_AGENT_ID;
++use project::agent_server_store::AgentId;
++use serde_json::json;
++
++use crate::launch::{LaunchEnv, decide_in};
++use crate::launch_tests::*;
++
++const HELP: &str = "case \"$1\" in --help) printf '    --state-root <DIR>  State on disk\\n' ;; *) echo 'ai-jail 3.5.0' ;; esac";
++
++#[gpui::test]
++async fn jail_history_follows_the_project_into_its_jail(cx: &mut TestAppContext) {
++    init(cx);
++    let f = fixture("ai-jail 3.5.0");
++    write_script(&f.ai_jail, HELP);
++    let home = f.base.join("home");
++    std::fs::create_dir_all(home.join(".config/zeo")).unwrap();
++    let key = transcript_carry::project_key(&f.root);
++    let host_folder = home.join(".claude/projects").join(&key);
++    std::fs::create_dir_all(host_folder.join("memory")).unwrap();
++    std::fs::write(host_folder.join("s1.jsonl"), "{\"turn\":1}\n").unwrap();
++    std::fs::write(host_folder.join("memory/MEMORY.md"), "- note\n").unwrap();
++    let mut settings = sandbox(&f, true, json!({}), memory_off());
++    settings["agent_sandbox"]["state_root"] = json!(f.base.join("state"));
++    set_user_settings(settings, cx);
++    let project = project(&f, cx).await;
++
++    let mut async_cx = cx.to_async();
++    let decision = decide_in(
++        AgentId::new(ZEO_PLUS_AGENT_ID),
++        &project,
++        agent_cmd("/usr/bin/claude-agent-acp-plus"),
++        &Default::default(),
++        LaunchEnv {
++            home: home.clone(),
++            config_dir: home.join(".config/zeo"),
++            hostname_secret: home.join(".local/share/zeo/agent_sandbox/hostname.key"),
++            runtime_dir: None,
++        },
++        &mut async_cx,
++    )
++    .await;
++    let (record, _) = jailed(decision);
++    let jail_folder = record
++        .claude_config_dir
++        .expect("the jail's config dir")
++        .join("projects")
++        .join(&key);
++    assert_eq!(
++        std::fs::read_to_string(jail_folder.join("s1.jsonl")).unwrap(),
++        "{\"turn\":1}\n",
++        "a session begun outside the jail resumes inside it"
++    );
++    assert!(jail_folder.join("memory/MEMORY.md").is_file());
++    assert!(
++        jail_folder
++            .join(transcript_carry::marker_name(
++                transcript_carry::Direction::HostToJail
++            ))
++            .is_file()
++    );
++    assert!(
++        host_folder.join("s1.jsonl").is_file(),
++        "the host keeps its own"
++    );
++}
+diff --git a/crates/agent_sandbox/src/launch.rs b/crates/agent_sandbox/src/launch.rs
+index f3d7e15..5a0ffad 100644
+--- a/crates/agent_sandbox/src/launch.rs
++++ b/crates/agent_sandbox/src/launch.rs
+@@ -1108,6 +1108,24 @@ impl LocalLaunch {
+                     error,
+                 })
+             })?;
++            // Round 0.40.0: the project's Claude history follows it into its own config dir --
++            // the host's sessions, sub-agents and memory, copied without overwriting -- so a
++            // resume inside the jail finds a session started outside it. Every start, not only
++            // the first: a session begun outside since is carried the next time. A copy that
++            // fails leaves the jail without that history, which the log says; it refuses nothing.
++            let cwds = [canonical_root.clone(), root.to_path_buf()];
++            if let Err(error) = transcript_carry::migrate_project_history(
++                &self.env.home.join(".claude"),
++                &dir.join("claude"),
++                &cwds,
++                transcript_carry::Direction::HostToJail,
++            ) {
++                log::warn!(
++                    "agent_sandbox event=history_migration_failed dir={:?} error={:?}",
++                    dir.display().to_string(),
++                    error.to_string()
++                );
++            }
+             Some(dir)
+         } else {
+             None
+diff --git a/crates/agent_ui/Cargo.toml b/crates/agent_ui/Cargo.toml
+index 45febc9..0ef585a 100644
+--- a/crates/agent_ui/Cargo.toml
++++ b/crates/agent_ui/Cargo.toml
+@@ -109,6 +109,7 @@ terminal_view.workspace = true
+ text.workspace = true
+ theme.workspace = true
+ theme_settings.workspace = true
++transcript_carry.workspace = true
+ ui.workspace = true
+ unicode-script.workspace = true
+ unicode-segmentation.workspace = true
+diff --git a/crates/agent_ui/src/agent_jail_restart.rs b/crates/agent_ui/src/agent_jail_restart.rs
+index 6665a19..a19e403 100644
+--- a/crates/agent_ui/src/agent_jail_restart.rs
++++ b/crates/agent_ui/src/agent_jail_restart.rs
+@@ -8,7 +8,6 @@
+ //! transcript anywhere (no message yet, or only turns that failed before Claude wrote one) has
+ //! nothing to resume, so the restart starts a new session instead.
+ 
+-use std::io;
+ use std::path::{Path, PathBuf};
+ 
+ use agent_sandbox::launch::project_state_dir;
+@@ -18,15 +17,6 @@ use gpui::{App, Entity, Task};
+ use project::{Project, agent_server_store::AgentId};
+ use settings::Settings as _;
+ 
+-/// The project folder name Claude gives a working directory: every character that is not an
+-/// ASCII letter or digit becomes `-` (`/home/u/app` → `-home-u-app`).
+-pub(crate) fn transcript_folder(cwd: &Path) -> String {
+-    cwd.to_string_lossy()
+-        .chars()
+-        .map(|ch| if ch.is_ascii_alphanumeric() { ch } else { '-' })
+-        .collect()
+-}
+-
+ /// The config directory an agent outside the jail uses: Zeo's own `CLAUDE_CONFIG_DIR`, or
+ /// `~/.claude`.
+ pub(crate) fn host_config_dir(env_config_dir: Option<PathBuf>, home: &Path) -> PathBuf {
+@@ -74,8 +64,10 @@ pub(crate) fn plan_carry(
+         let canonical = std::fs::canonicalize(&root).unwrap_or_else(|_| root.clone());
+         let to = next_config_dir(&sandbox, &root, &canonical, &host, &home);
+         let cwds = [canonical, root];
+-        let carried = carry_transcript(&from, &to, &cwds, &session_id);
+-        let resumable = has_transcript(&to, &cwds, &session_id);
++        // Round 0.40.0: the copy is the shared one (`transcript_carry`, 0231), which the jail's
++        // start and kyomei's use for the whole project.
++        let carried = transcript_carry::carry_session(&from, &to, &cwds, &session_id);
++        let resumable = transcript_carry::has_session(&to, &cwds, &session_id);
+         match carried {
+             Ok(copied) => log::info!(
+                 "agent_sandbox event=transcript_carry session={session_id} copied={copied} to={}",
+@@ -90,88 +82,6 @@ pub(crate) fn plan_carry(
+     }))
+ }
+ 
+-/// Whether `config` holds session `session_id`'s transcript under one of `cwds`.
+-pub(crate) fn has_transcript(config: &Path, cwds: &[PathBuf], session_id: &str) -> bool {
+-    cwds.iter().any(|cwd| {
+-        config
+-            .join("projects")
+-            .join(transcript_folder(cwd))
+-            .join(format!("{session_id}.jsonl"))
+-            .is_file()
+-    })
+-}
+-
+-/// Copies session `session_id`'s transcript (and its folder of sub-agent transcripts, when
+-/// there is one) from `from` to `to`, under the first of `cwds` that holds it. Nothing is
+-/// overwritten. `Ok(true)` when something was copied.
+-pub(crate) fn carry_transcript(
+-    from: &Path,
+-    to: &Path,
+-    cwds: &[PathBuf],
+-    session_id: &str,
+-) -> io::Result<bool> {
+-    if from == to {
+-        return Ok(false);
+-    }
+-    for cwd in cwds {
+-        let folder = transcript_folder(cwd);
+-        let source = from.join("projects").join(&folder);
+-        let file = source.join(format!("{session_id}.jsonl"));
+-        if !file.is_file() {
+-            continue;
+-        }
+-        let target = to.join("projects").join(&folder);
+-        create_private_dirs(&target)?;
+-        let mut copied = copy_new(&file, &target.join(format!("{session_id}.jsonl")))?;
+-        let sub_agents = source.join(session_id);
+-        if sub_agents.is_dir() {
+-            copied |= copy_tree_new(&sub_agents, &target.join(session_id))?;
+-        }
+-        return Ok(copied);
+-    }
+-    Ok(false)
+-}
+-
+-fn copy_new(from: &Path, to: &Path) -> io::Result<bool> {
+-    if to.symlink_metadata().is_ok() {
+-        return Ok(false);
+-    }
+-    std::fs::copy(from, to)?;
+-    Ok(true)
+-}
+-
+-fn copy_tree_new(from: &Path, to: &Path) -> io::Result<bool> {
+-    create_private_dirs(to)?;
+-    let mut copied = false;
+-    for entry in std::fs::read_dir(from)? {
+-        let entry = entry?;
+-        let kind = entry.file_type()?;
+-        let target = to.join(entry.file_name());
+-        if kind.is_dir() {
+-            copied |= copy_tree_new(&entry.path(), &target)?;
+-        } else if kind.is_file() {
+-            copied |= copy_new(&entry.path(), &target)?;
+-        }
+-    }
+-    Ok(copied)
+-}
+-
+-/// The transcripts hold the conversation: they stay readable by their owner only.
+-fn create_private_dirs(path: &Path) -> io::Result<()> {
+-    #[cfg(unix)]
+-    {
+-        use std::os::unix::fs::DirBuilderExt as _;
+-        std::fs::DirBuilder::new()
+-            .recursive(true)
+-            .mode(0o700)
+-            .create(path)
+-    }
+-    #[cfg(not(unix))]
+-    {
+-        std::fs::create_dir_all(path)
+-    }
+-}
+-
+ #[cfg(test)]
+ #[path = "agent_jail_restart_tests.rs"]
+ mod agent_jail_restart_tests;
+diff --git a/crates/agent_ui/src/agent_jail_restart_tests.rs b/crates/agent_ui/src/agent_jail_restart_tests.rs
+index 60a11a5..4eebee5 100644
+--- a/crates/agent_ui/src/agent_jail_restart_tests.rs
++++ b/crates/agent_ui/src/agent_jail_restart_tests.rs
+@@ -3,7 +3,9 @@
+ 
+ use std::path::{Path, PathBuf};
+ 
+-use super::{carry_transcript, host_config_dir, transcript_folder};
++use transcript_carry::{carry_session as carry_transcript, project_key as transcript_folder};
++
++use super::host_config_dir;
+ 
+ const SESSION: &str = "3e9d0351-0ad9-4a35-9fd9-73b132034533";
+ 
+@@ -104,11 +106,11 @@ fn agent_jail_restart_resumes_only_a_session_it_will_find() {
+     let jail = base.path().join("jail");
+     let cwd = PathBuf::from("/w/app");
+     assert!(
+-        !super::has_transcript(&jail, std::slice::from_ref(&cwd), SESSION),
++        !transcript_carry::has_session(&jail, std::slice::from_ref(&cwd), SESSION),
+         "nothing to resume: a new session, not \"Resource not found\""
+     );
+     let folder = jail.join("projects").join(transcript_folder(&cwd));
+     std::fs::create_dir_all(&folder).unwrap();
+     std::fs::write(folder.join(format!("{SESSION}.jsonl")), "x").unwrap();
+-    assert!(super::has_transcript(&jail, &[cwd], SESSION));
++    assert!(transcript_carry::has_session(&jail, &[cwd], SESSION));
+ }

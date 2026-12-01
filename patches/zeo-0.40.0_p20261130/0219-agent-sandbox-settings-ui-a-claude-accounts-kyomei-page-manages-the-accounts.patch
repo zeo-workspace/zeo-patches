@@ -70,10 +70,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index e057b8b..591e55d 100644
+index 7ba8483..f302555 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -16901,6 +16901,7 @@ dependencies = [
+@@ -16903,6 +16903,7 @@ dependencies = [
   "agent_skills",
   "anyhow",
   "audio",
@@ -81,7 +81,7 @@ index e057b8b..591e55d 100644
   "client",
   "cloud_api_types",
   "codestral",
-@@ -16961,6 +16962,7 @@ dependencies = [
+@@ -16963,6 +16964,7 @@ dependencies = [
   "zed_actions",
   "zed_credentials_provider",
   "zeo_i18n",
@@ -157,7 +157,7 @@ index db9d141..de881b2 100644
          items.extend([
              SettingsPageItem::SettingItem(SettingItem {
 diff --git a/crates/settings_ui/src/pages.rs b/crates/settings_ui/src/pages.rs
-index 16d727d..171fc7f 100644
+index a2c0d4d..1715708 100644
 --- a/crates/settings_ui/src/pages.rs
 +++ b/crates/settings_ui/src/pages.rs
 @@ -4,6 +4,7 @@ mod audio_test_window;
@@ -168,7 +168,7 @@ index 16d727d..171fc7f 100644
  mod llm_providers_page;
  mod mcp_servers_page;
  mod panel_button_order_page;
-@@ -26,6 +27,9 @@ pub(crate) use external_agents_page::{
+@@ -27,6 +28,9 @@ pub(crate) use external_agents_page::{
      CustomAgentForm, render_add_agent_popover, render_external_agents_page,
  };
  pub(crate) use feature_flags::render_feature_flags_page;
