@@ -279,12 +279,25 @@ main() {
 	fi
 
 	if ((e2e_sub)) && [[ -n "${kyomei_ref}" ]]; then
+		# Deleting the scratch dir is not enough: kyomei keeps it on its redelivery list, and a
+		# later `kyomei redeliver` would write a badge there again. `kyomei forget` (2026-12-01)
+		# drops that one entry without renewing anything; an older kyomei lacks it, so warn
+		# rather than fail -- its next `redeliver` forgets the vanished dir on its own.
+		kyomei_drop_dir() {
+			rm -rf "$1"
+			local rc=0
+			kyomei forget --config-dir "$1" >/dev/null 2>&1 || rc=$?
+			case "${rc}" in
+			0 | 2) ;;
+			*) printf "kyomei: could not forget %s (a kyomei without 'forget'?); the next 'kyomei redeliver' drops it\n" "$1" >&2 ;;
+			esac
+		}
 		command -v kyomei >/dev/null || die 2 "--e2e-subscription=kyomei:${kyomei_ref} needs kyomei on PATH (app-crypt/kyomei)"
 		# Under the private test root, never the shared /tmp: the badge holds an access token.
 		local kyomei_dir
 		kyomei_dir="$(mktemp -d "${root}/e2e-kyomei.XXXXXX")"
 		if ! kyomei deliver "${kyomei_ref}" --config-dir "${kyomei_dir}" >/dev/null; then
-			rm -rf "${kyomei_dir}"
+			kyomei_drop_dir "${kyomei_dir}"
 			die 2 "kyomei deliver ${kyomei_ref} failed -- see kyomei list"
 		fi
 		printf 'kyomei: account %s delivered into a temporary config dir\n' "${kyomei_ref}"
@@ -293,7 +306,7 @@ main() {
 		printf 'native agent e2e skipped: it calls the Messages API directly, which a subscription cannot authenticate\n'
 		nextest_phase "e2e, Claude Agent (Plus) on kyomei account ${kyomei_ref}" -p agent_servers \
 			--features agent_servers/e2e -- -E "${E2E_PLUS_FILTER}"
-		rm -rf "${kyomei_dir}"
+		kyomei_drop_dir "${kyomei_dir}"
 		unset ZEO_E2E_PLUS_CONFIG_DIR
 	elif ((e2e_sub)); then
 		local zeo_settings="${ZP_ZEO_SETTINGS:-${HOME}/.config/zeo/settings.json}"
