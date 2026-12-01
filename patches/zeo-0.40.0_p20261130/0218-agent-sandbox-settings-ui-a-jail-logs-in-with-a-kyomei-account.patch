@@ -95,7 +95,7 @@ index 6ade0ff..edebc4c 100644
  context_server.workspace = true
  futures.workspace = true
 diff --git a/crates/agent_sandbox/src/agent_sandbox.rs b/crates/agent_sandbox/src/agent_sandbox.rs
-index c2b16e8..b372dc2 100644
+index 0a7d58f..43702fd 100644
 --- a/crates/agent_sandbox/src/agent_sandbox.rs
 +++ b/crates/agent_sandbox/src/agent_sandbox.rs
 @@ -36,6 +36,7 @@ pub use crate::settings::{
@@ -272,7 +272,7 @@ index 0000000..8a010f0
 +    });
 +}
 diff --git a/crates/agent_sandbox/src/launch.rs b/crates/agent_sandbox/src/launch.rs
-index d36fbc8..d3678b3 100644
+index 7c33435..becf41a 100644
 --- a/crates/agent_sandbox/src/launch.rs
 +++ b/crates/agent_sandbox/src/launch.rs
 @@ -18,6 +18,7 @@ use project::agent_server_store::{AgentId, AgentServerCommand};
@@ -316,7 +316,7 @@ index d36fbc8..d3678b3 100644
          }
      }
  }
-@@ -817,6 +830,40 @@ impl LocalLaunch {
+@@ -820,6 +833,40 @@ impl LocalLaunch {
                  return self.refuse(Some(root), &policy, cause, version);
              }
          };
@@ -357,7 +357,7 @@ index d36fbc8..d3678b3 100644
          let mut checked = checked;
          jail_secrets::allow_secret_hosts(&secrets, &mut checked.allow_hosts);
          let secret_args = jail_secrets::secret_args(&secrets);
-@@ -1325,6 +1372,12 @@ impl LocalLaunch {
+@@ -1328,6 +1375,12 @@ impl LocalLaunch {
          policy: &ProjectPolicy,
          settings_key: Option<String>,
      ) -> LaunchRecord {
@@ -370,7 +370,7 @@ index d36fbc8..d3678b3 100644
          LaunchRecord {
              agent_id: self.agent_id.clone(),
              project_root: root,
-@@ -1335,11 +1388,7 @@ impl LocalLaunch {
+@@ -1338,11 +1391,7 @@ impl LocalLaunch {
              allow_hosts: Vec::new(),
              forward_ports: Vec::new(),
              memory_port: MemoryPort::Off,
@@ -383,7 +383,7 @@ index d36fbc8..d3678b3 100644
              memory_fingerprint: memory_fingerprint(&self.memory),
              settings_key,
              jail_pid: None,
-@@ -1572,6 +1621,7 @@ fn redact_endpoint(raw: &str) -> String {
+@@ -1575,6 +1624,7 @@ fn redact_endpoint(raw: &str) -> String {
  fn settings_fingerprint(
      sandbox: &AgentSandboxSettings,
      policy: &ProjectPolicy,
@@ -391,7 +391,7 @@ index d36fbc8..d3678b3 100644
      key: Option<&str>,
  ) -> u64 {
      let mut hasher = DefaultHasher::new();
-@@ -1594,6 +1644,12 @@ fn settings_fingerprint(
+@@ -1597,6 +1647,12 @@ fn settings_fingerprint(
      sandbox.secrets_for_key(key).hash(&mut hasher);
      sandbox.ssh_agent_socket.hash(&mut hasher);
      sandbox.ssh_agent.hash(&mut hasher);
@@ -404,7 +404,7 @@ index d36fbc8..d3678b3 100644
      policy.enabled.hash(&mut hasher);
      policy.rw_maps.hash(&mut hasher);
      policy.ro_maps.hash(&mut hasher);
-@@ -1702,8 +1758,12 @@ pub fn drifted(record: &LaunchRecord, settings: &AgentSandboxSettings) -> bool {
+@@ -1705,8 +1761,12 @@ pub fn drifted(record: &LaunchRecord, settings: &AgentSandboxSettings) -> bool {
          Reason::OwnCommand | Reason::Remote | Reason::NotClaude => false,
          Reason::On | Reason::Off => {
              let key = settings_key_now(record, settings);

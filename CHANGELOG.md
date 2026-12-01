@@ -60,25 +60,33 @@ skipped, 134 doctests; clippy only `0002`'s five; i18n-check 0; `verify.sh` 218/
 apply-combo all / -kyomei / -ai-jail as before (fuzz only `0058` without `ai-jail`).
 
 New patches of the round (asks of 2026-12-01; every one's reasoning, tests and restart semantics in
-its header). The series grows from 218 to 223 (`0231`-`0234` dropped, see below):
+its header). The series grows from 218 to 224 (`0231`-`0234` dropped, see below); the group the
+first five join was `ai-jail` until the rename below and is `kekkai` now:
 
-- **`0227`** (ai-jail, after `0226`): a click on blank space of the Agent Sandbox and Agent Memory
+- **`0227`** (kekkai, after `0226`): a click on blank space of the Agent Sandbox and Agent Memory
   pages keeps their scroll -- the page roots prevent the mouse down that reached upstream's
   `NonFocusableHandle` (`focus_next` -> first Tab stop -> `RevealOnFocus` scroll). The Tab walk's
   window setup moved to a shared test harness.
-- **`0228`** (ai-jail): `syscall_view` and `minimal_etc` on by default, the default skipped on a
+- **`0228`** (kekkai): `syscall_view` and `minimal_etc` on by default, the default skipped on a
   sandbox without the option (as `0163`), a project's own choice still refused;
   `agent_sandbox.projects.<key>.gpu` passes `--gpu`; Give the GPU switch.
-- **`0229`** (ai-jail): `capabilities.agents` -- `~/.claude/agents` mapped read-only and linked
+- **`0229`** (kekkai): `capabilities.agents` -- `~/.claude/agents` mapped read-only and linked
   into the jail's config dir (`agent_sandbox::agent_maps`); off by default.
-- **`0230`** (ai-jail): `SecretsVaultForm`, the Secrets page's listing and form as one entity
+- **`0230`** (kekkai): `SecretsVaultForm`, the Secrets page's listing and form as one entity
   behind a `VaultBackend`, inline under "Add a Secret" in the jail page's Secrets block, an
   example row, Open Secrets Page.
-- **`0235`** (ai-jail, last of the group): the sandbox is kekkai -- `kekkai` looked up first,
+- **`0235`** (kekkai): the sandbox is kekkai -- `kekkai` looked up first,
   `ai-jail` after for one release (WARN); both version lines and scope names; `--kernel-release`
   for the new `agent_sandbox.kernel_release`; the tool named kekkai in the nine locales'
   agent-jail/agent-sandbox/secrets catalogs. Then the whole rename (operator, 2026-12-01:
   "translate everything in the new release"), see below.
+- **`0236`** (kekkai, after `0235`; operator, 2026-12-01): the operator's read-only folders
+  (`agent_sandbox.ro_maps`) stay mapped when the project has Skills off. A bug since `0221` (Zeo
+  0.37.0): the folders were chained into the skill maps, which a project without skills drops, so
+  a folder listed as read-only was silently absent in the jail. They now have their own field
+  (`Checked::operator_ro_maps`, as `0229`'s `agent_ro_maps`); skill maps stay conditional. Tests:
+  `operator_ro_maps_tests` (Skills off maps the folder; Skills on maps both; Skills off maps no
+  skill folder).
 - Regenerated on top of them (context, line numbers and `index` lines only): `0002`, `0035`,
   `0052`, `0057`, `0058`, `0066`, `0067`, `0162`, `0183`, `0185`, `0218`, `0219`, `0223`.
 - **`0231`-`0234` dropped before the release** (operator, 2026-12-01): the history migration
@@ -130,7 +138,8 @@ clean prepare` default 221, -kekkai 176, -kyomei 218, all rc=0; pkgcheck only th
 (with `sys-apps/kekkai` from `kekkai/packaging` beside it); i18n-check 0; selftest 116/121, the
 same five `status.sh`/protocol failures as before the change.
 
-Checked: verify.sh 227/227; check-sync in sync; apply-combo all 227, -kyomei 222, -ai-jail 180,
+Checked before `0231`-`0234` were dropped (superseded by the checks above; kept as the record of
+that state): verify.sh 227/227; check-sync in sync; apply-combo all 227, -kyomei 222, -ai-jail 180,
 both 177 (fuzz only `0058` without ai-jail, as before); i18n-check 0. Lab, targeted (the new patches' tests and
 their neighbours): 171 run, 170 passed then 171 after `0230`'s fix (`agent_jail`, `jail_defaults`,
 `minimal_etc`, `host_view`, `agent_maps`, `secrets_`); 267 passed (`history`, `mcp_servers`,

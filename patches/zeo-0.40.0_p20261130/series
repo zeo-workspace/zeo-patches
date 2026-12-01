@@ -989,6 +989,10 @@
 # agent_sandbox.kekkai_path (ai_jail_path still read); this USE flag and group, ai-jail until
 # 0.40.0. On 0230.
 0235-agent-sandbox-settings-ui-zeo-runs-kekkai-and-ai-jail-for-one-release.patch
+# 0236 (0.40.0): the operator's read-only folders (agent_sandbox.ro_maps) stay mapped with Skills
+# off -- since 0221 they were chained into the skills' maps and a project without skills dropped
+# both. On 0235.
+0236-agent-sandbox-the-operators-read-only-folders-stay-mapped-with-skills-off.patch
 
 # @feature: kyomei
 # @platform: linux
