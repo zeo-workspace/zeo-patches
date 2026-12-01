@@ -70,10 +70,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 7ba8483..f302555 100644
+index e057b8b..591e55d 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -16903,6 +16903,7 @@ dependencies = [
+@@ -16901,6 +16901,7 @@ dependencies = [
   "agent_skills",
   "anyhow",
   "audio",
@@ -81,7 +81,7 @@ index 7ba8483..f302555 100644
   "client",
   "cloud_api_types",
   "codestral",
-@@ -16963,6 +16964,7 @@ dependencies = [
+@@ -16961,6 +16962,7 @@ dependencies = [
   "zed_actions",
   "zed_credentials_provider",
   "zeo_i18n",

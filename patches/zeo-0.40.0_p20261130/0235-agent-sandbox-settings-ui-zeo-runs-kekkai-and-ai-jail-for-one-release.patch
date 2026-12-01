@@ -99,10 +99,10 @@ index 39f3b6d..8f6eefc 100644
      // vendors through anthropic.com, past `allow_hosts`.
      "claude_ai_connectors": false,
 diff --git a/crates/agent_sandbox/src/agent_sandbox.rs b/crates/agent_sandbox/src/agent_sandbox.rs
-index 3f0e2e4..82594b3 100644
+index 3016b29..415eacb 100644
 --- a/crates/agent_sandbox/src/agent_sandbox.rs
 +++ b/crates/agent_sandbox/src/agent_sandbox.rs
-@@ -79,6 +79,8 @@ mod jail_log_tests;
+@@ -77,6 +77,8 @@ mod jail_log_tests;
  #[cfg(test)]
  mod jail_secrets_tests;
  #[cfg(test)]
@@ -373,7 +373,7 @@ index 0000000..7609c05
 +    );
 +}
 diff --git a/crates/agent_sandbox/src/launch.rs b/crates/agent_sandbox/src/launch.rs
-index 5a0ffad..3296d80 100644
+index f3d7e15..09f2c0d 100644
 --- a/crates/agent_sandbox/src/launch.rs
 +++ b/crates/agent_sandbox/src/launch.rs
 @@ -6,7 +6,6 @@
@@ -442,7 +442,7 @@ index 5a0ffad..3296d80 100644
          // Ask 5 of 2026-11-23: a jail that hides the host is named for its project, not
          // `ai-sandbox`; an ai-jail without the option keeps that name, which hides as much.
          if mask_host {
-@@ -1584,6 +1600,7 @@ fn settings_fingerprint(
+@@ -1566,6 +1582,7 @@ fn settings_fingerprint(
      sandbox.minimal_etc_for_key(key).hash(&mut hasher);
      // 0.40.0: the GPU's devices are bound at start.
      sandbox.gpu_for_key(key).hash(&mut hasher);

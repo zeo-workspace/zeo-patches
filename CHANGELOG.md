@@ -60,7 +60,7 @@ skipped, 134 doctests; clippy only `0002`'s five; i18n-check 0; `verify.sh` 218/
 apply-combo all / -kyomei / -ai-jail as before (fuzz only `0058` without `ai-jail`).
 
 New patches of the round (asks of 2026-12-01; every one's reasoning, tests and restart semantics in
-its header). The series grows from 218 to 227:
+its header). The series grows from 218 to 223 (`0231`-`0234` dropped, see below):
 
 - **`0227`** (ai-jail, after `0226`): a click on blank space of the Agent Sandbox and Agent Memory
   pages keeps their scroll -- the page roots prevent the mouse down that reached upstream's
@@ -74,16 +74,6 @@ its header). The series grows from 218 to 227:
 - **`0230`** (ai-jail): `SecretsVaultForm`, the Secrets page's listing and form as one entity
   behind a `VaultBackend`, inline under "Add a Secret" in the jail page's Secrets block, an
   example row, Open Secrets Page.
-- **`0231`** (UNGROUPED, after `0203`): the `transcript_carry` crate -- Claude history (sessions,
-  sub-agents, memory) and user MCP servers copied between config dirs, never overwriting, a
-  per-direction marker, one JSON log line. Ungrouped because the ai-jail and kyomei groups both
-  use it, each with or without the other. `test.sh`'s `CRATES` gains it.
-- **`0232`** (ai-jail): every jailed start migrates the project's history into the jail's config
-  dir; `0141`'s restart carries its session with `0231`.
-- **`0233`** (kyomei, after `0219`): an account's config dir gets the project's history and the
-  user MCP servers at each start; a project without its account gets its sessions back.
-- **`0234`** (kyomei-jail, after `0218`): `0141`'s restart uses the account's dir for an agent
-  outside the jail.
 - **`0235`** (ai-jail, last of the group): the sandbox is kekkai -- `kekkai` looked up first,
   `ai-jail` after for one release (WARN); both version lines and scope names; `--kernel-release`
   for the new `agent_sandbox.kernel_release`; the tool named kekkai in the nine locales'
@@ -92,6 +82,14 @@ its header). The series grows from 218 to 227:
   English. The ebuild's RDEPEND becomes `ai-jail? ( || ( sys-apps/kekkai >=sys-apps/ai-jail-3.5.0-r5 ) )`.
 - Regenerated on top of them (context, line numbers and `index` lines only): `0002`, `0035`,
   `0052`, `0057`, `0058`, `0066`, `0067`, `0162`, `0183`, `0185`, `0218`, `0219`, `0223`.
+- **`0231`-`0234` dropped before the release** (operator, 2026-12-01): the history migration
+  (`transcript_carry` crate; jailed start, kyomei account and `0141`'s restart copying sessions
+  between config dirs) copied at every start. It is redesigned for 0.41.0 around one Zeo-owned
+  Claude config dir per project, jailed or not, and a one-time migration the user chooses. With
+  them gone `0141`'s restart carries its session as it did in 0.39.0, `test.sh`'s `CRATES` lose
+  `transcript_carry`, and `0235` sits on `0230`. Regenerated (context and line numbers only): `0002`,
+  `0035`, `0052`, `0057`, `0058`, `0066`, `0067`, `0162`, `0183`, `0185`, `0218`, `0219`, `0223`,
+  `0235`.
 
 Checked: verify.sh 227/227; check-sync in sync; apply-combo all 227, -kyomei 222, -ai-jail 180,
 both 177 (fuzz only `0058` without ai-jail, as before); i18n-check 0. Lab, targeted (the new patches' tests and

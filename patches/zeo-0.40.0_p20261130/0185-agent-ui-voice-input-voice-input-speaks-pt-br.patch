@@ -19,10 +19,10 @@ In the voice group, after 0085.
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index e0a8fac..6a827f5 100644
+index 1308377..ed0c7ad 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -20264,6 +20264,7 @@ dependencies = [
+@@ -20253,6 +20253,7 @@ dependencies = [
   "tempfile",
   "url",
   "whisper-rs",

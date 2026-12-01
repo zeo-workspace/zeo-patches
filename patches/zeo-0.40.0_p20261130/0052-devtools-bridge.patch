@@ -92,7 +92,7 @@ offers on Linux alone, so even macOS did not compile. Elsewhere `init` logs
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 1c599ee..a31165b 100644
+index f65354b..5272f9c 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -5009,6 +5009,32 @@ dependencies = [
@@ -128,7 +128,7 @@ index 1c599ee..a31165b 100644
  [[package]]
  name = "diagnostics"
  version = "0.1.0"
-@@ -22937,6 +22963,7 @@ dependencies = [
+@@ -22928,6 +22954,7 @@ dependencies = [
   "debugger_tools",
   "debugger_ui",
   "dev_container",
@@ -137,7 +137,7 @@ index 1c599ee..a31165b 100644
   "edit_prediction",
   "edit_prediction_ui",
 diff --git a/Cargo.toml b/Cargo.toml
-index e80a8c2..e6102ee 100644
+index 4974adc..5fe7884 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -57,6 +57,7 @@ members = [
@@ -148,7 +148,7 @@ index e80a8c2..e6102ee 100644
      "crates/diagnostics",
      "crates/docs_preprocessor",
      "crates/edit_prediction",
-@@ -348,6 +349,7 @@ debugger_ui = { path = "crates/debugger_ui" }
+@@ -347,6 +348,7 @@ debugger_ui = { path = "crates/debugger_ui" }
  deepseek = { path = "crates/deepseek" }
  derive_refineable = { path = "crates/refineable/derive_refineable" }
  dev_container = { path = "crates/dev_container" }

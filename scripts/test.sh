@@ -74,7 +74,7 @@ CRATES=(acp_thread agent agent_sandbox agent_servers agent_settings agent_tasks_
 	auto_update claude_code_ide cli client context_server devtools_bridge editor epic_panel extension_host
 	feature_flags gpui icons install_cli markdown oauth_callback_server onboarding paths
 	project recent_projects release_channel remote remote_server reqwest_client settings
-	settings_content settings_ui sidebar title_bar transcript_carry ui voice_input workspace zed
+	settings_content settings_ui sidebar title_bar ui voice_input workspace zed
 	zed_credentials_provider zeo_browser_host zeo_i18n zeo_kyomei
 	debugger_ui extensions_ui fs git inspector_ui language_model_selector language_models
 	language_tools node_runtime sandbox sandbox_linux secret_vault util zed_actions zlog)

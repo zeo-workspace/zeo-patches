@@ -73,10 +73,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 834d771..7ba8483 100644
+index d352b95..e057b8b 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -644,6 +644,7 @@ dependencies = [
+@@ -642,6 +642,7 @@ dependencies = [
   "workspace",
   "zed_actions",
   "zeo_i18n",
@@ -84,7 +84,7 @@ index 834d771..7ba8483 100644
  ]
  
  [[package]]
-@@ -23161,6 +23162,7 @@ dependencies = [
+@@ -23150,6 +23151,7 @@ dependencies = [
   "zed_credentials_provider",
   "zed_env_vars",
   "zeo_i18n",
@@ -92,7 +92,7 @@ index 834d771..7ba8483 100644
   "zlog",
   "zlog_settings",
   "ztracing",
-@@ -23376,6 +23378,32 @@ dependencies = [
+@@ -23365,6 +23367,32 @@ dependencies = [
   "unic-langid",
  ]
  
@@ -126,7 +126,7 @@ index 834d771..7ba8483 100644
  name = "zerocopy"
  version = "0.8.27"
 diff --git a/Cargo.toml b/Cargo.toml
-index 2395ae7..46c4915 100644
+index 2bc8530..2fb5d8d 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -13,6 +13,7 @@ members = [
@@ -137,7 +137,7 @@ index 2395ae7..46c4915 100644
      "crates/ai_onboarding",
      "crates/anthropic",
      "crates/askpass",
-@@ -305,6 +306,7 @@ agent_settings = { path = "crates/agent_settings" }
+@@ -304,6 +305,7 @@ agent_settings = { path = "crates/agent_settings" }
  agent_skills = { path = "crates/agent_skills" }
  agent_tasks_panel = { path = "crates/agent_tasks_panel" }
  agent_ui = { path = "crates/agent_ui" }
@@ -201,7 +201,7 @@ index f4a0aa0..ac26e8c 100644
                  if let Some(api_key) = cx.update(api_key_for_gemini_cli).await.ok() {
                      extra_env.insert("GEMINI_API_KEY".into(), api_key);
 diff --git a/crates/agent_ui/Cargo.toml b/crates/agent_ui/Cargo.toml
-index 0ef585a..2b62fc6 100644
+index 45febc9..085343b 100644
 --- a/crates/agent_ui/Cargo.toml
 +++ b/crates/agent_ui/Cargo.toml
 @@ -37,6 +37,7 @@ agent_settings.workspace = true

@@ -70,10 +70,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 3966055..e021fca 100644
+index 591e55d..420bddc 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -411,6 +411,7 @@ dependencies = [
+@@ -410,6 +410,7 @@ dependencies = [
   "workspace",
   "worktree",
   "zeo_i18n",
@@ -82,7 +82,7 @@ index 3966055..e021fca 100644
  ]
  
 diff --git a/crates/agent_sandbox/Cargo.toml b/crates/agent_sandbox/Cargo.toml
-index b417139..573b2dc 100644
+index 9c85a08..c1c5efd 100644
 --- a/crates/agent_sandbox/Cargo.toml
 +++ b/crates/agent_sandbox/Cargo.toml
 @@ -14,6 +14,7 @@ path = "src/agent_sandbox.rs"
@@ -94,7 +94,7 @@ index b417139..573b2dc 100644
  context_server.workspace = true
  futures.workspace = true
 diff --git a/crates/agent_sandbox/src/agent_sandbox.rs b/crates/agent_sandbox/src/agent_sandbox.rs
-index 82594b3..b33a98c 100644
+index 415eacb..b5693d5 100644
 --- a/crates/agent_sandbox/src/agent_sandbox.rs
 +++ b/crates/agent_sandbox/src/agent_sandbox.rs
 @@ -36,6 +36,7 @@ pub use crate::settings::{
@@ -118,7 +118,7 @@ index 82594b3..b33a98c 100644
  }
  
  #[cfg(test)]
-@@ -75,6 +82,8 @@ mod jail_history_tests;
+@@ -73,6 +80,8 @@ mod jail_defaults_tests;
  #[cfg(test)]
  mod jail_hostname_tests;
  #[cfg(test)]
@@ -271,7 +271,7 @@ index 0000000..8a010f0
 +    });
 +}
 diff --git a/crates/agent_sandbox/src/launch.rs b/crates/agent_sandbox/src/launch.rs
-index 3296d80..6dc197f 100644
+index 09f2c0d..3041774 100644
 --- a/crates/agent_sandbox/src/launch.rs
 +++ b/crates/agent_sandbox/src/launch.rs
 @@ -18,6 +18,7 @@ use project::agent_server_store::{AgentId, AgentServerCommand};
@@ -356,7 +356,7 @@ index 3296d80..6dc197f 100644
          let mut checked = checked;
          jail_secrets::allow_secret_hosts(&secrets, &mut checked.allow_hosts);
          let secret_args = jail_secrets::secret_args(&secrets);
-@@ -1343,6 +1390,12 @@ impl LocalLaunch {
+@@ -1325,6 +1372,12 @@ impl LocalLaunch {
          policy: &ProjectPolicy,
          settings_key: Option<String>,
      ) -> LaunchRecord {
@@ -369,7 +369,7 @@ index 3296d80..6dc197f 100644
          LaunchRecord {
              agent_id: self.agent_id.clone(),
              project_root: root,
-@@ -1353,11 +1406,7 @@ impl LocalLaunch {
+@@ -1335,11 +1388,7 @@ impl LocalLaunch {
              allow_hosts: Vec::new(),
              forward_ports: Vec::new(),
              memory_port: MemoryPort::Off,
@@ -382,7 +382,7 @@ index 3296d80..6dc197f 100644
              memory_fingerprint: memory_fingerprint(&self.memory),
              settings_key,
              jail_pid: None,
-@@ -1590,6 +1639,7 @@ fn redact_endpoint(raw: &str) -> String {
+@@ -1572,6 +1621,7 @@ fn redact_endpoint(raw: &str) -> String {
  fn settings_fingerprint(
      sandbox: &AgentSandboxSettings,
      policy: &ProjectPolicy,
@@ -390,7 +390,7 @@ index 3296d80..6dc197f 100644
      key: Option<&str>,
  ) -> u64 {
      let mut hasher = DefaultHasher::new();
-@@ -1612,6 +1662,12 @@ fn settings_fingerprint(
+@@ -1594,6 +1644,12 @@ fn settings_fingerprint(
      sandbox.secrets_for_key(key).hash(&mut hasher);
      sandbox.ssh_agent_socket.hash(&mut hasher);
      sandbox.ssh_agent.hash(&mut hasher);
@@ -403,7 +403,7 @@ index 3296d80..6dc197f 100644
      policy.enabled.hash(&mut hasher);
      policy.rw_maps.hash(&mut hasher);
      policy.ro_maps.hash(&mut hasher);
-@@ -1720,8 +1776,12 @@ pub fn drifted(record: &LaunchRecord, settings: &AgentSandboxSettings) -> bool {
+@@ -1702,8 +1758,12 @@ pub fn drifted(record: &LaunchRecord, settings: &AgentSandboxSettings) -> bool {
          Reason::OwnCommand | Reason::Remote | Reason::NotClaude => false,
          Reason::On | Reason::Off => {
              let key = settings_key_now(record, settings);
@@ -894,7 +894,7 @@ index 058e5af..30e02a3 100644
          mask_host,
          claude_ai_connectors: false,
 diff --git a/crates/settings_ui/src/pages/agent_jail_page.rs b/crates/settings_ui/src/pages/agent_jail_page.rs
-index 9b4de52..ed52da0 100644
+index be2a744..94d01c3 100644
 --- a/crates/settings_ui/src/pages/agent_jail_page.rs
 +++ b/crates/settings_ui/src/pages/agent_jail_page.rs
 @@ -34,6 +34,7 @@ use semver::Version;
@@ -977,7 +977,7 @@ index 9b4de52..ed52da0 100644
                  .child(secrets)
                  .child(preview)
                  .into_any_element()
-@@ -2041,6 +2076,8 @@ fn render_restart_notice(root: &Path) -> AnyElement {
+@@ -2042,6 +2077,8 @@ fn render_restart_notice(root: &Path) -> AnyElement {
          .into_any_element()
  }
  
@@ -987,7 +987,7 @@ index 9b4de52..ed52da0 100644
  mod agent_jail_capabilities;
  #[path = "agent_jail_secrets.rs"]
 diff --git a/crates/settings_ui/src/pages/agent_jail_page_tests.rs b/crates/settings_ui/src/pages/agent_jail_page_tests.rs
-index a911d94..d55e30f 100644
+index 05ef750..6eed120 100644
 --- a/crates/settings_ui/src/pages/agent_jail_page_tests.rs
 +++ b/crates/settings_ui/src/pages/agent_jail_page_tests.rs
 @@ -658,6 +658,9 @@ mod page {
@@ -1020,7 +1020,7 @@ index 087990b..545f364 100644
  agent-jail-limit-disk-grew = Speicherkontingent auf { $size } erhöht
      .tooltip = Der Jail hat sein Speicherkontingent überschritten. Wachsen ist aktiv, daher hat Zeo ihm 10 GB mehr gegeben, statt ihn anzuhalten.
 diff --git a/crates/zeo_i18n/locales/de/agent-sandbox.ftl b/crates/zeo_i18n/locales/de/agent-sandbox.ftl
-index cf72f26..6c4202a 100644
+index e9ff5c8..6b4959a 100644
 --- a/crates/zeo_i18n/locales/de/agent-sandbox.ftl
 +++ b/crates/zeo_i18n/locales/de/agent-sandbox.ftl
 @@ -173,6 +173,20 @@ agent-sandbox-secrets-add = Geheimnis hinzufügen
@@ -1064,7 +1064,7 @@ index 7158c11..7c931da 100644
  agent-jail-limit-disk-grew = Disk quota raised to { $size }
      .tooltip = The jail grew past its disk quota. Grow is on, so Zeo gave it 10 GB more instead of pausing it.
 diff --git a/crates/zeo_i18n/locales/en-US/agent-sandbox.ftl b/crates/zeo_i18n/locales/en-US/agent-sandbox.ftl
-index d62fde4..7f32ca8 100644
+index 88bf16a..ead7b2f 100644
 --- a/crates/zeo_i18n/locales/en-US/agent-sandbox.ftl
 +++ b/crates/zeo_i18n/locales/en-US/agent-sandbox.ftl
 @@ -193,6 +193,20 @@ agent-sandbox-secrets-add = Add a Secret
@@ -1108,7 +1108,7 @@ index 43b0165..0cc8e74 100644
  agent-jail-limit-disk-grew = Cuota de disco ampliada a { $size }
      .tooltip = El jail superó su cuota de disco. Con Crecer activado, Zeo le dio 10 GB más en lugar de pausarlo.
 diff --git a/crates/zeo_i18n/locales/es/agent-sandbox.ftl b/crates/zeo_i18n/locales/es/agent-sandbox.ftl
-index 3d0c898..c1f400d 100644
+index 050ab6f..fb4eddb 100644
 --- a/crates/zeo_i18n/locales/es/agent-sandbox.ftl
 +++ b/crates/zeo_i18n/locales/es/agent-sandbox.ftl
 @@ -172,6 +172,20 @@ agent-sandbox-secrets-add = Añadir un secreto
@@ -1152,7 +1152,7 @@ index b79ed94..1f3eaee 100644
  agent-jail-limit-disk-grew = Quota disque porté à { $size }
      .tooltip = Le jail a dépassé son quota disque. Croissance étant activée, Zeo lui a donné 10 Go de plus au lieu de le mettre en pause.
 diff --git a/crates/zeo_i18n/locales/fr/agent-sandbox.ftl b/crates/zeo_i18n/locales/fr/agent-sandbox.ftl
-index d7f6146..5fca3d8 100644
+index a4c9a4c..91e0504 100644
 --- a/crates/zeo_i18n/locales/fr/agent-sandbox.ftl
 +++ b/crates/zeo_i18n/locales/fr/agent-sandbox.ftl
 @@ -163,6 +163,20 @@ agent-sandbox-secrets-add = Ajouter un secret
@@ -1196,7 +1196,7 @@ index df62844..47b0790 100644
  agent-jail-limit-disk-grew = Quota disco portata a { $size }
      .tooltip = Il jail ha superato la quota disco. Con Crescita attiva, Zeo gli ha dato 10 GB in più invece di metterlo in pausa.
 diff --git a/crates/zeo_i18n/locales/it/agent-sandbox.ftl b/crates/zeo_i18n/locales/it/agent-sandbox.ftl
-index df59de1..6c8508a 100644
+index 3af6ce3..fc3e2bc 100644
 --- a/crates/zeo_i18n/locales/it/agent-sandbox.ftl
 +++ b/crates/zeo_i18n/locales/it/agent-sandbox.ftl
 @@ -163,6 +163,20 @@ agent-sandbox-secrets-add = Aggiungi un segreto
@@ -1240,7 +1240,7 @@ index 128e783..10d22f3 100644
  agent-jail-limit-disk-grew = ディスク容量の上限を { $size } に引き上げました
      .tooltip = jail がディスク容量の上限を超えました。「拡張」が有効なため、Zeo は一時停止せずに 10 GB を追加しました。
 diff --git a/crates/zeo_i18n/locales/ja/agent-sandbox.ftl b/crates/zeo_i18n/locales/ja/agent-sandbox.ftl
-index 1c749c7..841586f 100644
+index 3d304e2..f56f37e 100644
 --- a/crates/zeo_i18n/locales/ja/agent-sandbox.ftl
 +++ b/crates/zeo_i18n/locales/ja/agent-sandbox.ftl
 @@ -172,6 +172,20 @@ agent-sandbox-secrets-add = シークレットを追加
@@ -1284,7 +1284,7 @@ index d395a7c..2066da5 100644
  agent-jail-limit-disk-grew = Cota de disco aumentada para { $size }
      .tooltip = O jail passou da cota de disco. Com Crescer ligado, o Zeo deu mais 10 GB a ele em vez de pausá-lo.
 diff --git a/crates/zeo_i18n/locales/pt-BR/agent-sandbox.ftl b/crates/zeo_i18n/locales/pt-BR/agent-sandbox.ftl
-index e5c8f88..bca7b74 100644
+index ff49c51..384e7bd 100644
 --- a/crates/zeo_i18n/locales/pt-BR/agent-sandbox.ftl
 +++ b/crates/zeo_i18n/locales/pt-BR/agent-sandbox.ftl
 @@ -199,6 +199,20 @@ agent-sandbox-secrets-add = Adicionar um segredo
@@ -1328,7 +1328,7 @@ index b4b1f58..7c9d83a 100644
  agent-jail-limit-disk-grew = Дисковая квота увеличена до { $size }
      .tooltip = Jail превысил дисковую квоту. Рост включён, поэтому Zeo выделил ему ещё 10 ГБ вместо паузы.
 diff --git a/crates/zeo_i18n/locales/ru/agent-sandbox.ftl b/crates/zeo_i18n/locales/ru/agent-sandbox.ftl
-index 3410870..0f644c8 100644
+index c931777..c789d03 100644
 --- a/crates/zeo_i18n/locales/ru/agent-sandbox.ftl
 +++ b/crates/zeo_i18n/locales/ru/agent-sandbox.ftl
 @@ -163,6 +163,20 @@ agent-sandbox-secrets-add = Добавить секрет
@@ -1372,7 +1372,7 @@ index bb20178..22786f2 100644
  agent-jail-limit-disk-grew = 磁盘配额已提高到 { $size }
      .tooltip = jail 超出了磁盘配额。由于已开启“增长”，Zeo 为它增加了 10 GB，而不是暂停它。
 diff --git a/crates/zeo_i18n/locales/zh-CN/agent-sandbox.ftl b/crates/zeo_i18n/locales/zh-CN/agent-sandbox.ftl
-index 367120a..b3bd864 100644
+index 25e2354..1e60948 100644
 --- a/crates/zeo_i18n/locales/zh-CN/agent-sandbox.ftl
 +++ b/crates/zeo_i18n/locales/zh-CN/agent-sandbox.ftl
 @@ -192,6 +192,20 @@ agent-sandbox-secrets-add = 添加密钥
