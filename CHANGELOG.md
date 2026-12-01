@@ -31,7 +31,9 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
-Zeo `0.40.0` (draft), new Zed snapshot `9a112823` (was `0f009536`; 39 upstream commits, 209
+## [0.40.0_p20261130] — 2026-12-01
+
+Zeo `0.40.0`, new Zed snapshot `9a112823` (was `0f009536`; 39 upstream commits, 209
 files): series `zeo-0.40.0_p20261130`, still 218 patches, same USE grouping. `refresh.sh` stopped
 at `0010` (upstream's new `system_notifications` module beside `set_as_default` in `agent_ui.rs`),
 so the series was carried by cherry-picking the tested commits onto the new baseline: six
