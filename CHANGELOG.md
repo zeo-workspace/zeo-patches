@@ -31,6 +31,43 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.41.0_p20261130] — 2026-12-01
+
+Zeo `0.41.0`, same Zed snapshot `9a112823`: series `zeo-0.41.0_p20261130`, 228 patches (224 + 4).
+One Claude folder per project, jailed or not -- the redesign of the history migration that
+`0231`-`0234` attempted and 0.40.0 shipped without. Built and tested on the host at 30 cores, one
+compile at a time (operator, 2026-12-01).
+
+### Added
+
+- `0237` (UNGROUPED) the `claude_home` crate: the project's folder, the marker that records the
+  operator's answer, the never-overwriting copy and its conflicts. The launch hook `0223` created
+  moves here, in `project`, and takes steps in order (`AgentLaunchHook::add`); `custom.rs` runs it.
+- `0238` (UNGROUPED) agent_ui's question, diverged-copies and "Claude Folder..." modals.
+- `0239` (USE `kekkai`) the jail runs with the project's folder (`--claude-dir`, with or without
+  `--state-root`), claims the project, lists its old folders, retires `~/.claude-jailed`.
+- `0240` (USE `kyomei`) the account's badge lands in the project's folder.
+- `claude_home` joins `test.sh`'s `CRATES`.
+
+### Changed
+
+- `0223` no longer creates `zeo_launch_hook.rs` nor the call in `custom.rs` (both in `0237`) and
+  adds its step with `add`.
+- `0235`'s `probe_locate_prefers_the_setting_then_path` expects kekkai first, then ai-jail, from
+  PATH: it failed on any machine with kekkai installed.
+- The `agent_ui` `zeo_i18n` dependency is `0238`'s; the later pt-BR patch that also added it no
+  longer does (a duplicate key would not parse).
+- 52 later patches regenerated for context only.
+
+### Notes
+
+- Two tests of the first draft touched the operator's real data: launches with the real
+  environment made 57 project folders under `~/.local/share/zeo/projects`, and `agent_sandbox::init`
+  in a test moved `~/.claude-jailed` into the backups. Both undone the same minute; both guarded
+  (`executor.is_test()`), and the guards are named in `0239`'s header.
+- `test.sh` refuses a prepared tree whose `.git` is a file: a `git worktree` of another tree does
+  not work as `ZP_WORKROOT`; a `git clone --shared` does.
+
 ## [0.40.0_p20261130] — 2026-12-01
 
 Zeo `0.40.0`, new Zed snapshot `9a112823` (was `0f009536`; 39 upstream commits, 209
