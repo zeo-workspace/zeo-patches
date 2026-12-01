@@ -122,6 +122,14 @@ its header). The series grows from 218 to 223 (`0231`-`0234` dropped, see below)
   `ai_jail_lacks_options`, dated history in headers and in `release/next/zeo-next.ebuild` (unused
   since 0.8.0).
 
+Checked after the rename, on the host: full suite 9788 passed, 29 skipped, 134 doctests; clippy
+only `0002`'s five; Red 9 of 20 failing (one break or more per new patch `0227`-`0230`, `0235`;
+`kekkai_path` included); verify.sh 223/223; check-sync in sync for both scratch overlays;
+apply-combo all 223, -kyomei 220, -kekkai 178, both 176 (fuzz only `0058`, as before); `ebuild
+clean prepare` default 221, -kekkai 176, -kyomei 218, all rc=0; pkgcheck only the old x32 note
+(with `sys-apps/kekkai` from `kekkai/packaging` beside it); i18n-check 0; selftest 116/121, the
+same five `status.sh`/protocol failures as before the change.
+
 Checked: verify.sh 227/227; check-sync in sync; apply-combo all 227, -kyomei 222, -ai-jail 180,
 both 177 (fuzz only `0058` without ai-jail, as before); i18n-check 0. Lab, targeted (the new patches' tests and
 their neighbours): 171 run, 170 passed then 171 after `0230`'s fix (`agent_jail`, `jail_defaults`,
