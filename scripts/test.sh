@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Run the test suites of the crates the series touches, the way the release ships them.
 #
-#     test.sh <PF> [--from-tree] [--doc] [--ignored] [--e2e | --e2e-subscription] [-- <nextest args>]
+#     test.sh <PF> [--from-tree] [--doc] [--ignored]
+#             [--e2e | --e2e-subscription[=kyomei:<ref>]] [-- <nextest args>]
 #
 # The source tested is the packaged Zed commit with the series applied:
 #
@@ -39,6 +40,13 @@
 #               Any API key in the environment is
 #               dropped, since Claude Code would prefer it. The native agent suite
 #               is skipped: it calls the Messages API itself, which takes only a key.
+#   --e2e-subscription=kyomei:<ref>
+#               the same suite on a kyomei account instead of a setup-token:
+#               `kyomei deliver <ref>` writes that account's badge into a fresh
+#               private directory, handed to the test as ZEO_E2E_PLUS_CONFIG_DIR
+#               (0051) and removed after the phase. CLAUDE_CODE_OAUTH_TOKEN is
+#               left unset, so the badge is the only login. Use a spare slot,
+#               never the main account: the run spends that account's quota.
 #
 # Arguments after `--` go to every nextest run (e.g. `-E 'test(foo)'`).
 #
@@ -89,14 +97,14 @@ E2E_PLUS_FILTER='test(/^zeo_plus_e2e_tests::/)'
 E2E_FILTER='test(common_e2e) | test(=tests::test_basic_tool_calls) | test(=tests::test_cancellation) | test(=tests::test_concurrent_tool_calls) | test(=tests::test_streaming_tool_calls)'
 
 usage() {
-	sed -n '2,50p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+	sed -n '2,/^# Exit:/p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 	exit 2
 }
 
 step() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 
 main() {
-	local pf="" from_tree=0 doc=0 ignored=0 e2e=0 e2e_sub=0
+	local pf="" from_tree=0 doc=0 ignored=0 e2e=0 e2e_sub=0 kyomei_ref=""
 	local -a extra=()
 	while (($# > 0)); do
 		case "$1" in
@@ -105,6 +113,11 @@ main() {
 		--ignored) ignored=1 ;;
 		--e2e) e2e=1 ;;
 		--e2e-subscription) e2e_sub=1 ;;
+		--e2e-subscription=kyomei:?*)
+			e2e_sub=1
+			kyomei_ref="${1#--e2e-subscription=kyomei:}"
+			;;
+		--e2e-subscription=*) die 2 "unknown --e2e-subscription source: ${1#*=} (expected kyomei:<ref>)" ;;
 		--) shift; extra=("$@"); break ;;
 		-h | --help) usage ;;
 		-*) die 2 "unknown option: $1" ;;
@@ -265,7 +278,24 @@ main() {
 			--features "agent/e2e,agent_servers/e2e" -- -E "${E2E_FILTER}"
 	fi
 
-	if ((e2e_sub)); then
+	if ((e2e_sub)) && [[ -n "${kyomei_ref}" ]]; then
+		command -v kyomei >/dev/null || die 2 "--e2e-subscription=kyomei:${kyomei_ref} needs kyomei on PATH (app-crypt/kyomei)"
+		# Under the private test root, never the shared /tmp: the badge holds an access token.
+		local kyomei_dir
+		kyomei_dir="$(mktemp -d "${root}/e2e-kyomei.XXXXXX")"
+		if ! kyomei deliver "${kyomei_ref}" --config-dir "${kyomei_dir}" >/dev/null; then
+			rm -rf "${kyomei_dir}"
+			die 2 "kyomei deliver ${kyomei_ref} failed -- see kyomei list"
+		fi
+		printf 'kyomei: account %s delivered into a temporary config dir\n' "${kyomei_ref}"
+		export ZEO_E2E_PLUS_CONFIG_DIR="${kyomei_dir}"
+		unset CLAUDE_CODE_OAUTH_TOKEN ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN
+		printf 'native agent e2e skipped: it calls the Messages API directly, which a subscription cannot authenticate\n'
+		nextest_phase "e2e, Claude Agent (Plus) on kyomei account ${kyomei_ref}" -p agent_servers \
+			--features agent_servers/e2e -- -E "${E2E_PLUS_FILTER}"
+		rm -rf "${kyomei_dir}"
+		unset ZEO_E2E_PLUS_CONFIG_DIR
+	elif ((e2e_sub)); then
 		local zeo_settings="${ZP_ZEO_SETTINGS:-${HOME}/.config/zeo/settings.json}"
 		if [[ -z "${CLAUDE_CODE_OAUTH_TOKEN:-}" ]] && command -v secret-tool >/dev/null; then
 			CLAUDE_CODE_OAUTH_TOKEN="$(secret-tool lookup service anthropic purpose zeo-e2e-oauth 2>/dev/null)" || true

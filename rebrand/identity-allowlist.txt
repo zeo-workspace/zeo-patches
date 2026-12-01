@@ -1,3 +1,5 @@
+crates/agent_ui/src/conversation_view.rs	cx.set_app_identity("dev.zed.Zed", "Zed");
+crates/agent_ui/src/system_notifications.rs	cx.set_app_identity("dev.zed.Zed", "Zed");
 crates/auto_update/src/auto_update.rs	assert_eq!(path, tmp_dir.path().join("zed"));
 crates/auto_update/src/auto_update.rs	let dest_path = tmp_dir.path().join("zed");
 crates/auto_update/src/auto_update.rs	let expected_suffix = format!("{}/libexec/zed-editor", app_folder_name);

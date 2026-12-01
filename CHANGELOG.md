@@ -31,6 +31,34 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+Zeo `0.40.0` (draft), new Zed snapshot `9a112823` (was `0f009536`; 39 upstream commits, 209
+files): series `zeo-0.40.0_p20261130`, still 218 patches, same USE grouping. `refresh.sh` stopped
+at `0010` (upstream's new `system_notifications` module beside `set_as_default` in `agent_ui.rs`),
+so the series was carried by cherry-picking the tested commits onto the new baseline: six
+import/`mod`-list conflicts, all context. Real changes:
+
+- `0225`: Zed #66287 moved agent notifications to native desktop notifications and dropped
+  `show_notification`'s `IconName` argument; the desktop channel calls it without one. Header note.
+- Zed #67664 made `db::ALL_FILE_DB_FAILED` private: `0048`'s thread-organization store, `0035`'s task
+  history and the patches built on them (`0056`, `0096`, `0103`, `0123`) read
+  `db::file_db_failure().is_some()` instead, comments included -- rewritten in every snapshot, so
+  each patch carries its own part.
+- `0025`: two new upstream literals in the database-failure notice name the running application
+  and say Zeo; the rest of the rebrand check's new entries (test-only identity, the Delta-plan
+  notice) accepted in `rebrand/` after triage.
+- `0051`: header and module doc no longer say the isolated Plus adapter authenticates with
+  `ANTHROPIC_API_KEY`; new optional `ZEO_E2E_PLUS_CONFIG_DIR`.
+- The rest regenerated (context and line numbers only).
+
+Tooling: `test.sh --e2e-subscription=kyomei:<ref>` runs the Plus e2e suite on a kyomei account
+(`kyomei deliver <ref>` into a private temporary config dir, `CLAUDE_CODE_OAUTH_TOKEN` unset);
+`usage` prints the whole header. Not run: it spends the account's quota and is host-only.
+
+Overlay: the ebuild changes only `EGIT_COMMIT` and the wgpu git revision (`cddb2f5d` ->
+`40f4aac8`, 13 `GIT_CRATES`); `CRATES` unchanged. Full suite on bentoo-lab: 9761 passed, 29
+skipped, 134 doctests; clippy only `0002`'s five; i18n-check 0; `verify.sh` 218/218;
+apply-combo all / -kyomei / -ai-jail as before (fuzz only `0058` without `ai-jail`).
+
 ## [0.39.0_p20261128] — 2026-11-30
 
 Zeo `0.39.0`, same Zed snapshot `0f009536`. The series grows to 218: `0224`, `0225` and `0226` added, the
