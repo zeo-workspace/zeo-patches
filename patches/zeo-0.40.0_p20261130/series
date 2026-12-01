@@ -188,6 +188,15 @@
 # 0203: the Language page marks a translation no native speaker has reviewed -- the mark is a
 # line in that language's own zeo.ftl, deleted by its reviewer. UNGROUPED (operator, 2026-11-26).
 0203-zeo-i18n-the-language-page-marks-machine-translated-languages.patch
+# 0237 (0.41.0): claude_home -- one Claude folder per project, jailed or not
+# (<data dir>/projects/<name>-<hash>/claude); asked once (migrate from ~/.claude, start fresh, or keep
+# ~/.claude when neither jailed nor on an account); copies never overwrite, diverged ones wait for
+# the operator; the launch hook moves here from 0223 and takes steps in order. UNGROUPED: the jail
+# and the accounts each register with it, with or without the other.
+0237-claude-home-one-claude-folder-per-project-jailed-or-not.patch
+# 0238 (0.41.0): agent_ui -- the question, the diverged copies, "Claude Folder..." (revert, copy
+# again). UNGROUPED, on 0237.
+0238-agent-ui-the-claude-folder-s-questions-history-diverged-copies-claude-folder.patch
 
 # @feature: claude-agent-acp-plus
 0001-force-enable-claude-agent-acp-plus.patch
@@ -993,6 +1002,10 @@
 # off -- since 0221 they were chained into the skills' maps and a project without skills dropped
 # both. On 0235.
 0236-agent-sandbox-the-operators-read-only-folders-stay-mapped-with-skills-off.patch
+# 0239 (0.41.0): a jail runs with the project's Claude folder (--claude-dir, with or without
+# --state-root), claims the project for claude_home, lists its old folders, retires ~/.claude-jailed
+# into the backups; 0141's restart resumes in that folder. On 0236/0237.
+0239-agent-sandbox-agent-ui-a-jail-runs-with-the-project-s-claude-folder.patch
 
 # @feature: kyomei
 # @platform: linux
@@ -1008,6 +1021,9 @@
 # 0219: the Claude Accounts (kyomei) page -- connect, renew, remove, the default account --
 # listed only when kyomei is found; on zeo_kyomei since 0.38.0, so it no longer needs the jail.
 0219-agent-sandbox-settings-ui-a-claude-accounts-kyomei-page-manages-the-accounts.patch
+# 0240 (0.41.0): a kyomei account is delivered into the project's Claude folder (claude_home),
+# claims the project, lists the old account dir. On 0219/0237.
+0240-zeo-kyomei-an-account-is-delivered-into-the-project-s-claude-folder.patch
 
 # @feature: kyomei-kekkai
 # @platform: linux
