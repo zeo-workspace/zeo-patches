@@ -89,6 +89,11 @@ its header). The series grows from 218 to 223 (`0231`-`0234` dropped, see below)
   `transcript_carry`, and `0235` sits on `0230`. Regenerated (context and line numbers only): `0002`,
   `0035`, `0052`, `0057`, `0058`, `0066`, `0067`, `0162`, `0183`, `0185`, `0218`, `0219`, `0223`,
   `0235`.
+  Checked on the host after the drop: verify.sh 223/223; check-sync in sync with both scratch
+  overlays; apply-combo all 223, -kyomei 220, -ai-jail 178, both 176 (fuzz only `0058` without
+  ai-jail, as before); clippy only `0002`'s five; Red (`red/9999-red.patch`, the six breaks left)
+  fails 8 of 17 tests -- `0227` 2, `0228` 1, `0229` 2, `0230` 2, `0235` 1. Full suite on the next
+  commit (the kekkai rename, on top of this one): 9788 passed, 29 skipped, 134 doctests.
 
 **The ai-jail -> kekkai rename, finished in `0235`** (operator, 2026-12-01: every user-visible
 "ai-jail" becomes "kekkai"):
