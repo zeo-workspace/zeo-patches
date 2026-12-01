@@ -66,6 +66,12 @@ only when offered and plain; a jailed start's argv carries
 `--kernel-release 6.12.0` with Hide the Kernel and not without it. Tests that
 asserted "sys-apps/ai-jail 3.5.0-r2" and "ai-jail is not installed" now say
 kekkai.
+
+Xvfb proof (2026-12-01): on the fallback the settings page read "kekkai 3.7.1
+at /usr/bin/ai-jail". The probe now keeps the name the binary gives itself on
+`--help`'s first line (`JailBinary::name`), and the version line says it in all
+nine locales: "ai-jail 3.7.1 at ..." on the fallback, "kekkai 3.7.1 at ..." once
+renamed.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
@@ -170,10 +176,10 @@ index d43dfe3..611bd41 100644
  /// file, and a boot id of the jail's own instead of none. Zeo's `--mask` lands after ai-jail's
 diff --git a/crates/agent_sandbox/src/kekkai_tests.rs b/crates/agent_sandbox/src/kekkai_tests.rs
 new file mode 100644
-index 0000000..4559f46
+index 0000000..7609c05
 --- /dev/null
 +++ b/crates/agent_sandbox/src/kekkai_tests.rs
-@@ -0,0 +1,188 @@
+@@ -0,0 +1,192 @@
 +// Round 0.40.0 (operator, 2026-12-01: the fork is kekkai, Zeo calls `kekkai`): the binary is
 +// looked up as `kekkai` first and `ai-jail` second, both names' versions and scopes are read,
 +// `--kernel-release` is detected and passed. Filter: `kekkai`.
@@ -277,16 +283,20 @@ index 0000000..4559f46
 +    );
 +    let binary = probe(&bin, &cx.executor()).await.expect("probed");
 +    assert_eq!(binary.version, Version::new(3, 7, 1));
++    assert_eq!(binary.name, "kekkai");
 +    assert!(binary.supports_kernel_release);
 +    assert!(binary.supports_syscall_view);
 +
 +    let old = tmp.path().join("ai-jail");
 +    script(
 +        &old,
-+        "case \"$1\" in --help) printf '    --mask-host  Host view\\n' ;; *) echo 'ai-jail 3.7.1' ;; esac",
++        "case \"$1\" in --help) printf 'ai-jail — sandbox for AI coding agents\\n    --mask-host  Host view\\n' ;; *) echo 'ai-jail 3.7.1' ;; esac",
 +    );
 +    let binary = probe(&old, &cx.executor()).await.expect("probed");
 +    assert!(!binary.supports_kernel_release);
++    // The settings page names what it found: "ai-jail 3.7.1 at …" on the fallback, not
++    // "kekkai 3.7.1 at /usr/bin/ai-jail" (Xvfb proof, 2026-12-01).
++    assert_eq!(binary.name, "ai-jail");
 +}
 +
 +#[test]
@@ -454,10 +464,21 @@ index dfd9094..3750861 100644
  
  #[gpui::test]
 diff --git a/crates/agent_sandbox/src/probe.rs b/crates/agent_sandbox/src/probe.rs
-index 066e8c7..dc34b4d 100644
+index 066e8c7..0b2753b 100644
 --- a/crates/agent_sandbox/src/probe.rs
 +++ b/crates/agent_sandbox/src/probe.rs
-@@ -61,6 +61,9 @@ pub struct JailBinary {
+@@ -29,6 +29,10 @@ const BUSY_BACKOFF: Duration = Duration::from_millis(10);
+ 
+ #[derive(Clone, Debug, PartialEq, Eq)]
+ pub struct JailBinary {
++    /// The name the binary gives itself on `--help`'s first line: `ai-jail` for a binary not yet
++    /// renamed (0235's fallback), else `kekkai`. The settings page says which one it found -- it
++    /// said "kekkai 3.7.1 at /usr/bin/ai-jail" on the fallback (Xvfb proof, 2026-12-01).
++    pub name: &'static str,
+     pub version: Version,
+     pub supports_forward_port: bool,
+     /// `--state-root` (§6.54): the jail's home, /tmp and Claude config on disk.
+@@ -61,11 +65,16 @@ pub struct JailBinary {
      /// `--egress-log` and `--run-summary` (ai-jail 3.x, batch 3): the per-launch reports the
      /// jail log keeps. One flag for both: Zeo asks for them together.
      pub supports_run_logs: bool,
@@ -467,7 +488,14 @@ index 066e8c7..dc34b4d 100644
  }
  
  /// What `--help` listed, cached with the version.
-@@ -78,6 +81,7 @@ struct HelpFlags {
+ #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+ struct HelpFlags {
++    /// `--help` starts with `ai-jail`: the binary is not yet renamed.
++    named_ai_jail: bool,
+     forward_port: bool,
+     state_root: bool,
+     limits: bool,
+@@ -78,11 +87,13 @@ struct HelpFlags {
      secrets: bool,
      host_ports: bool,
      run_logs: bool,
@@ -475,7 +503,13 @@ index 066e8c7..dc34b4d 100644
  }
  
  impl HelpFlags {
-@@ -97,6 +101,7 @@ impl HelpFlags {
+     fn read(help: &str) -> Self {
+         Self {
++            named_ai_jail: help.trim_start().starts_with("ai-jail "),
+             forward_port: help_lists_option(help, "--forward-port"),
+             state_root: help_lists_option(help, "--state-root"),
+             limits: help_lists_option(help, "--memory"),
+@@ -97,11 +108,17 @@ impl HelpFlags {
              host_ports: help_lists_option(help, "--allow-host") && help.contains("HOST[:PORT]"),
              run_logs: help_lists_option(help, "--egress-log")
                  && help_lists_option(help, "--run-summary"),
@@ -483,7 +517,17 @@ index 066e8c7..dc34b4d 100644
          }
      }
  
-@@ -115,6 +120,7 @@ impl HelpFlags {
+     fn binary(self, version: Version) -> JailBinary {
+         JailBinary {
++            name: if self.named_ai_jail {
++                "ai-jail"
++            } else {
++                "kekkai"
++            },
+             version,
+             supports_forward_port: self.forward_port,
+             supports_state_root: self.state_root,
+@@ -115,6 +132,7 @@ impl HelpFlags {
              supports_secrets: self.secrets,
              supports_host_ports: self.host_ports,
              supports_run_logs: self.run_logs,
@@ -491,7 +535,7 @@ index 066e8c7..dc34b4d 100644
          }
      }
  }
-@@ -148,7 +154,7 @@ impl fmt::Display for ProbeError {
+@@ -148,7 +166,7 @@ impl fmt::Display for ProbeError {
              }
              Self::Unparsable { path, first_line } => write!(
                  f,
@@ -500,7 +544,7 @@ index 066e8c7..dc34b4d 100644
                  path.display()
              ),
          }
-@@ -164,13 +170,50 @@ impl std::error::Error for ProbeError {
+@@ -164,13 +182,50 @@ impl std::error::Error for ProbeError {
      }
  }
  
@@ -527,11 +571,11 @@ index 066e8c7..dc34b4d 100644
 +) -> Option<PathBuf> {
 +    if let Some(path) = setting {
 +        return Some(expand_home(path));
-     }
++    }
 +    let [preferred, fallback] = SANDBOX_BINARIES;
 +    if let Some(path) = find(preferred) {
 +        return Some(path);
-+    }
+     }
 +    let path = find(fallback)?;
 +    log::warn!(
 +        "agent_sandbox event=sandbox_binary_fallback binary={fallback} path={:?} reason=no_{preferred}_on_path",
@@ -555,7 +599,7 @@ index 066e8c7..dc34b4d 100644
  }
  
  fn expand_home(path: &Path) -> PathBuf {
-@@ -274,13 +317,12 @@ async fn read_version(
+@@ -274,13 +329,12 @@ async fn read_version(
      }
      let text = String::from_utf8_lossy(&output.stdout);
      let first_line = text.lines().next().unwrap_or_default().trim_end();
@@ -702,7 +746,7 @@ index d895f15..058e5af 100644
          log: Default::default(),
          notify: Default::default(),
 diff --git a/crates/settings_ui/src/pages/agent_jail_page.rs b/crates/settings_ui/src/pages/agent_jail_page.rs
-index db488aa..9b4de52 100644
+index db488aa..be2a744 100644
 --- a/crates/settings_ui/src/pages/agent_jail_page.rs
 +++ b/crates/settings_ui/src/pages/agent_jail_page.rs
 @@ -249,7 +249,7 @@ pub(crate) fn preview_command(
@@ -727,6 +771,14 @@ index db488aa..9b4de52 100644
                      args
                  },
              };
+@@ -1266,6 +1272,7 @@ fn render_binary(jail: &JailProbe, cx: &App) -> AnyElement {
+             .child(
+                 Label::new(t!(
+                     "agent-sandbox-binary-found",
++                    name = binary.name,
+                     version = binary.version.to_string(),
+                     path = path.display().to_string()
+                 ))
 diff --git a/crates/settings_ui/src/pages/agent_jail_page_tests.rs b/crates/settings_ui/src/pages/agent_jail_page_tests.rs
 index 10808e6..05ef750 100644
 --- a/crates/settings_ui/src/pages/agent_jail_page_tests.rs
@@ -863,7 +915,7 @@ index 80db9ff..087990b 100644
      [not-absolute] Der ssh-agent-Socket { $socket } (agent_sandbox.ssh_agent_socket) ist kein absoluter Pfad.
      [not-a-socket] An { $socket } (agent_sandbox.ssh_agent_socket) lauscht nichts: Starten Sie dort zuerst den ssh-agent der Jails.
 diff --git a/crates/zeo_i18n/locales/de/agent-sandbox.ftl b/crates/zeo_i18n/locales/de/agent-sandbox.ftl
-index bd6d703..cf72f26 100644
+index bd6d703..e9ff5c8 100644
 --- a/crates/zeo_i18n/locales/de/agent-sandbox.ftl
 +++ b/crates/zeo_i18n/locales/de/agent-sandbox.ftl
 @@ -4,23 +4,23 @@
@@ -887,7 +939,7 @@ index bd6d703..cf72f26 100644
  agent-sandbox-binary-not-found = Nicht gefunden unter { $path } (agent_sandbox.ai_jail_path).
 -agent-sandbox-binary-found = ai-jail { $version } unter { $path }
 -agent-sandbox-binary-unreadable = Die Version von ai-jail konnte nicht gelesen werden: { $error }.
-+agent-sandbox-binary-found = kekkai { $version } unter { $path }
++agent-sandbox-binary-found = { $name } { $version } unter { $path }
 +agent-sandbox-binary-unreadable = Die Version von kekkai konnte nicht gelesen werden: { $error }.
  
  agent-sandbox-this-project = Dieses Projekt
@@ -1053,7 +1105,7 @@ index 154d62d..7158c11 100644
      [not-absolute] The ssh-agent socket { $socket } (agent_sandbox.ssh_agent_socket) is not an absolute path.
      [not-a-socket] Nothing listens at { $socket } (agent_sandbox.ssh_agent_socket): start the jails' ssh-agent there first.
 diff --git a/crates/zeo_i18n/locales/en-US/agent-sandbox.ftl b/crates/zeo_i18n/locales/en-US/agent-sandbox.ftl
-index 304bf8e..d62fde4 100644
+index 304bf8e..88bf16a 100644
 --- a/crates/zeo_i18n/locales/en-US/agent-sandbox.ftl
 +++ b/crates/zeo_i18n/locales/en-US/agent-sandbox.ftl
 @@ -6,9 +6,9 @@
@@ -1078,7 +1130,7 @@ index 304bf8e..d62fde4 100644
  agent-sandbox-binary-not-found = Not found at { $path } (agent_sandbox.ai_jail_path).
 -agent-sandbox-binary-found = ai-jail { $version } at { $path }
 -agent-sandbox-binary-unreadable = The version of ai-jail could not be read: { $error }.
-+agent-sandbox-binary-found = kekkai { $version } at { $path }
++agent-sandbox-binary-found = { $name } { $version } at { $path }
 +agent-sandbox-binary-unreadable = The version of kekkai could not be read: { $error }.
  
  ## Page: this project
@@ -1259,7 +1311,7 @@ index fb63b4b..43b0165 100644
      [not-absolute] El socket de ssh-agent { $socket } (agent_sandbox.ssh_agent_socket) no es una ruta absoluta.
      [not-a-socket] Nada escucha en { $socket } (agent_sandbox.ssh_agent_socket): inicia primero allí el ssh-agent de los jails.
 diff --git a/crates/zeo_i18n/locales/es/agent-sandbox.ftl b/crates/zeo_i18n/locales/es/agent-sandbox.ftl
-index dfdcd4b..3d0c898 100644
+index dfdcd4b..050ab6f 100644
 --- a/crates/zeo_i18n/locales/es/agent-sandbox.ftl
 +++ b/crates/zeo_i18n/locales/es/agent-sandbox.ftl
 @@ -3,23 +3,23 @@
@@ -1283,7 +1335,7 @@ index dfdcd4b..3d0c898 100644
  agent-sandbox-binary-not-found = No se ha encontrado en { $path } (agent_sandbox.ai_jail_path).
 -agent-sandbox-binary-found = ai-jail { $version } en { $path }
 -agent-sandbox-binary-unreadable = No se ha podido leer la versión de ai-jail: { $error }.
-+agent-sandbox-binary-found = kekkai { $version } en { $path }
++agent-sandbox-binary-found = { $name } { $version } en { $path }
 +agent-sandbox-binary-unreadable = No se ha podido leer la versión de kekkai: { $error }.
  
  agent-sandbox-this-project = Este proyecto
@@ -1459,7 +1511,7 @@ index cfbc8a5..b79ed94 100644
      [not-absolute] Le socket ssh-agent { $socket } (agent_sandbox.ssh_agent_socket) n’est pas un chemin absolu.
      [not-a-socket] Rien n’écoute sur { $socket } (agent_sandbox.ssh_agent_socket) : lancez-y d’abord le ssh-agent des jails.
 diff --git a/crates/zeo_i18n/locales/fr/agent-sandbox.ftl b/crates/zeo_i18n/locales/fr/agent-sandbox.ftl
-index 6579927..d7f6146 100644
+index 6579927..a4c9a4c 100644
 --- a/crates/zeo_i18n/locales/fr/agent-sandbox.ftl
 +++ b/crates/zeo_i18n/locales/fr/agent-sandbox.ftl
 @@ -3,21 +3,21 @@
@@ -1482,7 +1534,7 @@ index 6579927..d7f6146 100644
  agent-sandbox-binary-not-found = Introuvable à l'emplacement { $path } (agent_sandbox.ai_jail_path).
 -agent-sandbox-binary-found = ai-jail { $version } dans { $path }
 -agent-sandbox-binary-unreadable = Impossible de lire la version d'ai-jail : { $error }.
-+agent-sandbox-binary-found = kekkai { $version } dans { $path }
++agent-sandbox-binary-found = { $name } { $version } dans { $path }
 +agent-sandbox-binary-unreadable = Impossible de lire la version d'kekkai : { $error }.
  agent-sandbox-this-project = Ce projet
 -agent-sandbox-project-enabled = Exécuter les agents dans ai-jail pour ce projet
@@ -1656,7 +1708,7 @@ index 8686d20..df62844 100644
      [not-absolute] Il socket di ssh-agent { $socket } (agent_sandbox.ssh_agent_socket) non è un percorso assoluto.
      [not-a-socket] Niente è in ascolto su { $socket } (agent_sandbox.ssh_agent_socket): avvia prima lì l'ssh-agent dei jail.
 diff --git a/crates/zeo_i18n/locales/it/agent-sandbox.ftl b/crates/zeo_i18n/locales/it/agent-sandbox.ftl
-index df10afd..df59de1 100644
+index df10afd..3af6ce3 100644
 --- a/crates/zeo_i18n/locales/it/agent-sandbox.ftl
 +++ b/crates/zeo_i18n/locales/it/agent-sandbox.ftl
 @@ -3,21 +3,21 @@
@@ -1679,7 +1731,7 @@ index df10afd..df59de1 100644
  agent-sandbox-binary-not-found = Non trovato in { $path } (agent_sandbox.ai_jail_path).
 -agent-sandbox-binary-found = ai-jail { $version } in { $path }
 -agent-sandbox-binary-unreadable = Impossibile leggere la versione di ai-jail: { $error }.
-+agent-sandbox-binary-found = kekkai { $version } in { $path }
++agent-sandbox-binary-found = { $name } { $version } in { $path }
 +agent-sandbox-binary-unreadable = Impossibile leggere la versione di kekkai: { $error }.
  agent-sandbox-this-project = Questo progetto
 -agent-sandbox-project-enabled = Esegui gli agenti in ai-jail per questo progetto
@@ -1854,7 +1906,7 @@ index 6301a8b..128e783 100644
      [not-absolute] ssh-agent のソケット { $socket } (agent_sandbox.ssh_agent_socket) が絶対パスではありません。
      [not-a-socket] { $socket } (agent_sandbox.ssh_agent_socket) で待ち受けているものがありません。先に jail 用の ssh-agent をそこで起動してください。
 diff --git a/crates/zeo_i18n/locales/ja/agent-sandbox.ftl b/crates/zeo_i18n/locales/ja/agent-sandbox.ftl
-index a578606..1c749c7 100644
+index a578606..3d304e2 100644
 --- a/crates/zeo_i18n/locales/ja/agent-sandbox.ftl
 +++ b/crates/zeo_i18n/locales/ja/agent-sandbox.ftl
 @@ -3,23 +3,23 @@
@@ -1878,7 +1930,7 @@ index a578606..1c749c7 100644
  agent-sandbox-binary-not-found = { $path } に見つかりません (agent_sandbox.ai_jail_path)。
 -agent-sandbox-binary-found = ai-jail { $version } ({ $path })
 -agent-sandbox-binary-unreadable = ai-jail のバージョンを読み取れませんでした: { $error }。
-+agent-sandbox-binary-found = kekkai { $version } ({ $path })
++agent-sandbox-binary-found = { $name } { $version } ({ $path })
 +agent-sandbox-binary-unreadable = kekkai のバージョンを読み取れませんでした: { $error }。
  
  agent-sandbox-this-project = このプロジェクト
@@ -2057,7 +2109,7 @@ index 6acce04..d395a7c 100644
      [not-absolute] O socket do ssh-agent { $socket } (agent_sandbox.ssh_agent_socket) não é um caminho absoluto.
      [not-a-socket] Nada escuta em { $socket } (agent_sandbox.ssh_agent_socket): inicie lá primeiro o ssh-agent dos jails.
 diff --git a/crates/zeo_i18n/locales/pt-BR/agent-sandbox.ftl b/crates/zeo_i18n/locales/pt-BR/agent-sandbox.ftl
-index 19f3cae..e5c8f88 100644
+index 19f3cae..ff49c51 100644
 --- a/crates/zeo_i18n/locales/pt-BR/agent-sandbox.ftl
 +++ b/crates/zeo_i18n/locales/pt-BR/agent-sandbox.ftl
 @@ -6,9 +6,9 @@
@@ -2082,7 +2134,7 @@ index 19f3cae..e5c8f88 100644
  agent-sandbox-binary-not-found = Não encontrado em { $path } (agent_sandbox.ai_jail_path).
 -agent-sandbox-binary-found = ai-jail { $version } em { $path }
 -agent-sandbox-binary-unreadable = Não foi possível ler a versão do ai-jail: { $error }.
-+agent-sandbox-binary-found = kekkai { $version } em { $path }
++agent-sandbox-binary-found = { $name } { $version } em { $path }
 +agent-sandbox-binary-unreadable = Não foi possível ler a versão do kekkai: { $error }.
  
  ## Page: this project
@@ -2262,7 +2314,7 @@ index 5d57e73..b4b1f58 100644
      [not-absolute] Сокет ssh-agent { $socket } (agent_sandbox.ssh_agent_socket) — не абсолютный путь.
      [not-a-socket] По адресу { $socket } (agent_sandbox.ssh_agent_socket) никто не слушает: сначала запустите там ssh-agent для jail.
 diff --git a/crates/zeo_i18n/locales/ru/agent-sandbox.ftl b/crates/zeo_i18n/locales/ru/agent-sandbox.ftl
-index 1e7c047..3410870 100644
+index 1e7c047..c931777 100644
 --- a/crates/zeo_i18n/locales/ru/agent-sandbox.ftl
 +++ b/crates/zeo_i18n/locales/ru/agent-sandbox.ftl
 @@ -3,21 +3,21 @@
@@ -2285,7 +2337,7 @@ index 1e7c047..3410870 100644
  agent-sandbox-binary-not-found = Не найден по пути { $path } (agent_sandbox.ai_jail_path).
 -agent-sandbox-binary-found = ai-jail { $version } по пути { $path }
 -agent-sandbox-binary-unreadable = Не удалось прочитать версию ai-jail: { $error }.
-+agent-sandbox-binary-found = kekkai { $version } по пути { $path }
++agent-sandbox-binary-found = { $name } { $version } по пути { $path }
 +agent-sandbox-binary-unreadable = Не удалось прочитать версию kekkai: { $error }.
  agent-sandbox-this-project = Этот проект
 -agent-sandbox-project-enabled = Запускать агентов в ai-jail для этого проекта
@@ -2462,7 +2514,7 @@ index 7c17049..bb20178 100644
      [not-absolute] ssh-agent 套接字 { $socket }（agent_sandbox.ssh_agent_socket）不是绝对路径。
      [not-a-socket] { $socket }（agent_sandbox.ssh_agent_socket）上没有任何程序在监听：请先在那里启动 jail 专用的 ssh-agent。
 diff --git a/crates/zeo_i18n/locales/zh-CN/agent-sandbox.ftl b/crates/zeo_i18n/locales/zh-CN/agent-sandbox.ftl
-index 63a7c0c..367120a 100644
+index 63a7c0c..25e2354 100644
 --- a/crates/zeo_i18n/locales/zh-CN/agent-sandbox.ftl
 +++ b/crates/zeo_i18n/locales/zh-CN/agent-sandbox.ftl
 @@ -5,9 +5,9 @@
@@ -2487,7 +2539,7 @@ index 63a7c0c..367120a 100644
  agent-sandbox-binary-not-found = 在{ $path }未找到（agent_sandbox.ai_jail_path）。
 -agent-sandbox-binary-found = ai-jail { $version }，位于{ $path }
 -agent-sandbox-binary-unreadable = 无法读取ai-jail的版本：{ $error }。
-+agent-sandbox-binary-found = kekkai { $version }，位于{ $path }
++agent-sandbox-binary-found = { $name } { $version }，位于{ $path }
 +agent-sandbox-binary-unreadable = 无法读取kekkai的版本：{ $error }。
  
  ## Page: this project
