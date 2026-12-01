@@ -170,7 +170,7 @@ index d43dfe3..611bd41 100644
  /// file, and a boot id of the jail's own instead of none. Zeo's `--mask` lands after ai-jail's
 diff --git a/crates/agent_sandbox/src/kekkai_tests.rs b/crates/agent_sandbox/src/kekkai_tests.rs
 new file mode 100644
-index 0000000..fdfcd9f
+index 0000000..4559f46
 --- /dev/null
 +++ b/crates/agent_sandbox/src/kekkai_tests.rs
 @@ -0,0 +1,188 @@
@@ -221,7 +221,7 @@ index 0000000..fdfcd9f
 +    std::fs::create_dir_all(&none).unwrap();
 +
 +    assert_eq!(
-+        locate_with(None, find_in(&[both.clone()])),
++        locate_with(None, find_in(std::slice::from_ref(&both))),
 +        Some(both.join("kekkai"))
 +    );
 +    assert_eq!(
@@ -230,7 +230,7 @@ index 0000000..fdfcd9f
 +        "kekkai anywhere on PATH wins over an earlier ai-jail"
 +    );
 +    assert_eq!(
-+        locate_with(None, find_in(&[old.clone()])),
++        locate_with(None, find_in(std::slice::from_ref(&old))),
 +        Some(old.join("ai-jail")),
 +        "the fallback, for one release"
 +    );
@@ -440,6 +440,19 @@ index 5a0ffad..3296d80 100644
      sandbox.claude_ai_connectors_for_key(key).hash(&mut hasher);
      sandbox.reserve_cpus_for_key(key).hash(&mut hasher);
      // The skills' maps are made at start; the MCP list is read at each session/new, so a change
+diff --git a/crates/agent_sandbox/src/limits_tests.rs b/crates/agent_sandbox/src/limits_tests.rs
+index dfd9094..3750861 100644
+--- a/crates/agent_sandbox/src/limits_tests.rs
++++ b/crates/agent_sandbox/src/limits_tests.rs
+@@ -164,7 +164,7 @@ async fn a_limit_the_installed_ai_jail_cannot_apply_refuses_the_start(cx: &mut T
+     let project = project(&f, cx).await;
+     let text = refused(run(&project, agent_cmd("/usr/bin/claude-agent-acp-plus"), cx).await);
+     assert!(text.contains("cannot apply them"), "{text}");
+-    assert!(text.contains("3.5.0-r1"), "says what to install: {text}");
++    assert!(text.contains("sys-apps/kekkai 3.7.1"), "says what to install: {text}");
+ }
+ 
+ #[gpui::test]
 diff --git a/crates/agent_sandbox/src/probe.rs b/crates/agent_sandbox/src/probe.rs
 index 066e8c7..dc34b4d 100644
 --- a/crates/agent_sandbox/src/probe.rs
@@ -619,9 +632,18 @@ index faeb7a2..08a7df6 100644
                          reserve_cpus: project
                              .limits
 diff --git a/crates/agent_ui/src/agent_jail_status_tests.rs b/crates/agent_ui/src/agent_jail_status_tests.rs
-index f067cfb..0fd7257 100644
+index f067cfb..88ab3fc 100644
 --- a/crates/agent_ui/src/agent_jail_status_tests.rs
 +++ b/crates/agent_ui/src/agent_jail_status_tests.rs
+@@ -242,7 +242,7 @@ mod icon {
+     #[test]
+     fn agent_jail_status_memory_port_unsupported_adds_the_r3_10_line() {
+         let sentence =
+-            "ai-memory is not reachable from inside the jail: this ai-jail has no --forward-port";
++            "ai-memory is not reachable from inside the jail: this kekkai has no --forward-port";
+         let unsupported = jail_status_summary(
+             &LaunchRecord {
+                 memory_port: MemoryPort::Unsupported,
 @@ -619,7 +619,7 @@ fn agent_jail_status_a_missing_ai_jail_disables_the_lock() {
      assert!(summary.unavailable, "nothing to turn on");
      assert!(
@@ -706,18 +728,29 @@ index db488aa..9b4de52 100644
                  },
              };
 diff --git a/crates/settings_ui/src/pages/agent_jail_page_tests.rs b/crates/settings_ui/src/pages/agent_jail_page_tests.rs
-index 10808e6..a911d94 100644
+index 10808e6..05ef750 100644
 --- a/crates/settings_ui/src/pages/agent_jail_page_tests.rs
 +++ b/crates/settings_ui/src/pages/agent_jail_page_tests.rs
-@@ -132,7 +132,7 @@ mod page {
+@@ -132,8 +132,8 @@ mod page {
      #[test]
      fn agent_jail_page_banner_for_missing_and_outdated_only() {
          let missing = banner_text(None).expect("a banner when ai-jail is not found");
 -        assert!(missing.contains("ai-jail is not installed"), "{missing}");
+-        assert!(missing.contains("emerge sys-apps/ai-jail"), "{missing}");
 +        assert!(missing.contains("kekkai is not installed"), "{missing}");
-         assert!(missing.contains("emerge sys-apps/ai-jail"), "{missing}");
++        assert!(missing.contains("emerge sys-apps/kekkai"), "{missing}");
          assert!(
              missing.contains("app-editors/zeo"),
+             "the USE ai-jail hint: {missing}"
+@@ -368,7 +368,7 @@ mod page {
+     fn agent_jail_page_preview_says_when_the_sandbox_is_off() {
+         assert_eq!(
+             preview_off_notice(false).as_deref(),
+-            Some("Sandbox off: the agent starts without ai-jail.")
++            Some("Sandbox off: the agent starts without kekkai.")
+         );
+         assert_eq!(preview_off_notice(true), None);
+ 
 @@ -665,6 +665,7 @@ mod page {
              overlay_system: false,
              syscall_view: false,

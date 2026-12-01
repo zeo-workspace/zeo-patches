@@ -28,6 +28,12 @@ real Tab through the binding reaches the next control and it is in view. Both
 pages. The Tab walk's window setup moved into a shared test harness
 (`agent_jail_page_harness.rs`) that both tests use.
 
+The tests activate their window first. GPUI hands focus listeners an empty
+current focus path while the window is inactive, so in an inactive test window
+the content area's `focus_next` -- the bug itself -- never ran, and the first
+version of these tests passed without the fix; the Red probe caught it
+(2026-12-01). Active, they fail without it.
+
 No setting changes: nothing enters the settings fingerprint and no restart
 notice is involved.
 ---
@@ -95,10 +101,10 @@ index 62c243d..ff4233e 100644
  mod agent_jail_page_tests;
 diff --git a/crates/settings_ui/src/pages/agent_jail_page_click_tests.rs b/crates/settings_ui/src/pages/agent_jail_page_click_tests.rs
 new file mode 100644
-index 0000000..b7cf531
+index 0000000..c858dee
 --- /dev/null
 +++ b/crates/settings_ui/src/pages/agent_jail_page_click_tests.rs
-@@ -0,0 +1,154 @@
+@@ -0,0 +1,159 @@
 +// Operator, 2026-12-01: a click on blank space of the Agent Sandbox or the Agent Memory page
 +// scrolled it back to the top. The press bubbled to the settings window's content area, whose
 +// upstream `NonFocusableHandle` answers focus with `focus_next`; the first Tab stop took focus and
@@ -109,7 +115,7 @@ index 0000000..b7cf531
 +// reaches the next control and shows it.
 +
 +use gpui::{
-+    Focusable as _, Modifiers, MouseButton, Pixels, ScrollDelta, ScrollWheelEvent, TestAppContext,
++    Focusable as _, Modifiers, MouseButton, Pixels, ScrollDelta, ScrollEvent, TestAppContext,
 +    point, px,
 +};
 +use serde_json::json;
@@ -149,12 +155,17 @@ index 0000000..b7cf531
 +    .await;
 +    // Whatever the window focused as it opened is let go: the operator's click came with no
 +    // control focused, which is what lets the content area's handle take focus at all.
++    // The window must be active: GPUI hands focus listeners an empty current focus path while it
++    // is not (window.rs, the Focus phase of draw), so the content area's `focus_next` -- the bug --
++    // never ran in an inactive test window and this test passed without the fix (Red, 2026-12-01).
++    cx.update(|window, _| window.activate_window());
++    cx.run_until_parked();
 +    cx.update(|window, cx| window.blur(cx));
 +    draw_jail_sub_page(cx);
 +    let viewport = cx.debug_bounds(page).expect("the page's scroll container");
 +    let first = cx.debug_bounds(first_stop).expect("the first Tab stop");
 +    let center = viewport.center();
-+    cx.simulate_event(ScrollWheelEvent {
++    cx.simulate_event(ScrollEvent {
 +        position: center,
 +        delta: ScrollDelta::Pixels(point(px(0.), px(-5000.))),
 +        ..Default::default()
