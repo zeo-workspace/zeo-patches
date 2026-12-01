@@ -12,11 +12,11 @@
 # Release builds keep their own route: scripts/lab.sh build <PF>.
 
 [project]
-# 20261201-8dd170094d63: ::bentoo at 8dd170094d63 (a LOCAL clone of the overlay at edb5c8a71
-# plus the zeo-0.40.0_p20261130 ebuild, never pushed), ::gentoo of 2026-12-01 02:46, Rust
-# 1.100.0 (built 2026-12-01; replaces 20261121-e3e8e936d359, sha256:9d44a2b3…, which carried
-# zeo-0.18.0_p20261121).
-image = "localhost/shidashi-zeo-builder@sha256:2fc967e3df15332033a6ba7626901c9afdd18dcd2f289d02c462dc68f3fce867"
+# 20261201-748786ebe6b2: ::bentoo at the published 748786ebe (zeo 0.40.0_p20261130, zeo-bin,
+# sys-apps/kekkai 3.7.1), ::gentoo of 2026-12-01 16:16, Rust 1.100.1 (built 2026-12-01 after
+# the release; replaces 20261201-8dd170094d63, sha256:2fc967e3…, built from a local overlay
+# clone that was never pushed).
+image = "localhost/shidashi-zeo-builder@sha256:afc26ab765e06b34453edc849179461db84c9a7605378e0d8d621dd06bcaaa23"
 # Zeo's build refuses root (Shidashi, 2026-11-17); uid 1000 is the image's "bentoo", and gid
 # 250 is portage: ebuild unpack chgrps its build dirs to it, as on the desktop.
 user = "1000:250"
