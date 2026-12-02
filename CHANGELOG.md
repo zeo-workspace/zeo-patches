@@ -31,6 +31,19 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+Zeo `0.43.0` (in progress) on Zed snapshot `a95b361b` (was `e09d1f01`; 16 upstream commits, Zed
+`1.33.0`): series `zeo-0.43.0_p20261202`, 238 patches, carried by `refresh.sh` with no conflict —
+46 patch bodies changed, only in `index`/`@@` lines, the `zed` package's `1.33.0` in context, and
+the context `0218`/`0246` read in `zeo_kyomei/src/settings.rs`. `CRATES` unchanged (the lock only
+gains a `ttf-parser` edge upstream). No rebrand drift. On bentoo-lab: `test.sh` 9880/9880, 29
+skipped; clippy `-D warnings` on the 64 crates the series touches: only `0002`'s 5 known findings.
+`verify.sh` 238/238; kyomei × kekkai combinations apply (238/228/188/181); `ebuild prepare` 236.
+
+### Notes
+
+- `check-strings.sh` lists "Quick Look" (`project_panel`, macOS only) as the one new upstream
+  string; the rest of its list is the catalog lagging the series, as before.
+
 ## [0.42.2_p20261201] — 2026-12-02
 
 Zeo `0.42.2` on the same Zed snapshot `e09d1f01`: series `zeo-0.42.2_p20261201`, 238 patches
