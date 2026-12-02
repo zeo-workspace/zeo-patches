@@ -1049,6 +1049,13 @@
 # thread offers another account, Claude Accounts, or (unjailed) the native login; an account no
 # longer blocks ~/.claude unjailed; removing one clears the settings that still name it. On 0245.
 0246-zeo-kyomei-an-account-failure-refuses-only-plus-and-the-tui-and-offers-a-way-out.patch
+# 0248 (0.42.2): a new thread does not reuse an adapter started on an account its project no
+# longer uses -- the account is handed over only when an adapter starts (2026-12-02: epico stayed
+# on an exhausted account after the default moved); the delivery log names root and folder. On 0246.
+0248-zeo-kyomei-agent-ui-a-new-thread-does-not-reuse-an-adapter-started-on-an-account-the-project-left.patch
+# 0249 (0.42.2): a usage-limit error (errorKind rate_limit) offers another kyomei account; the
+# choice becomes the project's and the agent restarts and resumes the thread. On 0248.
+0249-agent-ui-a-usage-limit-error-offers-another-kyomei-account-and-resumes-on-it.patch
 
 # @feature: kyomei-kekkai
 # @platform: linux
@@ -1062,6 +1069,9 @@
 # named, logged and recorded as jailed (no native login offered), and the jail's account fields
 # are cleared when the account is removed. On 0218.
 0247-agent-sandbox-a-jail-s-account-refusal-is-scoped-named-recorded-and-cleared.patch
+# 0250 (0.42.2): the jail's side of 0248 -- a jailed start records its account and the sandbox
+# names the account a jailed project now resolves to. On 0247.
+0250-agent-sandbox-a-jail-s-account-is-recorded-so-a-change-of-it-starts-a-fresh-jail.patch
 
 # @feature: browser-extension
 # 0058: the browser sidebar (story 045) -- zeo-browser, a local Chrome/Firefox
