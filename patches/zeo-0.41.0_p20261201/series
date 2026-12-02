@@ -197,6 +197,20 @@
 # 0238 (0.41.0): agent_ui -- the question, the diverged copies, "Claude Folder..." (revert, copy
 # again). UNGROUPED, on 0237.
 0238-agent-ui-the-claude-folder-s-questions-history-diverged-copies-claude-folder.patch
+# 0241 (0.42.0): under a test, agent_ui reads the other release channels' databases from a scratch
+# dir, never the operator's (upstream opened <data dir>/db/0-<channel>/db.sqlite; measured
+# 2026-12-02). UNGROUPED: thread_import.rs is upstream code every build has.
+0241-agent-ui-tests-never-read-the-operators-channel-databases.patch
+# 0242 (0.42.0): claude_home -- every project asked before its first start; Migrate only with
+# history, found by the transcripts' cwd (subfolders, worktrees, cut keys, emoji); checkpoints and
+# prompt history carried; one shared source (links to the host's CLAUDE.md, rules, skills, agents,
+# commands, settings.json; CLAUDE_CODE_PLUGIN_CACHE_DIR; mcpServers synced at every start); the
+# jail switch saved before the start; copies on threads of their own; backups 0700; older folders
+# measured and offered for removal. UNGROUPED, on 0237.
+0242-claude-home-every-project-asked-history-by-cwd-one-shared-source.patch
+# 0243 (0.42.0): agent_ui -- the question as three verbs (Continue, Start, Migrate) with a "Run in
+# a jail" switch, and the older folders in "Claude Folder..."; nine locales. UNGROUPED, on 0238/0242.
+0243-agent-ui-the-claude-folder-question-verbs-a-jail-switch-older-folders.patch
 
 # @feature: claude-agent-acp-plus
 0001-force-enable-claude-agent-acp-plus.patch
@@ -1006,6 +1020,9 @@
 # --state-root), claims the project for claude_home, lists its old folders, retires ~/.claude-jailed
 # into the backups; 0141's restart resumes in that folder. On 0236/0237.
 0239-agent-sandbox-agent-ui-a-jail-runs-with-the-project-s-claude-folder.patch
+# 0244 (0.42.0): the jail maps the host's shared Claude config read-only (never the login) and
+# saves the question's jail switch before the first start. On 0239/0242.
+0244-agent-sandbox-a-jail-reads-the-shared-claude-config-and-saves-the-switch.patch
 
 # @feature: kyomei
 # @platform: linux
@@ -1024,6 +1041,9 @@
 # 0240 (0.41.0): a kyomei account is delivered into the project's Claude folder (claude_home),
 # claims the project, lists the old account dir. On 0219/0237.
 0240-zeo-kyomei-an-account-is-delivered-into-the-project-s-claude-folder.patch
+# 0245 (0.42.0): a project's Claude folder gets the badge and no seeded copies -- it links the
+# host's instead (0242). On 0240.
+0245-zeo-kyomei-a-project-s-claude-folder-is-not-seeded-with-copies.patch
 
 # @feature: kyomei-kekkai
 # @platform: linux
