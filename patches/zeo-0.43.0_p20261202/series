@@ -1023,6 +1023,10 @@
 # 0244 (0.42.0): the jail maps the host's shared Claude config read-only (never the login) and
 # saves the question's jail switch before the first start. On 0239/0242.
 0244-agent-sandbox-a-jail-reads-the-shared-claude-config-and-saves-the-switch.patch
+# 0251 (0.43.0): a jailed session gets strictMcpConfig, so the Claude CLI in the jail loads only
+# the MCP servers Zeo hands it -- not the shared settings' plugins nor the host's mcpServers. On
+# 0150/0152/0244.
+0251-agent-servers-a-jailed-session-loads-only-the-mcp-servers-zeo-hands-it.patch
 
 # @feature: kyomei
 # @platform: linux
