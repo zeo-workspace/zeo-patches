@@ -39,6 +39,12 @@ gains a `ttf-parser` edge upstream). No rebrand drift. On bentoo-lab: `test.sh` 
 skipped; clippy `-D warnings` on the 64 crates the series touches: only `0002`'s 5 known findings.
 `verify.sh` 238/238; kyomei × kekkai combinations apply (238/228/188/181); `ebuild prepare` 236.
 
+- Added `0251` (`USE=kekkai`, after `0244`): a jailed session of Zeo's Claude adapters gets
+  `strictMcpConfig` in `_meta.claudeCode.options`, so the CLI in the jail loads only the MCP
+  servers Zeo hands it (Zeo `0.43.0`). Series 239 patches; `verify.sh` 239/239; combinations
+  without the test group 237/227/186/179; bentoo-lab `test.sh` 9882/9882, 29 skipped, clippy
+  only `0002`'s 5.
+
 ### Notes
 
 - `check-strings.sh` lists "Quick Look" (`project_panel`, macOS only) as the one new upstream
