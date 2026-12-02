@@ -31,6 +31,33 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.42.2_p20261201] — 2026-12-02
+
+Zeo `0.42.2` on the same Zed snapshot `e09d1f01`: series `zeo-0.42.2_p20261201`, 238 patches
+(235 + 3). Built and tested locally (the operator's call for this round, all cores): `test.sh`
+9869/9869, clippy `-D warnings` clean on zeo_kyomei, agent_sandbox and agent_ui, `verify.sh`
+238/238, the four kyomei × kekkai combinations apply (238/228/188/181); Xvfb proof in the hub,
+`docs/assets/zeo-0249-account-quota-switch-2026-12-02/`. No binaries for this version.
+
+### Added
+
+- `0248` (USE `kyomei`, on `0246`) a new thread does not reuse an adapter started on an account its
+  project no longer uses (`zeo_kyomei::DeliveredAccounts`, asked by
+  `AgentConnectionStore::request_connection`); `account_delivered` logs `root=` and `dir=`.
+- `0249` (USE `kyomei`, on `0248`) a usage-limit error (`errorKind` "rate_limit") offers another
+  kyomei account; the choice becomes the project's and the agent restarts and resumes.
+- `0250` (USE `kyomei` and `kekkai`, on `0247`) the jail's side of `0248`: a jailed start records
+  its account, and the sandbox resolves a jailed project's account for zeo_kyomei.
+
+### Notes
+
+- `0249` reads `errorKind` from the error's text instead of adding a field to
+  `ThreadError::Other`. The field was the first version, and it broke `0058` (browser-extension),
+  which moves the matches on that variant and must apply with and without USE `kyomei`. Develop a
+  group's patch in a tree with the series applied in order, not in the linear all-groups tree.
+- `test.sh` needs `.git` to be a directory, so it ran through the prepared tree detached at the
+  development commit, not through the development worktree.
+
 ## [0.42.1_p20261201] — 2026-12-02
 
 Zeo `0.42.1` on the same Zed snapshot `e09d1f01`: series `zeo-0.42.1_p20261201`, 235 patches
