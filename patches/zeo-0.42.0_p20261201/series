@@ -1044,6 +1044,11 @@
 # 0245 (0.42.0): a project's Claude folder gets the badge and no seeded copies -- it links the
 # host's instead (0242). On 0240.
 0245-zeo-kyomei-a-project-s-claude-folder-is-not-seeded-with-copies.patch
+# 0246 (0.42.1): an account failure refuses only Plus and the TUI (claude-acp keeps its own
+# login), names an account the vault no longer holds, is logged and recorded per project so the
+# thread offers another account, Claude Accounts, or (unjailed) the native login; an account no
+# longer blocks ~/.claude unjailed; removing one clears the settings that still name it. On 0245.
+0246-zeo-kyomei-an-account-failure-refuses-only-plus-and-the-tui-and-offers-a-way-out.patch
 
 # @feature: kyomei-kekkai
 # @platform: linux
@@ -1053,6 +1058,10 @@
 # 0218 (§6.65): a jail logs in with the project's kyomei account -- claude_accounts first, the
 # older agent_sandbox.account fields after; the Agent Sandbox page chooses it per project.
 0218-agent-sandbox-settings-ui-a-jail-logs-in-with-a-kyomei-account.patch
+# 0247 (0.42.1): the jail's side of 0246 -- only the adapters get the account, a failure is
+# named, logged and recorded as jailed (no native login offered), and the jail's account fields
+# are cleared when the account is removed. On 0218.
+0247-agent-sandbox-a-jail-s-account-refusal-is-scoped-named-recorded-and-cleared.patch
 
 # @feature: browser-extension
 # 0058: the browser sidebar (story 045) -- zeo-browser, a local Chrome/Firefox
