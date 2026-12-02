@@ -31,6 +31,32 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.42.1_p20261201] — 2026-12-02
+
+Zeo `0.42.1` on the same Zed snapshot `e09d1f01`: series `zeo-0.42.1_p20261201`, 235 patches
+(233 + 2). Built and tested on bentoo-lab (operator, 2026-12-02): `test.sh` 9860/9860, clippy
+`-D warnings` clean on zeo_kyomei, agent_sandbox, agent_ui and settings_ui; Xvfb proof in the hub,
+`docs/assets/zeo-0246-account-refusal-2026-12-02/`.
+
+### Added
+
+- `0246` (USE `kyomei`, on `0245`) an account failure refuses only Plus and the TUI (`claude-acp`
+  keeps its own login), names an account the vault no longer holds (`unknown-account`), is logged
+  and recorded per project so the thread offers another account, Claude Accounts, or -- unjailed --
+  the native `~/.claude` login; an account no longer blocks `~/.claude` without the jail; removing
+  an account clears the settings that still name it.
+- `0247` (USE `kyomei` and `kekkai`, on `0218`) the jail's side: only the adapters get the account,
+  a failure is named, logged and recorded as jailed (no native button), and the jail's
+  `agent_sandbox.account` fields are cleared with the account.
+
+### Notes
+
+- The builder image's `::bentoo` stops at `zeo-0.40.0`, so the lab ran `test.sh` through a scratch
+  `lab-overlay-0246/run-test.sh` that swaps in this package. `SKIP_TEST=1` there leaves
+  `/zp/test/src` at the previous series: a build after it compiles stale source (cost one Xvfb
+  round on 2026-12-02).
+- Seen in the proof, not changed: the launch hook runs twice per thread start (two refusal lines).
+
 ## [0.42.0_p20261201] — 2026-12-02
 
 Zeo `0.42.0` on Zed snapshot `e09d1f01` (27 commits after `9a112823`): series
