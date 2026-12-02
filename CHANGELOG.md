@@ -31,7 +31,9 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
-Zeo `0.43.0` (in progress) on Zed snapshot `a95b361b` (was `e09d1f01`; 16 upstream commits, Zed
+## [0.43.0_p20261202] — 2026-12-02
+
+Zeo `0.43.0` on Zed snapshot `a95b361b` (was `e09d1f01`; 16 upstream commits, Zed
 `1.33.0`): series `zeo-0.43.0_p20261202`, 238 patches, carried by `refresh.sh` with no conflict —
 46 patch bodies changed, only in `index`/`@@` lines, the `zed` package's `1.33.0` in context, and
 the context `0218`/`0246` read in `zeo_kyomei/src/settings.rs`. `CRATES` unchanged (the lock only
