@@ -31,6 +31,42 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.42.0_p20261201] — 2026-12-02
+
+Zeo `0.42.0` on Zed snapshot `e09d1f01` (27 commits after `9a112823`): series
+`zeo-0.42.0_p20261201`, 233 patches (228 + 5). Built and tested on the host at 32 cores, one compile
+at a time (operator, 2026-12-02).
+
+### Added
+
+- `0241` (UNGROUPED) under a test, `channels_with_threads` reads a scratch dir, never the
+  operator's `<data dir>/db/0-<channel>/db.sqlite` (upstream code; the bump's test run touched
+  `db/0-nightly`).
+- `0242` (UNGROUPED, on `0237`) claude_home: every project asked before its first start; Migrate only
+  with history, found by the transcripts' `cwd`; one shared source (links + the host plugins cache);
+  subfolder/worktree keys, `file-history` and `history.jsonl` copied; copies on own threads;
+  backups 0700; older folders measured.
+- `0243` (UNGROUPED, on `0238`/`0242`) the question as verbs (Continue, Start, Migrate) with a "Run in a
+  jail" switch; older folders in "Claude Folder..."; nine locales.
+- `0244` (USE `kekkai`, on `0239`/`0242`) the jail maps the shared config read-only and saves the
+  question's switch before the first start.
+- `0245` (USE `kyomei`, on `0240`) a project's Claude folder is no longer seeded with copies.
+
+### Changed
+
+- The bump: `refresh.sh` stopped at `0016` (upstream deleted `MessageEditor::is_completions_menu_visible`
+  and `trigger_completion_menu`); finished by cherry-picking the 228 commits onto the new baseline,
+  `0016` resolved on context only. No patch's added or removed lines changed.
+- The ebuild's `CRATES` follow upstream's `Cargo.lock`: `async-tar@0.7.0` from crates.io (no longer a
+  git crate), `redox_syscall` 0.7.5 -> 0.9.5, `filetime@0.2.29` gone.
+
+### Notes
+
+- Gates on this host: `test.sh` 9856 passed / 29 skipped (final state), clippy only `0002`'s five
+  known findings, `cargo build --locked -p zed`, verify 233/233, the four kekkai x kyomei USE
+  combinations apply. `cargo fmt --check` keeps 19 findings that predate this round.
+- Probes P1-P7 (claude 2.1.332) are recorded in the hub's `docs/CLAUDE-HOME-0.42-PLAN.md`.
+
 ## [0.41.0_p20261130] — 2026-12-01
 
 Zeo `0.41.0`, same Zed snapshot `9a112823`: series `zeo-0.41.0_p20261130`, 228 patches (224 + 4).
