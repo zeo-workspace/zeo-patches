@@ -31,6 +31,28 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.44.0_p20261202] — 2026-12-03
+
+Zeo `0.44.0` on the same Zed snapshot `a95b361b`: series `zeo-0.44.0_p20261202`, 243 patches
+(239 + 4), all four in the kyomei group after `0249`. On bentoo-lab: `test.sh` 9897/9897, 29
+skipped; clippy `-D warnings` on the crates the series touches: only `0002`'s 5 known findings;
+Red probes for `0252`'s three rules each failed their test. `verify.sh` 243/243. Xvfb proof of
+`0253`-`0255` with a debug build made on the lab (hub `docs/assets/zeo-0252-0255-kyomei-swap-2026-12-03/`).
+
+- Added `0252` (`USE=kyomei`): one kyomei delivery per folder and account, never killed mid-write,
+  a blocked one tried once more.
+- Added `0253` (`USE=kyomei`): the agent menu's "Claude Accounts…" and "Account for This Project".
+- Added `0254` (`USE=kyomei`): each account's plan and usage on the accounts page (kyomei 0.5.0's
+  `quota --json`).
+- Added `0255` (`USE=kyomei`): `claude_accounts.swap`/`projects_swap` handed to kyomei's `policy`
+  at each start, and the exhausted warning. zeo_kyomei gains the `zed_actions` edge in Cargo.lock.
+
+### Notes
+
+- The lab's caches were emptied after 0.43.0: `lab-overlay-0252/run-test.sh` points
+  `ZP_TEST_WORKDIR` at the 0.43.0 PF's own work dir, which `test.sh` unpacks.
+- Not covered: a jailed project gets no swap policy (its delivery is `0218`'s, kyomei-kekkai).
+
 ## [0.43.0_p20261202] — 2026-12-02
 
 Zeo `0.43.0` on Zed snapshot `a95b361b` (was `e09d1f01`; 16 upstream commits, Zed
