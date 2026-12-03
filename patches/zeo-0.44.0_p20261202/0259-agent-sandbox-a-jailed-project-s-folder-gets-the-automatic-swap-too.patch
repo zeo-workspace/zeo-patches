@@ -1,0 +1,206 @@
+From c025d0c09b4b74d37561534b3777ba6f68bd2767 Mon Sep 17 00:00:00 2001
+From: lucascouts <lucascs@protonmail.com>
+Date: Thu, 3 Dec 2026 16:49:18 -0300
+Subject: [PATCH] agent_sandbox: a jailed project's folder gets the automatic
+ swap too
+
+The operator's ask of 2026-12-03: jailed projects swap accounts like unjailed ones, in the same
+round as the panel (0257/0258). 0255 handed kyomei a folder's swap policy from zeo_kyomei's launch
+step, which stands aside for a project the jail claims; the jail delivers its account through
+0218's step in agent_sandbox's decision, which handed kyomei no policy, so a jailed project never
+swapped.
+
+- After the jail's delivery, the project's policy -- its own `claude_accounts.projects_swap` entry,
+  else the default (`jail_swap_policy`, the same rule as unjailed) -- goes to kyomei for the jail's
+  Claude folder (`kyomei policy --config-dir ...`, or `--off`). Not awaited: like 0255's, it never
+  holds up the start; `swap_policy_set` / `swap_policy_unset` in the log.
+- When the jailed start is recorded, the folder joins those 0257's sync re-hands a policy to on a
+  settings change (`zeo_kyomei::record_swap_policy`), so the panel applies to jails at once too.
+
+Tests: agent_sandbox `a_jail_gets_the_projects_swap_policy`; zeo_kyomei
+`a_jails_folder_joins_the_folders_the_sync_watches`.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+
+diff --git a/crates/agent_sandbox/src/jail_kyomei_tests.rs b/crates/agent_sandbox/src/jail_kyomei_tests.rs
+index cc06e08..b346cf9 100644
+--- a/crates/agent_sandbox/src/jail_kyomei_tests.rs
++++ b/crates/agent_sandbox/src/jail_kyomei_tests.rs
+@@ -154,3 +154,25 @@ fn a_jail_started_on_an_account_the_project_left_is_stale(cx: &mut TestAppContex
+         );
+     });
+ }
++
++/// 0259: a jailed project's folder is handed the same swap policy an unjailed one is -- its own
++/// entry, else the default.
++#[gpui::test]
++fn a_jail_gets_the_projects_swap_policy(cx: &mut TestAppContext) {
++    init(cx);
++    set_user_settings(
++        json!({ "claude_accounts": {
++            "swap": { "weekly": 90 },
++            "projects_swap": { "/w/own": { "five_hour": 60 }, "/w/off": { "enabled": false } }
++        } }),
++        cx,
++    );
++    cx.update(|cx| {
++        let sandbox = AgentSandboxSettings::get_global(cx);
++        let default = crate::launch::jail_swap_policy(sandbox, Path::new("/w/app"));
++        assert_eq!(default.and_then(|p| p.weekly), Some(90.0));
++        let own = crate::launch::jail_swap_policy(sandbox, Path::new("/w/own/sub"));
++        assert_eq!(own.and_then(|p| p.five_hour), Some(60.0));
++        assert!(crate::launch::jail_swap_policy(sandbox, Path::new("/w/off")).is_none());
++    });
++}
+diff --git a/crates/agent_sandbox/src/launch.rs b/crates/agent_sandbox/src/launch.rs
+index 6764579..3193d93 100644
+--- a/crates/agent_sandbox/src/launch.rs
++++ b/crates/agent_sandbox/src/launch.rs
+@@ -714,12 +714,20 @@ fn record_account_refusal(decision: &LaunchDecision, root: Option<&Path>, cx: &m
+             cx,
+         ),
+         LaunchDecision::Refused(_) => {}
+-        LaunchDecision::Jailed(..) => {
++        LaunchDecision::Jailed(record, _) => {
+             zeo_kyomei::AccountRefusals::clear(root, cx);
+             // 0.42.2: the account the jail was just handed, so a later change of it makes the
+             // connection store start a fresh jail instead of reusing this one.
+             match root.and_then(|root| jail_account(root, cx)) {
+-                Some(account) => zeo_kyomei::DeliveredAccounts::record(root, &account, cx),
++                Some(account) => {
++                    zeo_kyomei::DeliveredAccounts::record(root, &account, cx);
++                    // 0259: the jail's folder joins the folders 0257's sync re-hands a policy
++                    // to when the swap settings change.
++                    if let (Some(root), Some(dir)) = (root, record.claude_config_dir.as_deref()) {
++                        let policy = jail_swap_policy(AgentSandboxSettings::get_global(cx), root);
++                        zeo_kyomei::record_swap_policy(dir, root, policy, cx);
++                    }
++                }
+                 None => zeo_kyomei::DeliveredAccounts::forget(root, cx),
+             }
+         }
+@@ -913,11 +921,35 @@ impl LocalLaunch {
+                 None => Err(zeo_kyomei::AccountProblem::NotInstalled),
+             };
+             match delivery {
+-                Ok(delivered) => log::info!(
+-                    "agent_sandbox event=account_delivered account={} expires_at={}",
+-                    delivered.account,
+-                    delivered.expires_at
+-                ),
++                Ok(delivered) => {
++                    log::info!(
++                        "agent_sandbox event=account_delivered account={} expires_at={}",
++                        delivered.account,
++                        delivered.expires_at
++                    );
++                    // 0259: the project's automatic swap reaches the jail's folder too -- 0255
++                    // handed it to unjailed folders only. Not awaited: like 0255's, it never
++                    // holds up the start.
++                    if let Some(kyomei) = self.sandbox.kyomei() {
++                        let policy = jail_swap_policy(&self.sandbox, &root);
++                        let dir = checked.claude_dir.clone();
++                        let set = kyomei.set_policy(&dir, policy.as_ref(), &self.executor);
++                        self.executor
++                            .spawn(async move {
++                                match set.await {
++                                    Ok(()) => log::info!(
++                                        "agent_sandbox event=swap_policy_set dir={dir:?} on={}",
++                                        policy.is_some()
++                                    ),
++                                    Err(problem) => log::info!(
++                                        "agent_sandbox event=swap_policy_unset dir={dir:?} reason={}",
++                                        problem.as_str()
++                                    ),
++                                }
++                            })
++                            .detach();
++                    }
++                }
+                 Err(problem) => {
+                     let problem = match self.sandbox.kyomei() {
+                         Some(kyomei) => {
+@@ -2609,3 +2641,12 @@ fn resume_memory(
+         }
+     }
+ }
++
++/// The automatic swap policy a jailed project's folder is handed (0259): the project's own
++/// `claude_accounts.projects_swap` entry, else the default -- the same rule as an unjailed one.
++pub(crate) fn jail_swap_policy(
++    sandbox: &AgentSandboxSettings,
++    root: &Path,
++) -> Option<zeo_kyomei::SwapPolicy> {
++    sandbox.accounts.swap_for_root(Some(root)).cloned()
++}
+diff --git a/crates/zeo_kyomei/src/launch.rs b/crates/zeo_kyomei/src/launch.rs
+index 93937ce..ac16ff3 100644
+--- a/crates/zeo_kyomei/src/launch.rs
++++ b/crates/zeo_kyomei/src/launch.rs
+@@ -518,3 +518,14 @@ pub fn start_policy_sync(cx: &mut App) {
+     })
+     .detach();
+ }
++
++/// Records that `dir`, the Claude folder of the project at `root`, was handed `policy` by another
++/// crate's start -- the jail's (0259) -- so 0257's sync re-hands it when the swap settings change.
++pub fn record_swap_policy(dir: &Path, root: &Path, policy: Option<SwapPolicy>, cx: &mut App) {
++    cx.default_global::<PolicyFolders>()
++        .0
++        .insert(dir.to_path_buf(), root.to_path_buf());
++    cx.default_global::<AppliedPolicies>()
++        .0
++        .insert(dir.to_path_buf(), policy);
++}
+diff --git a/crates/zeo_kyomei/src/swap_tests.rs b/crates/zeo_kyomei/src/swap_tests.rs
+index 12de3f0..a48f559 100644
+--- a/crates/zeo_kyomei/src/swap_tests.rs
++++ b/crates/zeo_kyomei/src/swap_tests.rs
+@@ -12,7 +12,7 @@ use settings::Settings as _;
+ 
+ use crate::backend::{AccountBackend, FolderPolicyState};
+ use crate::kyomei::parse_policies;
+-use crate::launch::{policies_to_reapply, prepare_with};
++use crate::launch::{PolicyFolders, policies_to_reapply, prepare_with, record_swap_policy};
+ use crate::settings::{ClaudeAccountsSettings, SwapForm, SwapPolicy, step_threshold};
+ use crate::swap_watch::{newly_exhausted, window_name};
+ use crate::test_support::{FakeAccountBackend, init, set_user_settings};
+@@ -259,3 +259,24 @@ fn only_folders_whose_policy_moved_are_handed_it_again(cx: &mut TestAppContext)
+         assert_eq!(changed[0].1.as_ref().and_then(|p| p.five_hour), Some(60.0));
+     });
+ }
++
++/// 0259: a folder another crate's start handed a policy -- the jail's -- is one 0257's sync
++/// watches: a change of the swap settings re-hands it.
++#[gpui::test]
++fn a_jails_folder_joins_the_folders_the_sync_watches(cx: &mut TestAppContext) {
++    init(cx);
++    set_user_settings(
++        json!({ "claude_accounts": { "swap": { "weekly": 90 } } }),
++        cx,
++    );
++    cx.update(|cx| {
++        record_swap_policy(Path::new("/jail/claude"), Path::new("/w/jailed"), None, cx);
++        let folders = cx.global::<PolicyFolders>().0.clone();
++        let applied = cx.global::<crate::launch::AppliedPolicies>().0.clone();
++        let settings = ClaudeAccountsSettings::get_global(cx);
++        let changed = policies_to_reapply(&folders, &applied, settings);
++        assert_eq!(changed.len(), 1, "{changed:?}");
++        assert_eq!(changed[0].0, PathBuf::from("/jail/claude"));
++        assert_eq!(changed[0].1.as_ref().and_then(|p| p.weekly), Some(90.0));
++    });
++}
+diff --git a/crates/zeo_kyomei/src/zeo_kyomei.rs b/crates/zeo_kyomei/src/zeo_kyomei.rs
+index 5a2aca0..1d96ea1 100644
+--- a/crates/zeo_kyomei/src/zeo_kyomei.rs
++++ b/crates/zeo_kyomei/src/zeo_kyomei.rs
+@@ -33,7 +33,7 @@ pub use delivered::DeliveredAccounts;
+ pub use kyomei::{KyomeiCli, locate_kyomei};
+ pub use launch::{
+     AccountLaunchError, AccountRefusal, AccountRefusals, JailClaims, account_config_dir,
+-    name_delivery_failure, prepare_unjailed_launch, takes_kyomei_account,
++    name_delivery_failure, prepare_unjailed_launch, record_swap_policy, takes_kyomei_account,
+ };
+ pub use listed::ListedAccounts;
+ pub use seed::{SEEDED_ENTRIES, seed_config_dir};

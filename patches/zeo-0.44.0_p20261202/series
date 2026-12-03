@@ -1073,6 +1073,16 @@
 # 0255 (0.44.0): claude_accounts.swap / projects_swap handed to kyomei 0.5.0 (`policy`) at each start,
 # and a notification once per episode when kyomei finds no account with room. On 0254.
 0255-zeo-kyomei-the-automatic-account-swap-s-policy-per-project-and-its-warning.patch
+# 0256 (0.45.0): the page is "AI Accounts (kyomei)" and kyomei's strings name no single provider
+# (operator, 2026-12-03: kyomei manages many LLM providers' accounts); the accounts grouped under
+# their provider. On 0255.
+0256-settings-ui-the-kyomei-page-is-ai-accounts-kyomei-and-kyomei-s-strings-name-no-single-provider.patch
+# 0257 (0.45.0): the accounts page's Automatic Swap section (default + each project's own), and a
+# settings change re-handing kyomei the folders' policies at once. On 0256.
+0257-settings-ui-the-ai-accounts-page-sets-the-automatic-swap-and-a-change-reaches-kyomei-at-once.patch
+# 0258 (0.45.0): the agent menu's Automatic Swap for This Project (default / off / own thresholds,
+# edited on the accounts page). On 0257.
+0258-agent-ui-the-agent-menu-sets-the-project-s-automatic-swap-the-default-off-or-its-own.patch
 
 # @feature: kyomei-kekkai
 # @platform: linux
@@ -1089,6 +1099,9 @@
 # 0250 (0.42.2): the jail's side of 0248 -- a jailed start records its account and the sandbox
 # names the account a jailed project now resolves to. On 0247.
 0250-agent-sandbox-a-jail-s-account-is-recorded-so-a-change-of-it-starts-a-fresh-jail.patch
+# 0259 (0.45.0): the jail hands kyomei the project's swap policy for its folder and joins 0257's
+# sync (zeo_kyomei::record_swap_policy). On 0250.
+0259-agent-sandbox-a-jailed-project-s-folder-gets-the-automatic-swap-too.patch
 
 # @feature: browser-extension
 # 0058: the browser sidebar (story 045) -- zeo-browser, a local Chrome/Firefox
