@@ -1277,6 +1277,109 @@ test_status_installed_absent_is_named() {
 	rm -rf "${tmp}"
 }
 
+# --- status.sh: the tagged-packages table (kyomei) -----------------------------
+#
+# kyomei releases by git tag and is packaged under app-crypt, so status.sh gives
+# it its own table: newest tag / overlay ebuild / merged version. The expected
+# version is DERIVED from the real repository's newest tag, for the same reason
+# the adapter cases read package.json: a literal would go red at the next
+# release for a reason unrelated to the table.
+
+kyomei_tag_version() {
+	local tag
+	tag="$(git -C "${REPO_ROOT}/../kyomei" describe --tags --abbrev=0 --match 'v[0-9]*')"
+	printf '%s' "${tag#v}"
+}
+
+# make_tagged_fixture <tmp> <ebuild version> <installed version> — an overlay
+# and a vdb holding app-crypt/kyomei at those versions, beside the adapters at
+# their real versions so only the kyomei row can move.
+make_tagged_fixture() {
+	local v_plus v_tui
+	make_chain "$1/chain"
+	make_ebuild "$1/overlay" "${FIXTURE_COMMIT}"
+	v_plus="$(adapter_repo_version claude-agent-plus/claude-agent-acp-plus)"
+	v_tui="$(adapter_repo_version claude-agent-tui/claude-agent-tui)"
+	make_adapter_ebuild "$1/overlay" claude-agent-acp-plus "${v_plus}"
+	make_adapter_ebuild "$1/overlay" claude-agent-acp-tui "${v_tui}"
+	mkdir -p "$1/overlay/app-crypt/kyomei" "$1/vdb/app-crypt/kyomei-$3"
+	printf 'EAPI=8\n' >"$1/overlay/app-crypt/kyomei/kyomei-$2.ebuild"
+	printf '%s\n' "app-crypt/kyomei-$3" >"$1/vdb/app-crypt/kyomei-$3/PF"
+}
+
+# tagged_row <output> — the kyomei line of the tagged-packages table, not the
+# editing-copies or changelog rows that also name it.
+tagged_row() {
+	printf '%s\n' "$1" | sed -n '/tagged packages/,/editing copies/p' | grep -F -- 'kyomei' | head -n1
+}
+
+test_status_tagged_agreeing_is_ok() {
+	case_start "status: kyomei's tag, ebuild and installed version agreeing leave its row ok"
+	local tmp out row v
+	tmp="$(mktemp -d)"
+	v="$(kyomei_tag_version)"
+	make_tagged_fixture "${tmp}" "${v}" "${v}"
+
+	out="$(run_status "${tmp}/overlay" "${tmp}/vdb" "${tmp}/chain")"
+	row="$(tagged_row "${out}")"
+
+	assert_contains "${row}" "${v}" &&
+		assert_contains "${row}" "ok" &&
+		assert_not_contains "${row}" "DRIFT" && ok
+	rm -rf "${tmp}"
+}
+
+test_status_tagged_installed_behind_is_drift() {
+	case_start "status: kyomei installed behind its ebuild is drift -- a 0.3.0 writer drops 0.4.0's vault fields"
+	local tmp out row v
+	tmp="$(mktemp -d)"
+	v="$(kyomei_tag_version)"
+	make_tagged_fixture "${tmp}" "${v}" 0.0.1
+
+	out="$(run_status "${tmp}/overlay" "${tmp}/vdb" "${tmp}/chain")"
+	row="$(tagged_row "${out}")"
+
+	assert_contains "${row}" "DRIFT" &&
+		assert_contains "${row}" "0.0.1" &&
+		assert_contains "${out}" "installed 0.0.1 is behind" && ok
+	rm -rf "${tmp}"
+}
+
+# An installed version AHEAD of the ebuild has two causes that read the same in
+# the table: the overlay went back under a merged package, or this checkout has
+# not pulled the bump yet. Measured 2026-12-02 -- kyomei 0.4.0 and Plus 0.41.2
+# merged from origin/master while the checkout, three commits behind, offered
+# the previous version, and status.sh called both a rollback. ZP_OVERLAY_BEHIND
+# stands in for the git count, as ZP_VDB stands in for the vdb.
+
+test_status_ahead_of_a_stale_checkout_says_so() {
+	case_start "status: installed ahead of an overlay checkout that trails origin/master names the stale checkout, not a rollback"
+	local tmp out v
+	tmp="$(mktemp -d)"
+	v="$(kyomei_tag_version)"
+	make_tagged_fixture "${tmp}" "${v}" 99.0.0
+
+	out="$(ZP_OVERLAY_BEHIND=1 run_status "${tmp}/overlay" "${tmp}/vdb" "${tmp}/chain")"
+
+	assert_contains "${out}" "1 commit(s) behind origin/master" &&
+		assert_not_contains "${out}" "rolled back" && ok
+	rm -rf "${tmp}"
+}
+
+test_status_ahead_of_a_current_checkout_is_a_rollback() {
+	case_start "status: installed ahead of an overlay checkout level with origin still reads as a rollback"
+	local tmp out v
+	tmp="$(mktemp -d)"
+	v="$(kyomei_tag_version)"
+	make_tagged_fixture "${tmp}" "${v}" 99.0.0
+
+	out="$(ZP_OVERLAY_BEHIND=0 run_status "${tmp}/overlay" "${tmp}/vdb" "${tmp}/chain")"
+
+	assert_contains "${out}" "rolled back under a merged package" &&
+		assert_not_contains "${out}" "behind origin/master" && ok
+	rm -rf "${tmp}"
+}
+
 # --- check-protocol.sh: which lock file the live clause probes ---------------
 #
 # The live clause is the only part of this tooling that opens a socket, so it is
@@ -3040,6 +3143,10 @@ main() {
 		test_status_installed_agreeing_is_ok
 		test_status_installed_behind_is_drift
 		test_status_installed_absent_is_named
+		test_status_tagged_agreeing_is_ok
+		test_status_tagged_installed_behind_is_drift
+		test_status_ahead_of_a_stale_checkout_says_so
+		test_status_ahead_of_a_current_checkout_is_a_rollback
 
 		test_xvfb_proof_steps_valid_prints_plan
 		test_xvfb_proof_steps_unknown_kind_names_index
