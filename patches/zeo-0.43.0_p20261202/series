@@ -1060,6 +1060,19 @@
 # 0249 (0.42.2): a usage-limit error (errorKind rate_limit) offers another kyomei account; the
 # choice becomes the project's and the agent restarts and resumes the thread. On 0248.
 0249-agent-ui-a-usage-limit-error-offers-another-kyomei-account-and-resumes-on-it.patch
+# 0252 (0.44.0): one kyomei delivery per folder and account, shared by the launches that ask while
+# it runs; kyomei is never killed mid-write (a killed one left Claude's locks and refused every start
+# into that folder for 60 s, 2026-12-03); a blocked delivery is tried once more. On 0249.
+0252-zeo-kyomei-one-delivery-per-folder-never-killed-mid-write-a-blocked-one-tried-again.patch
+# 0253 (0.44.0): the agent menu's "Claude Accounts…" and "Account for This Project" (the default,
+# kyomei's accounts, own login; a choice reloads the agent), from zeo_kyomei::ListedAccounts. On 0252.
+0253-agent-ui-the-agent-menu-opens-the-claude-accounts-page-and-picks-the-project-s-account.patch
+# 0254 (0.44.0): the Claude Accounts page shows each account's plan, extra usage and windows (bar,
+# reset, pace, projected full) from kyomei 0.5.0's `quota --json`; Refresh reads the due ones. On 0253.
+0254-settings-ui-each-kyomei-account-s-plan-and-usage-on-the-claude-accounts-page.patch
+# 0255 (0.44.0): claude_accounts.swap / projects_swap handed to kyomei 0.5.0 (`policy`) at each start,
+# and a notification once per episode when kyomei finds no account with room. On 0254.
+0255-zeo-kyomei-the-automatic-account-swap-s-policy-per-project-and-its-warning.patch
 
 # @feature: kyomei-kekkai
 # @platform: linux
