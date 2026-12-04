@@ -71,6 +71,86 @@ class ExtractTest(unittest.TestCase):
                      "Pick one.", "Execute a command…", "Coming from Neovim? Use our Vim Mode"):
             self.assertIn(text, found)
 
+    def test_code_after_an_inline_test_module_is_still_scanned(self):
+        # Measured 2026-12-04: thread_view.rs has a `#[cfg(test)] mod … { }` at line 614 of
+        # 19,446, and everything after it was cut -- "All items completed" among the rest.
+        code = """
+        fn top() { Label::new("Before The Tests"); }
+
+        #[cfg(test)]
+        mod numbered_tests {
+            fn t() { Label::new("Inside A Test"); let s = "}"; }
+            fn u() { assert!(ok, "a message that wraps \\
+                 over a line"); let c = '{'; }
+        }
+
+        fn render() { Label::new("All items completed"); }
+
+        #[cfg(test)]
+        mod tests {
+            fn t() { Label::new("Only In A Test"); }
+        }
+        """
+        found = self.collect(code)
+        self.assertTrue({"Before The Tests", "All items completed"} <= found)
+        self.assertFalse({"Inside A Test", "Only In A Test"} & found)
+
+    def test_a_call_split_over_lines_is_collected(self):
+        # Measured 2026-12-04: 144 multi-line menu calls, "Amend" and "Signoff" among them,
+        # were missed while the extractor matched one line at a time.
+        code = """
+        fn menu() {
+            menu.entry(
+                "Amend",
+                None,
+                amend,
+            )
+            .toggleable_entry(
+                "Signoff",
+                signoff,
+            );
+            Button::new(
+                "reset",
+                "Reset to Defaults",
+            );
+            // menu.entry(
+            //     "Commented Out",
+        }
+        """
+        found = self.collect(code)
+        self.assertTrue({"Amend", "Signoff", "Reset to Defaults"} <= found)
+        self.assertNotIn("Commented Out", found)
+
+    def test_submenus_links_toasts_and_headlines_are_collected(self):
+        code = """
+        fn surfaces() {
+            menu.submenu("Layout", build);
+            menu.action_checked("Wrap", Box::new(Wrap), on);
+            menu.action_disabled_when(busy, "Retry", Box::new(Retry));
+            menu.link("Docs", Box::new(OpenDocs));
+            Callout::new().description("Saved");
+            ModalHeader::new().headline("Rename");
+            Toast::new(id, "Copied");
+            StatusToast::new("Pushed", cx, |this, _| this);
+            MessageNotification::new("Offline", cx);
+        }
+        """
+        found = self.collect(code)
+        self.assertTrue(
+            {"Layout", "Wrap", "Docs", "Saved", "Rename", "Copied", "Pushed", "Offline"} <= found
+        )
+
+    def test_an_http_header_name_is_not_a_menu_header(self):
+        code = """
+        fn request() {
+            builder.header("Accept", "application/json");
+            menu.header("Recent");
+        }
+        """
+        found = self.collect(code)
+        self.assertIn("Recent", found)
+        self.assertNotIn("Accept", found)
+
     def test_braces_logs_keys_and_tests_are_left_out(self):
         found = self.collect()
         for text in ("Hello {name}", "Starting the server now", "open-recent", "Only In A Test"):

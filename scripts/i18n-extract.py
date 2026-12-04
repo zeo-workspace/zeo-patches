@@ -35,9 +35,17 @@ CONSTRUCTOR = re.compile(
     # app-menu items and names, settings-page titles, headers, placeholders.
     r"(?:\b(?:Label::new|Tooltip::(?:text|simple|new|for_action_title|for_action_title_in|with_meta"
     r"|with_meta_in|for_action)|Headline::new|ListHeader::new|SectionHeader|Menu::new"
-    r"|MenuItem::(?:action|os_action)|set_placeholder_text|placeholder_text|with_title)"
-    r"|\.(?:entry|action|header|toggleable_entry|label|tooltip_label))\s*\(\s*" + STRING
-    + r"|\bButton::new\s*\([^,()]*(?:\([^()]*\))?[^,()]*,\s*" + STRING
+    r"|MenuItem::(?:action|os_action)|set_placeholder_text|placeholder_text|with_title"
+    # Toasts and notifications render their text through Label (2026-12-04 survey); a
+    # one-word toast is not prose, so it needs its constructor named here.
+    r"|StatusToast::new|MessageNotification::new)"
+    r"|\.(?:entry|action|toggleable_entry|label|tooltip_label|submenu|action_checked|link"
+    r"|description|headline|title))\s*\(\s*" + STRING
+    # A menu's header takes its text alone; `.header("Accept", "application/json")` is an
+    # HTTP request builder's, and its names are not UI text.
+    + r"|\.header\s*\(\s*" + STRING + r"\s*\)"
+    + r"|\.action_disabled_when\s*\([^,()]*,\s*" + STRING
+    + r"|\b(?:Button|Toast)::new\s*\([^,()]*(?:\([^()]*\))?[^,()]*,\s*" + STRING
     + r"|\b(?:title|description):\s*" + STRING
     + r"|\bname:\s*" + STRING + r"\.into\(\)"
 )
@@ -49,6 +57,53 @@ NOT_TEXT_LINE = re.compile(
     r"^\s*reason\s*="
 )
 ESCAPES = {'\\"': '"', "\\\\": "\\", "\\'": "'"}
+
+# An inline test module: `#[cfg(test)]`, maybe more attributes over several lines (remote_server's
+# tcp.rs puts a multi-line `#[expect(..., reason = "...")]` there), then `mod name {`.
+TEST_MODULE = re.compile(
+    r"^#\[cfg\(test\)\]\s*\n(?:\s*#\[(?:[^\[\]]|\[[^\[\]]*\])*\]\s*\n)*"
+    r"\s*(?:pub(?:\([^)]*\))?\s+)?mod \w+\s*\{",
+    re.M,
+)
+# What can hold a brace that is not one: strings (raw ones too), char literals, comments.
+NOT_A_BRACE = re.compile(
+    # An escape may be a line continuation (`\` then a newline): `\\[\s\S]`, not `\\.`, or a
+    # string that wraps flips the quote parity for the rest of the file (acp_thread.rs).
+    r'r(#*)"[\s\S]*?"\1|"(?:[^"\\]|\\[\s\S])*"|\'(?:\\[\s\S]|[^\\\'\n])\'|//[^\n]*|/\*[\s\S]*?\*/'
+)
+
+
+def strip_test_modules(text: str) -> str:
+    """The file without the bodies of its inline test modules.
+
+    Until 2026-12-04 the file was cut at the first such module, on the belief that tests sit
+    at a file's end; thread_view.rs has one at line 614 of 19,446, so almost all of the agent
+    panel's text never reached the catalog. Each module is now removed to its closing brace,
+    and the code after it is scanned like the rest. A module whose brace never closes is cut to
+    the end, as before.
+    """
+    out = []
+    position = 0
+    while True:
+        match = TEST_MODULE.search(text, position)
+        if not match:
+            out.append(text[position:])
+            return "".join(out)
+        out.append(text[position : match.start()])
+        depth, scan = 1, match.end()
+        while depth and scan < len(text):
+            skip = NOT_A_BRACE.match(text, scan)
+            if skip:
+                scan = skip.end()
+                continue
+            char = text[scan]
+            depth += {"{": 1, "}": -1}.get(char, 0)
+            scan += 1
+        if depth:
+            return "".join(out)
+        # Keep the line count, so a later match still knows the line it starts on.
+        out.append("\n" * text.count("\n", match.start(), scan))
+        position = scan
 
 
 # The palette's action names (0195 shows the part after the namespace translated):
@@ -258,7 +313,11 @@ def rust_files(tree: pathlib.Path):
         parts = rel.parts
         if parts[1] in SKIP_CRATES or "tests" in parts or rs.name.endswith("_tests.rs"):
             continue
-        if rs.name in ("tests.rs", "test.rs", "preview.rs") or "test_support" in rs.name:
+        # visual_test_runner.rs: the zed crate's macOS screenshot-test binary; its fixtures
+        # ("Main worktree with everything") are scenarios, not UI (2026-12-04).
+        if rs.name in ("tests.rs", "test.rs", "preview.rs", "visual_test_runner.rs") or (
+            "test_support" in rs.name
+        ):
             continue
         yield rel, rs
 
@@ -268,17 +327,7 @@ def collect(tree: pathlib.Path) -> dict[str, tuple[str, str]]:
     found: dict[str, tuple[str, str]] = {}
     for rel, rs in rust_files(tree):
         text = rs.read_text(encoding="utf-8", errors="replace")
-        # A file's tests usually sit at its end, behind `#[cfg(test)] mod`. Other attributes
-        # may stand between the two, over several lines (remote_server's tcp.rs puts a
-        # multi-line `#[expect(..., reason = "...")]` there).
-        cut = re.search(
-            r"^#\[cfg\(test\)\]\s*\n(?:\s*#\[(?:[^\[\]]|\[[^\[\]]*\])*\]\s*\n)*"
-            r"\s*(?:pub(?:\([^)]*\))?\s+)?mod \w+\s*\{",
-            text,
-            re.M,
-        )
-        if cut:
-            text = text[: cut.start()]
+        text = strip_test_modules(text)
         crate = rel.parts[1]
         for part in action_parts(text):
             if fluent_safe(part):
@@ -286,13 +335,24 @@ def collect(tree: pathlib.Path) -> dict[str, tuple[str, str]]:
         for label in enum_dropdown_labels(text):
             if fluent_safe(label):
                 found.setdefault(core_id(label), (label, crate))
+        # Constructors over the whole file, not line by line: rustfmt splits a long call so its
+        # text lands on the next line (`.entry(\n    "Amend",`), and 144 menu calls were missed
+        # that way (2026-12-04). A call that starts on a comment line is not code.
+        constructed = []
+        for match in CONSTRUCTOR.finditer(text):
+            line_start = text.rfind("\n", 0, match.start()) + 1
+            if text[line_start : match.start()].lstrip().startswith("//"):
+                continue
+            constructed.append(next(g for g in match.groups() if g is not None))
+        for raw in constructed:
+            value = unescape(raw)
+            if value is not None and fluent_safe(value):
+                found.setdefault(core_id(value), (value, crate))
         for line in text.splitlines():
             stripped = line.lstrip()
             if stripped.startswith("//"):
                 continue
             candidates = []
-            for match in CONSTRUCTOR.finditer(line):
-                candidates.append(next(g for g in match.groups() if g is not None))
             if not NOT_TEXT_LINE.search(line):
                 candidates.extend(match.group(1) for match in PROSE.finditer(line))
                 for match in FORMAT.finditer(line):

@@ -188,6 +188,21 @@
 # 0203: the Language page marks a translation no native speaker has reviewed -- the mark is a
 # line in that language's own zeo.ftl, deleted by its reviewer. UNGROUPED (operator, 2026-11-26).
 0203-zeo-i18n-the-language-page-marks-machine-translated-languages.patch
+# 0261: Headline and a Callout's description ask the catalog too (0195's chokepoint, extended;
+# operator, 2026-12-04). UNGROUPED.
+0261-ui-zeo-i18n-headline-and-a-callout-s-description-ask-the-catalog-too.patch
+# 0262: the catalog gains the 427 strings the fixed extractor found (most of the agent panel),
+# in the nine languages; 30 stale ids dropped. UNGROUPED, catalog files only.
+0262-zeo-i18n-the-catalog-gains-427-strings-the-extractor-had-missed.patch
+# 0263-0269: seven languages more (ko, zh-TW, pl, tr, cs, uk, pt-PT) -- Zed's strings as Lara drafts,
+# Zeo's own screens revised; each marked as a machine translation. UNGROUPED, new files only.
+0263-zeo-i18n-ko-zed-s-strings-as-lara-drafts-zeo-s-own-screens-revised.patch
+0264-zeo-i18n-zh-tw-zed-s-strings-as-lara-drafts-zeo-s-own-screens-revised.patch
+0265-zeo-i18n-pl-zed-s-strings-as-lara-drafts-zeo-s-own-screens-revised.patch
+0266-zeo-i18n-tr-zed-s-strings-as-lara-drafts-zeo-s-own-screens-revised.patch
+0267-zeo-i18n-cs-zed-s-strings-as-lara-drafts-zeo-s-own-screens-revised.patch
+0268-zeo-i18n-uk-zed-s-strings-as-lara-drafts-zeo-s-own-screens-revised.patch
+0269-zeo-i18n-pt-pt-zed-s-strings-as-lara-drafts-zeo-s-own-screens-revised.patch
 # 0237 (0.41.0): claude_home -- one Claude folder per project, jailed or not
 # (<data dir>/projects/<name>-<hash>/claude); asked once (migrate from ~/.claude, start fresh, or keep
 # ~/.claude when neither jailed nor on an account); copies never overwrite, diverged ones wait for

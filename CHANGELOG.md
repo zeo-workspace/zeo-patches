@@ -51,6 +51,28 @@ apply.
   items (operator, 2026-12-04); the rule is `thread_view/plan_completed_filter.rs`, a pure
   function with its own tests. Adding it regenerated 23 later patches in context only. 248
   patches; 170/170 USE combinations apply.
+- `0261` (ungrouped, after `0203`): `Headline::new` and `Callout::description` pass their text
+  through `zeo_text::translate`, as `Label::new` does; tests install a sentinel translator.
+- `0262` (ungrouped, catalog files only): en-US `zed-core.ftl` 7,693 → 8,090 ids (+427, -30), the
+  eight shipped translations revised for the 427 and rid of the 30; also drops a stale
+  `zed-9e13a7e570813ddf` (0256's old page description) that the fixed extractor exposed.
+- `0263`–`0269` (ungrouped, new files only): ko, zh-TW, pl, tr, cs, uk, pt-PT — Zed's strings as
+  Lara drafts written by `scripts/i18n-lara-draft.mjs`, Zeo's twelve screen files revised;
+  `catalog_tests`' list of machine-translated languages gains each. 257 patches.
+- `scripts/i18n-lara-draft.mjs`: drafts a language's `zed-core.ftl` with Lara (no_trace) without
+  an agent, skipping ids no reviser ever translated and dropping drafts whose `%N` or backticked
+  text changed. Credentials from the environment or the lara-translate MCP entry; never printed.
+
+### Fixed
+
+- `scripts/i18n-extract.py`, which had kept most of the agent panel out of the catalog: it cut each
+  file at its first inline `#[cfg(test)] mod` (thread_view.rs at line 614 of 19,446) — now it
+  removes only each test module's body, with strings, chars and comments skipped while counting
+  braces (an escaped line break included); it matched constructors one line at a time — now over
+  the whole file, so rustfmt-split calls count; it learnt `.submenu/.action_checked/.link/
+  .description/.headline/.title`, `Toast`, `StatusToast`, `MessageNotification`; `.header(` only
+  with a single argument (no HTTP header names); `visual_test_runner.rs` is skipped. Four new
+  unit tests (18 in all).
 
 ### Changed
 
