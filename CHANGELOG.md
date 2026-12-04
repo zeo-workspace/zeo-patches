@@ -31,6 +31,35 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+Zeo `0.45.0` (next release in progress) on Zed snapshot `2ef6b6b4` (was `a95b361b`; 45 upstream
+commits, Zed still `1.33.0`): series `zeo-0.45.0_p20261204`, 247 patches, carried by `refresh.sh`
+with no conflict and nothing dropped. Of the three upstream commits that touch what the series
+does, none replaces a patch: `08e8710` (rename syncs the title to the agent with
+`session/set_title`, behind `acp-beta`; Claude Agent (Plus) does not implement it yet), `0b8441e`
+(an `agents_sidebar::ImportThreads` action), `c11a2c0` (a removed project's workspace no longer
+retained). `CRATES`: `taffy` 0.15.0 → 0.16.1. Lab builder image rebuilt from a scratch overlay
+clone (see `.lab.toml`). On bentoo-lab: `test.sh` 9951/9951, 29 skipped, run again after the
+fixes below with the same count; clippy `-D warnings` on the 16 crates where the upstream range
+and the series meet: only `0002`'s 5 known findings; the release build (`lab.sh build`,
+`cargo --locked`) passed, and so did the Windows build in the lab's guest (`release-windows.sh`,
+zip and installer, PE checks ok). `verify.sh` 247/247; all 170 USE combinations `REQUIRED_USE` allows
+apply.
+
+### Changed
+
+- `0025` also says Zeo in the two strings `08e8710` added ("Title saved in Zeo. …"), which
+  `check-rebrand.sh` stopped on.
+- rustfmt drift, there since before this bump, fixed in the patches that create the lines: the
+  `mod` order in `agent_ui.rs` (`0238`, `0253`, with context resolved in `0193`/`0246`) and
+  `git.rs` (`0190`), line widths in `0194`, `0195`, `0203`, an indent in `0239`. 49 patch bodies
+  change in all (the rest in context and `index`/`@@` lines only); every header is unchanged.
+- `scripts/selftest.sh`: the protocol case reads `check-protocol.sh`'s `DERIVED_AGAINST` instead of
+  a copied CLI version, which had gone stale (2.1.316 vs 2.1.330).
+
+### Notes
+
+- `check-strings.sh`: 38 new strings the catalog lacks, input to the next translation round.
+
 ## [0.45.0_p20261202] — 2026-12-04
 
 Zeo `0.45.0` on the same Zed snapshot `a95b361b`: series `zeo-0.45.0_p20261202`, 247 patches

@@ -1637,12 +1637,21 @@ test_protocol_falls_back_to_either_label_without_a_pid() {
 # CLAUDE_CONFIG_DIR is an empty directory, so the live clause skips and the exit
 # code belongs to the static clauses alone.
 
-# fake_cli <dir> <with-transport-parse:0|1> — a `claude` on <dir>/bin.
+# protocol_derived_against — the CLI version check-protocol.sh was derived against, read
+# from its DERIVED_AGAINST rather than copied here: a copy went stale when the script was
+# re-checked against 2.1.330 and this case kept expecting 2.1.316.
+protocol_derived_against() {
+	sed -n "s/^readonly DERIVED_AGAINST='\(.*\)'$/\1/p" "${SCRIPTS}/check-protocol.sh"
+}
+
+# fake_cli <dir> <with-transport-parse:0|1> — a `claude` on <dir>/bin, reporting the
+# version check-protocol.sh was derived against.
 fake_cli() {
-	local dir="$1" with_parse="$2"
+	local dir="$1" with_parse="$2" version
+	version="$(protocol_derived_against)"
 	mkdir -p "${dir}/bin"
 	{
-		printf '#!/bin/sh\necho "2.1.316 (Claude Code)"\nexit 0\n'
+		printf '#!/bin/sh\necho "%s (Claude Code)"\nexit 0\n' "${version}"
 		# shellcheck disable=SC2016 # the anchors are JavaScript, not expansions
 		printf '%s\n' ';return{workspaceFolders:r,port:parseInt(G),pid:s,ideName:h,useWebSocket:y,runningInWindows:S,authToken:w}}'
 		if [[ "${with_parse}" == 1 ]]; then
@@ -1664,14 +1673,19 @@ run_protocol_static() {
 
 test_protocol_static_passes_on_the_transport_parse() {
 	case_start "protocol: a CLI that parses transport===\"ws\" passes every static clause, on the version derived against"
-	local tmp out status
+	local tmp out status version
+	version="$(protocol_derived_against)"
+	if [[ -z "${version}" ]]; then
+		no "no readonly DERIVED_AGAINST='…' line in check-protocol.sh"
+		return
+	fi
 	tmp="$(mktemp -d)"
 	fake_cli "${tmp}" 1
 	out="$(run_protocol_static "${tmp}")"
 	status=$?
 	assert_status 0 "${status}" &&
 		assert_not_contains "${out}" "DRIFT" &&
-		assert_contains "${out}" "2.1.316 (the version this was derived against)" && ok
+		assert_contains "${out}" "${version} (the version this was derived against)" && ok
 	rm -rf "${tmp}"
 }
 
