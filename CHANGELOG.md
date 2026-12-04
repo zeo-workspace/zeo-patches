@@ -31,6 +31,31 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.45.0_p20261202] — 2026-12-04
+
+Zeo `0.45.0` on the same Zed snapshot `a95b361b`: series `zeo-0.45.0_p20261202`, 247 patches
+(243 + 4): `0256`-`0258` in the kyomei group after `0255`, `0259` in the kyomei-kekkai group after
+`0250`. On bentoo-lab: `test.sh` 9910/9910, 29 skipped; clippy `-D warnings` on the crates the
+series touches: only `0002`'s 5 known findings. Red probes: `0257`'s re-apply disabled failed two
+zeo_kyomei tests; `0259`'s policy call disabled failed both `jail_swap_launch_tests`. `verify.sh`
+247/247. Xvfb proof of `0256`-`0258` with a debug build made on the lab (hub
+`docs/assets/zeo-0256-0259-ai-accounts-2026-12-03/`), which found two defects fixed before the
+release (see each patch's header).
+
+- Added `0256` (`USE=kyomei`): the page is "AI Accounts (kyomei)", kyomei's strings name no single
+  provider (nine locales), accounts under a provider header; keys stay `claude_accounts.*`.
+- Added `0257` (`USE=kyomei`): the page's "Automatic Swap" section, and a change handed to kyomei
+  at once for every folder whose policy moved.
+- Added `0258` (`USE=kyomei`): the agent menu's "Automatic Swap for This Project" -- the default,
+  off, or own thresholds (which open the page from the conversation's focus).
+- Added `0259` (`USE="kyomei kekkai"`): a jailed start hands kyomei the project's swap policy, and
+  the jail's folder joins the panel's re-apply.
+
+### Notes
+
+- `lab-overlay-0256/` is the round's scratch: a ::bentoo copy whose `app-editors/zeo` carries the
+  0.45.0 series, `ZP_TEST_WORKDIR` still at the 0.43.0 PF's work dir (same CRATES).
+
 ## [0.44.0_p20261202] — 2026-12-03
 
 Zeo `0.44.0` on the same Zed snapshot `a95b361b`: series `zeo-0.44.0_p20261202`, 243 patches
