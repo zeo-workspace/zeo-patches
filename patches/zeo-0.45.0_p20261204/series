@@ -1198,3 +1198,16 @@
 0050-project-revive-three-upstream-git-tests.patch
 0051-agent-e2e-suites-run-against-Claude-Agent-Plus.patch
 
+
+# @feature: azukari
+# The operator's ask of 2026-12-04, azukari more deeply integrated. USE=azukari pulls
+# app-crypt/azukari; without it an env's secret:// text reaches the server as written.
+# 0270: an MCP server whose env holds secret:// references is started through azukari.
+0270-project-an-mcp-server-whose-env-holds-secret-references-is-started-through-azukari.patch
+
+# @feature: azukari-kekkai
+# @platform: linux
+# The vault's side (secret_vault and the Secrets page live in kekkai's group): applied only with
+# both USE=azukari and USE=kekkai.
+# 0271: the Secrets page finds keys left in plain text and moves them to the vault.
+0271-settings-ui-the-secrets-page-finds-keys-left-in-plain-text-and-moves-them-to-the-vault.patch

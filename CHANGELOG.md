@@ -59,6 +59,14 @@ apply.
 - `0263`–`0269` (ungrouped, new files only): ko, zh-TW, pl, tr, cs, uk, pt-PT — Zed's strings as
   Lara drafts written by `scripts/i18n-lara-draft.mjs`, Zeo's twelve screen files revised;
   `catalog_tests`' list of machine-translated languages gains each. 257 patches.
+- New USE flag `azukari` (default on; `RDEPEND` on `app-crypt/azukari`), two groups at the end of
+  the series: `azukari` with `0270` (`project`: a local MCP server whose env holds `secret://`
+  references starts as `azukari --env NAME… -- <command>`; refused, naming the variables, when
+  azukari is not on PATH; remote and jailed servers untouched) and `azukari-kekkai` with `0271`
+  (`settings_ui`: the Secrets page's "in plain text" section over Zeo's settings, open
+  projects' `.mcp.json` and `~/.claude.json`; messages in sixteen languages). 340/340 USE
+  combinations apply. Test fixtures use low-entropy fake keys so `generic-api-key` stays quiet
+  without an allowlist.
 - `scripts/i18n-lara-draft.mjs`: drafts a language's `zed-core.ftl` with Lara (no_trace) without
   an agent, skipping ids no reviser ever translated and dropping drafts whose `%N` or backticked
   text changed. Credentials from the environment or the lara-translate MCP entry; never printed.
