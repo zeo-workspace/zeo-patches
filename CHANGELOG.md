@@ -31,9 +31,12 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
-Zeo `0.45.0` (next release in progress) on Zed snapshot `2ef6b6b4` (was `a95b361b`; 45 upstream
-commits, Zed still `1.33.0`): series `zeo-0.45.0_p20261204`, 247 patches, carried by `refresh.sh`
-with no conflict and nothing dropped. Of the three upstream commits that touch what the series
+## [0.46.0_p20261204] — 2026-12-04
+
+Zeo `0.46.0` on Zed snapshot `2ef6b6b4` (was `a95b361b`; 45 upstream commits, Zed still
+`1.33.0`): series `zeo-0.46.0_p20261204`, 259 patches (247 carried + `0260`–`0271`). The carry
+(as `zeo-0.45.0_p20261204`, renamed at the cut) went through `refresh.sh` with no conflict and
+nothing dropped. Of the three upstream commits that touch what the series
 does, none replaces a patch: `08e8710` (rename syncs the title to the agent with
 `session/set_title`, behind `acp-beta`; Claude Agent (Plus) does not implement it yet), `0b8441e`
 (an `agents_sidebar::ImportThreads` action), `c11a2c0` (a removed project's workspace no longer
