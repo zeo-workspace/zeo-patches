@@ -17,12 +17,27 @@ swapped.
 - When the jailed start is recorded, the folder joins those 0257's sync re-hands a policy to on a
   settings change (`zeo_kyomei::record_swap_policy`), so the panel applies to jails at once too.
 
-Tests: agent_sandbox `a_jail_gets_the_projects_swap_policy`; zeo_kyomei
-`a_jails_folder_joins_the_folders_the_sync_watches`.
+Tests: agent_sandbox `a_jail_gets_the_projects_swap_policy` (the choice of policy) and
+`jail_swap_launch_tests` (a whole jailed start against a fake kyomei and ai-jail: the policy call
+names the folder the account went to, and a project whose swap is off is told `--off`) -- a Red
+probe that disabled the call on 2026-12-03 kept the first green, which is why the second exists;
+zeo_kyomei `a_jails_folder_joins_the_folders_the_sync_watches`.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
-
+diff --git a/crates/agent_sandbox/src/agent_sandbox.rs b/crates/agent_sandbox/src/agent_sandbox.rs
+index a5bcccd..63a339c 100644
+--- a/crates/agent_sandbox/src/agent_sandbox.rs
++++ b/crates/agent_sandbox/src/agent_sandbox.rs
+@@ -96,6 +96,8 @@ mod jail_log_tests;
+ #[cfg(test)]
+ mod jail_secrets_tests;
+ #[cfg(test)]
++mod jail_swap_launch_tests;
++#[cfg(test)]
+ mod kekkai_path_tests;
+ #[cfg(test)]
+ mod kekkai_tests;
 diff --git a/crates/agent_sandbox/src/jail_kyomei_tests.rs b/crates/agent_sandbox/src/jail_kyomei_tests.rs
 index cc06e08..b346cf9 100644
 --- a/crates/agent_sandbox/src/jail_kyomei_tests.rs
@@ -52,6 +67,155 @@ index cc06e08..b346cf9 100644
 +        assert_eq!(own.and_then(|p| p.five_hour), Some(60.0));
 +        assert!(crate::launch::jail_swap_policy(sandbox, Path::new("/w/off")).is_none());
 +    });
++}
+diff --git a/crates/agent_sandbox/src/jail_swap_launch_tests.rs b/crates/agent_sandbox/src/jail_swap_launch_tests.rs
+new file mode 100644
+index 0000000..b442401
+--- /dev/null
++++ b/crates/agent_sandbox/src/jail_swap_launch_tests.rs
+@@ -0,0 +1,143 @@
++//! 0259: a jailed start hands kyomei the project's automatic-swap policy for the folder it just
++//! delivered the account to. `jail_kyomei_tests` covers `jail_swap_policy`, the pure choice of
++//! policy; this drives the whole decision with a fake kyomei and a fake ai-jail, so it fails when
++//! the jail stops calling `kyomei policy` at all -- the hole a Red probe left open on 2026-12-03,
++//! when disabling that call kept every test green.
++//!
++//! Hostile halves: wrongly SKIP -- a project whose swap is off still gets `--off`, so a policy an
++//! earlier start left behind cannot keep swapping it; wrongly ELSEWHERE -- the policy names the
++//! same folder the account was delivered to, not the host's or another project's.
++
++use std::path::{Path, PathBuf};
++use std::time::{Duration, Instant};
++
++use gpui::TestAppContext;
++use serde_json::{Value, json};
++
++use crate::launch_tests::{
++    agent_cmd, fixture, init, jailed, memory_off, project, run, sandbox, set_user_settings,
++    write_script,
++};
++
++/// A kyomei that appends each call's arguments, one call per line, and answers a delivery.
++fn fake_kyomei(dir: &Path) -> (PathBuf, PathBuf) {
++    let calls = dir.join("kyomei-calls");
++    let path = dir.join("bin/kyomei");
++    let delivered =
++        r#"{"schemaVersion":1,"delivered":{"account":1,"configDir":"/x","expiresAt":"t"}}"#;
++    write_script(
++        &path,
++        &format!(
++            "echo \"$*\" >> '{calls}'\ncase \"$1\" in deliver) printf '%s' '{delivered}' ;; esac\nexit 0",
++            calls = calls.display(),
++        ),
++    );
++    (path, calls)
++}
++
++/// The sandbox settings of `launch_tests`, with a kyomei account and swap settings merged in.
++fn settings(base: Value, kyomei: &Path, accounts: Value) -> Value {
++    let mut value = base;
++    let mut claude_accounts = json!({ "kyomei_path": kyomei, "default": "work" });
++    for (key, field) in accounts.as_object().expect("object") {
++        claude_accounts[key] = field.clone();
++    }
++    value["claude_accounts"] = claude_accounts;
++    value
++}
++
++/// The kyomei calls once the detached policy call has run: it is not awaited by the start.
++fn calls_with_policy(calls: &Path, cx: &mut TestAppContext) -> Vec<String> {
++    let deadline = Instant::now() + Duration::from_secs(10);
++    loop {
++        cx.run_until_parked();
++        let lines: Vec<String> = std::fs::read_to_string(calls)
++            .unwrap_or_default()
++            .lines()
++            .map(str::to_string)
++            .collect();
++        if lines.iter().any(|line| line.starts_with("policy ")) || Instant::now() > deadline {
++            return lines;
++        }
++        std::thread::sleep(Duration::from_millis(50));
++    }
++}
++
++/// The `--config-dir` value of the call starting with `command`.
++fn config_dir_of(lines: &[String], command: &str) -> String {
++    let line = lines
++        .iter()
++        .find(|line| line.starts_with(command))
++        .unwrap_or_else(|| panic!("no `{command}` call in {lines:?}"));
++    let words: Vec<&str> = line.split(' ').collect();
++    let at = words
++        .iter()
++        .position(|word| *word == "--config-dir")
++        .unwrap_or_else(|| panic!("no --config-dir in {line:?}"));
++    words[at + 1].to_string()
++}
++
++#[gpui::test]
++async fn a_jailed_start_hands_kyomei_the_projects_swap_policy(cx: &mut TestAppContext) {
++    init(cx);
++    cx.update(zeo_kyomei::init);
++    let f = fixture("ai-jail 3.7.1");
++    let (kyomei, calls) = fake_kyomei(&f.base);
++    set_user_settings(
++        settings(
++            sandbox(&f, true, Value::Null, memory_off()),
++            &kyomei,
++            json!({ "swap": { "weekly": 90 } }),
++        ),
++        cx,
++    );
++    let project = project(&f, cx).await;
++
++    jailed(run(&project, agent_cmd("/opt/claude-agent-acp"), cx).await);
++
++    let lines = calls_with_policy(&calls, cx);
++    let policy = lines
++        .iter()
++        .find(|line| line.starts_with("policy "))
++        .unwrap_or_else(|| panic!("the jail never called `kyomei policy`: {lines:?}"));
++    assert!(
++        policy.contains("--weekly 90"),
++        "the default policy: {policy}"
++    );
++    assert_eq!(
++        config_dir_of(&lines, "policy "),
++        config_dir_of(&lines, "deliver "),
++        "the policy names the folder the account was delivered to"
++    );
++}
++
++#[gpui::test]
++async fn a_jailed_project_whose_swap_is_off_is_told_off(cx: &mut TestAppContext) {
++    init(cx);
++    cx.update(zeo_kyomei::init);
++    let f = fixture("ai-jail 3.7.1");
++    let (kyomei, calls) = fake_kyomei(&f.base);
++    let mut projects_swap = serde_json::Map::new();
++    projects_swap.insert(f.root.display().to_string(), json!({ "enabled": false }));
++    set_user_settings(
++        settings(
++            sandbox(&f, true, Value::Null, memory_off()),
++            &kyomei,
++            json!({ "swap": { "weekly": 90 }, "projects_swap": projects_swap }),
++        ),
++        cx,
++    );
++    let project = project(&f, cx).await;
++
++    jailed(run(&project, agent_cmd("/opt/claude-agent-acp"), cx).await);
++
++    let lines = calls_with_policy(&calls, cx);
++    let policy = lines
++        .iter()
++        .find(|line| line.starts_with("policy "))
++        .unwrap_or_else(|| panic!("the jail never called `kyomei policy`: {lines:?}"));
++    assert!(
++        policy.ends_with("--off"),
++        "swap off for the project: {policy}"
++    );
 +}
 diff --git a/crates/agent_sandbox/src/launch.rs b/crates/agent_sandbox/src/launch.rs
 index 6764579..3193d93 100644
