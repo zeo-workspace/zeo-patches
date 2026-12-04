@@ -31,6 +31,10 @@ its next start, as before.
 Strings at the end of each claude-accounts.ftl, nine locales. The - and + are icons, so the
 catalog gains no English.
 
+A threshold's value sits in an 84 px single-line column: wide enough for the longest "off" of the
+nine locales (`desactivado`, `disattivato`); at the first 48 px "desligado" broke in two (Xvfb
+proof, 2026-12-03).
+
 Tests: zeo_kyomei swap_tests `a_threshold_steps_by_five_and_unwatches_below_five`,
 `unticking_an_account_lists_the_others_and_ticking_all_empties_the_pool`,
 `an_off_swap_keeps_its_thresholds`, `only_folders_whose_policy_moved_are_handed_it_again`;
@@ -39,7 +43,6 @@ settings_ui `the_models_offered_are_those_read_and_those_already_set`,
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
-
 diff --git a/crates/settings_ui/src/pages/kyomei_accounts_page.rs b/crates/settings_ui/src/pages/kyomei_accounts_page.rs
 index 7630ed4..c919f44 100644
 --- a/crates/settings_ui/src/pages/kyomei_accounts_page.rs
@@ -65,10 +68,10 @@ index 7630ed4..c919f44 100644
  mod kyomei_accounts_page_tests;
 diff --git a/crates/settings_ui/src/pages/kyomei_swap_section.rs b/crates/settings_ui/src/pages/kyomei_swap_section.rs
 new file mode 100644
-index 0000000..429e211
+index 0000000..f588db4
 --- /dev/null
 +++ b/crates/settings_ui/src/pages/kyomei_swap_section.rs
-@@ -0,0 +1,271 @@
+@@ -0,0 +1,276 @@
 +//! The "Automatic Swap" section of the AI Accounts (kyomei) page (0257; the operator's asks of
 +//! 2026-12-03): when a project on a kyomei account moves to the account with the most room. The
 +//! default for every project -- on or off, a threshold per window, the accounts that may receive
@@ -330,9 +333,14 @@ index 0000000..429e211
 +        )
 +        .child(step(down_id, IconName::Dash, lower))
 +        .child(
-+            div()
-+                .w(px(48.))
-+                .child(Label::new(kyomei_threshold_text(value)).size(LabelSize::Small)),
++            // Wide enough for the longest "off" of the nine locales (`desactivado`,
++            // `disattivato`), and one line whatever a translation adds: at 48 px "desligado"
++            // broke in two (Xvfb proof, 2026-12-03).
++            div().w(px(84.)).child(
++                Label::new(kyomei_threshold_text(value))
++                    .size(LabelSize::Small)
++                    .single_line(),
++            ),
 +        )
 +        .child(step(up_id, IconName::Plus, higher))
 +}

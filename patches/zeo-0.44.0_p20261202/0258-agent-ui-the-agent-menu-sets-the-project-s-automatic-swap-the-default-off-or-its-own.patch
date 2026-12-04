@@ -22,17 +22,30 @@ so a choice never loses thresholds already set (`project_swap_choices`). 0257's 
 kyomei the folder's new policy at once. Logged as `zeo_kyomei event=project_swap_chosen root=
 choice=`. Strings at the end of each claude-accounts.ftl, nine locales.
 
+"Own Thresholds…" opens the page from the conversation's focus (`FocusHandle::dispatch_action`).
+`window.dispatch_action` starts at the focused node of the last frame and falls back to the
+window's root when there is none under it; from inside this submenu that is what happened, the
+action never reached the workspace that opens settings, and the thresholds were written with no
+page (Xvfb proof, 2026-12-03; deferring the dispatch did not help). The agent menu's "AI
+Accounts…" entry, one level up, did not have the problem.
+
 Tests: agent_ui `a_project_without_its_own_swap_follows_the_default`,
-`a_projects_own_swap_is_checked_as_off_or_own`.
+`a_projects_own_swap_is_checked_as_off_or_own`. The page opening is a focus path, which GPUI
+tests do not exercise; the Xvfb proof covers it.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
-
 diff --git a/crates/agent_ui/src/project_account_menu.rs b/crates/agent_ui/src/project_account_menu.rs
-index 2a102b6..c5b8d8a 100644
+index 2a102b6..7a6abcb 100644
 --- a/crates/agent_ui/src/project_account_menu.rs
 +++ b/crates/agent_ui/src/project_account_menu.rs
-@@ -14,7 +14,7 @@ use settings::Settings as _;
+@@ -9,12 +9,12 @@
+ 
+ use std::path::PathBuf;
+ 
+-use gpui::{App, Entity};
++use gpui::{App, Entity, Focusable as _};
+ use settings::Settings as _;
  use ui::{ContextMenu, IconPosition, prelude::*};
  use util::ResultExt as _;
  use zeo_i18n::t;
@@ -41,15 +54,16 @@ index 2a102b6..c5b8d8a 100644
  
  use crate::conversation_view::ConversationView;
  
-@@ -105,6 +105,7 @@ pub(crate) fn add_project_account_entries(
+@@ -105,6 +105,8 @@ pub(crate) fn add_project_account_entries(
      let Some(root) = root else {
          return menu;
      };
 +    let swap_root = root.clone();
++    let swap_view = conversation_view.clone();
      menu.submenu(
          t!("claude-accounts-menu-project"),
          move |mut submenu, _window, cx| {
-@@ -134,6 +135,118 @@ pub(crate) fn add_project_account_entries(
+@@ -134,6 +136,127 @@ pub(crate) fn add_project_account_entries(
              submenu
          },
      )
@@ -64,6 +78,7 @@ index 2a102b6..c5b8d8a 100644
 +            let default = settings.swap_form.clone();
 +            for line in project_swap_choices(own.as_ref(), default.as_ref()) {
 +                let key = key.clone();
++                let swap_view = swap_view.clone();
 +                submenu = submenu.toggleable_entry(
 +                    line.label,
 +                    line.checked,
@@ -82,14 +97,22 @@ index 2a102b6..c5b8d8a 100644
 +                        write.detach();
 +                        if line.choice == ProjectSwapChoice::Own {
 +                            // The thresholds are edited where the default is: the page lists the
-+                            // project's own under it.
-+                            window.dispatch_action(
-+                                Box::new(zed_actions::OpenSettingsAt {
-+                                    path: zed_actions::KYOMEI_ACCOUNTS_SETTINGS_PATH.to_string(),
-+                                    target: None,
-+                                }),
-+                                cx,
-+                            );
++                            // project's own under it. Dispatched from the conversation's focus:
++                            // `window.dispatch_action` starts at the focused node of the last
++                            // frame, which from inside this submenu was not one under the
++                            // workspace, so the action fell back to the window's root and never
++                            // reached the workspace that opens settings -- the thresholds were
++                            // written and no page appeared (Xvfb proof, 2026-12-03).
++                            let open = zed_actions::OpenSettingsAt {
++                                path: zed_actions::KYOMEI_ACCOUNTS_SETTINGS_PATH.to_string(),
++                                target: None,
++                            };
++                            match swap_view.as_ref() {
++                                Some(view) => {
++                                    view.focus_handle(cx).dispatch_action(&open, window, cx)
++                                }
++                                None => window.dispatch_action(Box::new(open), cx),
++                            }
 +                        }
 +                    },
 +                );
