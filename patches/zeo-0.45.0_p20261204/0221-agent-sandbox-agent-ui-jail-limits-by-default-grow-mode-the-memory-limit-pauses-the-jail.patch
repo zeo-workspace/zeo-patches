@@ -1388,10 +1388,10 @@ index 111086d..b19f861 100644
      h_flex()
          .gap_1()
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index a0aea4c..e22285d 100644
+index 502a627..91a7840 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7368,8 +7368,19 @@ impl ThreadView {
+@@ -7423,8 +7423,19 @@ impl ThreadView {
                  cx,
              )
              .map(|(launch_id, _)| {
@@ -1412,7 +1412,7 @@ index a0aea4c..e22285d 100644
                      Box::new(move |_window, cx| {
                          agent_sandbox::control::jail_scope_dir(pid)
                              .and_then(|scope| agent_sandbox::control::set_frozen(&scope, false))
-@@ -7390,9 +7401,30 @@ impl ThreadView {
+@@ -7445,9 +7456,30 @@ impl ThreadView {
              })
              .unwrap_or(false);
          let shared_label = crate::agent_jail_status::render_cpu_shared_label(shared_cpus);

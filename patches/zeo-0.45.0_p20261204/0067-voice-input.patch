@@ -573,7 +573,7 @@ index 456e795..a72b432 100644
  pub use thread_view::*;
  
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index 052f7c7..4c45503 100644
+index e7060c9..5734d72 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
 @@ -29,12 +29,22 @@ use sandbox::{SandboxFsPolicy, SandboxNetPolicy, SandboxPolicy};
@@ -599,7 +599,7 @@ index 052f7c7..4c45503 100644
  
  use db::kvp::KeyValueStore;
  use gpui::List;
-@@ -890,7 +900,27 @@ pub struct ThreadView {
+@@ -894,7 +904,27 @@ pub struct ThreadView {
      dismissed_skill_loading_issues: HashSet<SkillLoadingIssue>,
      pub(crate) thread_search_bar: Option<Entity<super::thread_search_bar::ThreadSearchBar>>,
      pub(crate) thread_search_visible: bool,
@@ -627,7 +627,7 @@ index 052f7c7..4c45503 100644
  impl Focusable for ThreadView {
      fn focus_handle(&self, _cx: &App) -> FocusHandle {
          self.focus_handle.clone()
-@@ -1489,12 +1519,14 @@ impl ThreadView {
+@@ -1494,12 +1524,14 @@ impl ThreadView {
              dismissed_skill_loading_issues: HashSet::default(),
              thread_search_bar: None,
              thread_search_visible: false,
@@ -642,7 +642,7 @@ index 052f7c7..4c45503 100644
          let list_state_for_scroll = this.list_state.clone();
          let thread_view = cx.entity().downgrade();
  
-@@ -6526,6 +6558,25 @@ impl ThreadView {
+@@ -6581,6 +6613,25 @@ impl ThreadView {
          let has_messages = self.has_visible_conversation(cx);
          let fills_container = !has_messages || editor_expanded;
          let composer_is_read_only = self.message_editor.read(cx).editor().read(cx).read_only(cx);
@@ -668,7 +668,7 @@ index 052f7c7..4c45503 100644
          let send_to_parent = self.render_send_to_parent(window, cx);
          let discard_draft_button = composer_is_read_only.then(|| {
              div()
-@@ -6539,6 +6590,7 @@ impl ThreadView {
+@@ -6594,6 +6645,7 @@ impl ThreadView {
                                  editor.set_read_only(false, cx);
                                  editor.set_message(Vec::new(), window, cx);
                              });
@@ -676,7 +676,7 @@ index 052f7c7..4c45503 100644
                              this.clear_thread_error(cx);
                          })),
                  )
-@@ -6572,6 +6624,7 @@ impl ThreadView {
+@@ -6627,6 +6679,7 @@ impl ThreadView {
                      .flex_grow_0()
                      .justify_between()
                      .gap_2()
@@ -684,7 +684,7 @@ index 052f7c7..4c45503 100644
                      .children(send_to_parent)
                      .child(
                          v_flex()
-@@ -6657,6 +6710,7 @@ impl ThreadView {
+@@ -6712,6 +6765,7 @@ impl ThreadView {
                                              .children(self.mode_selector.clone())
                                              .children(self.model_selector.clone()),
                                      })
@@ -692,7 +692,7 @@ index 052f7c7..4c45503 100644
                                      .child(self.render_send_button(cx)),
                              ),
                      ),
-@@ -10510,6 +10564,259 @@ impl ThreadView {
+@@ -10565,6 +10619,259 @@ impl ThreadView {
          self.message_editor.read(cx).set_local_commands(commands);
      }
  
@@ -952,7 +952,7 @@ index 052f7c7..4c45503 100644
      /// Mirrors the conversation's pending question into the composer's key
      /// context. Read on every render rather than on the elicitation events, so
      /// every way a question ends -- answered, declined, cancelled, the turn
-@@ -16674,6 +16981,8 @@ impl Render for ThreadView {
+@@ -16729,6 +17036,8 @@ impl Render for ThreadView {
          // renders (settings, connection state, feature flags).
          self.sync_local_commands(cx);
          self.sync_question_pending(cx);
@@ -961,7 +961,7 @@ index 052f7c7..4c45503 100644
  
          let has_messages = self.has_visible_conversation(cx);
          let list_state = self.list_state.clone();
-@@ -16699,8 +17008,19 @@ impl Render for ThreadView {
+@@ -16754,8 +17063,19 @@ impl Render for ThreadView {
              });
  
          v_flex()

@@ -340,10 +340,10 @@ index a1a6cc0..1df4d96 100644
  mod agent_configuration;
  pub mod agent_connection_store;
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index 76a011d..305f8a4 100644
+index ce87b53..35b3df1 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -783,6 +783,8 @@ pub struct ThreadView {
+@@ -784,6 +784,8 @@ pub struct ThreadView {
      pub thread_retry_status: Option<RetryStatus>,
      pub(super) thread_error: Option<ThreadError>,
      pub thread_error_markdown: Option<Entity<Markdown>>,
@@ -352,7 +352,7 @@ index 76a011d..305f8a4 100644
      pub token_limit_callout_dismissed: bool,
      pub last_token_limit_telemetry: Option<acp_thread::TokenUsageRatio>,
      thread_feedback: ThreadFeedbackState,
-@@ -1423,6 +1425,7 @@ impl ThreadView {
+@@ -1427,6 +1429,7 @@ impl ThreadView {
              thread_retry_status: None,
              thread_error: None,
              thread_error_markdown: None,
@@ -360,7 +360,7 @@ index 76a011d..305f8a4 100644
              token_limit_callout_dismissed: false,
              last_token_limit_telemetry: None,
              thread_feedback: Default::default(),
-@@ -15572,6 +15575,21 @@ impl ThreadView {
+@@ -15627,6 +15630,21 @@ impl ThreadView {
          cx: &mut Context<'_, Self>,
      ) -> Callout {
          let can_resume = self.thread.read(cx).can_retry(cx);
@@ -382,7 +382,7 @@ index 76a011d..305f8a4 100644
  
          let markdown = if let Some(markdown) = &self.thread_error_markdown {
              markdown.clone()
-@@ -15595,6 +15613,7 @@ impl ThreadView {
+@@ -15650,6 +15668,7 @@ impl ThreadView {
              .actions_slot(
                  h_flex()
                      .gap_0p5()

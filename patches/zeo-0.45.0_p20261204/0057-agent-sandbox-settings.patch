@@ -13865,10 +13865,10 @@ index b5ed165..5d5a8a8 100644
  mod devtools_delivery_tests;
  
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index 441167d..641f0b9 100644
+index 802c755..da15675 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7264,6 +7264,68 @@ impl ThreadView {
+@@ -7319,6 +7319,68 @@ impl ThreadView {
          )
      }
  

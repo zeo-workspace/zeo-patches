@@ -45,6 +45,13 @@ and the series meet: only `0002`'s 5 known findings; the release build (`lab.sh 
 zip and installer, PE checks ok). `verify.sh` 247/247; all 170 USE combinations `REQUIRED_USE` allows
 apply.
 
+### Added
+
+- `0260` (`USE=claude-agent-acp-plus`, after `0222`): the plan card's eye hides its completed
+  items (operator, 2026-12-04); the rule is `thread_view/plan_completed_filter.rs`, a pure
+  function with its own tests. Adding it regenerated 23 later patches in context only. 248
+  patches; 170/170 USE combinations apply.
+
 ### Changed
 
 - `0025` also says Zeo in the two strings `08e8710` added ("Title saved in Zeo. …"), which

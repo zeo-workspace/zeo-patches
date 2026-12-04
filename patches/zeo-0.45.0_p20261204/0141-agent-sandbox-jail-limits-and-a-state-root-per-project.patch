@@ -2673,10 +2673,10 @@ index 5c934b7..d794886 100644
                                  login,
                                  workspace,
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index 641f0b9..428b8a0 100644
+index da15675..373767e 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7286,10 +7286,55 @@ impl ThreadView {
+@@ -7341,10 +7341,55 @@ impl ThreadView {
          );
          let summary =
              crate::agent_jail_status::jail_status_summary(&record, drifted).with_pending(pending);
@@ -2734,7 +2734,7 @@ index 641f0b9..428b8a0 100644
      }
  
      /// Restarts the agent so a changed sandbox setting applies (§6.50). The thread is resumed
-@@ -7302,7 +7347,7 @@ impl ThreadView {
+@@ -7357,7 +7402,7 @@ impl ThreadView {
              log::info!("agent_sandbox event=restart_for_jail generating={generating}");
              if !generating {
                  server_view
@@ -2743,7 +2743,7 @@ index 641f0b9..428b8a0 100644
                      .log_err();
                  return;
              }
-@@ -7318,7 +7363,7 @@ impl ThreadView {
+@@ -7373,7 +7418,7 @@ impl ThreadView {
                  .spawn(cx, async move |cx| {
                      if answer.await == Ok(0) {
                          server_view

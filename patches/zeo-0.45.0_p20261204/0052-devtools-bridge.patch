@@ -693,10 +693,10 @@ index 13720ad..b5ed165 100644
  mod tests {
      use super::*;
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index 61945a5..441167d 100644
+index 2f46838..802c755 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -16774,6 +16774,20 @@ pub(crate) fn open_link(
+@@ -16829,6 +16829,20 @@ pub(crate) fn open_link(
                  );
              }
              MentionUri::Selection { abs_path: None, .. } => {}

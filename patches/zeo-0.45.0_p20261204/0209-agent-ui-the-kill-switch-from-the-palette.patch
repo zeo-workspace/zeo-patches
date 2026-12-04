@@ -122,10 +122,10 @@ index 177341e..ded65e0 100644
  );
  
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index 308650f..86f60c2 100644
+index 0838128..d90a408 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7302,12 +7302,7 @@ impl ThreadView {
+@@ -7357,12 +7357,7 @@ impl ThreadView {
          // Zeo next §6.53/§6.54: the kill switch, for a jail whose process runs. A paused jail is
          // thawed first: a frozen process only acts on the signal once it runs again.
          let stop = move |pid: u32, paused: bool| {
@@ -139,7 +139,7 @@ index 308650f..86f60c2 100644
          };
          // Operator ask of 2026-11-23: Stop ends everything in the jail, so it asks first; Pause
          // is the way to stop for a while with nothing lost.
-@@ -7437,6 +7432,42 @@ impl ThreadView {
+@@ -7492,6 +7487,42 @@ impl ThreadView {
  
      /// Restarts the agent so a changed sandbox setting applies (§6.50). The thread is resumed
      /// on the new process; a turn in progress would be cut, so that case asks first.

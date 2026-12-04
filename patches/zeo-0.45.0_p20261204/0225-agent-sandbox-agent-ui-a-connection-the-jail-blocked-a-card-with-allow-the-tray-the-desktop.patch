@@ -1232,10 +1232,10 @@ index a8469cb..8043217 100644
      /// 2026-11-23) and the agent runs on settings older than now. It goes the lock click's way, so
      /// a turn in progress asks first. Only requests made after this view exists count.
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index 0ef246d..f0c0113 100644
+index 0b1c73d..4c15502 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7423,9 +7423,46 @@ impl ThreadView {
+@@ -7478,9 +7478,46 @@ impl ThreadView {
                      )
                  })
          });

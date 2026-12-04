@@ -851,6 +851,9 @@
 # after the kind in the tasks card, in the Agent Tasks panel, and its last value kept in the
 # history (step 8, `purpose`). Plus 0.41.0 changes it while the task runs. On 0097/0035/0181.
 0222-agent-ui-agent-tasks-panel-one-task-tag-that-follows-the-execution.patch
+# 0260 (operator, 2026-12-04): the plan card's eye hides its completed items, so a long plan
+# shrinks as it finishes; the header's count still reads every entry. On 0081/0118.
+0260-agent-ui-the-plan-card-hides-its-completed-items-so-a-long-plan-shrinks.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch
