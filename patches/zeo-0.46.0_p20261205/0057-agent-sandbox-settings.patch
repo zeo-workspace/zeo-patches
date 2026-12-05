@@ -94,6 +94,11 @@ Known gaps:
   * Any binary named ai-jail counts as the agent's own sandbox.
   * An ai-jail upgrade or PATH change after start (binary drift) is not
     shown on the icon; settings and memory drift are.
+  * Closed by 0277 (security audit 2026-12-05): the agent could write a
+    nested .zed/settings.json, tasks.json or debug.json, or a .vscode
+    tasks.json or launch.json, which the host editor then applied under the
+    worktree's trust -- an external formatter on save ran outside the jail.
+    0277 holds back every project config file the jail can write.
 
 Packaging: USE ai-jail (default off), its own series group after
 devtools-bridge and before test, marked `# @default: off` so the portable

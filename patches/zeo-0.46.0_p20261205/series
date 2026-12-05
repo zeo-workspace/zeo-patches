@@ -994,6 +994,11 @@
 # drivers switched off; the jailed root's .git keeps its trust but loses its drivers too (security
 # audit 2026-11-21 lead 1, confirmed 2026-11-26; operator, 2026-11-26: options 1 and 3 of §6.61).
 0190-agent-sandbox-git-a-repository-a-jailed-agent-can-write-runs-none-of-its.patch
+# 0277: project config a jailed agent can write -- a nested .zed/settings.json, tasks.json or
+# debug.json, any .vscode/tasks.json or launch.json -- is held back by the settings observer, so
+# the host editor never applies what the agent wrote (security audit 2026-12-05). Right after 0190,
+# whose JailReach it extends; closes the gap 0057's header lists.
+0277-project-agent-sandbox-project-config-a-jailed-agent-can-write-is-held-back.patch
 # 0206: a secret declares the variable a jail sees and the hosts its value may reach (zeo-env,
 # zeo-hosts on the keyring item, not settings), and secret_vault gains read() (proposal §6.53
 # step 1; operator, 2026-11-27). Nothing reaches a jail yet. On 0162/0180 and the locales.
@@ -1153,6 +1158,12 @@
 # the 0.5.1 bump). Right after 0058, in its group: it changes 0058's handler.
 # 0063 is regenerated on top of it.
 0084-browser-cancel-answers-after-the-outcome.patch
+# 0276: the browser's permission card is sent the call's kind and raw input (capped), so an
+# approval from the sidebar shows what it approves -- MCP parameters included (security audit
+# 2026-12-05). Only to an extension newer than 0.3.0, which reads the two new optional fields;
+# 0.3.0 would drop the message. In this group so it applies with USE browser-extension alone;
+# 0063 is regenerated on top of it.
+0276-agent-ui-the-browser-s-permission-card-is-sent-the-call-s-kind-and-parameters.patch
 
 # @feature: devtools-panel
 # 0063: the devtools panel (story 055) -- the zeo-devtools Vite plugin serves a
