@@ -13938,7 +13938,7 @@ index 802c755..da15675 100644
          let thread = self.as_native_thread(cx)?.read(cx);
          let model = thread.model()?;
 diff --git a/crates/project/src/agent_server_store.rs b/crates/project/src/agent_server_store.rs
-index e8e6644..b2e95b1 100644
+index 9f8c116..7ba7bf0 100644
 --- a/crates/project/src/agent_server_store.rs
 +++ b/crates/project/src/agent_server_store.rs
 @@ -193,6 +193,14 @@ pub trait ExternalAgentServer {
@@ -14009,7 +14009,7 @@ index e8e6644..b2e95b1 100644
      fn get_command(
          &mut self,
          extra_args: Vec<String>,
-@@ -3473,6 +3513,109 @@ printf '%s' 'repaired agent' > node_modules/@scope/agent/bin/agent.js
+@@ -3497,6 +3537,109 @@ printf '%s' 'repaired agent' > node_modules/@scope/agent/bin/agent.js
          result
      }
  

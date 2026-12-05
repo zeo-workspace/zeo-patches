@@ -348,7 +348,7 @@ index 4cafc22..b4ec74f 100644
 +    }
  }
 diff --git a/crates/project/src/agent_server_store.rs b/crates/project/src/agent_server_store.rs
-index ecca7bf..e8e6644 100644
+index ecca7bf..9f8c116 100644
 --- a/crates/project/src/agent_server_store.rs
 +++ b/crates/project/src/agent_server_store.rs
 @@ -29,7 +29,10 @@ use url::Url;
@@ -447,7 +447,7 @@ index ecca7bf..e8e6644 100644
              }
          });
          let install_dir = paths::external_agents_dir().join("registry/npx/test-agent");
-@@ -3362,4 +3414,369 @@ printf '%s' 'repaired agent' > node_modules/@scope/agent/bin/agent.js
+@@ -3362,4 +3414,396 @@ printf '%s' 'repaired agent' > node_modules/@scope/agent/bin/agent.js
              );
          });
      }
@@ -489,6 +489,30 @@ index ecca7bf..e8e6644 100644
 +                launch_probe: Arc::new(probe),
 +            }
 +        })
++    }
++
++    /// Since upstream 3cf88a828 the npm path acquires Node through the ManagedResourceStore,
++    /// which looks for a real binary (in a thread) where NodeRuntime::unavailable() failed at
++    /// once. A configured Node that cannot exist keeps that lookup the only work: `which`
++    /// fails, no process starts and nothing is written outside the FakeFs; the lookup's
++    /// thread is why parking is allowed.
++    fn zeo_npm_path_fails_fast(cx: &mut TestAppContext) {
++        use gpui::BorrowAppContext as _;
++        cx.executor().allow_parking();
++        cx.update(|cx| {
++            if !cx.has_global::<SettingsStore>() {
++                let settings_store = SettingsStore::test(cx);
++                cx.set_global(settings_store);
++            }
++            cx.update_global::<SettingsStore, _>(|store, cx| {
++                store.update_user_settings(cx, |settings| {
++                    settings.node = Some(settings::NodeBinarySettings {
++                        path: Some("/nonexistent-zeo-test-node/bin/node".into()),
++                        ..Default::default()
++                    });
++                });
++            });
++        });
 +    }
 +
 +    fn npx_install_dir(registry_id: &str) -> PathBuf {
@@ -561,6 +585,7 @@ index ecca7bf..e8e6644 100644
 +    /// probe says every path is an executable; only the Zeo id switches.
 +    #[gpui::test]
 +    async fn zeo_agent_launch_other_registry_agents_keep_npm(cx: &mut TestAppContext) {
++        zeo_npm_path_fails_fast(cx);
 +        let fs = fs::FakeFs::new(cx.executor());
 +        for (registry_id, package) in [
 +            ("claude-acp", "@agentclientprotocol/claude-agent-acp@1.0.0"),
@@ -598,6 +623,7 @@ index ecca7bf..e8e6644 100644
 +    /// switches back, all with no rebuild of the agent.
 +    #[gpui::test]
 +    async fn zeo_agent_launch_falls_back_to_npm_and_rechecks_every_start(cx: &mut TestAppContext) {
++        zeo_npm_path_fails_fast(cx);
 +        let fs = fs::FakeFs::new(cx.executor());
 +        let tui = crate::agent_registry_store::ZEO_TUI_AGENT_ID;
 +        let answers: Arc<std::sync::Mutex<Vec<std::io::Result<bool>>>> =
@@ -751,6 +777,7 @@ index ecca7bf..e8e6644 100644
 +                zeo_registry_agent(ZEO_TUI_AGENT_ID, "@lucascouts/claude-agent-tui@latest"),
 +            ],
 +        );
++        zeo_npm_path_fails_fast(cx);
 +        let store = create_agent_server_store(cx);
 +        cx.run_until_parked();
 +
