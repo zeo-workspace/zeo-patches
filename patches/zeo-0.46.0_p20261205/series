@@ -231,6 +231,11 @@
 # UNGROUPED: Zed's own setting, no adapter. Last of the ungrouped block (not the file's end: the
 # groups below carry forward to EOF), so the grouped patches after it were regenerated in context.
 0272-zed-accessible-mode-also-turns-on-the-accessibility-tree-at-startup.patch
+# 0273: the catalog follows Zed c486b4eb -- the 42 strings the bump added (managed resources'
+# permission notice, 0025's rebranded tooltip), in en-US at the extractor's place and in the fifteen
+# translations as Lara drafts aligned with each catalog's terms. UNGROUPED, catalog files only;
+# after 0272 so the grouped 0235/0256 apply on top of it.
+0273-zeo-i18n-the-catalog-follows-zed-c486b4eb-42-new-strings-in-sixteen-languages.patch
 
 # @feature: claude-agent-acp-plus
 0001-force-enable-claude-agent-acp-plus.patch
