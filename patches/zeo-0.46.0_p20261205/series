@@ -236,6 +236,14 @@
 # translations as Lara drafts aligned with each catalog's terms. UNGROUPED, catalog files only;
 # after 0272 so the grouped 0235/0256 apply on top of it.
 0273-zeo-i18n-the-catalog-follows-zed-c486b4eb-42-new-strings-in-sixteen-languages.patch
+# 0274: smooth and kinetic scrolling at the event level (design: zeo-workspace
+# docs/SMOOTH-SCROLL-DESIGN.md) -- gpui's PointerScrollAnimator glides wheel notches and
+# flings touchpad scrolls, the "smooth_scroll" setting (on, 120 ms), its settings rows and
+# catalog strings, and dev::InjectFling for the Xvfb proof.
+0274-gpui-a-wheel-notch-glides-and-a-touchpad-fling-coasts.patch
+# 0275: Wayland ends a finger scroll with Ended on axis_stop (Started after it) and binds the
+# pointer-gestures hold, so 0274's fling coasts there and touching the pad catches it.
+0275-gpui-linux-a-wayland-touchpad-scroll-ends-and-a-hold-catches-a-fling.patch
 
 # @feature: claude-agent-acp-plus
 0001-force-enable-claude-agent-acp-plus.patch
