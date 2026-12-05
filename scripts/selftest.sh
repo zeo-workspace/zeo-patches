@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Self-test for the zed-patches tooling.
+# Self-test for the zeo-patches tooling.
 #
 # Runs entirely against temporary fixtures: it never reads the real distfile,
 # never touches the overlay, and never needs network access.
@@ -894,12 +894,12 @@ make_chain() {
 		"${root}/claude-agent-fork/claude-agent-acp-plus" \
 		"${root}/claude-agent-tui/fork" \
 		"${root}/claude-agent-tui/claude-agent-tui" \
-		"${root}/zed-patches/work/zed-${FIXTURE_COMMIT}"
+		"${root}/zeo-patches/work/zed-${FIXTURE_COMMIT}"
 	printf '{"lockfileVersion":3,"packages":{}}\n' >"${root}/claude-agent-fork/fork/package-lock.json"
 	printf '{"lockfileVersion":3,"packages":{}}\n' >"${root}/claude-agent-fork/claude-agent-acp-plus/package-lock.json"
 	printf '{"lockfileVersion":3,"packages":{}}\n' >"${root}/claude-agent-tui/fork/package-lock.json"
 	printf '{"lockfileVersion":3,"packages":{}}\n' >"${root}/claude-agent-tui/claude-agent-tui/package-lock.json"
-	printf 'version = 4\n' >"${root}/zed-patches/work/zed-${FIXTURE_COMMIT}/Cargo.lock"
+	printf 'version = 4\n' >"${root}/zeo-patches/work/zed-${FIXTURE_COMMIT}/Cargo.lock"
 }
 
 # make_scanner <bindir> <exit-status> <stdout…> — an osv-scanner stub, first on
@@ -935,7 +935,7 @@ run_advisories() {
 	PATH="${path}" \
 		SCANNER_CALLS="${chain}/.scanner-calls" \
 		ZP_CHAIN_ROOT="${chain}" \
-		ZP_WORKTREE="${chain}/zed-patches/work/zed-${FIXTURE_COMMIT}" \
+		ZP_WORKTREE="${chain}/zeo-patches/work/zed-${FIXTURE_COMMIT}" \
 		"${BASH}" -c "set -euo pipefail; source '${SCRIPTS}/lib.sh'; report_advisories $*; printf 'rc=%s\n' \$?" 2>&1
 }
 
@@ -1030,7 +1030,7 @@ test_advisory_skips_only_the_missing_lockfile() {
 	make_chain "${tmp}/chain"
 	# work/ is disposable by design, so the packaged Cargo.lock is routinely
 	# absent. That is a skip for one file, never a failed step.
-	rm -f "${tmp}/chain/zed-patches/work/zed-${FIXTURE_COMMIT}/Cargo.lock"
+	rm -f "${tmp}/chain/zeo-patches/work/zed-${FIXTURE_COMMIT}/Cargo.lock"
 	make_scanner "${tmp}/bin" 0 "no vulnerabilities found"
 	out="$(run_advisories "${tmp}/chain" "${tmp}/bin")"
 	status=$?
@@ -2757,7 +2757,7 @@ test_check_changelog_unparsable_pf_is_environment() {
 }
 
 # Benign last: the section exists, under the default path ../zeo/CHANGELOG.md
-# beside the zed-patches repository (ZP_CHANGELOG unset).
+# beside the zeo-patches repository (ZP_CHANGELOG unset).
 test_check_changelog_default_path_passes() {
 	case_start "check-changelog: [0.1.1] in ../zeo/CHANGELOG.md beside the repo exits 0"
 	local tmp out status pf="zeo-0.1.1_p20261004"

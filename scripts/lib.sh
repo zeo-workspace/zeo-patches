@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Shared environment resolution, series parsing and the advisory step for the
-# zed-patches tooling.
+# zeo-patches tooling.
 #
 # Sourced, never executed. Every other script starts with:
 #

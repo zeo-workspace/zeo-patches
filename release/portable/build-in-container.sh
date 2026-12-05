@@ -266,7 +266,7 @@ log "zeo-remote-server: NEEDED has no display libraries"
 # real toolchain instead of the Gentoo one.
 {
 	printf 'zeo %s -- provenance\n\n' "${ZEO_PVR}"
-	printf 'built from     zed-patches release/portable (Debian 12 container), series zeo-%s\n' "${ZEO_PVR}"
+	printf 'built from     zeo-patches release/portable (Debian 12 container), series zeo-%s\n' "${ZEO_PVR}"
 	printf 'zeo version    %s (CHANGELOG.md section)\n' "${ZEO_PV%%_p*}"
 	printf 'zed version    %s\n' "$(grep -m1 '^version' crates/zed/Cargo.toml | cut -d'"' -f2)"
 	printf 'zed commit     %s\n' "${ZEO_COMMIT}"

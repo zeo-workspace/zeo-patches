@@ -31,6 +31,15 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+### Changed
+
+- The checkout's directory is `zeo-patches/` (was `zed-patches/`, 2026-12-04), matching the
+  repository. `scripts/lab.sh` syncs to `src/zeo-patches` on the lab, `selftest.sh` and
+  `tests/lab-local.sh` build their fixture chain under that name, and the provenance text and
+  `make-bin-release.sh`'s steps say `zeo-patches`. Kept: the baseline author
+  `zed-patches@localhost` (in the patch headers), the i18n catalogue headers, `scripts/proofs/`.
+  The lab's `lab` cache moved with it (`zeo-patches-f93ac89b`, 110 GB, warm). selftest 125/125.
+
 ## [0.46.0_p20261204] — 2026-12-04
 
 Zeo `0.46.0` on Zed snapshot `2ef6b6b4` (was `a95b361b`; 45 upstream commits, Zed still

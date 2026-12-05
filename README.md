@@ -1,6 +1,6 @@
 # zeo-patches
 
-> Checked out locally as `zed-patches/`: the repository was renamed from `zed-patches` on
+> Checked out locally as `zeo-patches/`: the repository was renamed from `zeo-patches` on
 > 2026-11-17 and the directory kept its name.
 
 Source of truth for the downstream patches the `bentoo` overlay applies to

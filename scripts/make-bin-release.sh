@@ -102,7 +102,7 @@ main() {
 		printf 'USE            %s\n' "$(cat "${info}/USE")"
 		printf 'CFLAGS         %s\n' "${cflags}"
 		printf 'RUSTFLAGS      %s\n' "${rustflags}"
-		printf 'configuration  zed-patches/release/configroot\n\n'
+		printf 'configuration  zeo-patches/release/configroot\n\n'
 		printf 'patches, in apply order (sha256):\n'
 		while IFS= read -r patch; do
 			printf '  %s  %s\n' "$(sha256sum "${ZP_REPO}/patches/${pf}/${patch}" | cut -d' ' -f1)" "${patch}"
@@ -145,7 +145,7 @@ wrote ${out} ($(stat -c %s "${out}") bytes)
 sha256 ${local_sum}
 
 next, once publishing is authorized (zeo-workspace/zeo releases):
-  1. tag v${pv}: in zed-patches on the commit that holds patches/${pf}/, and in zeo
+  1. tag v${pv}: in zeo-patches on the commit that holds patches/${pf}/, and in zeo
      on its HEAD -- annotated, then git push origin v${pv} in each
   2. in a scratch directory:
      tar -xOJf ${out} ${name}/PROVENANCE.txt > PROVENANCE-${pv}.txt

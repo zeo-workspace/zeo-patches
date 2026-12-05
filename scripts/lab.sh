@@ -18,7 +18,7 @@
 # already a container fed by bind-mounted inputs, so the host needs only those inputs
 # and a container engine -- no Rust, no Portage. `build` rsyncs, under ZP_LAB_ROOT:
 #
-#   src/zed-patches/    this repository's files as they stand (tracked + untracked,
+#   src/zeo-patches/    this repository's files as they stand (tracked + untracked,
 #                       minus ignored), so an uncommitted series builds as it is
 #   src/zeo/CHANGELOG.md  release-portable.sh refuses a version without its section
 #   overlay/app-editors/zeo/   the ebuild, Manifest and files/ (icons)
@@ -138,11 +138,11 @@ cmd_build() {
 		"${LAB_ROOT}" "${ZP_LAB_MIN_FREE_GB:-30}" || die 2 "the host refused the build (see above)"
 
 	printf 'event=sync host=%s pf=%s\n' "${LAB_HOST}" "${pf}"
-	remote 'mkdir -p "$1"/src/zed-patches "$1"/src/zeo "$1"/overlay/app-editors "$1"/distfiles "$1"/jobs' "${LAB_ROOT}"
+	remote 'mkdir -p "$1"/src/zeo-patches "$1"/src/zeo "$1"/overlay/app-editors "$1"/distfiles "$1"/jobs' "${LAB_ROOT}"
 	(cd "${ZP_REPO}" &&
 		git ls-files -z --cached --others --exclude-standard |
 		while IFS= read -r -d '' f; do [[ -e "${f}" ]] && printf '%s\0' "${f}"; done |
-			sync_to --from0 --files-from=- ./ "$(dest "${LAB_ROOT}/src/zed-patches/")") ||
+			sync_to --from0 --files-from=- ./ "$(dest "${LAB_ROOT}/src/zeo-patches/")") ||
 		die 2 "rsync of ${ZP_REPO} failed"
 	sync_to "${changelog}" "$(dest "${LAB_ROOT}/src/zeo/CHANGELOG.md")" || die 2 "rsync of the changelog failed"
 	sync_to --delete "$(dirname "${ZP_EBUILD}")/" "$(dest "${LAB_ROOT}/overlay/${ZP_CATEGORY_PATH}/")" ||
@@ -173,8 +173,8 @@ if [ -x "${slot}" ]; then
 	reserve=("${slot}" run --owner "zeo-lab:${pf}" --cpus "${jobs}" --memory "${mem}" --wait -1 --)
 fi
 ZP_CONTAINER_ENGINE=podman ZP_PORTABLE_JOBS="${jobs}" ZP_PORTABLE_DIR="${root}/portable" \
-ZP_OVERLAY="${root}/overlay" ZP_DISTDIR="${root}/distfiles" ZP_REPO="${root}/src/zed-patches" \
-	"\${reserve[@]}" bash "${root}/src/zed-patches/scripts/release-portable.sh" "${pf}" --no-flatpak
+ZP_OVERLAY="${root}/overlay" ZP_DISTDIR="${root}/distfiles" ZP_REPO="${root}/src/zeo-patches" \
+	"\${reserve[@]}" bash "${root}/src/zeo-patches/scripts/release-portable.sh" "${pf}" --no-flatpak
 rc=\$?
 echo "event=done pf=${pf} rc=\${rc} at=\$(date -Is)"
 echo "\${rc}" >"${job}/rc"

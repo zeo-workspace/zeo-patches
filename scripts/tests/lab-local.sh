@@ -29,7 +29,7 @@ pf="zeo-0.9.9_p20260101"
 commit="1111111111111111111111111111111111111111"
 
 # --- the local side: a git repository, an overlay, a DISTDIR, a changelog -------
-src="${tmp}/ws/zed-patches"
+src="${tmp}/ws/zeo-patches"
 mkdir -p "${src}/scripts" "${src}/patches/${pf}" "${tmp}/ws/zeo"
 cp "${repo}/scripts/lab.sh" "${repo}/scripts/lib.sh" "${repo}/scripts/private-dir.sh" "${src}/scripts/"
 cat >"${src}/scripts/release-portable.sh" <<'EOS'
@@ -93,8 +93,8 @@ wait_done() {
 out="$(LAB_STUB_SLEEP=1 lab_sh build "${pf}" --jobs 5)"
 [[ "${out}" == *"event=started pf=${pf} jobs=5"* ]] || fail "build did not report its start: ${out}"
 
-[[ -f "${lab}/src/zed-patches/patches/${pf}/0124-new.patch" ]] || fail "the untracked patch was not sent"
-[[ ! -e "${lab}/src/zed-patches/.zp-overlay" ]] || fail "an ignored file was sent"
+[[ -f "${lab}/src/zeo-patches/patches/${pf}/0124-new.patch" ]] || fail "the untracked patch was not sent"
+[[ ! -e "${lab}/src/zeo-patches/.zp-overlay" ]] || fail "an ignored file was sent"
 [[ -f "${lab}/src/zeo/CHANGELOG.md" ]] || fail "the changelog was not sent"
 [[ -f "${lab}/overlay/app-editors/zeo/${pf}.ebuild" ]] || fail "the ebuild was not sent"
 [[ -f "${lab}/overlay/app-editors/zeo/files/app-icon-zeo.png" ]] || fail "files/ was not sent"
@@ -115,7 +115,7 @@ lab_sh status "${pf}" >"${tmp}/st" || fail "a finished build is not exit 0: $(ca
 grep -q 'state=done' "${tmp}/st" || fail "no state=done: $(cat "${tmp}/st")"
 log="$(lab_sh log "${pf}")"
 for want in ZP_CONTAINER_ENGINE=podman ZP_PORTABLE_JOBS=5 "ZP_PORTABLE_DIR=${lab}/portable" \
-	"ZP_OVERLAY=${lab}/overlay" "ZP_DISTDIR=${lab}/distfiles" "ZP_REPO=${lab}/src/zed-patches" \
+	"ZP_OVERLAY=${lab}/overlay" "ZP_DISTDIR=${lab}/distfiles" "ZP_REPO=${lab}/src/zeo-patches" \
 	"args=${pf} --no-flatpak" "event=done pf=${pf} rc=0"; do
 	[[ "${log}" == *"${want}"* ]] || fail "the run's log lacks ${want}"
 done

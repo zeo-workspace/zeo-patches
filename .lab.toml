@@ -1,4 +1,4 @@
-# zed-patches on bentoo-lab (the `lab` tool, ~/Projetos/Pessoais/lab/docs/DESIGN.md).
+# zeo-patches on bentoo-lab (the `lab` tool, ~/Projetos/Pessoais/lab/docs/DESIGN.md).
 #
 # test.sh runs inside the Zeo builder image Shidashi builds (scripts/zeo-builder-image.sh
 # there): the desktop's Rust 1.100.0, the zeo ebuild's dependencies, cargo-nextest and
