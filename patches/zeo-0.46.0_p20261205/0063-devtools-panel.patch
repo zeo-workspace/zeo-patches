@@ -340,7 +340,7 @@ index 6bfb7dab..1da92b99 100644
      inline_assistant::init(fs.clone(), prompt_builder.clone(), cx);
      terminal_inline_assistant::init(fs.clone(), prompt_builder, cx);
 diff --git a/crates/agent_ui/src/browser_channel.rs b/crates/agent_ui/src/browser_channel.rs
-index 5ea23601..a89ad27e 100644
+index cce8b5ba..6f0bfa33 100644
 --- a/crates/agent_ui/src/browser_channel.rs
 +++ b/crates/agent_ui/src/browser_channel.rs
 @@ -7,13 +7,20 @@
@@ -1218,7 +1218,7 @@ index 5ea23601..a89ad27e 100644
      if text.len() <= TITLE_BYTES {
          return text.to_string();
      }
-@@ -1978,6 +2598,7 @@ fn review_streams(cx: &mut App) {
+@@ -1983,6 +2603,7 @@ fn review_streams(cx: &mut App) {
          .map(|(id, _)| id.clone())
          .collect();
      for id in closed {
@@ -1226,7 +1226,7 @@ index 5ea23601..a89ad27e 100644
          if let Some(stream) = global(cx)
              .sessions
              .get_mut(&id)
-@@ -1985,6 +2606,10 @@ fn review_streams(cx: &mut App) {
+@@ -1990,6 +2611,10 @@ fn review_streams(cx: &mut App) {
          {
              stream.attached = None;
          }
@@ -1237,7 +1237,7 @@ index 5ea23601..a89ad27e 100644
          if stream_send(&id, ServerMsg::ThreadClosed { v: V2 }, cx) {
              log_line(
                  log::Level::Debug,
-@@ -2048,6 +2673,94 @@ fn review_streams(cx: &mut App) {
+@@ -2053,6 +2678,94 @@ fn review_streams(cx: &mut App) {
      }
  }
  
@@ -1332,7 +1332,7 @@ index 5ea23601..a89ad27e 100644
  // ---------------------------------------------------------------------------------------------
  // Driving a thread: send, stop, authorize, open in Zeo (R7, R5.7)
  
-@@ -2064,22 +2777,35 @@ struct Driven {
+@@ -2069,22 +2782,35 @@ struct Driven {
  
  /// The thread session `id` acts on: the one it streams, else the followed one (a session that
  /// never subscribed follows). A pinned thread that closed is `thread_closed`; nothing to follow
@@ -1372,7 +1372,7 @@ index 5ea23601..a89ad27e 100644
      let thread = match attached {
          Some(thread) => thread,
          None if pinned => return Err(ChannelError::ThreadClosed),
-@@ -2121,17 +2847,26 @@ fn holder_of(thread: &Entity<AcpThread>, cx: &App) -> Option<Driven> {
+@@ -2126,17 +2852,26 @@ fn holder_of(thread: &Entity<AcpThread>, cx: &App) -> Option<Driven> {
  /// composer: a detached composer of the thread gets the text, one browser chip per element and
  /// capture, and the images when the agent takes them, then goes through the thread view's
  /// queue-or-send path (R7.1–R7.3, R7.9, R10.5). Answered once the thread has taken the message
@@ -1403,7 +1403,7 @@ index 5ea23601..a89ad27e 100644
      };
      let attachment_count = attachments.len();
      let mut contents = Vec::new();
-@@ -2156,7 +2891,9 @@ fn send_message(id: &SessionId, request: SendRequest, cx: &mut App) -> &'static
+@@ -2161,7 +2896,9 @@ fn send_message(id: &SessionId, request: SendRequest, cx: &mut App) -> &'static
      let images = if sent_images == SentImages::Included {
          match decode_images(&images) {
              Ok(images) => images,
@@ -1414,7 +1414,7 @@ index 5ea23601..a89ad27e 100644
          }
      } else {
          Vec::new()
-@@ -2185,7 +2922,7 @@ fn send_message(id: &SessionId, request: SendRequest, cx: &mut App) -> &'static
+@@ -2190,7 +2927,7 @@ fn send_message(id: &SessionId, request: SendRequest, cx: &mut App) -> &'static
          Ok(composed) => composed,
          Err(error) => {
              let error = error.context("composing the message");
@@ -1423,7 +1423,7 @@ index 5ea23601..a89ad27e 100644
          }
      };
  
-@@ -2242,14 +2979,14 @@ fn send_message(id: &SessionId, request: SendRequest, cx: &mut App) -> &'static
+@@ -2247,14 +2984,14 @@ fn send_message(id: &SessionId, request: SendRequest, cx: &mut App) -> &'static
                  log_line(
                      log::Level::Info,
                      format!(
@@ -1441,7 +1441,7 @@ index 5ea23601..a89ad27e 100644
              }
          });
      })
-@@ -2289,9 +3026,11 @@ fn sent_images_code(images: SentImages) -> &'static str {
+@@ -2294,9 +3031,11 @@ fn sent_images_code(images: SentImages) -> &'static str {
  }
  
  /// Answers `send_failed` with what failed after the contract's message, so the sidebar can say
@@ -1454,7 +1454,7 @@ index 5ea23601..a89ad27e 100644
      request_id: String,
      error: &anyhow::Error,
      reason: &'static str,
-@@ -2311,18 +3050,18 @@ fn send_failed(
+@@ -2316,18 +3055,18 @@ fn send_failed(
      );
      log_line(
          log::Level::Warn,
@@ -1479,7 +1479,7 @@ index 5ea23601..a89ad27e 100644
      };
      let outcome = driven
          .view
-@@ -2380,14 +3119,17 @@ fn cancel(id: &SessionId, request_id: String, cx: &mut App) -> &'static str {
+@@ -2385,14 +3124,17 @@ fn cancel(id: &SessionId, request_id: String, cx: &mut App) -> &'static str {
  /// changes nothing.
  fn authorize(
      id: &SessionId,
@@ -1499,7 +1499,7 @@ index 5ea23601..a89ad27e 100644
      };
      let found = driven
          .thread
-@@ -2498,7 +3240,7 @@ fn open_in_zeo(
+@@ -2542,7 +3284,7 @@ fn open_in_zeo(
      app_state: Arc<AppState>,
      cx: &mut App,
  ) -> &'static str {
@@ -1508,7 +1508,7 @@ index 5ea23601..a89ad27e 100644
          Ok(driven) => driven,
          Err(error) => return reply_error(id, Some(request_id), error, cx),
      };
-@@ -2625,6 +3367,31 @@ fn send(id: &SessionId, msg: ServerMsg, cx: &mut App) {
+@@ -2669,6 +3411,31 @@ fn send(id: &SessionId, msg: ServerMsg, cx: &mut App) {
      }
  }
  
@@ -1540,7 +1540,7 @@ index 5ea23601..a89ad27e 100644
  /// Answers `request_id` with `error`; returns the error's code for the log line.
  fn reply_error(
      id: &SessionId,
-@@ -2638,7 +3405,7 @@ fn reply_error(
+@@ -2682,7 +3449,7 @@ fn reply_error(
  
  /// Logs one of this module's event lines. Tests read back the lines their own thread logged:
  /// installing a `log` logger is not possible in a test binary that already has one.
@@ -1549,7 +1549,7 @@ index 5ea23601..a89ad27e 100644
      #[cfg(test)]
      LOGGED.with_borrow_mut(|lines| lines.push((level, line.clone())));
      log::log!(level, "{line}");
-@@ -2669,9 +3436,51 @@ mod approval;
+@@ -2713,9 +3480,51 @@ mod approval;
  #[path = "browser_channel_tests/cancel_outcome.rs"]
  mod cancel_outcome;
  #[cfg(test)]
@@ -7163,7 +7163,7 @@ index 00000000..e59ed6ef
 +    );
 +}
 diff --git a/crates/agent_ui/src/browser_channel_tests/support.rs b/crates/agent_ui/src/browser_channel_tests/support.rs
-index b47903e5..8e1e9464 100644
+index 61cdc87d..797ff593 100644
 --- a/crates/agent_ui/src/browser_channel_tests/support.rs
 +++ b/crates/agent_ui/src/browser_channel_tests/support.rs
 @@ -58,6 +58,9 @@ pub fn init(cx: &mut TestAppContext) {
