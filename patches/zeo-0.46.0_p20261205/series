@@ -1179,6 +1179,9 @@
 # before test: USE devtools-panel (default on) needs browser-extension, whose
 # session code it extends, and the ebuild's REQUIRED_USE ties the two. It applies
 # on top of 0058 with or without 0057, and 0050/0051 apply on top of it unchanged.
+# A panel whose hello names a zeo-devtools newer than 0.3.0 (panel_version) is sent
+# 0276's tool_kind/raw_input and keeps Allow always; one without stays blind
+# (operator decision 2026-12-05).
 0063-devtools-panel.patch
 # 0184: the devtools panel's notices in en-US and pt-BR. On 0063.
 0184-agent-ui-the-devtools-panel-s-notices-speak-pt-br.patch
