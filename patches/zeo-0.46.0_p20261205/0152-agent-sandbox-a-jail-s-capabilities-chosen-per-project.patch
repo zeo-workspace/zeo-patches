@@ -118,10 +118,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index db13b4b..f6de8ee 100644
+index 17f386a..753c2d5 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3223,6 +3223,15 @@
+@@ -3228,6 +3228,15 @@
      // Whether jailed agents load the account's claude.ai connectors, which reach their
      // vendors through anthropic.com, past `allow_hosts`.
      "claude_ai_connectors": false,

@@ -40,10 +40,10 @@ with the host shown).
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index d332dcc..9469e20 100644
+index 59fabe6..48853e8 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3225,6 +3225,9 @@
+@@ -3230,6 +3230,9 @@
      // Also serve /usr, /etc and /opt through read-only overlays under the host view, so the
      // mount table names no host disk for them (ai-jail --overlay-system). Slower metadata walks.
      "overlay_system": false,

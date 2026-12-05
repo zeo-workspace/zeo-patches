@@ -78,10 +78,10 @@ index f557ff2..41e90e3 100644
   "parking_lot",
   "paths",
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index ba03f6b..afafdde 100644
+index 7e0d8de..7e55c8d 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3197,6 +3197,21 @@
+@@ -3202,6 +3202,21 @@
      "rw_maps": [],
      // Hosts every jailed project may reach, before its own.
      "allow_hosts": ["anthropic.com", "platform.claude.com"],

@@ -133,10 +133,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index afafdde..db13b4b 100644
+index 7e55c8d..17f386a 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3210,8 +3210,19 @@
+@@ -3215,8 +3215,19 @@
        "max_tasks": 4096,
        // Disk the jail's state and the project may grow by, such as "20G"; past it the
        // agent is paused. `null` measures nothing.

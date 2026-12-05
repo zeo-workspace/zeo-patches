@@ -12327,10 +12327,10 @@ index 796efb7..cff7b56 100644
 +    }
 +}
 diff --git a/crates/zed/src/zed.rs b/crates/zed/src/zed.rs
-index 4f44b3d..f10d30d 100644
+index a6de428..4dbe5a4 100644
 --- a/crates/zed/src/zed.rs
 +++ b/crates/zed/src/zed.rs
-@@ -6528,6 +6528,7 @@ mod tests {
+@@ -6529,6 +6529,7 @@ mod tests {
                  "debug_panel",
                  "debugger",
                  "dev",

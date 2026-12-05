@@ -6894,10 +6894,10 @@ index ab42fa8..8c58306 100644
  askpass.workspace = true
  assets.workspace = true
 diff --git a/crates/zed/src/main.rs b/crates/zed/src/main.rs
-index 03eb2b3..879f022 100644
+index 94bd4af..75212c3 100644
 --- a/crates/zed/src/main.rs
 +++ b/crates/zed/src/main.rs
-@@ -711,6 +711,7 @@ fn main() {
+@@ -727,6 +727,7 @@ fn main() {
              false,
              cx,
          );
@@ -6906,10 +6906,10 @@ index 03eb2b3..879f022 100644
  
          repl::init(app_state.fs.clone(), cx);
 diff --git a/crates/zed/src/zed.rs b/crates/zed/src/zed.rs
-index 82b38de..f1dab17 100644
+index 882e992..cc87b45 100644
 --- a/crates/zed/src/zed.rs
 +++ b/crates/zed/src/zed.rs
-@@ -779,6 +779,8 @@ fn initialize_panels(window: &mut Window, cx: &mut Context<Workspace>) -> Task<a
+@@ -780,6 +780,8 @@ fn initialize_panels(window: &mut Window, cx: &mut Context<Workspace>) -> Task<a
          let git_panel = GitPanel::load(workspace_handle.clone(), cx.clone());
          let channels_panel =
              collab_ui::collab_panel::CollabPanel::load(workspace_handle.clone(), cx.clone());
@@ -6918,7 +6918,7 @@ index 82b38de..f1dab17 100644
          let debug_panel = DebugPanel::load(workspace_handle.clone(), cx);
  
          async fn add_panel_when_ready(
-@@ -803,6 +805,7 @@ fn initialize_panels(window: &mut Window, cx: &mut Context<Workspace>) -> Task<a
+@@ -804,6 +806,7 @@ fn initialize_panels(window: &mut Window, cx: &mut Context<Workspace>) -> Task<a
              add_panel_when_ready(git_panel, workspace_handle.clone(), cx.clone()),
              add_panel_when_ready(channels_panel, workspace_handle.clone(), cx.clone()),
              add_panel_when_ready(debug_panel, workspace_handle.clone(), cx.clone()),
@@ -6926,7 +6926,7 @@ index 82b38de..f1dab17 100644
              initialize_agent_panel(workspace_handle.clone(), cx.clone()).map(|r| r.log_err()),
          );
  
-@@ -6490,6 +6493,7 @@ mod tests {
+@@ -6491,6 +6494,7 @@ mod tests {
                  "action",
                  "activity_indicator",
                  "agent",

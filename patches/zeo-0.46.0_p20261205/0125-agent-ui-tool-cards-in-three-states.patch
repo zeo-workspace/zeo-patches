@@ -1197,7 +1197,7 @@ index 8080242..6ecdd5e 100644
      /// The command is sent to the shell as if typed, so it is interpreted by your
      /// configured shell (including on Windows and remote/WSL projects).
 diff --git a/crates/settings_ui/src/page_data.rs b/crates/settings_ui/src/page_data.rs
-index 1199d7f..7dbf536 100644
+index dc7c66c..9c1e11e 100644
 --- a/crates/settings_ui/src/page_data.rs
 +++ b/crates/settings_ui/src/page_data.rs
 @@ -9560,6 +9560,54 @@ fn ai_page(cx: &App) -> SettingsPage {

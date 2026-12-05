@@ -9455,10 +9455,10 @@ index 8d57f03..b2c7f9b 100644
  extension.workspace = true
  extension_host.workspace = true
 diff --git a/crates/zed/src/main.rs b/crates/zed/src/main.rs
-index a6624ab..1e19bad 100644
+index 2beb8a2..9829b66 100644
 --- a/crates/zed/src/main.rs
 +++ b/crates/zed/src/main.rs
-@@ -717,6 +717,7 @@ fn main() {
+@@ -733,6 +733,7 @@ fn main() {
              cx,
          );
          agent_tasks_panel::init(cx);
@@ -9467,10 +9467,10 @@ index a6624ab..1e19bad 100644
  
          repl::init(app_state.fs.clone(), cx);
 diff --git a/crates/zed/src/zed.rs b/crates/zed/src/zed.rs
-index 86371fb..d18218a 100644
+index ebbe153..d4f8b15 100644
 --- a/crates/zed/src/zed.rs
 +++ b/crates/zed/src/zed.rs
-@@ -785,6 +785,7 @@ fn initialize_panels(window: &mut Window, cx: &mut Context<Workspace>) -> Task<a
+@@ -786,6 +786,7 @@ fn initialize_panels(window: &mut Window, cx: &mut Context<Workspace>) -> Task<a
              collab_ui::collab_panel::CollabPanel::load(workspace_handle.clone(), cx.clone());
          let agent_tasks_panel =
              agent_tasks_panel::AgentTasksPanel::load(workspace_handle.clone(), cx.clone());
@@ -9478,7 +9478,7 @@ index 86371fb..d18218a 100644
          let debug_panel = DebugPanel::load(workspace_handle.clone(), cx);
  
          async fn add_panel_when_ready(
-@@ -810,6 +811,7 @@ fn initialize_panels(window: &mut Window, cx: &mut Context<Workspace>) -> Task<a
+@@ -811,6 +812,7 @@ fn initialize_panels(window: &mut Window, cx: &mut Context<Workspace>) -> Task<a
              add_panel_when_ready(channels_panel, workspace_handle.clone(), cx.clone()),
              add_panel_when_ready(debug_panel, workspace_handle.clone(), cx.clone()),
              add_panel_when_ready(agent_tasks_panel, workspace_handle.clone(), cx.clone()),
@@ -9486,7 +9486,7 @@ index 86371fb..d18218a 100644
              initialize_agent_panel(workspace_handle.clone(), cx.clone()).map(|r| r.log_err()),
          );
  
-@@ -6534,6 +6536,7 @@ mod tests {
+@@ -6535,6 +6537,7 @@ mod tests {
                  "edit_prediction",
                  "editor",
                  "encoding_selector",

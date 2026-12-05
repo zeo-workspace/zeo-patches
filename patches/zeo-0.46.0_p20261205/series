@@ -226,6 +226,11 @@
 # 0243 (0.42.0): agent_ui -- the question as three verbs (Continue, Start, Migrate) with a "Run in
 # a jail" switch, and the older folders in "Claude Folder..."; nine locales. UNGROUPED, on 0238/0242.
 0243-agent-ui-the-claude-folder-question-verbs-a-jail-switch-older-folders.patch
+# 0272: accessible_mode (upstream's setting, zed PR #60397) also turns on AccessKit, read from the
+# user settings file at startup; ZED_EXPERIMENTAL_A11Y overrides it (1/0). Off by default, as upstream.
+# UNGROUPED: Zed's own setting, no adapter. Last of the ungrouped block (not the file's end: the
+# groups below carry forward to EOF), so the grouped patches after it were regenerated in context.
+0272-zed-accessible-mode-also-turns-on-the-accessibility-tree-at-startup.patch
 
 # @feature: claude-agent-acp-plus
 0001-force-enable-claude-agent-acp-plus.patch

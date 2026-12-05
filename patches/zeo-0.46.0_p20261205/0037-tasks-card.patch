@@ -132,10 +132,10 @@ touch; that hunk is gone.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 1b94241..caa87f1 100644
+index e067587..d959cb5 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -1463,6 +1463,15 @@
+@@ -1468,6 +1468,15 @@
      //
      // Default: card
      "elicitation_placement": "card",

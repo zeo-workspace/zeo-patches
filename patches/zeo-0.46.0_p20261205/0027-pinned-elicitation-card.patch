@@ -113,10 +113,10 @@ Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index ba25761..1b94241 100644
+index 9ab620a..e067587 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -1455,6 +1455,14 @@
+@@ -1460,6 +1460,14 @@
      //
      // Default: false
      "show_turn_stats": false,

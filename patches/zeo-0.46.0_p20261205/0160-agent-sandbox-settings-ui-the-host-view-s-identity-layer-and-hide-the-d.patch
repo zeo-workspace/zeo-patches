@@ -66,10 +66,10 @@ Tests:
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 87cfd43..d332dcc 100644
+index a731ac0..59fabe6 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3222,6 +3222,9 @@
+@@ -3227,6 +3227,9 @@
      // On by default (operator, 2026-11-22: hide the host from the jailed agent); it also
      // reserves the jail's cores, which its CPU files must match.
      "mask_host": true,

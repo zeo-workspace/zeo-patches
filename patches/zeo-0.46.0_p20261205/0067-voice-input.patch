@@ -445,10 +445,10 @@ index 6a1ac3b..db2cff7 100644
    {
      "context": "SettingsWindow > NavigationMenu && !search",
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 2f57596..8038a35 100644
+index 86e4312..bd3a13f 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3182,6 +3182,25 @@
+@@ -3187,6 +3187,25 @@
    // Example: {"log": {"client": "warn"}}
    "log": {},
  
@@ -16291,10 +16291,10 @@ index b2c7f9b..19de225 100644
  web_search_providers.workspace = true
  which_key.workspace = true
 diff --git a/crates/zed/src/main.rs b/crates/zed/src/main.rs
-index 1e19bad..8b8df95 100644
+index 9829b66..a7f1a37 100644
 --- a/crates/zed/src/main.rs
 +++ b/crates/zed/src/main.rs
-@@ -521,11 +521,22 @@ fn main() {
+@@ -537,11 +537,22 @@ fn main() {
              std::env::consts::ARCH
          );
          let proxy_url = ProxySettings::get_global(cx).proxy_url();
@@ -16320,7 +16320,7 @@ index 1e19bad..8b8df95 100644
          };
          cx.set_http_client(Arc::new(http));
  
-@@ -703,6 +714,12 @@ fn main() {
+@@ -719,6 +730,12 @@ fn main() {
          snippet_provider::init(cx);
          edit_prediction_registry::init(app_state.client.clone(), app_state.user_store.clone(), cx);
          let prompt_builder = PromptBuilder::load(app_state.fs.clone(), stdout_is_a_pty(), cx);
@@ -16334,10 +16334,10 @@ index 1e19bad..8b8df95 100644
              cx,
              app_state.fs.clone(),
 diff --git a/crates/zed/src/zed.rs b/crates/zed/src/zed.rs
-index d18218a..83280a3 100644
+index d4f8b15..7296c25 100644
 --- a/crates/zed/src/zed.rs
 +++ b/crates/zed/src/zed.rs
-@@ -6594,6 +6594,7 @@ mod tests {
+@@ -6595,6 +6595,7 @@ mod tests {
                  "toolchain",
                  "variable_list",
                  "vim",

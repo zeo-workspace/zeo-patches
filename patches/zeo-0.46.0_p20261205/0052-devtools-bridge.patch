@@ -157,10 +157,10 @@ index 9314a94..d05cf2b 100644
  edit_prediction = { path = "crates/edit_prediction" }
  edit_prediction_context = { path = "crates/edit_prediction_context" }
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index c13fafd..93ece90 100644
+index 418f5cd..9bda3ff 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3178,4 +3178,10 @@
+@@ -3183,4 +3183,10 @@
        "enabled": false,
      },
    },
@@ -8130,10 +8130,10 @@ index 276c6cd..7ff8843 100644
  editor.workspace = true
  encoding_selector.workspace = true
 diff --git a/crates/zed/src/main.rs b/crates/zed/src/main.rs
-index d1e432a..b15b316 100644
+index 5838a16..df349ff 100644
 --- a/crates/zed/src/main.rs
 +++ b/crates/zed/src/main.rs
-@@ -696,6 +696,7 @@ fn main() {
+@@ -712,6 +712,7 @@ fn main() {
          edit_prediction_ui::init(cx);
          web_search::init(cx);
          web_search_providers::init(app_state.client.clone(), app_state.user_store.clone(), cx);

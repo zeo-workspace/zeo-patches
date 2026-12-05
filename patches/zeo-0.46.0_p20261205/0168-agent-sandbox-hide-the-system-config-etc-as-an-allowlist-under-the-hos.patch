@@ -47,10 +47,10 @@ either way). agent_sandbox, settings_ui and settings_content: 401/401.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 3119e6a..5316a1b 100644
+index 837311d..b0be90a 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3229,6 +3229,10 @@
+@@ -3234,6 +3234,10 @@
      // Also answer uname(2) and sysinfo(2) from ai-jail under the host view, so the kernel
      // release, memory and uptime they report match it (ai-jail --syscall-view).
      "syscall_view": false,

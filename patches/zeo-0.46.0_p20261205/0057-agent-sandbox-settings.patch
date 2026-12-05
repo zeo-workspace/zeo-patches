@@ -308,10 +308,10 @@ index d05cf2b..ed0aeed 100644
  agent_settings = { path = "crates/agent_settings" }
  agent_skills = { path = "crates/agent_skills" }
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 93ece90..ba03f6b 100644
+index 9bda3ff..7e0d8de 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3184,4 +3184,26 @@
+@@ -3189,4 +3189,26 @@
    "devtools_bridge": {
      "enabled": true,
    },
@@ -14280,7 +14280,7 @@ index e083ebb..78c0f23 100644
  
  [package.metadata.cargo-shear]
 diff --git a/crates/settings_ui/src/page_data.rs b/crates/settings_ui/src/page_data.rs
-index 8c2825f..034c05f 100644
+index 20cff99..e73c832 100644
 --- a/crates/settings_ui/src/page_data.rs
 +++ b/crates/settings_ui/src/page_data.rs
 @@ -13,9 +13,10 @@ use crate::{
@@ -17111,10 +17111,10 @@ index 7ff8843..da6cce6 100644
  agent_settings.workspace = true
  agent_skills.workspace = true
 diff --git a/crates/zed/src/main.rs b/crates/zed/src/main.rs
-index b15b316..abe19e1 100644
+index df349ff..12877d9 100644
 --- a/crates/zed/src/main.rs
 +++ b/crates/zed/src/main.rs
-@@ -697,6 +697,7 @@ fn main() {
+@@ -713,6 +713,7 @@ fn main() {
          web_search::init(cx);
          web_search_providers::init(app_state.client.clone(), app_state.user_store.clone(), cx);
          devtools_bridge::init(app_state.clone(), cx);
@@ -17123,10 +17123,10 @@ index b15b316..abe19e1 100644
          edit_prediction_registry::init(app_state.client.clone(), app_state.user_store.clone(), cx);
          let prompt_builder = PromptBuilder::load(app_state.fs.clone(), stdout_is_a_pty(), cx);
 diff --git a/crates/zed/src/zed.rs b/crates/zed/src/zed.rs
-index f8b615f..4f44b3d 100644
+index aed2357..a6de428 100644
 --- a/crates/zed/src/zed.rs
 +++ b/crates/zed/src/zed.rs
-@@ -6501,6 +6501,8 @@ mod tests {
+@@ -6502,6 +6502,8 @@ mod tests {
                  "action",
                  "activity_indicator",
                  "agent",

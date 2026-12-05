@@ -146,10 +146,10 @@ index 5d037af..2995961 100644
  anthropic = { path = "crates/anthropic" }
  askpass = { path = "crates/askpass" }
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index fc08bcc..1cb11f5 100644
+index aab1dbf..b63f6ad 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3119,6 +3119,21 @@
+@@ -3124,6 +3124,21 @@
      "claude-agent-acp-plus": { "type": "registry" },
      "claude-agent-tui": { "type": "registry" },
    },
@@ -346,10 +346,10 @@ index da6cce6..8d57f03 100644
  askpass.workspace = true
  assets.workspace = true
 diff --git a/crates/zed/src/main.rs b/crates/zed/src/main.rs
-index abe19e1..a6624ab 100644
+index 12877d9..2beb8a2 100644
 --- a/crates/zed/src/main.rs
 +++ b/crates/zed/src/main.rs
-@@ -689,6 +689,8 @@ fn main() {
+@@ -705,6 +705,8 @@ fn main() {
              cx,
          );
          language_models::init(app_state.user_store.clone(), app_state.client.clone(), cx);

@@ -4864,10 +4864,10 @@ index 8c58306..276c6cd 100644
  cli.workspace = true
  client.workspace = true
 diff --git a/crates/zed/src/main.rs b/crates/zed/src/main.rs
-index 2f1a700..d1e432a 100644
+index f5cf8be..5838a16 100644
 --- a/crates/zed/src/main.rs
 +++ b/crates/zed/src/main.rs
-@@ -692,6 +692,7 @@ fn main() {
+@@ -708,6 +708,7 @@ fn main() {
          acp_tools::init(cx);
          zed::telemetry_log::init(cx);
          zed::remote_debug::init(cx);
@@ -4876,10 +4876,10 @@ index 2f1a700..d1e432a 100644
          web_search::init(cx);
          web_search_providers::init(app_state.client.clone(), app_state.user_store.clone(), cx);
 diff --git a/crates/zed/src/zed.rs b/crates/zed/src/zed.rs
-index 3220c16..f8b615f 100644
+index 2410d6d..aed2357 100644
 --- a/crates/zed/src/zed.rs
 +++ b/crates/zed/src/zed.rs
-@@ -6513,6 +6513,7 @@ mod tests {
+@@ -6514,6 +6514,7 @@ mod tests {
                  "buffer_search",
                  "call_hierarchy",
                  "channel_modal",

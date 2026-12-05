@@ -148,10 +148,10 @@ longer carries it as context.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 1cb11f5..2f57596 100644
+index b63f6ad..86e4312 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3193,6 +3193,24 @@
+@@ -3198,6 +3198,24 @@
        "enabled": false,
      },
    },
@@ -12588,10 +12588,10 @@ index 396b91a..f6934b2 100644
              // Collapsed project header
              ListEntry::ProjectHeader {
 diff --git a/crates/zed/src/zed.rs b/crates/zed/src/zed.rs
-index f10d30d..86371fb 100644
+index 4dbe5a4..ebbe153 100644
 --- a/crates/zed/src/zed.rs
 +++ b/crates/zed/src/zed.rs
-@@ -6528,6 +6528,7 @@ mod tests {
+@@ -6529,6 +6529,7 @@ mod tests {
                  "debug_panel",
                  "debugger",
                  "dev",
