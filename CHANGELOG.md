@@ -54,8 +54,48 @@ PE checks ok, `gpui_d3d11`'s build-time shaders compiled).
   en-US and the fifteen translations (Lara drafts aligned by hand, native review owed), six
   non-prose strings in en-US only, four gone ids dropped. en-US `zed-core.ftl` 8,139 → 8,145
   ids. `0235` and `0256` regenerated in context only.
+- `0279` (`claude-agent-acp-plus`, at the group's end): what another thread said arrives as a
+  Markdown quotation — Send to Parent's block and Summarize Session's New Thread, through
+  `0070`'s `quote_excerpt`. On `0071` and `0189`, whose files only that group has.
+- `0280` (ungrouped): the default icon theme knows more of the files Zed itself opens — a
+  table of Zeo's own merged after Zed's, no new art. `theme` is not in `test.sh`'s crates.
+- `0281` (ungrouped): `svg_preview.open_svg_files_in_preview` (off) opens an SVG in its
+  preview, Markdown's mechanism; `svg::OpenSource` is the way back. `svg_preview` gains
+  `settings` and `collections`, with their `Cargo.lock` edges, and loses `test = false`.
+  Fixed on the way in: the `SettingsContent` literal of `settings/src/vscode_import.rs`
+  lacked the new field (E0063). `svg_preview` is not in `test.sh`'s crates.
+- `0282` (ungrouped): a thread's sidebar row shows one tag, its primary one, and a "+"; chosen
+  in the Tags picker, stored in a sqlez domain of its own (`thread_primary_tag`). On `0048`
+  and `0068`, both ungrouped. Fixed on the way in: a missing `use std::path::Path` in
+  `thread_tags_picker_primary_tests.rs`, and `a_row_is_given_its_primary_tag_first` asked
+  `chips_drawn_on` while two rows carried tags (the fixture answers for the first chips drawn).
+- `0283` (ungrouped): zed PR #67928, an external file drop is not ignored after a key press.
+  The PR's code unchanged.
+- `0284` (ungrouped, no `@platform`, as `0275`): zed PR #66837, a shortcut on a dead key works
+  on international layouts. The PR's code unchanged. `gpui_linux` is not in `test.sh`'s crates.
+- `0285` (ungrouped): zed PR #67745, an external agent's thread keeps its unsent prompt across
+  a restart. The PR's code unchanged; upstream lines only, so it sits before every group that
+  changes `conversation_view.rs`.
+- `0286` (ungrouped, no `@platform`, on `0284`): zed PR #66544, a file dropped from Nautilus
+  lands on X11. The PR's code unchanged.
+- `0287` (ungrouped, **before** `0270`): a local stdio MCP server inherits `PATH` and the
+  toolchain homes, and nothing else, from the project's shell (the narrowed form of zed PR
+  #60801). Written on top of `0270` and reshaped to stand without `USE=azukari`: it spells
+  the `secret://` prefix itself (`SECRET_REFERENCE_PREFIX`) instead of importing
+  `secret_refs::SECRET_SCHEME`, and its comments no longer say "the wrapper above".
+- `0288` (`claude-agent-acp-plus`, after `0279`): one line, `0281`'s setting in `0172`'s
+  `ZEO_SETTING_PATHS`. Split from `0281` because `zeo_badge.rs` exists only in that group.
+- `0289` (ungrouped, last of the block): the catalog follows `0281` and `0282` — six strings
+  in en-US and the fifteen translations (Lara drafts aligned by hand, native review owed).
+  en-US `zed-core.ftl` 8,145 → 8,151 ids.
 
 ### Changed
+
+- Regenerated on top of `0280`–`0289`, every header byte for byte: 85 patches in `@@` and
+  `index` lines only (`0235` and `0256`, which `0289` moved, among them); `0067`, `0103`,
+  `0123` and `0270` in context lines too (`0270`'s wrapper block now lands above `0287`'s
+  merge, and its `mod secret_refs;` beside `mod tool_environment;`); `0096` adds one blank
+  line fewer in `thread_organization.rs` (the line after the `pub mod` list is `0282`'s now).
 
 - `0148`: a test, `request_raw_timeout_tells_the_server`, and a header paragraph. Upstream
   #67919 cancels a timed-out request on the server from inside the function `0148` turns into
@@ -72,6 +112,16 @@ PE checks ok, `gpui_d3d11`'s build-time shaders compiled).
 
 ### Notes
 
+- **`0279`–`0289` are in the series and not yet through every gate (paused 2026-12-06).**
+  Done with the 277-patch series: `verify.sh` 277/277, `patch -F0` with no fuzz and no offset,
+  `check-sync.sh` in sync against the scratch overlay, all 340 USE combinations apply (`0058`'s
+  fuzz as before), `check-rebrand.sh` clean, rustfmt clean on the 38 `.rs` files they touch,
+  and on bentoo-lab (job `20261206-223833-1cefee`, rc 0) `test.sh` 10084 passed, 29 skipped,
+  plus `terminal`, `terminal_view`, `theme`, `svg_preview` and `gpui_linux` 294/294 (none is in
+  `test.sh`'s crates) and clippy `-D warnings` on 20 crates with only `0002`'s 5. **Not run
+  with these eleven: the release build (`lab.sh build`, `cargo --locked`) and the Windows
+  build** — the figures for both in the paragraph at the top are the 266-patch series'. Also
+  owed: the Xvfb proofs of `0281` and `0282`.
 - **The lab builder image was not rebuilt.** `zeo-builder-image.sh` waited two hours in the
   lab's queue behind another consumer and was stopped; `.lab.toml` still pins
   `20261205-dee577d8e482`, whose tree has no ebuild for this `PF`. The suite ran on that image
