@@ -244,6 +244,12 @@
 # 0275: Wayland ends a finger scroll with Ended on axis_stop (Started after it) and binds the
 # pointer-gestures hold, so 0274's fling coasts there and touching the pad catches it.
 0275-gpui-linux-a-wayland-touchpad-scroll-ends-and-a-hold-catches-a-fling.patch
+# 0278: the catalog follows Zed 344bcda0 -- the terminal's "Open Output in Editor" and "Open
+# Selection in Editor" (zed PR #67744) and their action names, in en-US and the fifteen
+# translations (Lara drafts aligned by hand); six strings that are not prose in en-US only; four
+# gone ones dropped. UNGROUPED, catalog files only; last of the ungrouped block, so the grouped
+# 0235/0256 apply on top of it.
+0278-zeo-i18n-the-catalog-follows-zed-344bcda0-10-new-strings-4-gone-in-sixteen-languages.patch
 
 # @feature: claude-agent-acp-plus
 0001-force-enable-claude-agent-acp-plus.patch
