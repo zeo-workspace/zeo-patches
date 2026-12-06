@@ -91,6 +91,43 @@ function repositoryOf(dir, key) {
   return m ? `${m[1]}/${m[2]}` : undefined;
 }
 
+// The reviewed advisory (GitHub's global database) for a GHSA id, or undefined when it is
+// not there or the request failed. A repository advisory's range is whatever its author
+// typed; the reviewed copy carries a closed one. GHSA-p7fg-763f-g4gf is the case that
+// asked for this: the repository says ">= 0.79.0" with the fix 0.91.1, so 1.14.0 -- a
+// later major, which isPatched does not compare -- was reported for a week (2026-12-06);
+// the reviewed range is ">= 0.79.0, < 0.91.1".
+const reviewed = new Map();
+function reviewedAdvisory(ghsaId) {
+  if (!reviewed.has(ghsaId)) {
+    reviewed.set(
+      ghsaId,
+      fetch(`https://api.github.com/advisories/${ghsaId}`, {
+        headers: {
+          Accept: "application/vnd.github+json",
+          Authorization: `Bearer ${token}`,
+          "User-Agent": "zed-patches-repo-advisories",
+        },
+      })
+        .then((r) => (r.ok ? r.json() : undefined))
+        .catch(() => undefined),
+    );
+  }
+  return reviewed.get(ghsaId);
+}
+
+// True when the reviewed advisory names this package and none of its ranges holds the
+// version. No reviewed copy, or one that does not name the package, clears nothing: the
+// repository's own range stands, which errs toward reporting.
+async function clearedByReview(ghsaId, name, version) {
+  const advisory = await reviewedAdvisory(ghsaId);
+  const ranges = (advisory?.vulnerabilities ?? [])
+    .filter((v) => v.package?.ecosystem === "npm" && v.package?.name === name)
+    .map((v) => v.vulnerable_version_range)
+    .filter(Boolean);
+  return ranges.length > 0 && !ranges.some((range) => inRange(version, range));
+}
+
 const cache = new Map();
 function advisoriesOf(repo) {
   if (!cache.has(repo)) {
@@ -139,6 +176,7 @@ for (const rel of dirs) {
   }
 
   const findings = [];
+  const candidates = [];
   let unanswered = 0;
   const answers = await Promise.all(packages.map((p) => advisoriesOf(p.repo)));
   packages.forEach((pkg, i) => {
@@ -169,13 +207,17 @@ for (const rel of dirs) {
             : vuln.vulnerable_version_range;
         if (!inRange(pkg.version, range)) continue;
         if (isPatched(pkg.version, vuln.patched_versions)) continue;
-        findings.push(
-          `${pkg.name} ${pkg.version} — ${advisory.ghsa_id} (${advisory.severity}), ` +
-            `fixed in ${vuln.patched_versions || "?"}: ${advisory.summary}`,
-        );
+        candidates.push({ pkg, advisory, vuln });
       }
     }
   });
+  for (const { pkg, advisory, vuln } of candidates) {
+    if (await clearedByReview(advisory.ghsa_id, pkg.name, pkg.version)) continue;
+    findings.push(
+      `${pkg.name} ${pkg.version} — ${advisory.ghsa_id} (${advisory.severity}), ` +
+        `fixed in ${vuln.patched_versions || "?"}: ${advisory.summary}`,
+    );
+  }
 
   const repos = new Set(packages.map((p) => p.repo)).size;
   const scope =
