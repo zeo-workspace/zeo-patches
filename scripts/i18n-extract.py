@@ -61,8 +61,11 @@ ESCAPES = {'\\"': '"', "\\\\": "\\", "\\'": "'"}
 # An inline test module: `#[cfg(test)]`, maybe more attributes over several lines (remote_server's
 # tcp.rs puts a multi-line `#[expect(..., reason = "...")]` there), then `mod name {`.
 TEST_MODULE = re.compile(
-    r"^#\[cfg\(test\)\]\s*\n(?:\s*#\[(?:[^\[\]]|\[[^\[\]]*\])*\]\s*\n)*"
-    r"\s*(?:pub(?:\([^)]*\))?\s+)?mod \w+\s*\{",
+    # Each repetition takes exactly one line -- a blank one, or an attribute to its line's end --
+    # and never a newline it could also have left to its neighbour: with `\s*` on both sides of
+    # the line break a run of blank lines had exponentially many readings (CodeQL py/redos).
+    r"^#\[cfg\(test\)\][ \t]*\n(?:[ \t]*(?:#\[(?:[^\[\]]|\[[^\[\]]*\])*\][ \t]*)?\n)*"
+    r"[ \t]*(?:pub(?:\([^)]*\))?\s+)?mod \w+\s*\{",
     re.M,
 )
 # What can hold a brace that is not one: strings (raw ones too), char literals, comments.
