@@ -1,0 +1,4 @@
+# ai-memory routing: keep the project name used before the 2026-11-17 GitHub rename
+# (zed-patches -> zeo-patches), so earlier pages, sessions and handoffs stay in this project.
+workspace = "default"
+project = "zeo-workspace-zed-patches"
