@@ -100,10 +100,10 @@ renamed.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 2b10884..baee9e5 100644
+index 6452190..3810504 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3201,27 +3201,29 @@
+@@ -3206,27 +3206,29 @@
    "devtools_bridge": {
      "enabled": true,
    },
@@ -139,7 +139,7 @@ index 2b10884..baee9e5 100644
      // agent from starting.
      "limits": {
        "memory": "8G",
-@@ -3238,26 +3240,29 @@
+@@ -3243,26 +3245,29 @@
        // reserving jail while enough are free. Off, the quota alone limits it.
        "reserve_cpus": false
      },
@@ -178,7 +178,7 @@ index 2b10884..baee9e5 100644
      // Whether jailed agents load the account's claude.ai connectors, which reach their
      // vendors through anthropic.com, past `allow_hosts`.
      "claude_ai_connectors": false,
-@@ -3275,7 +3280,7 @@
+@@ -3280,7 +3285,7 @@
      },
      // The jail log, in ~/.local/state/zeo/jail-log/<project>/, outside every jail: Zeo's
      // journal (starts, stops, pauses, limits, restarts, settings keys -- never values) and
@@ -987,10 +987,10 @@ index f067cfb..88ab3fc 100644
          summary.lines
      );
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index 5b5ae31..db9d13d 100644
+index 43cd1e2..7b7fb9e 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
-@@ -541,7 +541,7 @@ pub struct SettingsContent {
+@@ -544,7 +544,7 @@ pub struct SettingsContent {
      /// sends element selections to.
      pub devtools_bridge: Option<DevtoolsBridgeSettingsContent>,
  
@@ -999,7 +999,7 @@ index 5b5ae31..db9d13d 100644
      /// the user settings file only: a project file cannot loosen its own jail.
      pub agent_sandbox: Option<AgentSandboxSettingsContent>,
  
-@@ -550,7 +550,7 @@ pub struct SettingsContent {
+@@ -553,7 +553,7 @@ pub struct SettingsContent {
      pub agent_memory: Option<AgentMemorySettingsContent>,
  }
  
@@ -1008,7 +1008,7 @@ index 5b5ae31..db9d13d 100644
  ///
  /// Only the user settings file feeds this section; the same key in a project
  /// settings file is ignored with a warning.
-@@ -561,7 +561,15 @@ pub struct AgentSandboxSettingsContent {
+@@ -564,7 +564,15 @@ pub struct AgentSandboxSettingsContent {
      ///
      /// Default: false
      pub enabled: Option<bool>,
@@ -1025,7 +1025,7 @@ index 5b5ae31..db9d13d 100644
      ///
      /// Default: null
      pub ai_jail_path: Option<PathBuf>,
-@@ -573,7 +581,7 @@ pub struct AgentSandboxSettingsContent {
+@@ -576,7 +584,7 @@ pub struct AgentSandboxSettingsContent {
      ///
      /// Default: []
      pub rw_maps: Option<Vec<String>>,
@@ -1034,7 +1034,7 @@ index 5b5ae31..db9d13d 100644
      ///
      /// Default: []
      pub ro_maps: Option<Vec<String>>,
-@@ -582,7 +590,7 @@ pub struct AgentSandboxSettingsContent {
+@@ -585,7 +593,7 @@ pub struct AgentSandboxSettingsContent {
      /// Default: ["anthropic.com", "platform.claude.com"]
      pub allow_hosts: Option<Vec<String>>,
      /// Where each jailed project keeps its own home, /tmp and Claude config (and so its own
@@ -1043,7 +1043,7 @@ index 5b5ae31..db9d13d 100644
      /// `--state-root`; otherwise the jail uses `claude_config_dir`.
      ///
      /// Default: "~/.local/state/zeo/jail"
-@@ -604,35 +612,41 @@ pub struct AgentSandboxSettingsContent {
+@@ -607,35 +615,41 @@ pub struct AgentSandboxSettingsContent {
      pub ssh_agent: Option<bool>,
      /// Resource limits for every jailed project.
      pub limits: Option<AgentSandboxLimitsContent>,
@@ -1092,7 +1092,7 @@ index 5b5ae31..db9d13d 100644
      /// Whether jailed agents load the account's claude.ai connectors. They reach their vendors
      /// through anthropic.com, past `allow_hosts`.
      ///
-@@ -641,7 +655,7 @@ pub struct AgentSandboxSettingsContent {
+@@ -644,7 +658,7 @@ pub struct AgentSandboxSettingsContent {
      /// What every jailed project may use besides the project; a project's own replace these
      /// field by field.
      pub capabilities: Option<AgentSandboxCapabilitiesContent>,
@@ -1101,7 +1101,7 @@ index 5b5ae31..db9d13d 100644
      /// `~/.local/state/zeo/jail-log/`, outside every jail.
      pub log: Option<AgentSandboxLogContent>,
      /// Where a jail's notices go: a blocked connection, a file the jail probably refused.
-@@ -652,7 +666,7 @@ pub struct AgentSandboxSettingsContent {
+@@ -655,7 +669,7 @@ pub struct AgentSandboxSettingsContent {
      pub projects: Option<BTreeMap<String, AgentSandboxProjectSettingsContent>>,
  }
  
@@ -1110,7 +1110,7 @@ index 5b5ae31..db9d13d 100644
  /// agent from starting. `0` (or `"0"`) turns a limit off, here or for one project.
  #[with_fallible_options]
  #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, JsonSchema, MergeFrom)]
-@@ -712,9 +726,11 @@ pub struct AgentSandboxProjectSettingsContent {
+@@ -715,9 +729,11 @@ pub struct AgentSandboxProjectSettingsContent {
      pub syscall_view: Option<bool>,
      /// This project's choice of `agent_sandbox.minimal_etc`. Unset follows the default.
      pub minimal_etc: Option<bool>,
@@ -1123,7 +1123,7 @@ index 5b5ae31..db9d13d 100644
      /// `/dev/dri`, and the NVIDIA devices where present). For a project that runs GPU work in the
      /// jail; the devices let the agent reach the graphics driver, a large kernel surface.
      ///
-@@ -727,7 +743,7 @@ pub struct AgentSandboxProjectSettingsContent {
+@@ -730,7 +746,7 @@ pub struct AgentSandboxProjectSettingsContent {
  
  /// The jail log. Each project gets a private folder (mode 700) holding `journal.jsonl` --
  /// starts, stops, pauses, limit steps, restarts and settings writes, by key only -- and, per start,
@@ -1132,7 +1132,7 @@ index 5b5ae31..db9d13d 100644
  #[with_fallible_options]
  #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, JsonSchema, MergeFrom)]
  pub struct AgentSandboxLogContent {
-@@ -791,7 +807,7 @@ pub struct AgentSandboxCapabilitiesContent {
+@@ -794,7 +810,7 @@ pub struct AgentSandboxCapabilitiesContent {
      pub agents: Option<bool>,
      /// Secrets from Zeo's vault the jailed agent receives, as `secret://SERVICE/ACCOUNT`
      /// references. Each must declare its jail use on the Secrets page (a variable and the hosts
@@ -1142,7 +1142,7 @@ index 5b5ae31..db9d13d 100644
      /// never enters the jail. A chosen secret that cannot be read refuses the start.
      ///
 diff --git a/crates/settings_ui/src/page_data.rs b/crates/settings_ui/src/page_data.rs
-index 12b36e4..ea71b91 100644
+index b0054b1..e2c6b6b 100644
 --- a/crates/settings_ui/src/page_data.rs
 +++ b/crates/settings_ui/src/page_data.rs
 @@ -9440,14 +9440,16 @@ fn ai_page(cx: &App) -> SettingsPage {
@@ -1298,10 +1298,10 @@ index 10808e6..7d2845b 100644
              super::super::render_agent_jail_page,
              gpui::size(px(900.), px(750.)),
 diff --git a/crates/settings_ui/src/zeo_badge.rs b/crates/settings_ui/src/zeo_badge.rs
-index 1be40bd..df99ac9 100644
+index d48fa3e..d1ef62c 100644
 --- a/crates/settings_ui/src/zeo_badge.rs
 +++ b/crates/settings_ui/src/zeo_badge.rs
-@@ -25,7 +25,7 @@ pub(crate) const ZEO_SETTING_PATHS: &[&str] = &[
+@@ -26,7 +26,7 @@ pub(crate) const ZEO_SETTING_PATHS: &[&str] = &[
  /// The title of every sub-page that is Zeo's alone.
  pub(crate) const ZEO_PAGE_TITLES: &[&str] = &[
      "Panel Button Order",
@@ -1525,7 +1525,7 @@ index 1c969b9..cb9245b 100644
  secrets-field-hosts = erlaubte Hosts (optional, z. B. api.github.com, github.com)
  secrets-jail-use = { $name } → { $hosts }
 diff --git a/crates/zeo_i18n/locales/de/zed-core.ftl b/crates/zeo_i18n/locales/de/zed-core.ftl
-index cff4823..c3350a7 100644
+index d60b9da..1d4f854 100644
 --- a/crates/zeo_i18n/locales/de/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/de/zed-core.ftl
 @@ -290,7 +290,7 @@ zed-8b659f69b35e9522 = Ungültiges JSON: %1
@@ -1786,7 +1786,7 @@ index 0f826ea..b4691bc 100644
  secrets-field-hosts = hosts it may go to (optional, e.g. api.github.com, github.com)
  secrets-jail-use = { $name } → { $hosts }
 diff --git a/crates/zeo_i18n/locales/en-US/zed-core.ftl b/crates/zeo_i18n/locales/en-US/zed-core.ftl
-index 40ac461..1b99992 100644
+index f4c43a6..0ec6a2d 100644
 --- a/crates/zeo_i18n/locales/en-US/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/en-US/zed-core.ftl
 @@ -611,7 +611,7 @@ zed-f8c01dfd63f37fd7 = more than %1
@@ -1798,7 +1798,7 @@ index 40ac461..1b99992 100644
  # agent_sandbox
  zed-84a55805f06c633a = Bearer %1
  # agent_sandbox
-@@ -10389,7 +10389,7 @@ zed-5582bfe50959807d = Agent Panel Font
+@@ -10393,7 +10393,7 @@ zed-5582bfe50959807d = Agent Panel Font
  # settings_ui
  zed-ab52851fc019b46a = Agent Review
  # settings_ui
@@ -1807,7 +1807,7 @@ index 40ac461..1b99992 100644
  # settings_ui
  zed-4dd46db7e634d182 = Agent name is required.
  # settings_ui
-@@ -11715,7 +11715,7 @@ zed-faf4a17fbd8ede35 = Right padding for centered layout.
+@@ -11721,7 +11721,7 @@ zed-faf4a17fbd8ede35 = Right padding for centered layout.
  # settings_ui
  zed-c02c07cc1a0d5338 = Rounded Selection
  # settings_ui
@@ -2019,7 +2019,7 @@ index 419558a..66a7246 100644
  secrets-field-hosts = hosts a los que puede ir (opcional, p. ej. api.github.com, github.com)
  secrets-jail-use = { $name } → { $hosts }
 diff --git a/crates/zeo_i18n/locales/es/zed-core.ftl b/crates/zeo_i18n/locales/es/zed-core.ftl
-index 7861d2d..e72d5c4 100644
+index 15442d6..b54978e 100644
 --- a/crates/zeo_i18n/locales/es/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/es/zed-core.ftl
 @@ -293,7 +293,7 @@ zed-8b659f69b35e9522 = JSON no válido: %1
@@ -2248,7 +2248,7 @@ index 8596880..3143d41 100644
  secrets-field-hosts = hôtes autorisés (facultatif, ex. api.github.com, github.com)
  secrets-jail-use = { $name } → { $hosts }
 diff --git a/crates/zeo_i18n/locales/fr/zed-core.ftl b/crates/zeo_i18n/locales/fr/zed-core.ftl
-index dadd76d..8cc272b 100644
+index 5a3aa46..8815064 100644
 --- a/crates/zeo_i18n/locales/fr/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/fr/zed-core.ftl
 @@ -292,7 +292,7 @@ zed-8b659f69b35e9522 = JSON non valide : %1
@@ -2477,7 +2477,7 @@ index b01b2f0..dbc0720 100644
  secrets-field-hosts = host consentiti (facoltativi, es. api.github.com, github.com)
  secrets-jail-use = { $name } → { $hosts }
 diff --git a/crates/zeo_i18n/locales/it/zed-core.ftl b/crates/zeo_i18n/locales/it/zed-core.ftl
-index 69d51a6..007404a 100644
+index 0246810..985cc96 100644
 --- a/crates/zeo_i18n/locales/it/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/it/zed-core.ftl
 @@ -293,7 +293,7 @@ zed-8b659f69b35e9522 = JSON non valido: %1
@@ -2710,7 +2710,7 @@ index a9b117e..3b4a2b8 100644
  secrets-field-hosts = 送信先ホスト（任意、例: api.github.com, github.com）
  secrets-jail-use = { $name } → { $hosts }
 diff --git a/crates/zeo_i18n/locales/ja/zed-core.ftl b/crates/zeo_i18n/locales/ja/zed-core.ftl
-index a55ca8c..1bae002 100644
+index a664223..294b7a1 100644
 --- a/crates/zeo_i18n/locales/ja/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/ja/zed-core.ftl
 @@ -295,7 +295,7 @@ zed-8b659f69b35e9522 = 無効な JSON: %1
@@ -2958,7 +2958,7 @@ index f5a787d..141e133 100644
  secrets-field-hosts = hosts para onde pode ir (opcional, ex.: api.github.com, github.com)
  secrets-jail-use = { $name } → { $hosts }
 diff --git a/crates/zeo_i18n/locales/pt-BR/zed-core.ftl b/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
-index debd52a..7fbdb8b 100644
+index 55ad565..96de5ac 100644
 --- a/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
 @@ -294,7 +294,7 @@ zed-8b659f69b35e9522 = JSON inválido: %1
@@ -3187,7 +3187,7 @@ index 4444f70..afff81f 100644
  secrets-field-hosts = разрешённые хосты (необязательно, напр. api.github.com, github.com)
  secrets-jail-use = { $name } → { $hosts }
 diff --git a/crates/zeo_i18n/locales/ru/zed-core.ftl b/crates/zeo_i18n/locales/ru/zed-core.ftl
-index 033be38..1c94b4b 100644
+index 51ce991..02f6f4e 100644
 --- a/crates/zeo_i18n/locales/ru/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/ru/zed-core.ftl
 @@ -295,7 +295,7 @@ zed-8b659f69b35e9522 = недопустимый JSON: %1
@@ -3434,7 +3434,7 @@ index 8fe85aa..f5fa60b 100644
  secrets-field-hosts = 允许的主机（可选，例如 api.github.com, github.com）
  secrets-jail-use = { $name } → { $hosts }
 diff --git a/crates/zeo_i18n/locales/zh-CN/zed-core.ftl b/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
-index d21cf06..091ff6b 100644
+index 3b23119..a42634c 100644
 --- a/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
 @@ -296,7 +296,7 @@ zed-8b659f69b35e9522 = 无效的JSON：%1

@@ -130,7 +130,7 @@ its uri. An unknown `minSeverity` is an INVALID_REQUEST naming the four choices.
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 133148b..6e5a4b9 100644
+index d227012..84cfe30 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -3086,6 +3086,35 @@ version = "0.7.6"
@@ -169,7 +169,7 @@ index 133148b..6e5a4b9 100644
  [[package]]
  name = "claude_home"
  version = "0.1.0"
-@@ -22972,6 +23001,7 @@ dependencies = [
+@@ -22974,6 +23003,7 @@ dependencies = [
   "channel",
   "chrono",
   "clap",

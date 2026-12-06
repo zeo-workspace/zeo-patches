@@ -250,6 +250,43 @@
 # gone ones dropped. UNGROUPED, catalog files only; last of the ungrouped block, so the grouped
 # 0235/0256 apply on top of it.
 0278-zeo-i18n-the-catalog-follows-zed-344bcda0-10-new-strings-4-gone-in-sixteen-languages.patch
+# 0280-0287 (operator, 2026-12-06): eight patches that need no adapter. UNGROUPED, after 0278 and
+# before every group: the grouped patches that share their files (conversation_view.rs,
+# settings_content.rs, thread_organization.rs, sidebar.rs, Cargo.lock) were regenerated on top of
+# them, in context and line numbers only.
+# 0280: the default icon theme knows more of the files Zed itself opens (file names and suffixes
+# upstream's table lacks, kept in a table of Zeo's own that upstream's entries always win over).
+0280-theme-the-default-icon-theme-knows-more-of-the-files-zed-itself-opens.patch
+# 0281: svg_preview.open_svg_files_in_preview (off) opens an SVG in its preview, Markdown's
+# mechanism; svg::OpenSource is the way back to the text. Its Zeo badge is 0288, in 0172's group.
+0281-svg-preview-an-svg-file-can-open-straight-in-its-preview.patch
+# 0282: a thread's sidebar row shows one tag, its primary one, and a "+"; chosen in the Tags
+# picker, stored in a sqlez domain of its own. On 0048/0068, which are ungrouped; 0096, 0103 and
+# 0123 (claude-agent-acp-plus) add their modules beside it.
+0282-agent-ui-sidebar-ui-a-thread-s-row-shows-its-primary-tag-and-a.patch
+# 0283: zed PR #67928 -- an external file drop is not ignored after a key press. Carried until
+# it lands upstream.
+0283-gpui-an-external-file-drop-is-not-ignored-after-a-key-press-zed-67928.patch
+# 0284: zed PR #66837 -- a shortcut on a dead key works on international layouts (X11 and
+# Wayland). No @platform line, as 0275: gpui_linux is not compiled on Windows, the patch applies.
+0284-gpui-linux-a-shortcut-on-a-dead-key-works-on-international-layouts-zed-66837.patch
+# 0285: zed PR #67745 -- an external agent's thread keeps its unsent prompt across a restart.
+# Upstream code on upstream lines, so before the groups that change conversation_view.rs.
+0285-agent-ui-an-external-agent-thread-keeps-its-unsent-prompt-across-a-restart-zed-67745.patch
+# 0286: zed PR #66544 -- a file dropped from Nautilus lands on X11 (text/uri-list preferred).
+# On 0284 (same file); no @platform line, as 0275.
+0286-gpui-linux-a-file-dropped-from-nautilus-lands-on-x11-zed-66544.patch
+# 0287: a local stdio MCP server inherits PATH and the toolchain homes, and nothing else, from
+# the project's shell (the narrowed form of zed PR #60801), so `npx` is found when Zeo starts
+# from the desktop. UNGROUPED on purpose: it must work without USE=azukari, so it spells the
+# secret:// prefix itself and 0270 (azukari group) was regenerated on top -- its wrapper lands
+# above the merge, which therefore still runs after the wrapper is built.
+0287-project-a-local-mcp-server-learns-where-the-tools-are-and-nothing-else-from-the-shell.patch
+# 0289: the catalog follows 0281 and 0282 -- the SVG preview's settings row, its Open Source
+# button and action name, the two tooltips of the primary tag's star; en-US and the fifteen
+# translations (Lara drafts aligned by hand). UNGROUPED, catalog files only; last of the
+# ungrouped block, so the grouped 0235/0256 apply on top of it.
+0289-zeo-i18n-the-catalog-follows-0281-and-0282-6-new-strings-in-sixteen-languages.patch
 
 # @feature: claude-agent-acp-plus
 0001-force-enable-claude-agent-acp-plus.patch
@@ -893,6 +930,12 @@
 # 0260 (operator, 2026-12-04): the plan card's eye hides its completed items, so a long plan
 # shrinks as it finishes; the header's count still reads every entry. On 0081/0118.
 0260-agent-ui-the-plan-card-hides-its-completed-items-so-a-long-plan-shrinks.patch
+# 0279 (operator, 2026-12-06): what another thread said arrives as a Markdown quotation -- Send to
+# Parent's block and Summarize Session's New Thread, through 0070's quote_excerpt. On 0071/0189.
+0279-agent-ui-what-another-thread-said-arrives-as-a-quotation.patch
+# 0288: 0281's setting in 0172's ZEO_SETTING_PATHS. One line, here and not in 0281, because
+# zeo_badge.rs exists only in this group and 0281 applies to every build.
+0288-settings-ui-the-svg-preview-s-setting-carries-the-zeo-badge.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch

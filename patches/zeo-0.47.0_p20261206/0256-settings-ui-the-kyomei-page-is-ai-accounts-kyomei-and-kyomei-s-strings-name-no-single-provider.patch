@@ -45,7 +45,7 @@ index d1f6821..2a102b6 100644
  //! the jail page (0218) and the usage-limit switch (0249) could, and an unjailed project needed
  //! settings.json by hand.
 diff --git a/crates/settings_ui/src/page_data.rs b/crates/settings_ui/src/page_data.rs
-index faa8c2a..5b800ce 100644
+index 2f2ae12..296990a 100644
 --- a/crates/settings_ui/src/page_data.rs
 +++ b/crates/settings_ui/src/page_data.rs
 @@ -9510,14 +9510,17 @@ fn ai_page(cx: &App) -> SettingsPage {
@@ -188,7 +188,7 @@ index 4c33a49..0e301ed 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/de/zed-core.ftl b/crates/zeo_i18n/locales/de/zed-core.ftl
-index c3350a7..e864e3e 100644
+index 1d4f854..59a2082 100644
 --- a/crates/zeo_i18n/locales/de/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/de/zed-core.ftl
 @@ -6863,7 +6863,7 @@ zed-67ce4b0c1eb6a583 = Die erste Nachricht muss hello sein
@@ -248,10 +248,10 @@ index 3f4d695..aea4b6b 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/en-US/zed-core.ftl b/crates/zeo_i18n/locales/en-US/zed-core.ftl
-index 1b99992..6ead801 100644
+index 0ec6a2d..0f82aa8 100644
 --- a/crates/zeo_i18n/locales/en-US/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/en-US/zed-core.ftl
-@@ -10539,7 +10539,7 @@ zed-ca483c1eee442882 = Choose whether to use the selected light or dark icon the
+@@ -10543,7 +10543,7 @@ zed-ca483c1eee442882 = Choose whether to use the selected light or dark icon the
  # settings_ui
  zed-03965f77b862011d = Choose whether to use the selected light or dark theme or to follow your OS appearance configuration.
  # settings_ui
@@ -308,7 +308,7 @@ index 707f906..4fec350 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/es/zed-core.ftl b/crates/zeo_i18n/locales/es/zed-core.ftl
-index e72d5c4..937f78a 100644
+index b54978e..30c56af 100644
 --- a/crates/zeo_i18n/locales/es/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/es/zed-core.ftl
 @@ -6929,7 +6929,7 @@ zed-67ce4b0c1eb6a583 = El primer mensaje debe ser hello
@@ -368,7 +368,7 @@ index 3d971ea..39c954c 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/fr/zed-core.ftl b/crates/zeo_i18n/locales/fr/zed-core.ftl
-index 8cc272b..16c1a6e 100644
+index 8815064..1895e67 100644
 --- a/crates/zeo_i18n/locales/fr/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/fr/zed-core.ftl
 @@ -6886,7 +6886,7 @@ zed-12280d8cc31addae = voir les modifications non commitées
@@ -428,7 +428,7 @@ index 1277a1e..d5c8cc3 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/it/zed-core.ftl b/crates/zeo_i18n/locales/it/zed-core.ftl
-index 007404a..025f6a9 100644
+index 985cc96..ff3e8e7 100644
 --- a/crates/zeo_i18n/locales/it/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/it/zed-core.ftl
 @@ -6906,7 +6906,7 @@ zed-12280d8cc31addae = visualizzare le modifiche non sottoposte a commit
@@ -488,7 +488,7 @@ index 5c611cd..950f508 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/ja/zed-core.ftl b/crates/zeo_i18n/locales/ja/zed-core.ftl
-index 1bae002..31028d6 100644
+index 294b7a1..a2c74a7 100644
 --- a/crates/zeo_i18n/locales/ja/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/ja/zed-core.ftl
 @@ -6942,7 +6942,7 @@ zed-67ce4b0c1eb6a583 = 最初のメッセージは hello である必要があ
@@ -548,7 +548,7 @@ index c27f49a..a48d3a0 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/pt-BR/zed-core.ftl b/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
-index 7fbdb8b..3cc2ca9 100644
+index 96de5ac..6909463 100644
 --- a/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
 @@ -6878,7 +6878,7 @@ zed-67ce4b0c1eb6a583 = A primeira mensagem deve ser hello
@@ -608,7 +608,7 @@ index 1afeaec..0cef2b4 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/ru/zed-core.ftl b/crates/zeo_i18n/locales/ru/zed-core.ftl
-index 1c94b4b..4bfaf9e 100644
+index 02f6f4e..41300db 100644
 --- a/crates/zeo_i18n/locales/ru/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/ru/zed-core.ftl
 @@ -6946,7 +6946,7 @@ zed-67ce4b0c1eb6a583 = Первое сообщение должно быть hel
@@ -668,7 +668,7 @@ index a6515a1..f85fee5 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/zh-CN/zed-core.ftl b/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
-index 091ff6b..dd7392b 100644
+index a42634c..ec59643 100644
 --- a/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
 @@ -6962,7 +6962,7 @@ zed-67ce4b0c1eb6a583 = 第一条消息必须是hello

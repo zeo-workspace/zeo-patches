@@ -1160,10 +1160,10 @@ index ded65e0..9296940 100644
  pub mod agent_jail_quick_modal;
  mod agent_jail_restart;
 diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
-index af51001..2f02f7c 100644
+index e38cc97..75a5442 100644
 --- a/crates/agent_ui/src/conversation_view.rs
 +++ b/crates/agent_ui/src/conversation_view.rs
-@@ -1209,6 +1209,8 @@ impl ConversationView {
+@@ -1222,6 +1222,8 @@ impl ConversationView {
  
          subscriptions.extend(crate::sub_thread::observe_sub_thread_stores(cx));
          subscriptions.push(Self::observe_settings_restart(window, cx));
@@ -1172,7 +1172,7 @@ index af51001..2f02f7c 100644
  
          cx.on_release(|this, cx| {
              this.request_elicitation_form_states.clear();
-@@ -1358,6 +1360,58 @@ impl ConversationView {
+@@ -1371,6 +1373,58 @@ impl ConversationView {
          self.reset(window, cx);
      }
  

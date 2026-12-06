@@ -122,7 +122,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 092bd54..77a96f6 100644
+index 7a0d343..4364e52 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -458,6 +458,33 @@ dependencies = [
@@ -159,7 +159,7 @@ index 092bd54..77a96f6 100644
  [[package]]
  name = "agent_ui"
  version = "0.1.0"
-@@ -22923,6 +22950,7 @@ dependencies = [
+@@ -22925,6 +22952,7 @@ dependencies = [
   "agent_servers",
   "agent_settings",
   "agent_skills",

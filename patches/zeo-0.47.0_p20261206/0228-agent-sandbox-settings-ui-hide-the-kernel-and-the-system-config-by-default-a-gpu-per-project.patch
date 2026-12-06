@@ -55,10 +55,10 @@ leaves it alone.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 99c21ed..7ad882b 100644
+index aa7e97f..578ce34 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3250,12 +3250,14 @@
+@@ -3255,12 +3255,14 @@
      // build measured no cost (operator, 2026-11-23); skipped on an ai-jail without the option.
      "overlay_system": true,
      // Also answer uname(2) and sysinfo(2) from ai-jail under the host view, so the kernel
@@ -452,10 +452,10 @@ index 120e21d..977190a 100644
                          reserve_cpus: project
                              .limits
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index 04cd7c4..07363d3 100644
+index 7d9ca23..76d8f9d 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
-@@ -621,15 +621,17 @@ pub struct AgentSandboxSettingsContent {
+@@ -624,15 +624,17 @@ pub struct AgentSandboxSettingsContent {
      pub overlay_system: Option<bool>,
      /// Whether jailed projects that hide the host also get `uname(2)` and `sysinfo(2)` answered
      /// by ai-jail (`--syscall-view`), so the kernel release, memory, load and uptime they report
@@ -477,7 +477,7 @@ index 04cd7c4..07363d3 100644
      pub minimal_etc: Option<bool>,
      /// Whether jailed agents load the account's claude.ai connectors. They reach their vendors
      /// through anthropic.com, past `allow_hosts`.
-@@ -712,6 +714,12 @@ pub struct AgentSandboxProjectSettingsContent {
+@@ -715,6 +717,12 @@ pub struct AgentSandboxProjectSettingsContent {
      pub minimal_etc: Option<bool>,
      /// This project's choice of `agent_sandbox.claude_ai_connectors`. Unset follows the default.
      pub claude_ai_connectors: Option<bool>,

@@ -36,10 +36,10 @@ and agent_settings tests pass.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 66b4da1..ab4c66e 100644
+index 543e21d..d99228d 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -1488,6 +1488,8 @@
+@@ -1493,6 +1493,8 @@
        // The corner of the agent panel the card is anchored to. One of
        // "top_right", "top_left", "bottom_right" or "bottom_left".
        "position": "top_right",

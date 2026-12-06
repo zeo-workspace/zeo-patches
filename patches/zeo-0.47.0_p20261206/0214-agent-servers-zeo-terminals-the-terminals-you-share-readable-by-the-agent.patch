@@ -38,10 +38,10 @@ like zeo-lsp.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index bba0ed4..f90ccf1 100644
+index 1c7228d..2a2300e 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -1453,6 +1453,11 @@
+@@ -1458,6 +1458,11 @@
      //
      // Default: true
      "zeo_lsp": true,

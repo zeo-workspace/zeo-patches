@@ -79,7 +79,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index c9f9223..ae9ecc4 100644
+index 381ff7a..0757ebd 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -386,6 +386,7 @@ dependencies = [
@@ -91,10 +91,10 @@ index c9f9223..ae9ecc4 100644
   "env_logger 0.11.8",
   "feature_flags",
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 7d3e127..0cbaf53 100644
+index 1de9b38..a5f4f04 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -1441,6 +1441,12 @@
+@@ -1446,6 +1446,12 @@
      //
      // Default: true
      "ask_questions_in_cards": true,
@@ -1485,7 +1485,7 @@ index 98e727a..13feec2 100644
      /// The command is sent to the shell as if typed, so it is interpreted by your
      /// configured shell (including on Windows and remote/WSL projects).
 diff --git a/crates/settings_ui/src/page_data.rs b/crates/settings_ui/src/page_data.rs
-index a857f05..84204b0 100644
+index dc1c4f6..30af199 100644
 --- a/crates/settings_ui/src/page_data.rs
 +++ b/crates/settings_ui/src/page_data.rs
 @@ -9694,6 +9694,29 @@ fn ai_page(cx: &App) -> SettingsPage {

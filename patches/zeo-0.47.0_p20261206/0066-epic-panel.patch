@@ -98,7 +98,7 @@ the fs symlink log line).
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index f2e9c83..fbd750d 100644
+index 313db94..ae56e50 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -5997,6 +5997,30 @@ dependencies = [
@@ -132,7 +132,7 @@ index f2e9c83..fbd750d 100644
  [[package]]
  name = "equator"
  version = "0.4.2"
-@@ -23123,6 +23147,7 @@ dependencies = [
+@@ -23125,6 +23149,7 @@ dependencies = [
   "editor",
   "encoding_selector",
   "env_logger 0.11.8",

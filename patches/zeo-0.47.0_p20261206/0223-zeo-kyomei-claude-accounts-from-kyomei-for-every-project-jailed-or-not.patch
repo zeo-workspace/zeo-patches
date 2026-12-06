@@ -73,7 +73,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 8a58ffb..dfb4629 100644
+index 82c5880..f7e4d10 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -644,6 +644,7 @@ dependencies = [
@@ -84,7 +84,7 @@ index 8a58ffb..dfb4629 100644
  ]
  
  [[package]]
-@@ -23241,6 +23242,7 @@ dependencies = [
+@@ -23243,6 +23244,7 @@ dependencies = [
   "zed_credentials_provider",
   "zed_env_vars",
   "zeo_i18n",
@@ -92,7 +92,7 @@ index 8a58ffb..dfb4629 100644
   "zlog",
   "zlog_settings",
   "ztracing",
-@@ -23456,6 +23458,32 @@ dependencies = [
+@@ -23458,6 +23460,32 @@ dependencies = [
   "unic-langid",
  ]
  
@@ -146,10 +146,10 @@ index 9602f36..df7d21c 100644
  anthropic = { path = "crates/anthropic" }
  askpass = { path = "crates/askpass" }
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index baee9e5..25e9d89 100644
+index 3810504..1f66447 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3136,6 +3136,21 @@
+@@ -3141,6 +3141,21 @@
      "claude-agent-acp-plus": { "type": "registry" },
      "claude-agent-tui": { "type": "registry" },
    },
@@ -252,7 +252,7 @@ index 8ddbe72..5134e23 100644
                          if has_auth_methods {
                              menu = menu.action("Reauthenticate", Box::new(ReauthenticateAgent))
 diff --git a/crates/settings/src/vscode_import.rs b/crates/settings/src/vscode_import.rs
-index b620ecf..4fdf48d 100644
+index 799fb1c..ab3d4b0 100644
 --- a/crates/settings/src/vscode_import.rs
 +++ b/crates/settings/src/vscode_import.rs
 @@ -183,6 +183,7 @@ impl VsCodeSettings {
@@ -298,7 +298,7 @@ index 0000000..aab2ca7
 +    pub projects: Option<BTreeMap<String, String>>,
 +}
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index db9d13d..515e07c 100644
+index 7b7fb9e..c156f0b 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
 @@ -1,5 +1,6 @@
@@ -325,7 +325,7 @@ index db9d13d..515e07c 100644
  
      /// Configuration of audio in Zed.
      pub audio: Option<AudioSettingsContent>,
-@@ -912,6 +916,7 @@ impl SettingsContent {
+@@ -915,6 +919,7 @@ impl SettingsContent {
  fallible_options::flattened_deserialize!(SettingsContent {
      sections: { project, theme, extension, workspace, editor, remote },
      options: {

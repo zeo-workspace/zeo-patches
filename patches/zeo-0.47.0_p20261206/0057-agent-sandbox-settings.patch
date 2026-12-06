@@ -172,7 +172,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index e9ba04f..181e7f4 100644
+index 5cc2f27..8b1da2c 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -373,6 +373,39 @@ dependencies = [
@@ -284,7 +284,7 @@ index e9ba04f..181e7f4 100644
   "theme",
   "theme_settings",
   "ui",
-@@ -23009,6 +23052,7 @@ dependencies = [
+@@ -23011,6 +23054,7 @@ dependencies = [
   "activity_indicator",
   "agent",
   "agent-client-protocol",
@@ -313,10 +313,10 @@ index 66a2644..b060dc5 100644
  agent_settings = { path = "crates/agent_settings" }
  agent_skills = { path = "crates/agent_skills" }
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index b278650..2757d71 100644
+index 490d03b..7cfc500 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3201,4 +3201,26 @@
+@@ -3206,4 +3206,26 @@
    "devtools_bridge": {
      "enabled": true,
    },
@@ -14138,10 +14138,10 @@ index f5bd46b..03c9828 100644
  clock = { workspace = true, features = ["test-support"] }
  editor = { workspace = true, features = ["test-support"] }
 diff --git a/crates/settings/src/vscode_import.rs b/crates/settings/src/vscode_import.rs
-index 8ff6316..b620ecf 100644
+index 0aa7caf..799fb1c 100644
 --- a/crates/settings/src/vscode_import.rs
 +++ b/crates/settings/src/vscode_import.rs
-@@ -251,6 +251,8 @@ impl VsCodeSettings {
+@@ -252,6 +252,8 @@ impl VsCodeSettings {
              feature_flags: None,
              instrumentation: None,
              devtools_bridge: None,
@@ -14151,7 +14151,7 @@ index 8ff6316..b620ecf 100644
      }
  
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index b7c89ed..ca03d43 100644
+index 263f44e..7d2243b 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
 @@ -265,6 +265,7 @@ macro_rules! settings_overrides {
@@ -14162,7 +14162,7 @@ index b7c89ed..ca03d43 100644
  use std::sync::Arc;
  pub use util::serde::default_true;
  
-@@ -539,6 +540,75 @@ pub struct SettingsContent {
+@@ -542,6 +543,75 @@ pub struct SettingsContent {
      /// Settings for the devtools bridge: the unix socket a dev-server page
      /// sends element selections to.
      pub devtools_bridge: Option<DevtoolsBridgeSettingsContent>,
@@ -14238,7 +14238,7 @@ index b7c89ed..ca03d43 100644
  }
  
  /// Configuration for the devtools bridge, which listens on
-@@ -630,7 +700,7 @@ fallible_options::flattened_deserialize!(SettingsContent {
+@@ -633,7 +703,7 @@ fallible_options::flattened_deserialize!(SettingsContent {
          ui_language,
          node, proxy, reduce_motion, smooth_scroll, server_url, credentials_url, session, telemetry, terminal,
          title_bar, vim_mode, calls, which_key, vim, modeline_lines, feature_flags,
@@ -14285,7 +14285,7 @@ index e083ebb..78c0f23 100644
  
  [package.metadata.cargo-shear]
 diff --git a/crates/settings_ui/src/page_data.rs b/crates/settings_ui/src/page_data.rs
-index 303f710..b35b73a 100644
+index 7864fbf..dcc4f1a 100644
 --- a/crates/settings_ui/src/page_data.rs
 +++ b/crates/settings_ui/src/page_data.rs
 @@ -13,9 +13,10 @@ use crate::{

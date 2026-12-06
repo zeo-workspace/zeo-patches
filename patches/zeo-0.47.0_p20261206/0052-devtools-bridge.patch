@@ -92,7 +92,7 @@ offers on Linux alone, so even macOS did not compile. Elsewhere `init` logs
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 6e5a4b9..e9ba04f 100644
+index 84cfe30..5cc2f27 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -5042,6 +5042,32 @@ dependencies = [
@@ -128,7 +128,7 @@ index 6e5a4b9..e9ba04f 100644
  [[package]]
  name = "diagnostics"
  version = "0.1.0"
-@@ -23020,6 +23046,7 @@ dependencies = [
+@@ -23022,6 +23048,7 @@ dependencies = [
   "debugger_tools",
   "debugger_ui",
   "dev_container",
@@ -157,10 +157,10 @@ index e3e188b..66a2644 100644
  edit_prediction = { path = "crates/edit_prediction" }
  edit_prediction_context = { path = "crates/edit_prediction_context" }
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index f90ccf1..b278650 100644
+index 2a2300e..490d03b 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3195,4 +3195,10 @@
+@@ -3200,4 +3200,10 @@
        "enabled": false,
      },
    },
@@ -8069,10 +8069,10 @@ index 0000000..9661076
 +    );
 +}
 diff --git a/crates/settings/src/vscode_import.rs b/crates/settings/src/vscode_import.rs
-index e4e4404..8ff6316 100644
+index d6dc191..0aa7caf 100644
 --- a/crates/settings/src/vscode_import.rs
 +++ b/crates/settings/src/vscode_import.rs
-@@ -250,6 +250,7 @@ impl VsCodeSettings {
+@@ -251,6 +251,7 @@ impl VsCodeSettings {
              modeline_lines: None,
              feature_flags: None,
              instrumentation: None,
@@ -8081,10 +8081,10 @@ index e4e4404..8ff6316 100644
      }
  
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index 42a0217..b7c89ed 100644
+index a9ac457..263f44e 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
-@@ -535,6 +535,23 @@ pub struct SettingsContent {
+@@ -538,6 +538,23 @@ pub struct SettingsContent {
      /// Settings for developer-oriented instrumentation tools (profilers,
      /// tracers, etc.) that can be toggled at runtime.
      pub instrumentation: Option<InstrumentationSettingsContent>,
@@ -8108,7 +8108,7 @@ index 42a0217..b7c89ed 100644
  }
  
  /// Configuration for developer-oriented instrumentation tools that collect
-@@ -613,7 +630,7 @@ fallible_options::flattened_deserialize!(SettingsContent {
+@@ -616,7 +633,7 @@ fallible_options::flattened_deserialize!(SettingsContent {
          ui_language,
          node, proxy, reduce_motion, smooth_scroll, server_url, credentials_url, session, telemetry, terminal,
          title_bar, vim_mode, calls, which_key, vim, modeline_lines, feature_flags,

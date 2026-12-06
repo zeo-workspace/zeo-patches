@@ -107,7 +107,7 @@ still recognises a Firefox parent for anyone building the add-on themselves.
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index ae47c68..f2e9c83 100644
+index 6776174..313db94 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -585,6 +585,7 @@ dependencies = [
@@ -126,7 +126,7 @@ index ae47c68..f2e9c83 100644
   "streaming_diff",
   "task",
   "telemetry",
-@@ -23447,6 +23449,18 @@ version = "0.3.3"
+@@ -23449,6 +23451,18 @@ version = "0.3.3"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "6df3dc4292935e51816d896edcd52aa30bc297907c26167fec31e2b0c6a32524"
  
@@ -7166,7 +7166,7 @@ index 0000000..fb36f80
 +    assert_eq!(decoded, msg);
 +}
 diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
-index 6084ea5..b311e94 100644
+index b20e24e..b0e31a0 100644
 --- a/crates/agent_ui/src/conversation_view.rs
 +++ b/crates/agent_ui/src/conversation_view.rs
 @@ -752,7 +752,7 @@ pub struct StateChange;

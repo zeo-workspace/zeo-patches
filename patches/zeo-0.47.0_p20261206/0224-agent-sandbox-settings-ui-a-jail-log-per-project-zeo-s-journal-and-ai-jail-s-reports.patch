@@ -72,10 +72,10 @@ switch).
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index b58e0ac..99c21ed 100644
+index b6657f7..aa7e97f 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3268,6 +3268,25 @@
+@@ -3273,6 +3273,25 @@
        // Zeo's skills, as plugins mapped read-only.
        "skills": true
      },
@@ -1616,10 +1616,10 @@ index af3ee6b..72cd8ef 100644
              });
              // Zeo next §6.54: the process the connection spawns, for the kill switch and the
 diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
-index 20fed48..af51001 100644
+index cbddae3..e38cc97 100644
 --- a/crates/agent_ui/src/conversation_view.rs
 +++ b/crates/agent_ui/src/conversation_view.rs
-@@ -1396,6 +1396,16 @@ impl ConversationView {
+@@ -1409,6 +1409,16 @@ impl ConversationView {
      /// thread's session is carried into the config directory the restarted agent will use; a
      /// session with no transcript there has nothing to resume and is replaced by a new one.
      pub(crate) fn restart_for_jail(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -1683,10 +1683,10 @@ index 91a7840..0b1c73d 100644
  mod tests {
      mod elicitation_decline_harness;
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index 5771bef..04cd7c4 100644
+index 58bdf9c..7d9ca23 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
-@@ -639,6 +639,11 @@ pub struct AgentSandboxSettingsContent {
+@@ -642,6 +642,11 @@ pub struct AgentSandboxSettingsContent {
      /// What every jailed project may use besides the project; a project's own replace these
      /// field by field.
      pub capabilities: Option<AgentSandboxCapabilitiesContent>,
@@ -1698,7 +1698,7 @@ index 5771bef..04cd7c4 100644
      /// Per-project overrides, keyed by the project's absolute root path.
      ///
      /// Default: {}
-@@ -712,6 +717,47 @@ pub struct AgentSandboxProjectSettingsContent {
+@@ -715,6 +720,47 @@ pub struct AgentSandboxProjectSettingsContent {
      pub capabilities: Option<AgentSandboxCapabilitiesContent>,
  }
  
