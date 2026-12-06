@@ -31,8 +31,57 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.47.0_p20261205] — 2026-12-05
+
+Zeo `0.47.0` on Zed snapshot `c486b4eb` (was `2ef6b6b4`; 15 upstream commits): series
+`zeo-0.47.0_p20261205`, 265 patches (259 carried + `0272`–`0277`). The carry (as
+`zeo-0.46.0_p20261205`, renamed at the cut) went through `refresh.sh`, then four fixups for
+upstream `3cf88a828` (managed resources: `Project::local/remote` and the registry npx agent take a
+`ManagedResourceStore`), in the test code of `0046`, `0056`, `0057` and `0227`; none dropped, every
+header kept byte for byte. `CRATES`: `rsa` 0.10.0, `pkcs1` 0.8.0, `crypto-primes` 0.7.2 added
+(1475). Upstream's async window creation (`2593960ff`) needed no patch change. Lab builder image
+rebuilt (see `.lab.toml`). On bentoo-lab: `test.sh` 10057/10057 (job `20261206-000602-9f443c`),
+clippy `-D warnings` only `0002`'s 5 known findings; the browser/devtools contract tests 9/9
+against zeo-browser and zeo-devtools 0.3.1's fixtures (job `20261206-002331-78a35c`).
+`verify.sh` 265/265; all 340 USE combinations `REQUIRED_USE` allows apply.
+
+### Added
+
+- `0272` (ungrouped, after `0243`): upstream's `accessible_mode` also turns on AccessKit at
+  startup (read from the user settings file, so a change needs a restart);
+  `ZED_EXPERIMENTAL_A11Y` 1/0 still overrides. Placed at the end of the unconditional block, not
+  of the file, which would have put it inside the azukari group; 38 later patches regenerated in
+  context only.
+- `0273` (ungrouped): the 42 strings this snapshot brought onto Zed's screens, en-US `zed-core.ftl`
+  8,090 → 8,132 ids, Lara drafts in the fifteen translations (native review owed).
+- `0274` (ungrouped): gpui `scroll_smoothing.rs` — wheel notches glide (120 ms) and touchpad
+  flings coast on Linux/FreeBSD; setting `smooth_scroll { wheel, duration_ms, kinetic }`, on by
+  default, off under reduce motion; debug-only `dev::InjectFling` for the Xvfb proof.
+  `0275` (ungrouped): Wayland ends a finger scroll on `axis_stop` and binds the hold gesture.
+- `0276` (`USE=browser-extension`, after `0084`): a permission request reaches the browser with
+  the call's kind and raw input (8 KiB cap), only for a zeo-browser newer than 0.3.0 (0.3.0
+  decodes strictly); a client not sent them is not offered Allow always and is refused it
+  (`bad_request`, one WARN line).
+- `0277` (`USE=kekkai`, after `0190`): for a jailed project, config the jail can write — nested
+  `.zed` settings/tasks/debug, any `.vscode` tasks/launch — is held back by the settings
+  observer and logged once; `0057`'s header lists the gap as closed.
+
 ### Changed
 
+- `0190`: a refused git command is refused with `--git-dir`, which git reads ahead of `GIT_DIR`,
+  so a project env naming the repository no longer undoes the refusal.
+- `0270`: an MCP env name outside `[A-Za-z_][A-Za-z0-9_]*` refuses the start instead of reaching
+  `azukari --env`.
+- `0063`: the devtools panel's hello gains an optional `panel_version`; a panel newer than 0.3.0
+  is sent the kind and raw input and keeps Allow always, an unversioned one stays as before.
+- `0025`: three of `c486b4eb`'s new literals say Zeo (managed resources, Node check, the
+  managed-resources notice); the four `ZedIndustries.Zed*` Windows channel ids are accepted in
+  `rebrand/zed-literals.txt`.
+- `0046`: its npm-path tests configure an impossible Node, so they fail fast again under
+  managed resources ("Parking forbidden" before).
+- `0058`: the host-manifest contract test compares the Chrome fixture only, as zeo-browser 0.3.0
+  ships (it skips unless `ZEO_BROWSER_CONTRACT_DIR` is set, which hid it).
+- `0269`: the catalog test's language list as rustfmt writes it.
 - The checkout's directory is `zeo-patches/` (was `zed-patches/`, 2026-12-04), matching the
   repository. `scripts/lab.sh` syncs to `src/zeo-patches` on the lab, `selftest.sh` and
   `tests/lab-local.sh` build their fixture chain under that name, and the provenance text and
