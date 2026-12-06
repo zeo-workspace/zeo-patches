@@ -31,17 +31,39 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
-Zeo `0.47.0` on Zed snapshot `344bcda0` (was `c486b4eb`; 16 upstream commits, Zed still
-`1.33.0`): series `zeo-0.47.0_p20261206`, 266 patches (265 carried + `0278`). The carry went
-through `refresh.sh`, which stopped twice on context: `0127` (zed #67922 moved
-`DownloadConpty` to the stable ConPTY) and `0214` (#67744 added two actions to
-`terminal_view`'s `actions!` list). Both were re-applied by hand onto the new lines; no patch
-changes what it adds or removes, none dropped, every header kept byte for byte. `CRATES`
-unchanged: `Cargo.lock` gains only the workspace crate `gpui_d3d11`. `verify.sh` 266/266, and
+## [0.48.0_p20261206] — 2026-12-06
+
+Zeo `0.48.0` on Zed snapshot `344bcda0` (was `c486b4eb`; 16 upstream commits, Zed still
+`1.33.0`): series `zeo-0.48.0_p20261206`, 277 patches (265 carried + `0278`–`0289`). The
+directory was `zeo-0.47.0_p20261206` through the carry and the eleven patches after it, and was
+renamed at the cut: `0279`–`0289` add what a user sees, so the version is a minor.
+
+The cut, with all 277: `verify.sh` 277/277 and `patch -F0` with no fuzz and no offset;
+`check-sync.sh` in sync against a worktree on the overlay's `origin/master` carrying the new
+ebuild; all 340 USE combinations apply (`0058`'s fuzz without `kekkai` as before);
+`check-rebrand.sh` no drift; rustfmt clean on the 38 `.rs` files the eleven touch. On bentoo-lab
+(job `20261206-223833-1cefee`) `test.sh` 10084 passed, 29 skipped, plus `terminal`,
+`terminal_view`, `theme`, `svg_preview` and `gpui_linux` 294/294 (none is in `test.sh`'s crates)
+and clippy `-D warnings` on 20 crates with only `0002`'s 5. `ebuild … clean prepare` passes with
+the host's USE (275 patches), with `USE="-test -devtools-panel"` (273) and with `USE=test` (277);
+`pkgcheck` reports only the two findings the published ebuild already has. The lock:
+`cargo metadata --locked` on the full-series tree passes and leaves `Cargo.lock` as the series
+wrote it. The build: the ebuild's `compile` phase on the desktop, as the user, 32 jobs — `cargo
+build --release` of `zed`, `cli`, `zeo_browser_host` and `extension_cli` (9 min 41 s) and of
+`remote_server` (6 min 58 s), `cli --version` answering `Zeo zeo 0.48.0_p20261206`, and
+`lock-edges-check.py` between the prepared and the built tree's `Cargo.lock` finding no edge
+cargo had to add.
+
+The carry itself (266 patches, 265 + `0278`) went through `refresh.sh`, which stopped twice on
+context: `0127` (zed #67922 moved `DownloadConpty` to the stable ConPTY) and `0214` (#67744
+added two actions to `terminal_view`'s `actions!` list). Both were re-applied by hand onto the
+new lines; no patch changes what it adds or removes, none dropped, every header kept byte for
+byte. `CRATES` unchanged: `Cargo.lock` gains only the workspace crate `gpui_d3d11`. `verify.sh`
+266/266, and
 the series applies with `patch -F0` (no fuzz, no offset); all 340 USE combinations
 `REQUIRED_USE` allows apply, and the fuzz 2 that `0052` and `0057` had needed since `0274`
-went in ahead of them is gone (`0058`'s without `kekkai` stays). On bentoo-lab: `test.sh`
-10062/10062, 29 skipped, plus `terminal` and `terminal_view` 223/223 (not in `test.sh`'s
+went in ahead of them is gone (`0058`'s without `kekkai` stays). On bentoo-lab, those 266:
+`test.sh` 10062/10062, 29 skipped, plus `terminal` and `terminal_view` 223/223 (not in `test.sh`'s
 crates; `0214` changes both), clippy `-D warnings` on 13 crates with only `0002`'s 5 known
 findings (job `20261206-183644-fa1719`); the release build (`lab.sh build`, `cargo --locked`)
 passed; the Windows build in the lab's guest passed (`release-windows.sh`: zip and installer,
@@ -112,22 +134,37 @@ PE checks ok, `gpui_d3d11`'s build-time shaders compiled).
 
 ### Notes
 
-- **`0279`–`0289` are in the series and not yet through every gate (paused 2026-12-06).**
-  Done with the 277-patch series: `verify.sh` 277/277, `patch -F0` with no fuzz and no offset,
-  `check-sync.sh` in sync against the scratch overlay, all 340 USE combinations apply (`0058`'s
-  fuzz as before), `check-rebrand.sh` clean, rustfmt clean on the 38 `.rs` files they touch,
-  and on bentoo-lab (job `20261206-223833-1cefee`, rc 0) `test.sh` 10084 passed, 29 skipped,
-  plus `terminal`, `terminal_view`, `theme`, `svg_preview` and `gpui_linux` 294/294 (none is in
-  `test.sh`'s crates) and clippy `-D warnings` on 20 crates with only `0002`'s 5. **Not run
-  with these eleven: the release build (`lab.sh build`, `cargo --locked`) and the Windows
-  build** — the figures for both in the paragraph at the top are the 266-patch series'. Also
-  owed: the Xvfb proofs of `0281` and `0282`.
+- **Not run with `0279`–`0289`: `lab.sh build` (the portable release build, `cargo --locked`)
+  and the Windows build.** The figures for both in the carry's paragraph are the 266-patch
+  series'; both belong to the `zeo-bin` and Windows releases, which come after this cut. Until
+  then `0282`'s `sql!` and `0281`'s two `Cargo.lock` edges are unproven on Windows. Also owed:
+  the Xvfb proofs of `0281` and `0282`, and a native review of `0278`'s and `0289`'s
+  translations.
+- **The ebuild's build is offline, not `--locked`.** The cargo eclass turns the git
+  dependencies into paths, so `Cargo.lock` changes legitimately there and a missing edge would be
+  added in silence, as in `test.sh`. In this build 85 `source =` lines went, and `wgpu-hal`, one
+  of the rewritten crates, was resolved again onto `ordered-float` 4.6.0 where the lock names
+  5.5.0 (both are in `CRATES`; no patch touches it, and the portable build keeps 5.5.0). What
+  stands in for `--locked` at a cut without the portable build is the pair above: `cargo
+  metadata --locked` on the series applied to the pristine source (network on, a `CARGO_HOME`
+  of its own: 3 GB, 7 minutes), and `lock-edges-check.py` over the ebuild's `Cargo.lock` before
+  and after.
+- **A user-run `ebuild … compile` hands rustc to whichever sccache server answers its port.**
+  `package.env` sets `RUSTC_WRAPPER=sccache` for `app-editors/zeo`, and the server, not cargo,
+  runs rustc. The first attempt found a server a session pinned to 8 CPUs had started minutes
+  before (any `cargo` call under `~/.cargo/config.toml` starts one): cargo ran 32 jobs in the
+  unpinned `systemd-run --user` unit and every rustc ran on 8 CPUs outside it. With
+  `SCCACHE_SERVER_PORT` of its own in the calling environment — it wins over `package.env` — the
+  build starts its server inside the unit, at the unit's CPUs, and the unit's end stops it, which
+  also avoids the orphan server holding a deleted `TMPDIR`. Measured there: 17 min wall clock,
+  3 h 13 min CPU, 37.8 GB peak for the unit, the host's swap up by 1.3 GB.
 - **The lab builder image was not rebuilt.** `zeo-builder-image.sh` waited two hours in the
   lab's queue behind another consumer and was stopped; `.lab.toml` still pins
   `20261205-dee577d8e482`, whose tree has no ebuild for this `PF`. The suite ran on that image
   with the ebuild handed in as a one-package repository (`lab-overlay-344b/` beside the main
   checkout, untracked, as `lab-overlay-0160` did). Until the image is rebuilt and pinned,
-  `scripts/test.sh zeo-0.47.0_p20261206` through `lab` stops at "no ebuild".
+  `scripts/test.sh zeo-0.48.0_p20261206` through `lab` stops at "no ebuild" (the one-package
+  repository there still names the ebuild `zeo-0.47.0_p20261206`).
 - `check-strings.sh` reports 0 new and 0 gone and still exits 1: 56 ids sit under another
   `# crate` line than the extractor would write (5 of them moved from `gpui_windows` to
   `gpui_d3d11` in this range), which is the file's older order and is left alone so later
