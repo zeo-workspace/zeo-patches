@@ -99,6 +99,11 @@ dependency. 0052's non-Linux `init` registers RevokeBrowserAccess as before.
 Windows build (2026-11-18): announced_version is allowed dead off Linux,
 where the listener that calls it is not built; the tests keep using it.
 
+
+Contract test (2026-12-05): zeo-browser 0.3.0 dropped its Firefox build and
+with it the Firefox host-manifest fixture, so the byte-identity check compares
+the Chrome manifest only. The Firefox template stays in the crate: the host
+still recognises a Firefox parent for anyone building the add-on themselves.
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
@@ -8697,7 +8702,7 @@ index 0000000..0ffd7a0
 +        return;
 +    };
 +    let templates = Path::new(env!("CARGO_MANIFEST_DIR")).join("../zeo_browser_host/manifests");
-+    for browser in ["chrome", "firefox"] {
++    for browser in ["chrome"] {
 +        let name = format!("dev.zeo.browser_host.{browser}.json");
 +        let expected = fs::read(contract.join("host-manifests").join(&name))
 +            .unwrap_or_else(|e| panic!("fixture {name}: {e}"));
