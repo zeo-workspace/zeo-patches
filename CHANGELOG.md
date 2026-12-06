@@ -31,6 +31,60 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+Zeo `0.47.0` on Zed snapshot `344bcda0` (was `c486b4eb`; 16 upstream commits, Zed still
+`1.33.0`): series `zeo-0.47.0_p20261206`, 266 patches (265 carried + `0278`). The carry went
+through `refresh.sh`, which stopped twice on context: `0127` (zed #67922 moved
+`DownloadConpty` to the stable ConPTY) and `0214` (#67744 added two actions to
+`terminal_view`'s `actions!` list). Both were re-applied by hand onto the new lines; no patch
+changes what it adds or removes, none dropped, every header kept byte for byte. `CRATES`
+unchanged: `Cargo.lock` gains only the workspace crate `gpui_d3d11`. `verify.sh` 266/266, and
+the series applies with `patch -F0` (no fuzz, no offset); all 340 USE combinations
+`REQUIRED_USE` allows apply, and the fuzz 2 that `0052` and `0057` had needed since `0274`
+went in ahead of them is gone (`0058`'s without `kekkai` stays). On bentoo-lab: `test.sh`
+10062/10062, 29 skipped, plus `terminal` and `terminal_view` 223/223 (not in `test.sh`'s
+crates; `0214` changes both), clippy `-D warnings` on 13 crates with only `0002`'s 5 known
+findings (job `20261206-183644-fa1719`); the release build (`lab.sh build`, `cargo --locked`)
+passed; the Windows build in the lab's guest passed (`release-windows.sh`: zip and installer,
+PE checks ok, `gpui_d3d11`'s build-time shaders compiled).
+
+### Added
+
+- `0278` (ungrouped, after `0275`): the catalog follows this snapshot — the terminal menu's
+  "Open Output in Editor" and "Open Selection in Editor" (#67744) and their action names in
+  en-US and the fifteen translations (Lara drafts aligned by hand, native review owed), six
+  non-prose strings in en-US only, four gone ids dropped. en-US `zed-core.ftl` 8,139 → 8,145
+  ids. `0235` and `0256` regenerated in context only.
+
+### Changed
+
+- `0148`: a test, `request_raw_timeout_tells_the_server`, and a header paragraph. Upstream
+  #67919 cancels a timed-out request on the server from inside the function `0148` turns into
+  `send_request`, so `request_raw` (the MCP-over-ACP proxy of `0149`) does too; read against
+  the proxy that is right, and the test holds it. No code change.
+- `release/windows/build-inputs.lock`, `build.ps1`: ConPTY pinned at the stable
+  `1.25.261109001` of `v1.25.3131.0` (was the `1.25.260710002` preview), the package
+  `bundle-windows.ps1` asks for since #67922. With the old name `0127`'s guard would have
+  missed the pinned file and the script downloaded its own. The zip's `conpty.dll` and both
+  `OpenConsole.exe` are byte-identical to the pinned package's.
+- `rebrand/zed-literals.txt`: one new literal accepted, `"Zed"` in the test module #67919
+  added to `context_server/src/client.rs` (a fixture; the scanner does not take the file for
+  a test).
+
+### Notes
+
+- **The lab builder image was not rebuilt.** `zeo-builder-image.sh` waited two hours in the
+  lab's queue behind another consumer and was stopped; `.lab.toml` still pins
+  `20261205-dee577d8e482`, whose tree has no ebuild for this `PF`. The suite ran on that image
+  with the ebuild handed in as a one-package repository (`lab-overlay-344b/` beside the main
+  checkout, untracked, as `lab-overlay-0160` did). Until the image is rebuilt and pinned,
+  `scripts/test.sh zeo-0.47.0_p20261206` through `lab` stops at "no ebuild".
+- `check-strings.sh` reports 0 new and 0 gone and still exits 1: 56 ids sit under another
+  `# crate` line than the extractor would write (5 of them moved from `gpui_windows` to
+  `gpui_d3d11` in this range), which is the file's older order and is left alone so later
+  patches' hunks keep their context.
+- Not looked at in a running editor: the terminal's context menu now shows upstream's two
+  entries above `0214`'s "Share with Agent".
+
 ## [0.47.0_p20261205] — 2026-12-05
 
 Zeo `0.47.0` on Zed snapshot `c486b4eb` (was `2ef6b6b4`; 15 upstream commits): series
