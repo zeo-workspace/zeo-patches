@@ -60,8 +60,8 @@ foreach ($art in @('crates\zed\resources\app-icon-zeo.png', 'crates\zed\resource
 
 # bundle-windows.ps1 takes this from the working directory when present (0127) instead of
 # downloading it unchecked. AMD GPU Services is gone since Zed 6ba65ce3 (#67404).
-Copy-Item $pinned['Microsoft.Windows.Console.ConPTY.1.25.260710002-preview.nupkg'] `
-    -Destination '.\Microsoft.Windows.Console.ConPTY.1.25.260710002-preview.nupkg' -Force
+Copy-Item $pinned['Microsoft.Windows.Console.ConPTY.1.25.261109001.nupkg'] `
+    -Destination '.\Microsoft.Windows.Console.ConPTY.1.25.261109001.nupkg' -Force
 
 # The prebuilt WebRTC, unpacked where LK_CUSTOM_WEBRTC points, as the ebuild does on Linux.
 $webrtcRoot = Join-Path (Split-Path $Src -Parent) 'webrtc'

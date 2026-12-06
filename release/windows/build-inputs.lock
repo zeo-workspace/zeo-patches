@@ -9,9 +9,12 @@
 # webrtc-sys-build (livekit-rust-sdks fbda05eb) downloads WEBRTC_TAG webrtc-0001d84-4 unless
 # LK_CUSTOM_WEBRTC names an unpacked copy, which is what the ebuild does on Linux (2026-03-17).
 webrtc-win-x64-release.zip	https://github.com/zed-industries/livekit-rust-sdks/releases/download/webrtc-0001d84-4/webrtc-win-x64-release.zip	b16f68e1fef8bd8089b9c7fc46c3c9b43ad5257c84460794a3668ec5accc1f13
-# bundle-windows.ps1 DownloadConpty: conpty.dll and OpenConsole.exe (2026-07-16). crates/zed's
-# build.rs downloads the same package into target\ for `cargo run`; that copy is not shipped.
-Microsoft.Windows.Console.ConPTY.1.25.260710002-preview.nupkg	https://github.com/microsoft/terminal/releases/download/v1.25.1912.0/Microsoft.Windows.Console.ConPTY.1.25.260710002-preview.nupkg	05fe9b571ea4fb198f5012405cb39a132cf23eee50feaa496524c149b2502692
+# bundle-windows.ps1 DownloadConpty: conpty.dll and OpenConsole.exe. The stable v1.25.3131.0
+# (published 2026-11-11) since Zed 344bcda0 (#67922); until then the preview 1.25.260710002 of
+# v1.25.1912.0. The name must be the one bundle-windows.ps1 looks for, or 0127's Test-Path
+# misses the pinned file and the script downloads its own, unchecked. crates/zed's build.rs
+# downloads the same package into target\ for `cargo run`; that copy is not shipped.
+Microsoft.Windows.Console.ConPTY.1.25.261109001.nupkg	https://github.com/microsoft/terminal/releases/download/v1.25.3131.0/Microsoft.Windows.Console.ConPTY.1.25.261109001.nupkg	2d4f846e9b59ab85977d4d15022c696b36e5400f6320608be1c75d3d0195fee7
 # sccache 0.18.0 (2026-09-14), the version release/portable/Containerfile pins for the Linux build:
 # RUSTC_WRAPPER for the guest's cargo, so a new version reuses what its crates share with the last
 # (build.ps1). Digest as GitHub reports it, and equal to the release's own .sha256 (2026-11-21).
