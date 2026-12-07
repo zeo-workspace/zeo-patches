@@ -31,6 +31,45 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.50.0_p20261206] — 2026-12-07
+
+Zeo `0.50.0` on the same Zed snapshot `344bcda0`: series `zeo-0.50.0_p20261206`, 288 patches
+(279 carried + `0292`-`0300`). The ebuild's USE `kyomei` now requires `>=app-crypt/kyomei-0.7.0`
+(`kyomei add --setup-token`), and `REQUIRED_USE` gains `browser-extension? ( kekkai )`: `0058`'s
+`agent_ui.rs` hunk is generated on top of the kekkai group and did not apply without it (32 USE
+combinations, broken since well before this release; found by the USE-combination check).
+
+### Added
+
+- `0292` (USE `kyomei`, after `0290`): one-year setup tokens as an opt-in on the AI Accounts page
+  (`claude_accounts.setup_tokens`, default off), a name asked before `kyomei add --setup-token
+  --alias` runs in a workspace terminal, the long-lived row, ten strings in sixteen catalogs
+  (native review of fifteen owed). `0063` and `0067` now apply 5 lines lower in `default.json`,
+  at fuzz 0.
+- `0293` (USE `kyomei` and `kekkai`, after `0291`): the jail group's test fixtures gain
+  `KyomeiAccount.long_lived`.
+- `0294` (USE `kyomei`, after `0292`): the context ring's five-hour arc takes kyomei's cached
+  reading (`kyomei quota --json`, never `--refresh`) when it is newer than the adapter's push.
+- `0295` (USE `claude-agent-acp-plus`, after `0288`): the Zeo badge covers `ui_language` and every
+  setting under `smooth_scroll` (`ZEO_SETTING_ROOTS`); `scripts/zeo-badge-audit.py` is the guard
+  against Zed at the packaged commit.
+- `0296` (USE `kekkai`, after `0235`): the Secrets page names each secret's uses and lists the
+  keyring's items made outside Zeo, read-only (`secret_vault::list_external`).
+- `0297` (USE `kekkai`, after `0296`): `agent_sandbox.mask_env_files` (default on) masks the
+  project's `.env` files with literal `--mask` paths from a bounded walk.
+- `0298` (USE `kekkai`, after `0251`): Zeo imports the host's and the enabled plugins' MCP servers
+  once, then `strictMcpConfig` for every session, and retires each project folder's copy to its
+  backups.
+- `0299` (USE `azukari` and `kekkai`, after `0271`): a plain-text key in an MCP server's `env`
+  moves to the vault on any settings change, when azukari is on `PATH`.
+- `0300` (unconditional, after `0289`): a colour per project (`project_colors`), on the title bar,
+  the status bar and the sidebar; `workspace` now depends on `zeo_i18n`.
+
+Gates (lab, each patch): its targeted tests and clippy on the crates it touches -- 0292/0293
+621/621, 0294 545/545, 0295+0296 208/208, 0297 634/634, 0298 472/472, 0299 179/179, 0300 858/858
+with `i18n-check` clean; red probes for 0292 and 0295. 244 USE combinations allowed by the new
+`REQUIRED_USE` apply at fuzz 0. Full suite in the release commit's message.
+
 ## [0.49.0_p20261206] — 2026-12-07
 
 Zeo `0.49.0` on the same Zed snapshot `344bcda0`: series `zeo-0.49.0_p20261206`, 279 patches

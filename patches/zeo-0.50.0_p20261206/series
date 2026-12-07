@@ -287,6 +287,10 @@
 # translations (Lara drafts aligned by hand). UNGROUPED, catalog files only; last of the
 # ungrouped block, so the grouped 0235/0256 apply on top of it.
 0289-zeo-i18n-the-catalog-follows-0281-and-0282-6-new-strings-in-sixteen-languages.patch
+# 0300 (0.50.0, §6.73): a colour per project tints its window's title bar and status bar and marks it
+# in the threads sidebar; project_colors in the user's settings only. Unconditional, last of the
+# ungrouped section.
+0300-workspace-platform-title-bar-sidebar-a-colour-per-project-tints-its-window-s-bars.patch
 
 # @feature: claude-agent-acp-plus
 0001-force-enable-claude-agent-acp-plus.patch
@@ -936,6 +940,9 @@
 # 0288: 0281's setting in 0172's ZEO_SETTING_PATHS. One line, here and not in 0281, because
 # zeo_badge.rs exists only in this group and 0281 applies to every build.
 0288-settings-ui-the-svg-preview-s-setting-carries-the-zeo-badge.patch
+# 0295 (0.50.0): the Zeo badge covers ui_language and every setting under smooth_scroll (a root);
+# scripts/zeo-badge-audit.py is the guard against Zed at the packaged commit.
+0295-settings-ui-the-zeo-badge-covers-the-interface-language-and-smooth-scrolling.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch
@@ -1102,6 +1109,13 @@
 # agent_sandbox.kekkai_path (ai_jail_path still read); this USE flag and group, ai-jail until
 # 0.40.0. On 0230.
 0235-agent-sandbox-settings-ui-zeo-runs-kekkai-and-ai-jail-for-one-release.patch
+# 0296 (0.50.0): the Secrets page says where each secret is used (Zeo's MCP servers, every jail,
+# a project's jail) and lists the keyring's items azukari resolves that Zeo did not make, read-only;
+# three examples. On 0235.
+0296-settings-ui-secret-vault-the-secrets-page-says-where-each-secret-is-used-and-lists-the-keyring-s-other-items.patch
+# 0297 (0.50.0): a jail sees the project's .env files as empty files (agent_sandbox.mask_env_files,
+# default on); Zeo finds them with a bounded walk and passes literal --mask paths. On 0296.
+0297-agent-sandbox-settings-ui-a-jail-sees-the-project-s-env-files-as-empty-files.patch
 # 0236 (0.40.0): the operator's read-only folders (agent_sandbox.ro_maps) stay mapped with Skills
 # off -- since 0221 they were chained into the skills' maps and a project without skills dropped
 # both. On 0235.
@@ -1117,6 +1131,10 @@
 # the MCP servers Zeo hands it -- not the shared settings' plugins nor the host's mcpServers. On
 # 0150/0152/0244.
 0251-agent-servers-a-jailed-session-loads-only-the-mcp-servers-zeo-hands-it.patch
+# 0298 (0.50.0): Zeo is the one source of MCP servers -- the host's and the enabled plugins' are
+# imported once into context_servers, then strictMcpConfig for every session and each project
+# folder's copy moved to its backups. On 0251, whose strict code it extends.
+0298-agent-ui-agent-servers-claude-home-zeo-becomes-the-one-source-of-its-claude-sessions-mcp-servers.patch
 
 # @feature: kyomei
 # @platform: linux
@@ -1176,6 +1194,15 @@
 # 0290 (0.49.0): a change of the project's account is delivered into the running adapter's
 # folder instead of restarting it; Zeo names the account the folder holds.
 0290-zeo-kyomei-agent-ui-a-change-of-the-project-s-account-reaches-the-running-adapter-in-place.patch
+# 0292 (0.50.0): kyomei 0.7.0's one-year setup token, an opt-in of the AI Accounts page
+# (claude_accounts.setup_tokens, off): "Add a Setup Token…" asks for a name, then runs `kyomei
+# add --setup-token --alias <name>` in a terminal; a long-lived row shows its expiry day, no
+# Renew, and that its usage cannot be read.
+# Its strings are in claude-accounts.ftl, this group's catalog, in all sixteen languages. On 0290.
+0292-zeo-kyomei-settings-ui-a-one-year-setup-token-is-an-opt-in-of-the-ai-accounts-page.patch
+# 0294 (0.50.0): the context ring's five-hour arc takes kyomei's cached usage reading when it is
+# newer than the adapter's push -- a long turn no longer leaves it stale. On 0292.
+0294-zeo-kyomei-agent-ui-the-context-ring-reads-kyomei-s-usage-during-a-long-turn.patch
 
 # @feature: kyomei-kekkai
 # @platform: linux
@@ -1197,6 +1224,9 @@
 0259-agent-sandbox-a-jailed-project-s-folder-gets-the-automatic-swap-too.patch
 # 0291 (0.49.0): the jail records its Claude folder, so 0290 switches it in place too.
 0291-agent-sandbox-a-jail-s-account-change-is-delivered-into-its-claude-folder-the-jail-goes-on.patch
+# 0293 (0.50.0): the jail's side of 0292 -- the two test fixtures of 0218/0247 that build a
+# KyomeiAccount name its new long_lived field. On 0291.
+0293-agent-sandbox-settings-ui-the-jail-s-account-fixtures-name-long-lived.patch
 
 # @feature: browser-extension
 # 0058: the browser sidebar (story 045) -- zeo-browser, a local Chrome/Firefox
@@ -1299,3 +1329,6 @@
 # both USE=azukari and USE=kekkai.
 # 0271: the Secrets page finds keys left in plain text and moves them to the vault.
 0271-settings-ui-the-secrets-page-finds-keys-left-in-plain-text-and-moves-them-to-the-vault.patch
+# 0299 (0.50.0): a key saved in plain text in an MCP server's env goes to the vault at once
+# (when azukari is on PATH), as 0271's Move to Vault does. On 0271.
+0299-settings-ui-a-key-saved-in-plain-text-in-an-mcp-server-s-env-goes-to-the-vault-at-once.patch
