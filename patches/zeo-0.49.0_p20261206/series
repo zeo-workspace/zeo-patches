@@ -1173,6 +1173,9 @@
 # 0258 (0.45.0): the agent menu's Automatic Swap for This Project (default / off / own thresholds,
 # edited on the accounts page). On 0257.
 0258-agent-ui-the-agent-menu-sets-the-project-s-automatic-swap-the-default-off-or-its-own.patch
+# 0290 (0.49.0): a change of the project's account is delivered into the running adapter's
+# folder instead of restarting it; Zeo names the account the folder holds.
+0290-zeo-kyomei-agent-ui-a-change-of-the-project-s-account-reaches-the-running-adapter-in-place.patch
 
 # @feature: kyomei-kekkai
 # @platform: linux
@@ -1192,6 +1195,8 @@
 # 0259 (0.45.0): the jail hands kyomei the project's swap policy for its folder and joins 0257's
 # sync (zeo_kyomei::record_swap_policy). On 0250.
 0259-agent-sandbox-a-jailed-project-s-folder-gets-the-automatic-swap-too.patch
+# 0291 (0.49.0): the jail records its Claude folder, so 0290 switches it in place too.
+0291-agent-sandbox-a-jail-s-account-change-is-delivered-into-its-claude-folder-the-jail-goes-on.patch
 
 # @feature: browser-extension
 # 0058: the browser sidebar (story 045) -- zeo-browser, a local Chrome/Firefox

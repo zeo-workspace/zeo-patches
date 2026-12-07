@@ -31,6 +31,26 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.49.0_p20261206] — 2026-12-07
+
+Zeo `0.49.0` on the same Zed snapshot `344bcda0`: series `zeo-0.49.0_p20261206`, 279 patches
+(277 carried + `0290`, `0291`). The directory was `zeo-0.48.0_p20261206` while the two were
+written and renamed at the cut.
+
+### Added
+
+- `0290` (USE `kyomei`, after `0258`): a change of the project's kyomei account is delivered into
+  the running adapter's folder (`zeo_kyomei::switch_in_place`) instead of restarting it;
+  `DeliveredAccounts` keeps asked / folder / held account, read back from `kyomei list` every
+  minute. Its tests never reach the host's kyomei: `zeo_kyomei::init_with` takes the switch's
+  backend, and other crates' tests call `init_without_switching`.
+- `0291` (USE `kyomei` and `kekkai`, after `0259`): a jailed start records its Claude folder, so
+  `0290` switches a jail in place too.
+
+Gates (lab): targeted 605/605; a red probe with the delivery switched off fails 4 of the 6 new
+tests; clippy clean on `zeo_kyomei`, `agent_ui`, `agent_sandbox`, `settings_ui`; full suite
+10090/10090; 168 USE sets with `kyomei` on apply at fuzz 0.
+
 ## [0.48.0_p20261206] — 2026-12-06
 
 Zeo `0.48.0` on Zed snapshot `344bcda0` (was `c486b4eb`; 16 upstream commits, Zed still
