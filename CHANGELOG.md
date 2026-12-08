@@ -31,6 +31,36 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.51.0_p20261206] — 2026-12-08
+
+Zeo `0.51.0` on the same Zed snapshot `344bcda0`: series `zeo-0.51.0_p20261206`, 292 patches
+(288 carried + `0301`-`0304`). Gates: each patch's crates on bentoo-lab with a Red probe, then the
+full series suite once, 10133 passed (job `20261208-130226-2a9623`), and clippy clean on the five
+crates the batch touches (`title_bar` needs `--features title_bar/test-support` alone: its lib
+fails E0004 on `RemoteConnectionOptions::Mock` when a dev-dependency unifies `remote/test-support`
+in -- upstream code). The "five Zed PRs" once noted for this release were already `0283`-`0287`
+in 0.48.0.
+
+### Added
+
+- `0301` (unconditional, after `0300`): the project's colour from the command palette
+  (`workspace: set project color`, a picker of the eight colours and None, the current one
+  checked) and from a right click on the title bar's project name, whose tooltip now says so;
+  0.50.0 offered it only in the sidebar's project menu (§6.73). Two strings in sixteen languages
+  (native review owed). Xvfb proof: hub `docs/assets/zeo-project-colour-pickers-2026-12-08/`.
+- `0302` (USE `azukari` and `kekkai`, after `0299`): 0299's move of a plain-text MCP key to the
+  vault also runs once when Zeo starts. `settings.json` is read before 0299's observer exists, so
+  0.50.0 reached a key already in the file only because another init updated the settings store
+  (measured: within a second, so nothing was left behind); this makes it certain.
+- `0303` (USE `kekkai`, after `0298`): `secret://` references in an extension's MCP server
+  settings (`context_servers.<id>.settings`) are resolved from the vault by Zeo before the
+  extension reads them -- only for a server the extension's own manifest declares, so one
+  extension cannot read another's secrets (§6.74). A reference the vault cannot answer stays as
+  written.
+- `0304` (USE `azukari` and `kekkai`, after `0302`): a key left in plain text in a top-level field
+  of an extension server's settings moves to the vault like an env key (0299), without needing
+  azukari.
+
 ## [0.50.0_p20261206] — 2026-12-07
 
 Zeo `0.50.0` on the same Zed snapshot `344bcda0`: series `zeo-0.50.0_p20261206`, 288 patches

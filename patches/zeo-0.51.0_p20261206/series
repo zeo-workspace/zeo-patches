@@ -291,6 +291,9 @@
 # in the threads sidebar; project_colors in the user's settings only. Unconditional, last of the
 # ungrouped section.
 0300-workspace-platform-title-bar-sidebar-a-colour-per-project-tints-its-window-s-bars.patch
+# 0301 (0.51.0, §6.73): the project's colour from the command palette (workspace::SetProjectColor, a picker)
+# and a right click on the title bar's project name; 0300 shipped the sidebar's menu.
+0301-recent-projects-title-bar-workspace-the-project-s-colour-from-the-command-palette-and-the-title-bar.patch
 
 # @feature: claude-agent-acp-plus
 0001-force-enable-claude-agent-acp-plus.patch
@@ -1135,6 +1138,9 @@
 # imported once into context_servers, then strictMcpConfig for every session and each project
 # folder's copy moved to its backups. On 0251, whose strict code it extends.
 0298-agent-ui-agent-servers-claude-home-zeo-becomes-the-one-source-of-its-claude-sessions-mcp-servers.patch
+# 0303 (0.51.0, §6.74): secret:// references in an extension's MCP server settings are resolved from
+# the vault by the host, only for the extension's own servers. Needs secret_vault, not azukari.
+0303-extension-host-an-extension-s-mcp-server-settings-may-hold-secret-references-resolved-by-zeo.patch
 
 # @feature: kyomei
 # @platform: linux
@@ -1332,3 +1338,9 @@
 # 0299 (0.50.0): a key saved in plain text in an MCP server's env goes to the vault at once
 # (when azukari is on PATH), as 0271's Move to Vault does. On 0271.
 0299-settings-ui-a-key-saved-in-plain-text-in-an-mcp-server-s-env-goes-to-the-vault-at-once.patch
+# 0302 (0.51.0): 0299's interception also runs once at start -- settings.json is loaded before its
+# observer exists; 0.50.0 reached such a key only through another init's store update.
+0302-settings-ui-a-key-already-in-plain-text-when-zeo-starts-goes-to-the-vault-too.patch
+# 0304 (0.51.0, §6.74): 0299's interception also covers the top-level key fields of an extension
+# server's settings (resolved by 0303, so no azukari gate for them).
+0304-settings-ui-a-key-left-in-plain-text-in-an-extension-server-s-settings-goes-to-the-vault-too.patch
