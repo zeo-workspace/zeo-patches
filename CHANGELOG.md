@@ -31,6 +31,17 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.53.0_p20261206] — 2026-12-09
+
+Zeo `0.53.0` on the same Zed snapshot `344bcda0`: series `zeo-0.53.0_p20261206`, 301 patches
+(299 carried + `0312`, `0313`). Both were written in the dev tree on top of the whole series and
+placed at their groups' positions (`0312` ungrouped after `0310`; `0313` in the kekkai group after
+`0296`); `0271`'s body was regenerated for the context `0313` changes in the sixteen
+`secrets.ftl`, its header unchanged. The series applied at fuzz 0 equals the dev tree.
+
+- `0312` -- Appearance > Project Colours: the colour of `0300`/`0301` in the settings window.
+- `0313` -- the secret form is a name, a value and added key/value pairs.
+
 ### Added
 
 - `companions` and `scripts/check-companions.sh` (hub proposal §6.83): a table of the lowest
