@@ -31,6 +31,16 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+### Added
+
+- `companions` and `scripts/check-companions.sh` (hub proposal §6.83): a table of the lowest
+  version of each of the workspace's own packages a patch of the series works with, and a check
+  that an ebuild's `RDEPEND` asks for at least that. `check-sync.sh` runs it as a sixth relation
+  over `app-editors/zeo` and, once it exists for the version, `app-editors/zeo-bin`. Against the
+  published 0.52.0 ebuilds it reports four packages short in `zeo` and three in `zeo-bin`
+  (`claude-agent-acp-plus` at `>=0.26.0`; the TUI, kekkai and zeo-browser at any version); the
+  ebuilds are corrected with the next Zeo release. A floor rises only when a patch needs it.
+
 ### Changed
 
 - `scripts/check-protocol.sh`: against claude 2.1.340 the static clauses reported four DRIFT

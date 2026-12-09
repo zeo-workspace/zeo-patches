@@ -1,0 +1,39 @@
+# Version floors for the workspace's own packages (hub proposal §6.83, ask 104).
+#
+# One row per package Zeo runs beside itself:
+#
+#     <atom>  <minimum>  <patch>  <scope>
+#
+# <minimum>  the lowest version with which the named patch's feature works.
+# <patch>    the patch that needs it -- its header is where the reason is told.
+# <scope>    both    app-editors/zeo and app-editors/zeo-bin must require it
+#            source  only app-editors/zeo depends on the package at all
+#
+# check-companions.sh (run by check-sync.sh) fails when an ebuild's RDEPEND asks
+# for less than this, so zeo and zeo-bin cannot fall behind or apart.
+#
+# A floor rises only when a patch needs it (operator, 2026-12-09) -- never to
+# whatever a release happened to be tested with. Raising one: change the row,
+# name the patch, and say why in that patch's header.
+#
+# Not listed, on purpose: app-crypt/azukari (0.1.0 is its first version and
+# carries every flag 0270 and 0307 pass) and zeo-systray (optional at run time:
+# an absent daemon is a silent no-op, so it is not a dependency).
+
+# 0292: `kyomei add --setup-token` and the `long_lived` field of `kyomei list`.
+app-crypt/kyomei                 0.7.0     0292  both
+
+# 0222: one purpose tag that follows the execution is resolved inside the adapter.
+dev-util/claude-agent-acp-plus   0.41.0    0222  both
+
+# 0237: the project's Claude folder reaches the agent as CLAUDE_CONFIG_DIR, which
+# the TUI follows for transcripts, agents, commands and plugins from 0.17.9 (#204).
+dev-util/claude-agent-acp-tui    0.17.9    0237  both
+
+# 0244: the shared config is mapped read-only inside the writable Claude folder;
+# before 3.7.1-r1 a read-only map nested in an rw-map dropped the writable parent.
+sys-apps/kekkai                  3.7.1-r1  0244  both
+
+# 0058: the Chrome-only extension and its v2 session protocol (contract test of
+# 2026-12-05). zeo-bin does not install the native-messaging host.
+www-plugins/zeo-browser          0.3.0     0058  source

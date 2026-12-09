@@ -11,6 +11,9 @@
 #   4. patches, clean       no patch carries a *.orig or *.rej file
 #   5. version <-> changelog the packaged Zeo version has its CHANGELOG.md
 #                            section (check-changelog.sh)
+#   6. ebuilds <-> companions zeo and zeo-bin require the workspace's own
+#                            packages at the versions the series needs
+#                            (check-companions.sh, the `companions` table)
 #
 # 1 is the one no other script checks: sync-overlay.sh copies what the series
 # names and reports what the overlay has spare, but neither side reads the
@@ -202,6 +205,49 @@ check_changelog() {
 	esac
 }
 
+# check_companions <pv> — relation 6, delegated to check-companions.sh. The
+# binary ebuild is released after the source one, so its absence for this
+# version is said and is not drift; once it exists it is held to the same table.
+check_companions() {
+	local pv="$1" here table
+	here="$(dirname "${BASH_SOURCE[0]}")"
+	table="${ZP_REPO}/companions"
+	[[ -f "${table}" ]] || {
+		report "ok" "ebuilds <-> companions: no table, nothing required"
+		return 0
+	}
+
+	local binary="${ZP_OVERLAY}/${ZP_CATEGORY_PATH}-bin/${pv/#zeo-/zeo-bin-}.ebuild"
+	local -a ebuilds=("source:${ZP_EBUILD}")
+	[[ -f "${binary}" ]] && ebuilds+=("binary:${binary}")
+
+	local entry kind path out status short=0
+	for entry in "${ebuilds[@]}"; do
+		kind="${entry%%:*}"
+		path="${entry#*:}"
+		status=0
+		out="$("${here}/check-companions.sh" --table "${table}" --ebuild "${path}" --kind "${kind}" 2>&1)" || status=$?
+		case "${status}" in
+		0) ;;
+		1)
+			((short)) || report "DRIFT" "ebuilds <-> companions"
+			short=1
+			printf '%s\n' "${out}" | sed "s|^|           ${path##*/}: |"
+			;;
+		*)
+			printf '%s\n' "${out}" >&2
+			exit 2
+			;;
+		esac
+	done
+	((short)) && return 0
+	if [[ -f "${binary}" ]]; then
+		report "ok" "ebuilds <-> companions: zeo and zeo-bin meet every floor"
+	else
+		report "ok" "ebuilds <-> companions: zeo meets every floor (no zeo-bin ebuild for this version yet)"
+	fi
+}
+
 main() {
 	local pf="" arg
 	for arg in "$@"; do
@@ -241,6 +287,7 @@ main() {
 	check_source "${ZP_PV}"
 	check_litter "${dir}"
 	check_changelog "${ZP_PV}"
+	check_companions "${ZP_PV}"
 
 	printf '\n'
 	if ((DRIFT == 0)); then

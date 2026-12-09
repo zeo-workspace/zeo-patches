@@ -778,6 +778,62 @@ test_checksync_reports_in_sync() {
 	rm -rf "${tmp}"
 }
 
+# --- check-sync.sh: relation 6, the companions' version floors (proposal §6.83)
+
+test_checkcompanions_fixtures() {
+	case_start "check-companions: low, unversioned, absent and source-only floors on fixtures; the real table parses"
+	local out status
+	out="$(ZP_REPO="${REPO_ROOT}" bash "${SCRIPTS}/tests/check-companions.sh" 2>&1)"
+	status=$?
+	assert_status 0 "${status}" && assert_contains "${out}" "ok: check-companions" && ok
+}
+
+# companions_env <tmp> <source RDEPEND line> — a synced fixture whose repository
+# carries a one-row companions table and whose ebuild has the given dependency.
+companions_env() {
+	local tmp="$1" depend="$2"
+	verify_env "${tmp}"
+	add_ebuild_patches "${tmp}/overlay" "0001-first.patch" "0002-second.patch"
+	run_sync "${tmp}" >/dev/null
+	printf 'app-crypt/kyomei 0.7.0 0292 both\n' >"${tmp}/repo/companions"
+	printf 'RDEPEND="%s"\n' "${depend}" >>"${tmp}/overlay/app-editors/zeo/${FIXTURE_PV}.ebuild"
+}
+
+test_checksync_companions_low_floor_is_drift() {
+	case_start "check-sync: an ebuild asking less of a companion than the table is drift, named with the patch"
+	local tmp out status
+	tmp="$(mktemp -d)"
+	companions_env "${tmp}" ">=app-crypt/kyomei-0.6.0"
+	out="$(run_checksync "${tmp}")"
+	status=$?
+	assert_status 1 "${status}" &&
+		assert_contains "${out}" "DRIFT    ebuilds <-> companions" &&
+		assert_contains "${out}" "${FIXTURE_PV}.ebuild: app-crypt/kyomei: requires >=0.6.0 (needs >=0.7.0, patch 0292)" && ok
+	rm -rf "${tmp}"
+}
+
+test_checksync_companions_binary_held_to_the_table() {
+	case_start "check-sync: zeo-bin is held to the same table once its ebuild exists, and its absence is not drift"
+	local tmp out status bin
+	tmp="$(mktemp -d)"
+	companions_env "${tmp}" ">=app-crypt/kyomei-0.7.0"
+	out="$(run_checksync "${tmp}")"
+	status=$?
+	if ! { assert_status 0 "${status}" &&
+		assert_contains "${out}" "no zeo-bin ebuild for this version yet"; }; then
+		rm -rf "${tmp}"
+		return
+	fi
+	bin="${tmp}/overlay/app-editors/zeo-bin"
+	mkdir -p "${bin}"
+	printf 'RDEPEND="app-crypt/kyomei"\n' >"${bin}/${FIXTURE_PV/#zeo-/zeo-bin-}.ebuild"
+	out="$(run_checksync "${tmp}")"
+	status=$?
+	assert_status 1 "${status}" &&
+		assert_contains "${out}" "${FIXTURE_PV/#zeo-/zeo-bin-}.ebuild: app-crypt/kyomei: required at any version" && ok
+	rm -rf "${tmp}"
+}
+
 test_checksync_detects_overlay_drift() {
 	case_start "check-sync: a patch edited in the overlay only is reported as drift"
 	local tmp out status
@@ -3206,6 +3262,9 @@ main() {
 		test_xvfb_proof_drag_xdotool_failure_fails_the_step
 
 		test_release_patches_skips_default_off_groups
+		test_checkcompanions_fixtures
+		test_checksync_companions_low_floor_is_drift
+		test_checksync_companions_binary_held_to_the_table
 		test_release_patches_skips_other_platforms_groups
 		test_release_portable_untilde_artefacts
 		test_private_dir_refuses_shared_directories
