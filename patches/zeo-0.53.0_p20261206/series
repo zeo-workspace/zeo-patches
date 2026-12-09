@@ -309,6 +309,9 @@
 # 0310 (0.52.0): Zeo's MCP reasons worded in the UI language on the MCP Servers page;
 # the English the store keeps and logs is unchanged. 0311 does 0270's two.
 0310-project-settings-ui-zeo-s-reasons-an-mcp-server-is-not-running-are-translated.patch
+# 0312 (0.53.0, §6.80): Appearance > Project Colours -- the colour of 0300/0301 chosen in the
+# settings window, for the open window's projects and every coloured one.
+0312-settings-ui-workspace-the-project-s-colour-has-a-page-in-the-settings-window.patch
 
 # @feature: claude-agent-acp-plus
 0001-force-enable-claude-agent-acp-plus.patch
@@ -1131,6 +1134,9 @@
 # a project's jail) and lists the keyring's items azukari resolves that Zeo did not make, read-only;
 # three examples. On 0235.
 0296-settings-ui-secret-vault-the-secrets-page-says-where-each-secret-is-used-and-lists-the-keyring-s-other-items.patch
+# 0313 (0.53.0, §6.77): the secret form is a name, a value and added key/value pairs; any other
+# key is one more secret under the same name. Keyring format unchanged.
+0313-settings-ui-the-secret-form-is-a-name-a-value-and-added-pairs.patch
 # 0297 (0.50.0): a jail sees the project's .env files as empty files (agent_sandbox.mask_env_files,
 # default on); Zeo finds them with a bounded walk and passes literal --mask paths. On 0296.
 0297-agent-sandbox-settings-ui-a-jail-sees-the-project-s-env-files-as-empty-files.patch
