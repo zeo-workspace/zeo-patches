@@ -31,6 +31,46 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.52.0_p20261206] — 2026-12-09
+
+Zeo `0.52.0` on the same Zed snapshot `344bcda0`: series `zeo-0.52.0_p20261206`, 299 patches
+(292 carried + `0305`-`0311`). Each patch was written in the dev tree on top of the whole series,
+then placed at its group's position with `lab-overlay-052/place.sh` (series up to the anchor, the
+commit applied there, the rest re-applied at fuzz 0, the result checked equal to the dev tree's
+HEAD): appended at the end, five of them sat in the `azukari-kekkai` group by accident, and two
+needed `azukari` code. Module declarations moved out of the lists other patches edit
+(`context_server_store.rs`'s top, `settings_ui/src/pages.rs`'s top and end) after `place.sh` showed
+`0270`, `0057` and `0299` failing behind them. USE combinations: 244 valid, 0 failures. Gates per
+patch on bentoo-lab with a Red probe, Xvfb proofs for `0305`, `0306` and `0308`/`0309`
+(hub `docs/assets/zeo-launchpad-mcp-2026-12-09/`, `zeo-mcp-dead-server-2026-12-09/`,
+`zeo-translation-files-2026-12-09/`), then the full series suite: 10164 passed, 29 skipped (job
+`20261209-124405-6fcb05`), clippy clean on the five crates the batch touches.
+
+### Added
+
+- `0305` (unconditional, after `0301`): an empty launchpad is dropped when `Workspace::new_local`
+  opens paths into its window (the CLI's route); upstream's `MultiWorkspace::open_project` already
+  did, `activate` pinned it unreachable with its project's MCP servers. `activate` itself is
+  untouched: upstream tests use worktree-less projects as ordinary workspaces.
+- `0306` (unconditional, after `0305`): a stdio MCP client ends when its server's output closes
+  (`Transport::output_ends_at_exit`, stdio only), and the store restarts a running local server
+  whose process exited, once a minute at most, then leaves it in Error.
+- `0308` (unconditional, after `0306`): `zeo_i18n` reads translations from
+  `$XDG_DATA_HOME/zeo/translations/<tag>/` and `$XDG_DATA_DIRS/zeo/translations/`, overriding a
+  shipped language phrase by phrase, polled every 2 s, last good catalog kept on a parse error.
+  The proposal's `zeo/languages/` is Zed's language-server directory: moved by the operator.
+  New dependencies `anyhow` and `paths` (Cargo.lock edges in the patch).
+- `0309` (unconditional, after `0308`): Language › Translation Files (import, export template,
+  remove) and the picker's "(user file)" mark; 19 strings in sixteen languages (fourteen drafts).
+  The sub-page's title and description are Zed-core text: they enter `zed-core.ftl` at the next
+  bump's `i18n-extract.py`.
+- `0310` (unconditional, after `0309`): `ZeoServerError` in `project` (one source of Zeo's MCP
+  reasons, `english()` byte-identical, `recognize()` back) and the MCP Servers page wording them;
+  `mcp-errors.ftl` in sixteen languages. `agent_ui`'s configure modal stays English.
+- `0307` (USE `azukari`, after `0270`): an entry whose command is already azukari is started as
+  written, not wrapped twice.
+- `0311` (USE `azukari`, after `0307`): `0270`'s two reasons built from `0310`'s `ZeoServerError`.
+
 ## [0.51.0_p20261206] — 2026-12-08
 
 Zeo `0.51.0` on the same Zed snapshot `344bcda0`: series `zeo-0.51.0_p20261206`, 292 patches

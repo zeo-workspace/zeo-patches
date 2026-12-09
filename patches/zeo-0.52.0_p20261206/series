@@ -294,6 +294,21 @@
 # 0301 (0.51.0, §6.73): the project's colour from the command palette (workspace::SetProjectColor, a picker)
 # and a right click on the title bar's project name; 0300 shipped the sidebar's menu.
 0301-recent-projects-title-bar-workspace-the-project-s-colour-from-the-command-palette-and-the-title-bar.patch
+# 0305 (0.52.0): an empty launchpad left behind by a project opened in its window is dropped
+# with its project and that project's MCP servers (upstream pinned it, unreachable).
+0305-workspace-an-empty-launchpad-is-dropped-when-a-project-takes-its-window.patch
+# 0306 (0.52.0): a local MCP server whose process exits is restarted, once a minute at most,
+# instead of staying Running with every call timing out.
+0306-context-server-project-a-local-mcp-server-whose-process-exits-is-restarted.patch
+# 0308 (0.52.0): translations read from $XDG_DATA_HOME/zeo/translations (and $XDG_DATA_DIRS),
+# a user file overriding a shipped language phrase by phrase; reloads on save.
+0308-zeo-i18n-translations-can-be-read-from-disk-a-user-s-over-a-shipped-one.patch
+# 0309 (0.52.0): Language > Translation Files -- import, export the en-US template, remove;
+# the picker marks a language with a user file. On 0308.
+0309-settings-ui-the-language-page-imports-exports-and-removes-translation-files.patch
+# 0310 (0.52.0): Zeo's MCP reasons worded in the UI language on the MCP Servers page;
+# the English the store keeps and logs is unchanged. 0311 does 0270's two.
+0310-project-settings-ui-zeo-s-reasons-an-mcp-server-is-not-running-are-translated.patch
 
 # @feature: claude-agent-acp-plus
 0001-force-enable-claude-agent-acp-plus.patch
@@ -1328,6 +1343,12 @@
 # app-crypt/azukari; without it an env's secret:// text reaches the server as written.
 # 0270: an MCP server whose env holds secret:// references is started through azukari.
 0270-project-an-mcp-server-whose-env-holds-secret-references-is-started-through-azukari.patch
+# 0307 (0.52.0): an entry whose command is already azukari (a hand-written wrapper) is
+# started as written instead of wrapped twice.
+0307-project-an-mcp-server-entry-already-wrapped-in-azukari-is-not-wrapped-again.patch
+# 0311 (0.52.0): 0270's two azukari reasons built from 0310's ZeoServerError, so the
+# MCP Servers page translates them too.
+0311-project-0270-s-azukari-reasons-come-from-zeoservererror.patch
 
 # @feature: azukari-kekkai
 # @platform: linux
