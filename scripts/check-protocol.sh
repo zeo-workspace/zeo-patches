@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Answer whether the Claude Code CLI still speaks the protocol patch 0002 implements.
 #
-#     check-protocol.sh [--no-live]
+#     check-protocol.sh [--no-live] [--cli-probe]
 #
 # Patch 0002 runs on two clocks. Zed's Rust API is watched by verify.sh and fails
 # loudly -- the patch stops applying. The CLI's wire protocol is watched by nothing
@@ -19,6 +19,11 @@
 # Run it at every dev-util/claude-code bump, not at every Zed bump.
 #
 # --no-live skips the probe against a running Zed, leaving only the static checks.
+#
+# --cli-probe also runs the real `claude --debug` against the running Zeo, in a
+# throwaway config directory, and reads from its debug log whether it connected.
+# Opt-in: it opens an IDE connection in the operator's editor. Since 2.1.340 it is
+# the only answer -- see "unreadable" below.
 #
 # Exit: 0 contract intact (or not askable) · 1 drift · 2 environment problem.
 
@@ -56,10 +61,24 @@ readonly EXPECT_AUTH_HEADER='X-Claude-Code-Ide-Authorization'
 # unchanged, static and live, so only the version moved.
 readonly DERIVED_AGAINST='2.1.330'
 
-drift=0
-strings_file=""
+# 2026-12-09, claude 2.1.340: the literals are still in the binary, but only inside
+# concatenated string tables -- the code that uses them is no longer readable as
+# text (likely Bun bytecode). Every code-shape clause then "fails" while the CLI
+# still connects: measured live, `MCP server "ide": Successfully connected
+# (transport: ws-ide)`. So a CLI whose auth header never appears quoted, as code
+# writes it, is reported unreadable rather than drifted, and --cli-probe answers.
+readonly QUOTED_AUTH_HEADER="[\"'\`]${EXPECT_AUTH_HEADER}"
 
-cleanup() { [[ -z "${strings_file}" ]] || rm -f "${strings_file}"; }
+drift=0
+opaque=0
+cli=0
+strings_file=""
+probe_dir=""
+
+cleanup() {
+	[[ -z "${strings_file}" ]] || rm -f "${strings_file}"
+	[[ -z "${probe_dir}" ]] || rm -rf "${probe_dir}"
+}
 trap cleanup EXIT
 
 line() { printf '  %-11s %s\n' "$1" "$2"; }
@@ -69,9 +88,11 @@ bad() {
 	line DRIFT "$1"
 	drift=1
 }
+# A clause a CLI whose code cannot be read can neither pass nor fail.
+unreadable() { line unreadable "$1"; }
 
 usage() {
-	printf 'usage: %s [--no-live]\n' "${0##*/}" >&2
+	printf 'usage: %s [--no-live] [--cli-probe]\n' "${0##*/}" >&2
 	exit 2
 }
 
@@ -82,6 +103,8 @@ expect() {
 	local needle="$1" description="$2"
 	if grep -qF -- "${needle}" "${strings_file}"; then
 		ok "${description}"
+	elif ((opaque == 1)); then
+		unreadable "${description} -- the CLI's code cannot be read as text"
 	else
 		bad "${description} -- '${needle}' is gone from the CLI"
 	fi
@@ -95,6 +118,8 @@ expect_pattern() {
 	local pattern="$1" description="$2"
 	if grep -qE -- "${pattern}" "${strings_file}"; then
 		ok "${description}"
+	elif ((opaque == 1)); then
+		unreadable "${description} -- the CLI's code cannot be read as text"
 	else
 		bad "${description} -- nothing in the CLI matches /${pattern}/"
 	fi
@@ -123,6 +148,13 @@ check_cli() {
 			skip 'cannot read strings from the CLI binary'
 			return 0
 		}
+
+	if grep -qF -- "${EXPECT_AUTH_HEADER}" "${strings_file}" &&
+		! grep -qE -- "${QUOTED_AUTH_HEADER}" "${strings_file}"; then
+		opaque=1
+		line note 'the CLI holds its literals only in string tables: its code is unreadable here'
+		line note 'the clauses below cannot fail; run with --cli-probe for the real answer'
+	fi
 
 	expect "${EXPECT_PARSER}" 'lock file is still parsed field-by-field'
 	expect_pattern "${EXPECT_TRANSPORT_PARSE}" 'lock file is still read for transport==="ws"'
@@ -218,7 +250,7 @@ probe_handshake() {
 	# pipeline swallows its own status instead of the caller discarding the output.
 	response="$({ printf 'GET / HTTP/1.1\r\nHost: 127.0.0.1:%s\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Protocol: mcp\r\nX-Claude-Code-Ide-Authorization: %s\r\n\r\n' \
 		"${port}" "${token}" | timeout 4 nc 127.0.0.1 "${port}" 2>/dev/null |
-		head -c 512 | tr '[:upper:]' '[:lower:]'; } || true)"
+		head -c 512 | tr -d '\000' | tr '[:upper:]' '[:lower:]'; } || true)"
 
 	if [[ "${response}" != http/1.1\ 101* ]]; then
 		bad "port ${port}: no websocket upgrade (got '${response%%$'\r'*}')"
@@ -238,6 +270,46 @@ probe_handshake() {
 	fi
 
 	ok "port ${port}: upgrade echoes mcp, unauthenticated upgrade refused"
+}
+
+# cli_probe <lock> <port> -- the real CLI against the running Zeo (--cli-probe). It
+# runs in a throwaway config directory (0700, removed on exit) holding a copy of the
+# lock and a .claude.json past onboarding, the theme picker and the trust dialog --
+# without them a fresh CLI stops at the theme picker and never connects. No login,
+# no prompt is sent, so no model is called; the token is copied, never printed.
+cli_probe() {
+	local lock="$1" port="$2" folder log
+	if ! command -v claude >/dev/null 2>&1 || ! command -v script >/dev/null 2>&1; then
+		skip 'claude and script (util-linux) are both needed for --cli-probe'
+		return 0
+	fi
+	folder="$(jq -r '.workspaceFolders[0] // ""' "${lock}" 2>/dev/null)" || folder=""
+	if [[ -z "${folder}" || ! -d "${folder}" ]]; then
+		skip "port ${port}: the lock names no workspace folder to start the CLI in"
+		return 0
+	fi
+	probe_dir="$(umask 077 && mktemp -d)"
+	mkdir -p "${probe_dir}/ide"
+	(umask 077 && cp -- "${lock}" "${probe_dir}/ide/${port}.lock")
+	jq -n --arg folder "${folder}" '{hasCompletedOnboarding: true, theme: "dark",
+		projects: {($folder): {hasTrustDialogAccepted: true, hasCompletedProjectOnboarding: true}}}' \
+		>"${probe_dir}/.claude.json"
+
+	(cd "${folder}" && env -u ANTHROPIC_API_KEY -u CLAUDE_CODE_OAUTH_TOKEN \
+		CLAUDE_CONFIG_DIR="${probe_dir}" CLAUDE_CODE_SSE_PORT="${port}" ENABLE_IDE_INTEGRATION=true \
+		DISABLE_TELEMETRY=1 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 TERM=xterm-256color \
+		timeout 20 script -q -f -c 'claude --debug' /dev/null >/dev/null 2>&1) || true
+
+	log="$(cat "${probe_dir}"/debug/*.txt 2>/dev/null || true)"
+	if grep -qE 'MCP server "ide": Successfully connected \(transport: ws-ide\)' <<<"${log}"; then
+		ok "port ${port}: the real CLI connected over ws-ide (--cli-probe)"
+	elif grep -qE 'MCP server "ide":' <<<"${log}"; then
+		bad "port ${port}: the real CLI tried the IDE and did not connect: $(grep -m1 -oE 'MCP server "ide":.{0,120}' <<<"${log}")"
+	else
+		skip "port ${port}: the CLI's debug log says nothing about the IDE -- no answer"
+	fi
+	rm -rf "${probe_dir}"
+	probe_dir=""
 }
 
 check_live() {
@@ -307,13 +379,20 @@ check_live() {
 		return 0
 	fi
 	probe_handshake "${port}" "${token}"
+	if ((cli == 1)); then
+		cli_probe "${lock}" "${port}"
+	elif ((opaque == 1)); then
+		line note 'a patched Zeo is running: --cli-probe would ask the real CLI'
+	fi
 }
 
 main() {
 	local live=1 arg
+	cli=0
 	for arg in "$@"; do
 		case "${arg}" in
 		--no-live) live=0 ;;
+		--cli-probe) cli=1 ;;
 		-h | --help) usage ;;
 		*) printf 'unknown option: %s\n' "${arg}" >&2 && usage ;;
 		esac

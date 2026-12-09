@@ -31,6 +31,18 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+### Changed
+
+- `scripts/check-protocol.sh`: against claude 2.1.340 the static clauses reported four DRIFT
+  lines while the CLI still connected to `0002` (proven live: `MCP server "ide": Successfully
+  connected (transport: ws-ide)`). The literals are still in the binary but only inside string
+  tables -- the code that uses them is no longer readable as text. A CLI whose auth header never
+  appears quoted is now reported `unreadable`, not drifted. New opt-in `--cli-probe` runs the real
+  `claude --debug` against the running Zeo in a throwaway config directory (a copy of the lock, a
+  `.claude.json` past onboarding and trust; no login, no prompt) and reads the connection from its
+  debug log. Opt-in because it opens an IDE connection in the operator's editor. The handshake
+  probe also drops the frame's NUL bytes bash warned about. Selftest 125/125.
+
 ## [0.52.0_p20261206] — 2026-12-09
 
 Zeo `0.52.0` on the same Zed snapshot `344bcda0`: series `zeo-0.52.0_p20261206`, 299 patches
