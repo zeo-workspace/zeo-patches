@@ -195,11 +195,21 @@ sccache --stop-server >/dev/null
 # library was built for znver5. The whole disassembly is read (awk, no grep -q),
 # because `objdump | grep -q` under pipefail reported 141 from SIGPIPE and the
 # old check passed every time.
+#
+# One Rust module is exempt, by its path in the mangled name: aes::backends::
+# x86_vaes512 (aes 0.9, in the lock since Zed 1ca4abb3). Its functions are
+# `#[target_feature(enable = "avx512f,vaes")]`, which Rust never inlines into a
+# caller without those features, and aes calls them only behind
+# `token.vaes512.get()`, a cpufeatures check made at run time (aes-0.9.4
+# src/lib.rs). Read that guard again when the aes version in Cargo.lock moves.
 log "checking for compiler-generated AVX-512"
-avx512_fns="$(objdump -d --no-show-raw-insn /work/target/release/zeo | awk '
+avx512_all="$(objdump -d --no-show-raw-insn /work/target/release/zeo | awk '
 	/^[0-9a-f]+ <.*>:$/ { fn = $2 }
 	/%zmm[0-9]|\{%k[1-7]\}/ { if (fn ~ /^<(_R|_Z|ggml_|whisper_|gguf_)/) bad[fn] = 1 }
 	END { for (f in bad) print f }')"
+avx512_fns="$(printf '%s\n' "${avx512_all}" | grep -v '_3aes8backends11x86_vaes512' || true)"
+avx512_fns="${avx512_fns#$'\n'}"
+log "AVX-512 behind a run-time check (aes x86_vaes512): $(printf '%s\n' "${avx512_all}" | grep -c '_3aes8backends11x86_vaes512' || true) function(s) exempt"
 if [[ -n "${avx512_fns}" ]]; then
 	echo "error: compiler-generated code uses AVX-512 (would SIGILL below AVX-512):" >&2
 	printf '%s\n' "${avx512_fns}" | head -20 >&2
