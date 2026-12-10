@@ -9,6 +9,11 @@
 # source restored. The distfile is the one Portage already fetched and
 # checksummed: nothing here downloads.
 #
+# Since Zed 2b464f8ca (2026-12-09) GPUI is a git dependency on
+# zed-industries/gpui and no longer part of the Zed archive. The series patches
+# it, so the revision Zed's own Cargo.toml names is extracted into <tree>/gpui/
+# and belongs to the baseline, exactly where the ebuild's src_prepare puts it.
+#
 # Exit: 0 prepared or reused · 2 environment problem · tar's own status if the
 # archive cannot be unpacked.
 
@@ -46,6 +51,37 @@ write_baseline() {
 	# a baseline that does not hold every file cannot regenerate every patch.
 	git -C "${tree}" add -A -f
 	git -C "${tree}" commit -q -m "baseline: ${ZP_PV} (${ZP_COMMIT})"
+}
+
+# gpui_rev <tree> — the zed-industries/gpui revision the tree's Cargo.toml pins,
+# empty for a Zed that still carries GPUI in its own crates/.
+gpui_rev() {
+	sed -n 's|^gpui = { git = "https://github.com/zed-industries/gpui", rev = "\([0-9a-f]\{40\}\)".*|\1|p' "$1/Cargo.toml" | head -n1
+}
+
+# extract_gpui <tree> — put the pinned GPUI at <tree>/gpui, from the distfile
+# Portage fetched for the ebuild's GPUI_COMMIT. Nothing is left half-done: a
+# missing or mismatched archive removes the tree.
+extract_gpui() {
+	local tree="$1" rev archive first
+	rev="$(gpui_rev "${tree}")"
+	[[ -n "${rev}" ]] || return 0
+	archive="$(dirname "${ZP_DISTFILE}")/gpui-${rev}.gh.tar.gz"
+	if [[ ! -f "${archive}" ]]; then
+		rm -rf "${tree}"
+		die 2 "no GPUI distfile for the rev Zed pins: ${archive} (set GPUI_COMMIT=${rev} in ${ZP_EBUILD} and let Portage fetch it)"
+	fi
+	first="$(tar -tzf "${archive}" 2>/dev/null | head -n1 || true)"
+	if [[ "${first%%/*}" != "gpui-${rev}" ]]; then
+		rm -rf "${tree}"
+		die 2 "GPUI archive root is '${first%%/*}', expected 'gpui-${rev}' — extracting nothing"
+	fi
+	mkdir "${tree}/gpui"
+	printf 'extracting %s -> %s/gpui\n' "${archive}" "${tree}"
+	if ! tar -xzf "${archive}" -C "${tree}/gpui" --strip-components=1; then
+		rm -rf "${tree}"
+		die 2 "tar failed unpacking ${archive} — no tree left behind"
+	fi
 }
 
 main() {
@@ -98,6 +134,7 @@ main() {
 	[[ -d "${ZP_WORKTREE}" ]] ||
 		die 2 "the archive did not produce ${ZP_WORKTREE}"
 
+	extract_gpui "${ZP_WORKTREE}"
 	write_baseline "${ZP_WORKTREE}"
 	printf 'prepared %s at %s\n' "${ZP_PV}" "${ZP_WORKTREE}"
 }
