@@ -90,6 +90,8 @@ main() {
 	[[ "${jobs}" =~ ^[0-9]+$ ]] || die 2 "ZP_WINDOWS_JOBS must be a number (0: one job per guest processor), got: ${jobs}"
 
 	[[ -f "${ZP_DISTFILE}" ]] || die 2 "Zed archive missing: ${ZP_DISTFILE} (ebuild ... fetch first)"
+	[[ -z "${ZP_GPUI_DISTFILE}" || -f "${ZP_GPUI_DISTFILE}" ]] ||
+		die 2 "GPUI archive missing: ${ZP_GPUI_DISTFILE} (ebuild ... fetch first)"
 	[[ -f "${patches}/series" ]] || die 2 "no series: ${patches}/series"
 	[[ -f "${files}/app-icon-zeo.png" && -f "${files}/app-icon-zeo@2x.png" ]] || die 2 "icons missing from ${files}"
 	[[ -f "${brand}/rendered/app-icon-zeo.ico" ]] || die 2 "no ${brand}/rendered/app-icon-zeo.ico (zeo/brand/build-ico.sh)"
@@ -130,6 +132,12 @@ main() {
 	rm -rf "${src}"
 	mkdir -p "${src}"
 	tar -xzf "${ZP_DISTFILE}" -C "${src}" --strip-components=1
+	# The pinned GPUI goes inside the tree before the series, as the ebuild does (0314).
+	if [[ -n "${ZP_GPUI_DISTFILE}" ]]; then
+		mkdir "${src}/gpui"
+		tar -xzf "${ZP_GPUI_DISTFILE}" -C "${src}/gpui" --strip-components=1
+		log "gpui-unpacked commit=${ZP_GPUI_COMMIT}"
+	fi
 	local applied=() patch
 	while IFS= read -r patch; do
 		(cd "${src}" && patch -p1 --no-backup-if-mismatch --quiet <"${patches}/${patch}") ||
@@ -264,6 +272,10 @@ write_provenance() {
 		printf 'package        %s\n' "${pf}"
 		printf 'zed commit     %s\n' "${ZP_COMMIT}"
 		printf 'zed archive    %s  %s\n' "$(sha256sum "${ZP_DISTFILE}" | cut -d' ' -f1)" "${ZP_DISTFILE##*/}"
+		if [[ -n "${ZP_GPUI_DISTFILE}" ]]; then
+			printf 'gpui commit    %s (unpacked at gpui/ before the patches)\n' "${ZP_GPUI_COMMIT}"
+			printf 'gpui archive   %s  %s\n' "$(sha256sum "${ZP_GPUI_DISTFILE}" | cut -d' ' -f1)" "${ZP_GPUI_DISTFILE##*/}"
+		fi
 		# Where it came from, named by artefact: a path on the build host means nothing to a
 		# reader of a published PROVENANCE, and the first one leaked a home directory.
 		local label

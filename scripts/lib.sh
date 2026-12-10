@@ -187,8 +187,23 @@ resolve_version() {
 	ZP_DISTFILE="${ZP_DISTDIR}/${distfile}"
 	ZP_WORKTREE="${ZP_WORKROOT}/zed-${ZP_COMMIT}"
 
+	# Since Zed 2b464f8ca GPUI is a second archive, unpacked at <tree>/gpui before
+	# the series (patch 0314). Both stay empty for an ebuild without GPUI_COMMIT.
+	# Read with the shell alone: resolve_version must work with an empty PATH.
+	local line
+	ZP_GPUI_COMMIT="" ZP_GPUI_DISTFILE=""
+	while IFS= read -r line; do
+		if [[ "${line}" =~ ^GPUI_COMMIT=\"([0-9a-f]{40})\"$ ]]; then
+			ZP_GPUI_COMMIT="${BASH_REMATCH[1]}"
+			break
+		fi
+	done <"${ZP_EBUILD}"
+	if [[ -n "${ZP_GPUI_COMMIT}" ]]; then
+		ZP_GPUI_DISTFILE="${ZP_DISTDIR}/gpui-${ZP_GPUI_COMMIT}.gh.tar.gz"
+	fi
+
 	export ZP_REPO ZP_OVERLAY ZP_DISTDIR ZP_WORKROOT
-	export ZP_PV ZP_EBUILD ZP_COMMIT ZP_DISTFILE ZP_WORKTREE
+	export ZP_PV ZP_EBUILD ZP_COMMIT ZP_DISTFILE ZP_WORKTREE ZP_GPUI_COMMIT ZP_GPUI_DISTFILE
 }
 
 # --- series parsing ----------------------------------------------------------

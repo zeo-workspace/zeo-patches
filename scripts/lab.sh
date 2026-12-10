@@ -22,7 +22,8 @@
 #                       minus ignored), so an uncommitted series builds as it is
 #   src/zeo/CHANGELOG.md  release-portable.sh refuses a version without its section
 #   overlay/app-editors/zeo/   the ebuild, Manifest and files/ (icons)
-#   distfiles/          the Zed archive and the prebuilt WebRTC the Manifest names
+#   distfiles/          the Zed archive, the GPUI archive when the ebuild names one,
+#                       and the prebuilt WebRTC the Manifest names
 #   portable/           ZP_PORTABLE_DIR: <PF>/{work,out}, sccache/, cargo-home/
 #   jobs/<PF>/          log, pid, rc of the detached run
 #
@@ -124,6 +125,11 @@ cmd_build() {
 	webrtc="$(grep -oE 'webrtc-[^ ]*-linux-x64-release\.zip' "$(dirname "${ZP_EBUILD}")/Manifest" | head -1)"
 	[[ -f "${ZP_DISTFILE}" ]] || die 2 "Zed archive missing: ${ZP_DISTFILE} (ebuild ... fetch first)"
 	[[ -n "${webrtc}" && -f "${ZP_DISTDIR}/${webrtc}" ]] || die 2 "prebuilt WebRTC missing from ${ZP_DISTDIR}"
+	local distfiles=("${ZP_DISTFILE}" "${ZP_DISTDIR}/${webrtc}")
+	if [[ -n "${ZP_GPUI_DISTFILE}" ]]; then
+		[[ -f "${ZP_GPUI_DISTFILE}" ]] || die 2 "GPUI archive missing: ${ZP_GPUI_DISTFILE} (ebuild ... fetch first)"
+		distfiles+=("${ZP_GPUI_DISTFILE}")
+	fi
 
 	# Refuse early: busy, or too little space. Both are checked again by the
 	# runner itself, which is what actually holds the lock.
@@ -147,7 +153,7 @@ cmd_build() {
 	sync_to "${changelog}" "$(dest "${LAB_ROOT}/src/zeo/CHANGELOG.md")" || die 2 "rsync of the changelog failed"
 	sync_to --delete "$(dirname "${ZP_EBUILD}")/" "$(dest "${LAB_ROOT}/overlay/${ZP_CATEGORY_PATH}/")" ||
 		die 2 "rsync of the overlay package failed"
-	sync_to "${ZP_DISTFILE}" "${ZP_DISTDIR}/${webrtc}" "$(dest "${LAB_ROOT}/distfiles/")" ||
+	sync_to "${distfiles[@]}" "$(dest "${LAB_ROOT}/distfiles/")" ||
 		die 2 "rsync of the distfiles failed"
 
 	remote 'set -euo pipefail

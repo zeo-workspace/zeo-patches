@@ -73,6 +73,8 @@ main() {
 	webrtc="$(grep -oE 'webrtc-[^ ]*-linux-x64-release\.zip' "$(dirname "${ZP_EBUILD}")/Manifest" | head -1)"
 
 	[[ -f "${ZP_DISTFILE}" ]] || die 2 "Zed archive missing: ${ZP_DISTFILE} (ebuild ... fetch first)"
+	[[ -z "${ZP_GPUI_DISTFILE}" || -f "${ZP_GPUI_DISTFILE}" ]] ||
+		die 2 "GPUI archive missing: ${ZP_GPUI_DISTFILE} (ebuild ... fetch first)"
 	[[ -f "${patches}/series" ]] || die 2 "no series: ${patches}/series"
 	[[ -n "${webrtc}" && -f "${ZP_DISTDIR}/${webrtc}" ]] || die 2 "prebuilt WebRTC missing from ${ZP_DISTDIR}"
 	[[ -f "${files}/app-icon-zeo.png" ]] || die 2 "icons missing from ${files}"
@@ -92,6 +94,13 @@ main() {
 	local source_sha256
 	source_sha256="$(sha256sum "${ZP_DISTFILE}" | cut -d' ' -f1)"
 	mkdir -p "${root}/work" "${root}/out" "${cache}/sccache" "${cache}/cargo-home"
+	# The second source archive, for a Zed that reads GPUI from the tree (0314).
+	local gpui=()
+	if [[ -n "${ZP_GPUI_DISTFILE}" ]]; then
+		gpui=(-e "ZEO_GPUI_COMMIT=${ZP_GPUI_COMMIT}"
+			-e "ZEO_GPUI_SHA256=$(sha256sum "${ZP_GPUI_DISTFILE}" | cut -d' ' -f1)"
+			-v "${ZP_GPUI_DISTFILE}:/in/gpui.tar.gz:ro")
+	fi
 	local image
 	image="zeo-portable:$(sha256sum "${here}/Containerfile" | cut -c1-12)"
 	printf 'image %s\n' "${image}"
@@ -105,7 +114,7 @@ main() {
 	local run=("${engine}" run --rm "${limits[@]}" --user "$(id -u):$(id -g)" -e HOME=/work
 		-e "ZEO_PV=${pv}" -e "ZEO_PVR=${pvr}" -e "ZEO_COMMIT=${ZP_COMMIT}"
 		-e "ZEO_SOURCE_SHA256=${source_sha256}"
-		-v "${ZP_DISTFILE}:/in/zed.tar.gz:ro"
+		-v "${ZP_DISTFILE}:/in/zed.tar.gz:ro" "${gpui[@]}"
 		-v "${patches}:/in/patches:ro"
 		-v "${files}:/in/icons:ro"
 		-v "${ZP_DISTDIR}/${webrtc}:/in/webrtc.zip:ro"

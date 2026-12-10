@@ -22,6 +22,14 @@ log "unpacking Zed"
 rm -rf "${src}"
 mkdir -p "${src}"
 tar -xzf /in/zed.tar.gz -C "${src}" --strip-components=1
+# GPUI left the Zed archive at Zed 2b464f8ca; the series patches it, so the pinned
+# revision goes inside the tree before the series, as the ebuild does (patch 0314).
+if [[ -f /in/gpui.tar.gz ]]; then
+	: "${ZEO_GPUI_COMMIT:?}" "${ZEO_GPUI_SHA256:?}"
+	log "unpacking GPUI ${ZEO_GPUI_COMMIT} into gpui/"
+	mkdir "${src}/gpui"
+	tar -xzf /in/gpui.tar.gz -C "${src}/gpui" --strip-components=1
+fi
 
 # shellcheck source=release/portable/release-patches.sh
 source /pkg/release-patches.sh
@@ -272,6 +280,11 @@ log "zeo-remote-server: NEEDED has no display libraries"
 	printf 'zed commit     %s\n' "${ZEO_COMMIT}"
 	printf 'zed source     https://github.com/zed-industries/zed/archive/%s.tar.gz\n' "${ZEO_COMMIT}"
 	printf 'source sha256  %s\n' "${ZEO_SOURCE_SHA256}"
+	if [[ -n "${ZEO_GPUI_COMMIT:-}" ]]; then
+		printf 'gpui commit    %s (unpacked at gpui/ before the patches)\n' "${ZEO_GPUI_COMMIT}"
+		printf 'gpui source    https://github.com/zed-industries/gpui/archive/%s.tar.gz\n' "${ZEO_GPUI_COMMIT}"
+		printf 'gpui sha256    %s\n' "${ZEO_GPUI_SHA256}"
+	fi
 	printf 'features       zed/mimalloc\n'
 	printf 'remote server  usr/libexec/zeo-remote-server (patch 0124), uploaded to a remote host that has none\n'
 	printf 'licenses       %s, usr/share/doc/zeo/licenses.md\n' "$(cargo about --version)"
@@ -292,7 +305,8 @@ log "zeo-remote-server: NEEDED has no display libraries"
 	done < <(release_patches /in/patches/series)
 	printf '\nNEEDED (usr/libexec/zeo-editor):\n'
 	objdump -p "${stage}/usr/libexec/zeo-editor" | awk '/NEEDED/ { print "  " $2 }'
-	printf '\nThe Corresponding Source is the zed source above plus these patches,\n'
+	printf '\nThe Corresponding Source is the zed source above (with the gpui source,\n'
+	printf 'when one is named) plus these patches,\n'
 	printf 'published in the bentoo overlay under app-editors/zeo/files/.\n'
 } > "${stage}/PROVENANCE.txt"
 log "done"
