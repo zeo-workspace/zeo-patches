@@ -302,6 +302,19 @@ index b634f05..a2d0602 100644
              };
  
              Ok(DebugTaskDefinition {
+diff --git a/crates/extension_cli/src/main.rs b/crates/extension_cli/src/main.rs
+index b1e2a3d..16adbaf 100644
+--- a/crates/extension_cli/src/main.rs
++++ b/crates/extension_cli/src/main.rs
+@@ -237,7 +237,7 @@ enum ExtensionManifestValidationError {
+     )]
+     LanguageModelProvidersUnsupported,
+     #[error(
+-        "Extension-provided slash commands have been removed from Zed. {}",
++        "Extension-provided slash commands have been removed from Zeo. {}",
+         if *.sole_feature {
+             "Slash command extensions will no longer be accepted at this time."
+         } else {
 diff --git a/crates/extension_host/src/wasm_host/wit.rs b/crates/extension_host/src/wasm_host/wit.rs
 index 14eaa60..b9b85d9 100644
 --- a/crates/extension_host/src/wasm_host/wit.rs

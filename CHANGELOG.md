@@ -31,6 +31,41 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+Zeo `0.54.0` on Zed snapshot `1ca4abb3` (was `344bcda0`): series `zeo-0.54.0_p20261209`, 302
+patches (301 carried by cherry-pick + `0314`). Upstream moved GPUI out of the Zed repository at
+`2b464f8ca`; the series patches six of its crates, so GPUI is now unpacked inside the tree.
+
+- `0314` -- new, first and ungrouped: the workspace reads GPUI from `gpui/` (path dependencies,
+  `exclude = ["gpui"]`, no `source` in `Cargo.lock`). Its diff is generated.
+- `0205`, `0274`, `0275`, `0283`, `0284`, `0286` -- now name `gpui/crates/...`.
+- `0044`, `0070`, `0135`, `0146`, `0152`, `0162`, `0214` -- something was decided again in the
+  rebase; each header gained a "Rebased onto Zed 1ca4abb3" paragraph saying what.
+- `0067` -- voice input's start moved below `AgentRegistryStore::init_global`: upstream removed
+  the line that kept it apart from `0057`'s, and 48 of the 244 valid USE combinations (those
+  with `voice` and without `kekkai`) stopped applying.
+- `0025` -- one new literal says Zeo (`extension_cli`).
+- `0256`, `0289` -- the sixteen `zed-core.ftl` follow the snapshot: 367 ids gone, 10 new (five
+  of them prose, drafted in fifteen languages).
+- Twelve test files lost a call to `prompt_store::init`, which upstream removed.
+
+### Added
+
+- `scripts/gpui-in-tree.sh`: rewrites a prepared tree's `Cargo.toml` and `Cargo.lock` to read
+  GPUI from `<tree>/gpui`. It is how `0314`'s diff is made; rerun it at every GPUI bump instead
+  of resolving that patch's conflict by hand.
+- `test.sh --gpui`: GPUI's own tests (`gpui`, `gpui_linux`) run from `<tree>/gpui` under GPUI's
+  lock. The one phase with network -- GPUI's dev-dependencies are not among the crates the
+  ebuild vendors, and cargo refuses to test a non-member from Zed's workspace.
+
+### Changed
+
+- `scripts/prepare-tree.sh` extracts the GPUI revision Zed's `Cargo.toml` pins (the distfile
+  the ebuild's `GPUI_COMMIT` fetched) into `<tree>/gpui`, as part of the baseline.
+- `scripts/test.sh` no longer lists `gpui` among the crates of the offline phase.
+- Regenerating the ebuild's `CRATES`: run `pycargoebuild` on the patched tree
+  (`<tree>/crates/zed`), never on the pristine archive -- on the pristine lock GPUI's nineteen
+  crates appear as git crates, and the series' own crates are missing.
+
 ## [0.53.0_p20261206] — 2026-12-09
 
 Zeo `0.53.0` on the same Zed snapshot `344bcda0`: series `zeo-0.53.0_p20261206`, 301 patches

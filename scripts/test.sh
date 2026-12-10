@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run the test suites of the crates the series touches, the way the release ships them.
 #
-#     test.sh <PF> [--from-tree] [--doc] [--ignored]
+#     test.sh <PF> [--from-tree] [--doc] [--ignored] [--gpui]
 #             [--e2e | --e2e-subscription[=kyomei:<ref>]] [-- <nextest args>]
 #
 # The source tested is the packaged Zed commit with the series applied:
@@ -27,6 +27,15 @@
 #   --doc       `cargo test --doc` for the same crates (nextest runs no doctests).
 #   --ignored   the upstream-ignored tests, minus the e2e suites (keyless they can
 #               only fail on authentication).
+#   --gpui      GPUI's own tests (gpui, gpui_linux), run from <tree>/gpui WITH
+#               network. Since Zed 2b464f8ca GPUI is a workspace of its own
+#               (patch 0314): cargo refuses to test its crates from Zed's, and
+#               its dev-dependencies are not among the crates the ebuild
+#               vendors. So this phase fetches from crates.io under GPUI's own
+#               Cargo.lock (--locked), into the user's cargo home, and builds
+#               in <root>/target-gpui. The only phase that leaves the machine;
+#               run it when a patch touches gpui/ (0205, 0274, 0275, 0283,
+#               0284, 0286).
 #   --e2e       the e2e suites (--features agent/e2e,agent_servers/e2e) against a
 #               real model: ANTHROPIC_API_KEY, else the session keyring entry
 #               `service anthropic purpose zeo-e2e`. The key is never printed.
@@ -73,7 +82,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 # gpui and gpui_linux are NOT here although six patches touch them: since Zed 2b464f8ca GPUI is
 # a workspace of its own (unpacked at gpui/, patch 0314) and cargo refuses to test a package
 # that is not a member of this one. Their tests run from gpui/ and need crates Zed's lock does
-# not carry, so they have no offline phase here yet.
+# not carry: the --gpui phase, which is the one phase with network.
+GPUI_CRATES=(gpui gpui_linux)
 CRATES=(acp_thread agent agent_sandbox agent_servers agent_settings agent_tasks_panel agent_ui
 	auto_update claude_code_ide claude_home cli client context_server devtools_bridge editor epic_panel extension_host
 	feature_flags icons install_cli markdown oauth_callback_server onboarding paths
@@ -108,13 +118,14 @@ usage() {
 step() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 
 main() {
-	local pf="" from_tree=0 doc=0 ignored=0 e2e=0 e2e_sub=0 kyomei_ref=""
+	local pf="" from_tree=0 doc=0 ignored=0 gpui=0 e2e=0 e2e_sub=0 kyomei_ref=""
 	local -a extra=()
 	while (($# > 0)); do
 		case "$1" in
 		--from-tree) from_tree=1 ;;
 		--doc) doc=1 ;;
 		--ignored) ignored=1 ;;
+		--gpui) gpui=1 ;;
 		--e2e) e2e=1 ;;
 		--e2e-subscription) e2e_sub=1 ;;
 		--e2e-subscription=kyomei:?*)
@@ -264,6 +275,15 @@ main() {
 		step "doctests"
 		(cd "${src}" && "${sysenv[@]}" cargo --config term.verbose=false test --offline --doc \
 			--no-fail-fast "${pkgs[@]}") || failed=1
+	fi
+
+	if ((gpui)); then
+		step "GPUI's own tests, from gpui/ (network: crates.io, GPUI's lock)"
+		local -a gpui_pkgs=()
+		for name in "${GPUI_CRATES[@]}"; do gpui_pkgs+=(-p "${name}"); done
+		# Not sysenv: its CARGO_HOME is the ebuild's vendored one, which cannot fetch.
+		(cd "${src}/gpui" && env -u RUSTC_WRAPPER CARGO_TARGET_DIR="${root}/target-gpui" \
+			cargo nextest run --locked --no-fail-fast "${gpui_pkgs[@]}" "${extra[@]}") || failed=1
 	fi
 
 	if ((ignored)); then

@@ -16291,7 +16291,7 @@ index dd811b8..0926404 100644
  web_search_providers.workspace = true
  which_key.workspace = true
 diff --git a/crates/zed/src/main.rs b/crates/zed/src/main.rs
-index 55f4987..a5af708 100644
+index 55f4987..1123af5 100644
 --- a/crates/zed/src/main.rs
 +++ b/crates/zed/src/main.rs
 @@ -536,11 +536,22 @@ fn main() {
@@ -16320,19 +16320,19 @@ index 55f4987..a5af708 100644
          };
          cx.set_http_client(Arc::new(http));
  
-@@ -717,6 +728,12 @@ fn main() {
-         agent_sandbox::init(cx);
-         snippet_provider::init(cx);
-         edit_prediction_registry::init(app_state.client.clone(), app_state.user_store.clone(), cx);
+@@ -722,6 +733,12 @@ fn main() {
+             app_state.fs.clone(),
+             app_state.client.http_client(),
+         );
 +        voice_input::init(app_state.client.http_client(), cx);
 +        if let Some(loopback_http) = loopback_http {
 +            voice_input::VoiceInput::global(cx).update(cx, |voice_input, _| {
 +                voice_input.set_loopback_http(Arc::new(loopback_http))
 +            });
 +        }
-         project::AgentRegistryStore::init_global(
-             cx,
+         agent_ui::init(
              app_state.fs.clone(),
+             app_state.languages.clone(),
 diff --git a/crates/zed/src/zed.rs b/crates/zed/src/zed.rs
 index 6207cb6..7d274e0 100644
 --- a/crates/zed/src/zed.rs
