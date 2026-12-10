@@ -31,6 +31,8 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.54.0_p20261209] — 2026-12-10
+
 Zeo `0.54.0` on Zed snapshot `1ca4abb3` (was `344bcda0`): series `zeo-0.54.0_p20261209`, 302
 patches (301 carried by cherry-pick + `0314`). Upstream moved GPUI out of the Zed repository at
 `2b464f8ca`; the series patches six of its crates, so GPUI is now unpacked inside the tree.
