@@ -31,6 +31,26 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+After the tag, for the 0.54.0 binaries; the series is unchanged.
+
+### Changed
+
+- The release builds unpack GPUI before the series, as the ebuild does. `lib.sh` resolves
+  `ZP_GPUI_COMMIT` and `ZP_GPUI_DISTFILE` from the ebuild's `GPUI_COMMIT` (both empty for an
+  ebuild without one); `release-portable.sh` mounts the archive and `build-in-container.sh`
+  unpacks it into `gpui/`; `lab.sh` sends it to the host; `release-windows.sh` unpacks it on the
+  host side. Both PROVENANCE files name its commit and sha256. No selftest case covers this path;
+  the 0.54.0 Linux and Windows builds are its proof.
+- The portable build's AVX-512 gate exempts one module, `aes::backends::x86_vaes512`, matched by
+  its path in the mangled name. aes 0.9.4 (new with Zed `1ca4abb3`) calls it only behind a
+  run-time `cpufeatures` check, and its functions are `#[target_feature]`, so they are never
+  inlined into unguarded code. The log counts the functions exempted (one in 0.54.0). Read the
+  guard again when aes moves in `Cargo.lock`.
+- `.lab.toml` pins the builder image `20261210-bcb9515bcad1`, whose tree carries
+  `app-editors/zeo-0.54.0_p20261209`. Its first full suite on the lab: 9516 of 9517 passed;
+  `remote_server`'s `test_remote_context_server_receives_env_over_stdin` failed once and passed
+  twice alone.
+
 ## [0.54.0_p20261209] — 2026-12-10
 
 Zeo `0.54.0` on Zed snapshot `1ca4abb3` (was `344bcda0`): series `zeo-0.54.0_p20261209`, 302
