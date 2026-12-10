@@ -56,6 +56,7 @@ write_baseline() {
 # gpui_rev <tree> — the zed-industries/gpui revision the tree's Cargo.toml pins,
 # empty for a Zed that still carries GPUI in its own crates/.
 gpui_rev() {
+	[[ -f "$1/Cargo.toml" ]] || return 0
 	sed -n 's|^gpui = { git = "https://github.com/zed-industries/gpui", rev = "\([0-9a-f]\{40\}\)".*|\1|p' "$1/Cargo.toml" | head -n1
 }
 
