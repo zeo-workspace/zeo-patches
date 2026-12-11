@@ -1515,7 +1515,9 @@ run_protocol() {
 	# it can name WITHOUT a slash, since a slash in a filename cannot be created
 	# at all -- the first version of that case silently created nothing and passed
 	# vacuously.
-	( cd "$1" && PATH=/usr/bin:/bin CLAUDE_CONFIG_DIR="$1" \
+	# HOME too: since parity round 27 (item 264) the script also reads ~/.claude/ide,
+	# and the operator's running Zeo must not leak into a fixture.
+	( cd "$1" && PATH=/usr/bin:/bin CLAUDE_CONFIG_DIR="$1" HOME="$1/home" \
 		bash "${SCRIPTS}/check-protocol.sh" 2>&1 )
 }
 
@@ -1594,6 +1596,24 @@ test_protocol_skips_when_no_lock_answers() {
 		assert_contains "${out}" "2 lock files" &&
 		assert_contains "${out}" "2 stale" &&
 		assert_not_contains "${out}" "DRIFT" && ok
+	rm -rf "${tmp}"
+}
+
+test_protocol_reads_home_locks_under_a_claude_home() {
+	case_start "protocol: with CLAUDE_CONFIG_DIR elsewhere, the locks in ~/.claude/ide are read too (item 264)"
+	local tmp out status dead
+	tmp="$(mktemp -d)"
+	dead="$(dead_port 10001)"
+	# The config dir has no ide/ at all; the only lock is under HOME, where a running
+	# Zeo writes it whatever the agent shell's CLAUDE_CONFIG_DIR says.
+	make_lock "${tmp}/home/.claude/ide" "${dead}"
+
+	out="$(run_protocol "${tmp}")"
+	status=$?
+
+	assert_status 0 "${status}" &&
+		assert_contains "${out}" "1 lock files" &&
+		assert_contains "${out}" "1 stale" && ok
 	rm -rf "${tmp}"
 }
 
@@ -3200,6 +3220,7 @@ main() {
 
 		test_protocol_picks_a_lock_that_answers
 		test_protocol_skips_when_no_lock_answers
+		test_protocol_reads_home_locks_under_a_claude_home
 		test_protocol_refuses_a_lock_name_that_is_not_a_port
 		test_protocol_still_reports_drift_on_an_answering_lock
 		test_protocol_skips_a_zeo_label_on_a_foreign_process

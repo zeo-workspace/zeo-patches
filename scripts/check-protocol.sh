@@ -25,7 +25,13 @@
 # Opt-in: it opens an IDE connection in the operator's editor. Since 2.1.340 it is
 # the only answer -- see "unreadable" below.
 #
-# Exit: 0 contract intact (or not askable) · 1 drift · 2 environment problem.
+# On CLI 2.1.345 the probe's CLI was seen saying nothing about the IDE at all, with or
+# without a login copied in, while a hand-run `claude --debug` in a logged-in config
+# dir connected (parity round 27, item 264). Why is still open; until it is answered a
+# silent probe is "unproven", never "holds".
+#
+# Exit: 0 contract intact (or not askable) · 1 drift · 2 environment problem ·
+# 3 unproven -- the CLI cannot be read as text and no --cli-probe saw it connect.
 
 set -euo pipefail
 
@@ -72,6 +78,9 @@ readonly QUOTED_AUTH_HEADER="[\"'\`]${EXPECT_AUTH_HEADER}"
 drift=0
 opaque=0
 cli=0
+# Item 264: set when --cli-probe saw the CLI connect, and when it ran but heard nothing.
+proven=0
+unproven=0
 strings_file=""
 probe_dir=""
 
@@ -90,6 +99,11 @@ bad() {
 }
 # A clause a CLI whose code cannot be read can neither pass nor fail.
 unreadable() { line unreadable "$1"; }
+# A live answer that was asked for and never came: neither a pass nor a drift.
+unanswered() {
+	line unproven "$1"
+	unproven=1
+}
 
 usage() {
 	printf 'usage: %s [--no-live] [--cli-probe]\n' "${0##*/}" >&2
@@ -303,24 +317,35 @@ cli_probe() {
 	log="$(cat "${probe_dir}"/debug/*.txt 2>/dev/null || true)"
 	if grep -qE 'MCP server "ide": Successfully connected \(transport: ws-ide\)' <<<"${log}"; then
 		ok "port ${port}: the real CLI connected over ws-ide (--cli-probe)"
+		proven=1
 	elif grep -qE 'MCP server "ide":' <<<"${log}"; then
 		bad "port ${port}: the real CLI tried the IDE and did not connect: $(grep -m1 -oE 'MCP server "ide":.{0,120}' <<<"${log}")"
 	else
-		skip "port ${port}: the CLI's debug log says nothing about the IDE -- no answer"
+		# Item 264: this used to be a skip, and the verdict then read "the contract holds" for a CLI that
+		# never tried the IDE. Measured on 2.1.345: the probe's CLI stays silent here.
+		unanswered "port ${port}: the CLI's debug log says nothing about the IDE -- no answer"
 	fi
 	rm -rf "${probe_dir}"
 	probe_dir=""
 }
 
 check_live() {
-	local dir="${CLAUDE_CONFIG_DIR:-${HOME}/.claude}/ide"
-	if [[ ! -d "${dir}" ]]; then
-		skip "no lock-file directory at ${dir} -- is a patched Zed running?"
+	# Item 264: a running Zeo writes its locks to ~/.claude/ide even when this shell's
+	# CLAUDE_CONFIG_DIR is a per-project claude_home (Zeo 0237-0240), and the CLI finds them
+	# there (measured on 2.1.345). So both directories are read.
+	local -a dirs=()
+	local d
+	for d in "${CLAUDE_CONFIG_DIR:-${HOME}/.claude}/ide" "${HOME}/.claude/ide"; do
+		[[ -d "${d}" ]] || continue
+		[[ " ${dirs[*]-} " == *" ${d} "* ]] || dirs+=("${d}")
+	done
+	if ((${#dirs[@]} == 0)); then
+		skip "no lock-file directory at ${CLAUDE_CONFIG_DIR:-${HOME}/.claude}/ide or ${HOME}/.claude/ide -- is a patched Zed running?"
 		return 0
 	fi
 
 	local -a locks=()
-	mapfile -t locks < <(find "${dir}" -maxdepth 1 -name '*.lock' -print 2>/dev/null | sort)
+	mapfile -t locks < <(find "${dirs[@]}" -maxdepth 1 -name '*.lock' -print 2>/dev/null | sort)
 	if ((${#locks[@]} == 0)); then
 		skip 'no lock files -- no patched Zed is running'
 		return 0
@@ -407,6 +432,11 @@ main() {
 	fi
 
 	printf '\n'
+	if ((drift == 0)) && ((unproven == 1 || (opaque == 1 && proven == 0))); then
+		# Item 264: nothing failed, and nothing proved it either -- say so instead of "holds".
+		printf 'the contract is unproven -- the CLI cannot be read as text and no --cli-probe saw it connect\n'
+		return 3
+	fi
 	if ((drift == 0)); then
 		printf 'the contract holds\n'
 		return 0
