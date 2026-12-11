@@ -54,6 +54,10 @@ hand-written one prints names only.
 Z10 -- the kill switch sent one SIGTERM and never checked. It now opens a pidfd before the
 signal and, from a thread, SIGKILLs through it if the process has not exited within 2 s, so
 the escalation can only reach the process it was opened for, never one that reused the pid.
+pidfd is Linux only. Amended 2026-12-10, when a Darwin type-check of the series found the two
+syscalls behind `#[cfg(unix)]` (Windows never compiled them, macOS cannot): the pidfd is now
+behind `target_os = "linux"`, and on macOS the kill switch sends SIGTERM only and never
+escalates, since a SIGKILL by bare pid is exactly what Z10 rules out. Linux is unchanged.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -72,48 +76,91 @@ index 1657788..5815921 100644
      // and 0 (or "0") turns one off. A limit the installed ai-jail cannot apply keeps the
      // agent from starting.
 diff --git a/crates/agent_sandbox/src/control.rs b/crates/agent_sandbox/src/control.rs
-index 7daa601..4272a62 100644
+index 7daa601..f1edfef 100644
 --- a/crates/agent_sandbox/src/control.rs
 +++ b/crates/agent_sandbox/src/control.rs
-@@ -15,12 +15,24 @@ pub fn stop_jail(pid: u32) -> io::Result<()> {
+@@ -15,12 +15,16 @@ pub fn stop_jail(pid: u32) -> io::Result<()> {
              "refusing to signal pid 0 or 1",
          ));
      }
-+    // A pidfd names this process and no other, so the SIGKILL below can never reach a process
-+    // that took the pid over (review Z10). Opened before the SIGTERM, while the pid is surely
-+    // ai-jail's.
-+    // SAFETY: pidfd_open(2) with a positive pid and no flags; it returns a new descriptor or -1.
-+    let pidfd = unsafe { libc::syscall(libc::SYS_pidfd_open, pid, 0) } as libc::c_int;
++    // Opened before the SIGTERM, while the pid is surely ai-jail's.
++    let pidfd = open_pidfd(pid);
      // SAFETY: kill(2) with a positive pid and a valid signal touches no memory of ours.
      let result = unsafe { libc::kill(pid, libc::SIGTERM) };
      if result == 0 {
          log::info!("agent_sandbox event=kill_switch pid={pid} outcome=signalled");
-+        if pidfd >= 0 {
-+            std::thread::spawn(move || escalate_after(pidfd, pid, KILL_GRACE_MS));
-+        }
++        escalate_later(pidfd, pid);
          Ok(())
      } else {
-+        if pidfd >= 0 {
-+            // SAFETY: closing the descriptor pidfd_open just returned.
-+            unsafe { libc::close(pidfd) };
-+        }
++        release_pidfd(pidfd);
          let error = io::Error::last_os_error();
          log::warn!("agent_sandbox event=kill_switch pid={pid} outcome=failed error={error}");
          Err(error)
-@@ -52,6 +64,49 @@ pub fn kill_switch(
+@@ -52,6 +56,99 @@ pub fn kill_switch(
      stop_jail(pid)
  }
  
 +/// How long ai-jail has after SIGTERM to end the jail and itself (§6.55 measured it well under
 +/// a second) before the kill switch sends SIGKILL.
-+#[cfg(unix)]
++#[cfg(target_os = "linux")]
 +const KILL_GRACE_MS: libc::c_int = 2000;
++
++/// A descriptor naming one process and no other, so the SIGKILL that may follow the SIGTERM can
++/// never reach a process that took the pid over (review Z10).
++#[cfg(target_os = "linux")]
++type Pidfd = libc::c_int;
++
++/// macOS has no pidfd, and a SIGKILL by bare pid is exactly what review Z10 ruled out, so there
++/// the kill switch sends SIGTERM only and never escalates. The Darwin type-check of
++/// 2026-12-10 found the Linux syscalls here behind `#[cfg(unix)]`.
++#[cfg(all(unix, not(target_os = "linux")))]
++type Pidfd = std::convert::Infallible;
++
++#[cfg(target_os = "linux")]
++fn open_pidfd(pid: libc::pid_t) -> Option<Pidfd> {
++    // SAFETY: pidfd_open(2) with a positive pid and no flags; it returns a new descriptor or -1.
++    let pidfd = unsafe { libc::syscall(libc::SYS_pidfd_open, pid, 0) } as libc::c_int;
++    (pidfd >= 0).then_some(pidfd)
++}
++
++#[cfg(all(unix, not(target_os = "linux")))]
++fn open_pidfd(_pid: libc::pid_t) -> Option<Pidfd> {
++    None
++}
++
++/// Hands the pidfd to a thread that SIGKILLs through it if the SIGTERM was not enough.
++#[cfg(target_os = "linux")]
++fn escalate_later(pidfd: Option<Pidfd>, pid: libc::pid_t) {
++    if let Some(pidfd) = pidfd {
++        std::thread::spawn(move || escalate_after(pidfd, pid, KILL_GRACE_MS));
++    }
++}
++
++#[cfg(all(unix, not(target_os = "linux")))]
++fn escalate_later(_pidfd: Option<Pidfd>, _pid: libc::pid_t) {}
++
++/// Closes a pidfd nobody will signal through: the SIGTERM itself failed.
++#[cfg(target_os = "linux")]
++fn release_pidfd(pidfd: Option<Pidfd>) {
++    if let Some(pidfd) = pidfd {
++        close_pidfd(pidfd);
++    }
++}
++
++#[cfg(all(unix, not(target_os = "linux")))]
++fn release_pidfd(_pidfd: Option<Pidfd>) {}
++
++#[cfg(target_os = "linux")]
++fn close_pidfd(pidfd: Pidfd) {
++    // SAFETY: closing a descriptor open_pidfd returned, owned by the caller.
++    unsafe { libc::close(pidfd) };
++}
 +
 +/// Waits up to `grace_ms` for the process behind `pidfd` to exit, then SIGKILLs it through the
 +/// pidfd if it has not, and closes the descriptor. A pidfd turns readable when its process
 +/// exits, a zombie included.
-+#[cfg(unix)]
-+fn escalate_after(pidfd: libc::c_int, pid: libc::pid_t, grace_ms: libc::c_int) {
++#[cfg(target_os = "linux")]
++fn escalate_after(pidfd: Pidfd, pid: libc::pid_t, grace_ms: libc::c_int) {
 +    let mut poll = libc::pollfd {
 +        fd: pidfd,
 +        events: libc::POLLIN,
@@ -143,19 +190,19 @@ index 7daa601..4272a62 100644
 +            );
 +        }
 +    }
-+    // SAFETY: closing the descriptor this function was handed.
-+    unsafe { libc::close(pidfd) };
++    close_pidfd(pidfd);
 +}
 +
  #[cfg(not(unix))]
  pub fn stop_jail(_pid: u32) -> io::Result<()> {
      Err(io::Error::new(
-@@ -136,6 +191,32 @@ mod tests {
+@@ -136,6 +233,32 @@ mod tests {
          );
      }
  
 +    /// Review Z10: a jail that ignores SIGTERM is SIGKILLed once the grace runs out, through a
 +    /// pidfd, so the signal can only reach the process it was opened for.
++    #[cfg(target_os = "linux")]
 +    #[test]
 +    #[allow(
 +        clippy::disallowed_methods,
@@ -170,9 +217,8 @@ index 7daa601..4272a62 100644
 +        // Let the shell install its trap before the signal arrives.
 +        std::thread::sleep(std::time::Duration::from_millis(200));
 +        let pid = libc::pid_t::try_from(child.id()).unwrap();
-+        // SAFETY: as in stop_jail.
-+        let pidfd = unsafe { libc::syscall(libc::SYS_pidfd_open, pid, 0) } as libc::c_int;
-+        assert!(pidfd >= 0, "pidfd_open: {}", io::Error::last_os_error());
++        let pidfd =
++            open_pidfd(pid).unwrap_or_else(|| panic!("pidfd_open: {}", io::Error::last_os_error()));
 +        // SAFETY: as in stop_jail.
 +        assert_eq!(unsafe { libc::kill(pid, libc::SIGTERM) }, 0);
 +        escalate_after(pidfd, pid, 300);

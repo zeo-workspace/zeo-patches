@@ -45,4 +45,6 @@ NEXTEST_TEST_THREADS = "8"
 run = "bash scripts/test.sh"
 
 [redirect]
-patterns = ["bash scripts/test.sh *", "scripts/test.sh *"]
+# darwin-check.sh reuses the tree and the Portage work directory test.sh leaves under /zp.
+patterns = ["bash scripts/test.sh *", "scripts/test.sh *",
+	"bash scripts/darwin-check.sh *", "scripts/darwin-check.sh *"]

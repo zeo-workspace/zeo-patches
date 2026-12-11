@@ -31,9 +31,28 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
-After the tag, for the 0.54.0 binaries; the series is unchanged.
+After the tag: for the 0.54.0 binaries, and the first step towards macOS (hub
+`docs/ZEO-PLATFORMS-PROPOSAL.md`, P0). One patch changed; Linux behaves as before.
+
+### Added
+
+- `scripts/darwin-check.sh <PF>`: type-checks the crates the series touches for
+  `aarch64-apple-darwin`, from Linux, on the tree `test.sh` leaves behind (`.lab.toml` redirects
+  it to bentoo-lab). It uses rustup's prebuilt Darwin std, a C compiler and `ar` that write empty
+  files, and a copy of the tree with `gpui_apple`'s `runtime_shaders` on and its stitched shader
+  file stubbed. It links nothing, so a pass means "compiles for macOS", never "works". The
+  `zed` binary, `voice_input` and the three SDK-only build scripts (`coreaudio-sys`,
+  `webrtc-sys`, `whisper-rs-sys`) stay out of reach. First green run: 63 of 63 crates
+  (bentoo-lab job `20261211-001712-a7b554`). No selftest case covers it.
 
 ### Changed
+
+- `0217` (unconditional): the kill switch's pidfd is now behind `target_os = "linux"`. Its two
+  syscalls sat behind `#[cfg(unix)]`, which Windows never compiled and macOS cannot;
+  `darwin-check.sh` found them. On macOS the kill switch sends SIGTERM only, since a SIGKILL by
+  bare pid is what review Z10 rules out. Header amended. Evidence: `verify.sh` 302/302; the three
+  `control.rs` tests on bentoo-lab 3/3, Red seen with `open_pidfd` forced to fail; clippy on
+  `agent_sandbox` clean. The overlay's copy is not synced yet.
 
 - The release builds unpack GPUI before the series, as the ebuild does. `lib.sh` resolves
   `ZP_GPUI_COMMIT` and `ZP_GPUI_DISTFILE` from the ebuild's `GPUI_COMMIT` (both empty for an
