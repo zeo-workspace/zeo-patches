@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
 # Type-check the crates the series touches for macOS (aarch64-apple-darwin), from Linux.
 #
-#     darwin-check.sh <PF> [-- <cargo check args>]
+#     darwin-check.sh <PF> [--platform macos] [-- <cargo check args>]
+#
+# --platform macos checks what a macOS release ships instead of the whole series: in its copy of
+# the tree, the patches release_patches leaves out for macOS (release/portable/release-patches.sh,
+# groups whose @platform does not name it, and `test`) are reversed, last first. A patch that
+# does not reverse cleanly is an environment problem (exit 2), not a compile result.
 #
 # Why: the Windows build has compiled every release since 0.14.0, so the code outside
 # `#[cfg(unix)]` already builds off Linux. What it never sees is code gated `unix` that
@@ -38,6 +43,8 @@ set -euo pipefail
 
 # shellcheck source=scripts/lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+# shellcheck source=release/portable/release-patches.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../release/portable/release-patches.sh"
 
 TARGET=aarch64-apple-darwin
 
@@ -104,11 +111,36 @@ series_crates() {
 		done
 }
 
+# reverse_left_out <pf> <copy> <platform>: reverse, last first, every patch of the series that
+# release_patches does not ship on <platform>, so the copy holds that platform's selection.
+reverse_left_out() {
+	local pf="$1" copy="$2" platform="$3" patch
+	local series="${ZP_REPO}/patches/${pf}/series"
+	local -a all=() kept=() left_out=()
+	mapfile -t all < <(grep -E '^[0-9][^[:space:]]*\.patch$' "${series}")
+	mapfile -t kept < <(release_patches "${series}" "${platform}")
+	for patch in "${all[@]}"; do
+		[[ " ${kept[*]} " == *" ${patch} "* ]] || left_out+=("${patch}")
+	done
+	local i
+	for ((i = ${#left_out[@]} - 1; i >= 0; i--)); do
+		patch -R -p1 --no-backup-if-mismatch --quiet -d "${copy}" \
+			<"${ZP_REPO}/patches/${pf}/${left_out[i]}" >/dev/null ||
+			die 2 "${left_out[i]} does not reverse in ${copy}: cannot isolate the ${platform} selection"
+	done
+	step "selection: ${#kept[@]} patches for ${platform}, ${#left_out[@]} reversed"
+}
+
 main() {
-	local pf=""
+	local pf="" platform=""
 	local -a extra=()
 	while (($# > 0)); do
 		case "$1" in
+		--platform)
+			platform="${2:?--platform needs a platform}"
+			[[ "${platform}" == macos ]] || die 2 "--platform takes macos, got: ${platform}"
+			shift
+			;;
 		--)
 			shift
 			extra=("$@")
@@ -168,6 +200,7 @@ main() {
     #[cfg(not(any(target_os = "macos", target_os = "ios")))]\
     std::fs::write(std::path::Path::new(\&std::env::var("OUT_DIR").unwrap()).join("stitched_shaders.metal"), "").unwrap();|' "${build_rs}"
 	write_fake_tools "${root}/darwin-bin"
+	[[ -z "${platform}" ]] || reverse_left_out "${pf}" "${copy}" "${platform}"
 
 	local -a pkgs=()
 	local crate

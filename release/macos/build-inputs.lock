@@ -1,0 +1,7 @@
+# The binary inputs of a Zeo macOS release build, pinned by sha256: name<TAB>url<TAB>sha256.
+# Zed's build would fetch each of these itself with no hash check; release/macos/build.sh fetches
+# them on the runner, checks them here, and hands them in. Same rules as release/windows/.
+#
+# webrtc-sys-build (livekit-rust-sdks fbda05eb) downloads WEBRTC_TAG webrtc-0001d84-4 unless
+# LK_CUSTOM_WEBRTC names an unpacked copy. Digest as GitHub reports it (2026-12-11).
+webrtc-mac-arm64-release.zip	https://github.com/zed-industries/livekit-rust-sdks/releases/download/webrtc-0001d84-4/webrtc-mac-arm64-release.zip	09ba71bfbc15c6aacced7fe20451a9648dfe648c24295f28d75fc386dbd7281a

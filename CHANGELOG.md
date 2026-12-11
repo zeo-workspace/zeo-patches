@@ -91,6 +91,19 @@ After the tag: for the 0.54.0 binaries, and the first step towards macOS (hub
   `20261211-020500-ceee87`), clippy on the three crates adds no warning, `darwin-check.sh`
   green; Red seen with the popover loop emptied (job `20261211-021304-b51134`). Only a non-Linux
   build takes the skip; its decision is unit-tested with the platform as a parameter.
+- macOS P4, the build host: `scripts/release-macos.sh <PF> --kekkai <tree>` stages the input
+  tarball of a macOS build -- the Zed tree with the macOS patch selection, the brand PNGs,
+  kekkai's tree at its `series` branch, `release/macos/build.sh` and `build-inputs.lock`
+  (WebRTC `webrtc-0001d84-4` pinned by sha256), `BUILD-ENV` as data -- and never publishes.
+  `build.sh` runs on zeo's new `macos-build` workflow: it picks an Xcode 26 SDK, checks the
+  inputs, installs cargo-bundle by commit (bundle-mac would install the branch unpinned) and
+  cargo-about `--locked`, builds and tests kekkai, tests `agent_sandbox` and `devtools_bridge`,
+  and runs `bundle-mac` (ad hoc signed, D4). The series' `kekkai` group is now
+  `@platform: linux,macos`. `darwin-check.sh --platform macos` reverses the patches macOS does
+  not ship in its copy, so the check covers that selection. Evidence: shellcheck and shfmt
+  clean; the 0.54.0 tarball staged (34 MB, 277 patches, sha256 `1b00b24f…`); on bentoo-lab
+  `darwin-check.sh --platform macos` 64 crates, no Rust error, 29 patches reversed (job
+  `20261211-025415-c4126e`). Not run: `build.sh` and the workflow, which need a Mac runner.
 - macOS P3, the tray's first phase: **new patch `0318`** (USE `claude-agent-acp-plus`, after
   `0295`). GPUI gains `set_dock_badge` (macOS: `NSApp.dockTile.badgeLabel`; the test platform
   records it), and on macOS the ending `0038` tells zeo-systray about also counts on the Dock
