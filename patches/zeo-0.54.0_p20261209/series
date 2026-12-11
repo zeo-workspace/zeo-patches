@@ -978,6 +978,9 @@
 # 0295 (0.50.0): the Zeo badge covers ui_language and every setting under smooth_scroll (a root);
 # scripts/zeo-badge-audit.py is the guard against Zed at the packaged commit.
 0295-settings-ui-the-zeo-badge-covers-the-interface-language-and-smooth-scrolling.patch
+# 0318 (macOS P3, 2026-12-11): 0038's ending out of view, on a Mac with no zeo-systray, raises
+# the Dock badge and a notification from Zeo itself (proposal M6 phase 1).
+0318-agent-ui-gpui-on-macos-an-ending-out-of-view-badges-the-dock-and-notifies.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch

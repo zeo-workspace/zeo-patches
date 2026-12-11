@@ -91,6 +91,19 @@ After the tag: for the 0.54.0 binaries, and the first step towards macOS (hub
   `20261211-020500-ceee87`), clippy on the three crates adds no warning, `darwin-check.sh`
   green; Red seen with the popover loop emptied (job `20261211-021304-b51134`). Only a non-Linux
   build takes the skip; its decision is unit-tested with the platform as a parameter.
+- macOS P3, the tray's first phase: **new patch `0318`** (USE `claude-agent-acp-plus`, after
+  `0295`). GPUI gains `set_dock_badge` (macOS: `NSApp.dockTile.badgeLabel`; the test platform
+  records it), and on macOS the ending `0038` tells zeo-systray about also counts on the Dock
+  badge and posts a Notification Center notification through upstream's
+  `agent_ui::system_notifications` -- project and outcome, the thread title or task type as
+  body. Activating it brings Zeo to the front; a Zeo window becoming active clears the badge.
+  One message, `agent-tasks-dock-ended`, in all sixteen languages. Linux is unchanged. Eight
+  later patches regenerated (index lines and offsets only). Evidence: `verify.sh` 306/306; on
+  bentoo-lab 259 of 259 tests of `zeo_i18n` and `agent_ui`'s tasks card and tray passed (job
+  `20261211-023600-7660f9`), clippy on `gpui` and `agent_ui` adds no warning,
+  `darwin-check.sh` green with `gpui_macos` checked (job `20261211-022649-39844a`); Red seen
+  with the count not incremented (job `20261211-024106-242d4e`). The AppKit call and the
+  activation hook run only on a Mac: P5.
 - `0217` (unconditional): the kill switch's pidfd is now behind `target_os = "linux"`. Its two
   syscalls sat behind `#[cfg(unix)]`, which Windows never compiled and macOS cannot;
   `darwin-check.sh` found them. On macOS the kill switch sends SIGTERM only, since a SIGKILL by

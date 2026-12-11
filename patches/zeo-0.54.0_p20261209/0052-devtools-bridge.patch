@@ -573,10 +573,10 @@ index 6ea2d73..87160fb 100644
  
                      language_model::MessageContent::Text(uri.as_link().to_string())
 diff --git a/crates/agent_ui/src/agent_panel.rs b/crates/agent_ui/src/agent_panel.rs
-index 2cec4c0..dfca683 100644
+index fa3f4b8..e064b77 100644
 --- a/crates/agent_ui/src/agent_panel.rs
 +++ b/crates/agent_ui/src/agent_panel.rs
-@@ -2690,6 +2690,34 @@ impl AgentPanel {
+@@ -2700,6 +2700,34 @@ impl AgentPanel {
              .cloned()
      }
  
@@ -611,7 +611,7 @@ index 2cec4c0..dfca683 100644
      fn set_selected_agent_and_persist(&mut self, agent: Agent, cx: &mut Context<Self>) {
          if self.selected_agent != agent {
              self.selected_agent = agent.clone();
-@@ -7918,6 +7946,19 @@ impl AgentPanel {
+@@ -7928,6 +7956,19 @@ impl AgentPanel {
          self.set_base_view(thread.into(), true, window, cx);
      }
  

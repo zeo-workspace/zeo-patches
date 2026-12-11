@@ -40,10 +40,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
 diff --git a/crates/agent_ui/src/agent_panel.rs b/crates/agent_ui/src/agent_panel.rs
-index eccd246..ec247dc 100644
+index 1c49cd7..da45dd6 100644
 --- a/crates/agent_ui/src/agent_panel.rs
 +++ b/crates/agent_ui/src/agent_panel.rs
-@@ -6726,6 +6726,18 @@ impl AgentPanel {
+@@ -6736,6 +6736,18 @@ impl AgentPanel {
                  .account_for_root(root.as_deref())
                  .map(str::to_string)
          };
@@ -62,7 +62,7 @@ index eccd246..ec247dc 100644
  
          // The ToDo toggle is read from the root thread: the option belongs to
          // the session, and a subagent thread in focus shares it.
-@@ -7023,6 +7035,14 @@ impl AgentPanel {
+@@ -7033,6 +7045,14 @@ impl AgentPanel {
                          if supports_logout {
                              menu = menu.action("Log Out", Box::new(LogoutAgent))
                          }

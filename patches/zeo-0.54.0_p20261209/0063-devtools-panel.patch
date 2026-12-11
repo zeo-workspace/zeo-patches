@@ -201,10 +201,10 @@ index 1ebf247..c40f985 100644
    // that receives element selections from a dev-server page and hands them to
    // the agent panel. Turning it off stops listening and removes the socket.
 diff --git a/crates/agent_ui/src/agent_panel.rs b/crates/agent_ui/src/agent_panel.rs
-index 21ef969..e5a3988 100644
+index 1670f3d..919ce60 100644
 --- a/crates/agent_ui/src/agent_panel.rs
 +++ b/crates/agent_ui/src/agent_panel.rs
-@@ -4043,6 +4043,58 @@ impl AgentPanel {
+@@ -4053,6 +4053,58 @@ impl AgentPanel {
          thread_id
      }
  
@@ -263,7 +263,7 @@ index 21ef969..e5a3988 100644
      pub fn active_thread_id(&self, cx: &App) -> Option<ThreadId> {
          match &self.base_view {
              BaseView::AgentThread { conversation_view } => {
-@@ -4898,6 +4950,19 @@ impl AgentPanel {
+@@ -4908,6 +4960,19 @@ impl AgentPanel {
              .collect()
      }
  
@@ -283,7 +283,7 @@ index 21ef969..e5a3988 100644
      pub fn active_thread_view(&self, cx: &App) -> Option<Entity<ThreadView>> {
          let server_view = self.active_conversation_view()?;
          server_view.read(cx).root_thread_view()
-@@ -5275,13 +5340,17 @@ impl AgentPanel {
+@@ -5285,13 +5350,17 @@ impl AgentPanel {
          let mut potential_removals = self
              .retained_threads
              .iter()
@@ -303,7 +303,7 @@ index 21ef969..e5a3988 100644
                  };
                  let thread = thread_view.read(cx).thread.read(cx);
                  thread.connection().supports_load_session() && thread.is_idle_for_retention()
-@@ -5298,7 +5367,11 @@ impl AgentPanel {
+@@ -5308,7 +5377,11 @@ impl AgentPanel {
              .take(n)
              .collect::<Vec<_>>();
          for id in to_remove {
