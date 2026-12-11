@@ -44,11 +44,9 @@ TARGET=aarch64-apple-darwin
 # Crates the series touches that are not part of a macOS build, or that only build with
 # Apple's SDK. Each line says which.
 SKIPPED_CRATES=(
-	zed              # the binary: needs coreaudio-sys, webrtc-sys, whisper-rs-sys
-	voice_input      # whisper-rs-sys (CMake) and coreaudio-sys (bindgen + SDK headers)
-	devtools_bridge  # Linux only until P1 ports 0052 (getpeereid, $TMPDIR)
-	zeo_browser_host # a binary of its own; /proc until P1 ports 0058
-	secret_vault     # oo7 (Secret Service), Linux only until M8 (Keychain)
+	zed          # the binary: needs coreaudio-sys, webrtc-sys, whisper-rs-sys
+	voice_input  # whisper-rs-sys (CMake) and coreaudio-sys (bindgen + SDK headers)
+	secret_vault # oo7 (Secret Service), Linux only until M8 (Keychain)
 )
 
 # Build scripts that need what Linux cannot give a macOS target. Any other failing build

@@ -164,6 +164,11 @@ a version gets neither, is not offered Allow always and is refused; a dev
 server's answer is refused) and devtools_bridge panel_channel_tests
 (panel_version parses and round-trips, refused under other kinds). Red
 seen: the panel gate forced false fails the first, forced true the second.
+
+macOS (amended 2026-12-11, hub docs/ZEO-PLATFORMS-PROPOSAL.md P1): Chromium is also looked
+for in Chromium.app under /Applications and ~/Applications, where its installer puts it, off
+PATH. Edge is not looked for on macOS: only its Windows build was measured loading an unpacked
+extension from the flag. Linux and Windows are unchanged; a test covers the candidate paths.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
@@ -1657,10 +1662,10 @@ index cce8b5b..25ee5a5 100644
  #[cfg(test)]
 diff --git a/crates/agent_ui/src/browser_channel_tests/devtools_browser.rs b/crates/agent_ui/src/browser_channel_tests/devtools_browser.rs
 new file mode 100644
-index 0000000..e310536
+index 0000000..79db0c7
 --- /dev/null
 +++ b/crates/agent_ui/src/browser_channel_tests/devtools_browser.rs
-@@ -0,0 +1,303 @@
+@@ -0,0 +1,326 @@
 +// Story 055, task 13.1 — `devtools: open in browser`, isolated or system (design.md §B6, §B7,
 +// GOTCHA G6, G10). Requirements: R4.1, R4.2, R4.3, R4.4, R4.5, R4.6, R4.7 (Q4, Q5). Wired INSIDE
 +// `src/browser_channel.rs` (path `browser_channel::devtools_browser::…`, filter
@@ -1814,6 +1819,29 @@ index 0000000..e310536
 +        ]
 +    );
 +    assert!(crate::devtools_browser::edge_install_candidates(&[None, None]).is_empty());
++}
++
++#[test]
++fn chromium_is_looked_for_in_both_applications_folders() {
++    let home = PathBuf::from("/Users/someone");
++    let bundle = |root: &str| {
++        PathBuf::from(root)
++            .join("Chromium.app")
++            .join("Contents")
++            .join("MacOS")
++            .join("Chromium")
++    };
++    assert_eq!(
++        crate::devtools_browser::chromium_app_candidates(Some(&home)),
++        vec![
++            bundle("/Applications"),
++            bundle("/Users/someone/Applications")
++        ]
++    );
++    assert_eq!(
++        crate::devtools_browser::chromium_app_candidates(None),
++        vec![bundle("/Applications")]
++    );
 +}
 +
 +#[test]
@@ -7718,10 +7746,10 @@ index 0f2a4d5..3f29208 100644
      /// 0052's v1 path already answers v1 requests.
 diff --git a/crates/agent_ui/src/devtools_browser.rs b/crates/agent_ui/src/devtools_browser.rs
 new file mode 100644
-index 0000000..c3c2fce
+index 0000000..265efb8
 --- /dev/null
 +++ b/crates/agent_ui/src/devtools_browser.rs
-@@ -0,0 +1,542 @@
+@@ -0,0 +1,563 @@
 +//! `devtools: open in browser` (story 055, design.md §B6-B7): the project's devtools panel, opened
 +//! on a devtools thread created for it, in an isolated Chromium window or the default browser.
 +//!
@@ -8199,10 +8227,16 @@ index 0000000..c3c2fce
 +        .find(|candidate| is_executable(candidate))
 +}
 +
-+/// [`find_on_path`], and on Windows Edge's own install directories: its installer puts
-+/// `msedge.exe` under Program Files and never on `PATH`.
++/// [`find_on_path`], then where an installer puts the browser off `PATH`: Edge's directories
++/// on Windows, Chromium's app bundle on macOS.
 +fn find_browser(name: &str) -> Option<PathBuf> {
 +    find_on_path(name).or_else(|| {
++        if cfg!(target_os = "macos") && name == "chromium" {
++            let home = std::env::var_os("HOME").map(PathBuf::from);
++            return chromium_app_candidates(home.as_deref())
++                .into_iter()
++                .find(|candidate| is_executable(candidate));
++        }
 +        if !cfg!(windows) || name != "msedge" {
 +            return None;
 +        }
@@ -8214,6 +8248,21 @@ index 0000000..c3c2fce
 +            .into_iter()
 +            .find(|candidate| is_executable(candidate))
 +    })
++}
++
++/// Where Chromium's binary sits on macOS: inside `Chromium.app`, in `/Applications` or the user's
++/// own `~/Applications`. Edge is not looked for there: only its Windows build was measured
++/// loading an unpacked extension from the flag (2026-11-18).
++pub(crate) fn chromium_app_candidates(home: Option<&Path>) -> Vec<PathBuf> {
++    let bundle = |root: PathBuf| {
++        root.join("Chromium.app")
++            .join("Contents")
++            .join("MacOS")
++            .join("Chromium")
++    };
++    let mut candidates = vec![bundle(PathBuf::from("/Applications"))];
++    candidates.extend(home.map(|home| bundle(home.join("Applications"))));
++    candidates
 +}
 +
 +/// Where the Edge installer puts `msedge.exe`, under each Program Files root that is set.
@@ -11069,10 +11118,10 @@ index ad274ef..9149714 100644
  // `send` validation (design.md §Validation rules, R12.5)
  
 diff --git a/crates/devtools_bridge/src/devtools_bridge.rs b/crates/devtools_bridge/src/devtools_bridge.rs
-index 732be69..a6e31e3 100644
+index 20b2fc3..dfbd414 100644
 --- a/crates/devtools_bridge/src/devtools_bridge.rs
 +++ b/crates/devtools_bridge/src/devtools_bridge.rs
-@@ -161,8 +161,12 @@ mod channel_tests;
+@@ -166,8 +166,12 @@ mod channel_tests;
  #[cfg(test)]
  mod contract_agreement_tests;
  #[cfg(test)]
@@ -11409,10 +11458,10 @@ index 0000000..f974e5b
 +    assert_eq!(written_port("http://localhost:8080"), Some("8080"));
 +}
 diff --git a/crates/devtools_bridge/src/listener.rs b/crates/devtools_bridge/src/listener.rs
-index d0ce3ee..4f99e7d 100644
+index d2d8793..181575b 100644
 --- a/crates/devtools_bridge/src/listener.rs
 +++ b/crates/devtools_bridge/src/listener.rs
-@@ -36,7 +36,7 @@ use smol::io::{AsyncReadExt as _, AsyncWriteExt as _};
+@@ -35,7 +35,7 @@ use smol::io::{AsyncReadExt as _, AsyncWriteExt as _};
  use smol::lock::{Semaphore, SemaphoreGuardArc};
  use smol::{Async, Executor, Timer};
  
@@ -11421,7 +11470,7 @@ index d0ce3ee..4f99e7d 100644
  use crate::protocol::{self, DevtoolsError, DevtoolsResult, DevtoolsSelection, WireVersion};
  
  /// Called once per request that passed validation; its result is the connection's answer.
-@@ -86,7 +86,8 @@ pub const READ_DEADLINE: Duration = Duration::from_secs(5);
+@@ -93,7 +93,8 @@ pub const READ_DEADLINE: Duration = Duration::from_secs(5);
  pub const RESPONSE_DEADLINE: Duration = Duration::from_secs(9);
  pub const MAX_CONNECTIONS: usize = 4;
  /// Open browser sessions, counted apart from the `MAX_CONNECTIONS` short-lived places (R3.4).
@@ -11431,7 +11480,7 @@ index d0ce3ee..4f99e7d 100644
  /// Undelivered lines a session may hold; one more overflows it into `overloaded` (R3.8).
  pub const SESSION_QUEUE_LINES: usize = 256;
  /// `Message` events of one session the consumer may hold unconsumed. At the bound the session
-@@ -933,42 +934,51 @@ pub struct MessagePermit {
+@@ -986,42 +987,51 @@ pub struct MessagePermit {
  /// connection shares that thread, so a handler that blocks stalls the whole bridge.
  pub type SessionHandler = Arc<dyn Fn(SessionEvent) + Send + Sync>;
  

@@ -47,6 +47,25 @@ After the tag: for the 0.54.0 binaries, and the first step towards macOS (hub
 
 ### Changed
 
+- macOS portability, P1 of the hub's platforms proposal: four patches amended, Linux and
+  Windows unchanged, each header says why.
+  - `0052` (`devtools-bridge`): the listener builds on macOS -- `getpeereid` for the peer check,
+    `fcntl` for non-blocking and close-on-exec, a 104-byte `sun_path`, and `$TMPDIR` as the
+    runtime dir (`RUNTIME_DIR_VAR`), every ownership and mode check kept.
+  - `0058` (`browser-extension`): `zeo-browser-host` and the bridge's init build on macOS; the
+    parent executable comes from `proc_pidpath`, and Chromium is recognised case-blind
+    (`Chromium.app/Contents/MacOS/Chromium`). The manifest's macOS location is left to M2.
+  - `0063` (`devtools-panel`): Chromium is also looked for in `Chromium.app` under
+    `/Applications` and `~/Applications`; Edge is not, on macOS (measured on Windows only).
+  - `0038` (`claude-agent-acp-plus`): the tray socket is under `$TMPDIR` on macOS.
+  - `darwin-check.sh` no longer skips `devtools_bridge` or `zeo_browser_host`.
+  The audit's `0066` row was wrong: its Linux gates are all on tests, so it needs nothing.
+  Evidence (bentoo-lab): `verify.sh` 302/302; 549 tests of the touched crates passed (job
+  `20261211-005756-dfee6b`); `darwin-check.sh` 65 of 65 crates; Red seen with the Chromium match
+  made case-sensitive again; clippy on `devtools_bridge`, `zeo_browser_host`, `agent_ui` and
+  `agent_sandbox` clean but for one warning in an untouched test file. Folded into the four
+  patches with `rebase --autosquash` on the prepared tree; the tree is identical to the tested
+  one. Nothing ran on a Mac; the overlay's copies are not synced.
 - `0217` (unconditional): the kill switch's pidfd is now behind `target_os = "linux"`. Its two
   syscalls sat behind `#[cfg(unix)]`, which Windows never compiled and macOS cannot;
   `darwin-check.sh` found them. On macOS the kill switch sends SIGTERM only, since a SIGKILL by
