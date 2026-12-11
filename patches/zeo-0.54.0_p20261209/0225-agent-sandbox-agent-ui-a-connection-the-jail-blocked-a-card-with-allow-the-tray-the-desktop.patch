@@ -1313,7 +1313,7 @@ index 0000000..03451c9
 +  "reason": "not-in-allowlist"
 +}
 diff --git a/crates/agent_ui/src/tasks_card/tray.rs b/crates/agent_ui/src/tasks_card/tray.rs
-index 906ecdd..0a2bd3a 100644
+index 92baf1e..af0f9f2 100644
 --- a/crates/agent_ui/src/tasks_card/tray.rs
 +++ b/crates/agent_ui/src/tasks_card/tray.rs
 @@ -176,7 +176,7 @@ fn duration_millis(duration: Duration) -> u64 {

@@ -8178,7 +8178,7 @@ index a9ac457..263f44e 100644
      // A malformed permission policy must not be dropped in favor of default allowances.
      defaults: { experimental },
 diff --git a/crates/zed/Cargo.toml b/crates/zed/Cargo.toml
-index 7b2a5d1..a72f71f 100644
+index 43743c4..6c9bd38 100644
 --- a/crates/zed/Cargo.toml
 +++ b/crates/zed/Cargo.toml
 @@ -105,6 +105,7 @@ debug_adapter_extension.workspace = true

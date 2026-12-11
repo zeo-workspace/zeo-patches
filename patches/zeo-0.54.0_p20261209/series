@@ -70,6 +70,11 @@
 # Explorer package (docs/ZEO-PLATFORMS-PROPOSAL.md W2 in the hub). Touches only
 # Windows build files, so a Linux build compiles nothing new. Rebrand, so ungrouped.
 0127-windows-package-the-zeo-channel-as-Zeo.patch
+# 0315: macOS packaging for the zeo channel -- Zeo.app and Zeo-<arch>.dmg with the zeo binary,
+# bundle-zeo metadata (dev.zeo.Zeo, zeo://, the Zeo icons), Zeo's version, no Zed provisioning
+# profile, terms, Sentry or macOS remote server; the CLI and Install CLI use zeo
+# (docs/ZEO-PLATFORMS-PROPOSAL.md M2 in the hub). Rebrand, so ungrouped.
+0315-macos-package-the-zeo-channel-as-Zeo.patch
 
 # 0033: Claude Agent (Plus) and Claude Agent TUI ship as default agents -- npx
 # entries added to the ACP registry list and enabled in default.json, always

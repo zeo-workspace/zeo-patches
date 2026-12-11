@@ -286,7 +286,7 @@ index 68e607f..b444712 100644
          title_bar, vim_mode, calls, which_key, vim, modeline_lines, feature_flags,
          instrumentation,
 diff --git a/crates/zed/Cargo.toml b/crates/zed/Cargo.toml
-index 9d6c74e..be6e5df 100644
+index ef91321..847393b 100644
 --- a/crates/zed/Cargo.toml
 +++ b/crates/zed/Cargo.toml
 @@ -229,6 +229,7 @@ workspace.workspace = true

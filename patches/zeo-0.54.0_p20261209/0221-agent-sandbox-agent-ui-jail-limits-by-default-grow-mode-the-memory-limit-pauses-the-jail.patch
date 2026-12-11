@@ -195,10 +195,10 @@ index c12d22a..bb3c9a2 100644
  /// when `enabled` is `false`. Resolves to `true` only when the file was saved.
  pub fn set_default_enabled(enabled: bool, window: &mut Window, cx: &mut App) -> Task<bool> {
 diff --git a/crates/agent_sandbox/src/control.rs b/crates/agent_sandbox/src/control.rs
-index 4272a62..aabd603 100644
+index f1edfef..f51521c 100644
 --- a/crates/agent_sandbox/src/control.rs
 +++ b/crates/agent_sandbox/src/control.rs
-@@ -167,6 +167,39 @@ pub fn set_frozen(scope_dir: &std::path::Path, frozen: bool) -> io::Result<()> {
+@@ -209,6 +209,39 @@ pub fn set_frozen(scope_dir: &std::path::Path, frozen: bool) -> io::Result<()> {
      result
  }
  

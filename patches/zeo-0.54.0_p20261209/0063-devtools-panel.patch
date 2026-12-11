@@ -11118,10 +11118,10 @@ index ad274ef..9149714 100644
  // `send` validation (design.md §Validation rules, R12.5)
  
 diff --git a/crates/devtools_bridge/src/devtools_bridge.rs b/crates/devtools_bridge/src/devtools_bridge.rs
-index 20b2fc3..dfbd414 100644
+index a47e7c3..da4cb90 100644
 --- a/crates/devtools_bridge/src/devtools_bridge.rs
 +++ b/crates/devtools_bridge/src/devtools_bridge.rs
-@@ -166,8 +166,12 @@ mod channel_tests;
+@@ -172,8 +172,12 @@ mod channel_tests;
  #[cfg(test)]
  mod contract_agreement_tests;
  #[cfg(test)]

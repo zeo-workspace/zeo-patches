@@ -5055,7 +5055,7 @@ index c3e6add..89ed9be 100644
 +    }
 +}
 diff --git a/crates/zed/Cargo.toml b/crates/zed/Cargo.toml
-index f7a473c..7b2a5d1 100644
+index 15e59c4..43743c4 100644
 --- a/crates/zed/Cargo.toml
 +++ b/crates/zed/Cargo.toml
 @@ -85,6 +85,7 @@ call.workspace = true

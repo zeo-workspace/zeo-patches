@@ -334,7 +334,7 @@ index c6441eb..97d1490 100644
          agent_servers, audio, auto_update, base_keymap, collaboration_panel, debugger, diagnostics,
          git,
 diff --git a/crates/zed/Cargo.toml b/crates/zed/Cargo.toml
-index a00f9b5..b7dadbf 100644
+index 24380f0..cbd63c7 100644
 --- a/crates/zed/Cargo.toml
 +++ b/crates/zed/Cargo.toml
 @@ -75,6 +75,7 @@ agent_settings.workspace = true

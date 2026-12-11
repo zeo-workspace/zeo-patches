@@ -6882,7 +6882,7 @@ index 0000000..bb346d0
 +    assert_eq!(endings[0].thread_title.as_deref(), Some(GENERATED));
 +}
 diff --git a/crates/zed/Cargo.toml b/crates/zed/Cargo.toml
-index be6e5df..f7a473c 100644
+index 847393b..15e59c4 100644
 --- a/crates/zed/Cargo.toml
 +++ b/crates/zed/Cargo.toml
 @@ -73,6 +73,7 @@ agent_servers = { workspace = true, optional = true }

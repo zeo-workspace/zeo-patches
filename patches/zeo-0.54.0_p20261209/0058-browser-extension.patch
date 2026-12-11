@@ -109,8 +109,18 @@ macOS (amended 2026-12-11, hub docs/ZEO-PLATFORMS-PROPOSAL.md P1, M7): the host 
 bridge's init build on macOS too. The parent's executable comes from proc_pidpath(3) where
 Linux reads /proc/<ppid>/exe, and Chromium is recognised case-blind, since macOS names the
 binary `Chromium` inside Chromium.app; the socket is under $TMPDIR, as 0052's listener binds
-it there. The native-messaging manifest's macOS location is the packaging's job (M2), not this
-patch's. Linux is unchanged; args_tests gains the two macOS paths.
+it there. Linux is unchanged; args_tests gains the two macOS paths.
+
+The manifest on macOS (same day, P1 M2): Zeo.app is dragged out of a DMG and runs no
+installer, so nothing would write the manifest www-plugins/zeo-browser installs on Linux.
+devtools_bridge's new native_host_manifest module does it at start, on a background task: the
+Linux Chrome template with `path` set to the zeo-browser-host beside the running editor (0315's
+bundle-mac puts it in Contents/MacOS), written to NativeMessagingHosts/ under
+~/Library/Application Support/Google/Chrome and .../Chromium -- only for a browser whose
+directory is already there, and only when the file differs, so a moved app is followed and an
+unchanged one costs a read. An app without the host (no USE browser-extension) writes nothing.
+Its two tests run on Linux: the manifest equals the template but for `path`, and only present
+browsers get one.
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
@@ -10088,10 +10098,10 @@ index 0000000..92ccfa6
 +    );
 +}
 diff --git a/crates/devtools_bridge/src/devtools_bridge.rs b/crates/devtools_bridge/src/devtools_bridge.rs
-index b7388e7..20b2fc3 100644
+index b7388e7..a47e7c3 100644
 --- a/crates/devtools_bridge/src/devtools_bridge.rs
 +++ b/crates/devtools_bridge/src/devtools_bridge.rs
-@@ -1,62 +1,74 @@
+@@ -1,62 +1,80 @@
 -//! The devtools bridge: a unix socket at `$XDG_RUNTIME_DIR/zeo/devtools.sock` that receives
 -//! element selections from a dev-server page and hands them to the agent panel.
 +//! The devtools bridge: a unix socket at `$XDG_RUNTIME_DIR/zeo/devtools.sock` (`$TMPDIR` on
@@ -10110,6 +10120,9 @@ index b7388e7..20b2fc3 100644
 +// a per-user runtime directory: the listener and what feeds it are built on those two alone.
 +#[cfg(any(target_os = "linux", target_os = "macos"))]
  pub mod listener;
++// Formatting and writing are plain file work, tested on Linux; only macOS calls it.
++#[cfg(any(test, target_os = "macos"))]
++pub mod native_host_manifest;
  pub mod protocol;
  mod setting;
 -#[cfg(target_os = "linux")]
@@ -10147,6 +10160,9 @@ index b7388e7..20b2fc3 100644
 +/// Call once during app startup.
 +#[cfg(any(target_os = "linux", target_os = "macos"))]
  pub fn init(app_state: Arc<AppState>, cx: &mut App) {
++    #[cfg(target_os = "macos")]
++    cx.background_spawn(async { native_host_manifest::install_for_this_app() })
++        .detach();
      // An unset, empty or relative runtime dir is refused, and `socket_dir` has already logged
      // why: logging it here too would make it two lines for one refusal.
 -    let Ok(dir) = listener::socket_dir(std::env::var_os("XDG_RUNTIME_DIR").as_deref()) else {
@@ -10188,7 +10204,7 @@ index b7388e7..20b2fc3 100644
          enabled,
          listener: None,
      };
-@@ -87,21 +99,24 @@ pub fn init_in(dir: PathBuf, app_state: Arc<AppState>, cx: &mut App) {
+@@ -87,21 +105,24 @@ pub fn init_in(dir: PathBuf, app_state: Arc<AppState>, cx: &mut App) {
  
  /// The bridge's state for the app's whole life. Holding the [`Listener`] keeps the directory's
  /// lock; dropping it stops the listener.
@@ -10216,7 +10232,7 @@ index b7388e7..20b2fc3 100644
  impl DevtoolsBridge {
      /// Acts on a change of the setting only. Any other settings change, or saving it as on
      /// again, leaves a live listener alone, and leaves a refused one refused until the next
-@@ -123,8 +138,11 @@ impl DevtoolsBridge {
+@@ -123,8 +144,11 @@ impl DevtoolsBridge {
          if self.listener.is_some() {
              return;
          }
@@ -10230,7 +10246,7 @@ index b7388e7..20b2fc3 100644
      }
  
      fn stop(&mut self) {
-@@ -141,6 +159,10 @@ impl DevtoolsBridge {
+@@ -141,6 +165,10 @@ impl DevtoolsBridge {
      }
  }
  
@@ -10241,7 +10257,7 @@ index b7388e7..20b2fc3 100644
  #[cfg(test)]
  mod contract_agreement_tests;
  #[cfg(test)]
-@@ -148,6 +170,8 @@ mod listener_tests;
+@@ -148,6 +176,8 @@ mod listener_tests;
  #[cfg(test)]
  mod protocol_tests;
  #[cfg(test)]
@@ -11161,6 +11177,160 @@ index 0571f7e..d2d8793 100644
  #[cfg(test)]
  mod tests {
      use std::io::{BufRead as _, BufReader, Write as _};
+diff --git a/crates/devtools_bridge/src/native_host_manifest.rs b/crates/devtools_bridge/src/native_host_manifest.rs
+new file mode 100644
+index 0000000..206e48f
+--- /dev/null
++++ b/crates/devtools_bridge/src/native_host_manifest.rs
+@@ -0,0 +1,91 @@
++//! The browser extension's native-messaging manifest on macOS.
++//!
++//! On Linux the package installs the host and its manifest system-wide (`www-plugins/zeo-browser`,
++//! `/etc/opt/chrome/native-messaging-hosts/`). Zeo.app is dragged out of a DMG and runs no
++//! installer, so Zeo writes the manifest itself on start, pointing Chrome and Chromium at the host
++//! `script/bundle-mac` puts beside the editor (`Contents/MacOS/zeo-browser-host`). Writing on every
++//! start keeps the path right when the app is moved. Only a browser whose per-user data directory
++//! already exists gets one, so Zeo never creates a browser's directory tree.
++
++use std::{
++    fs,
++    path::{Path, PathBuf},
++};
++
++use anyhow::{Context as _, Result};
++
++/// The manifest the Linux package installs; only its `path` differs on macOS.
++const CHROME_TEMPLATE: &str =
++    include_str!("../../zeo_browser_host/manifests/dev.zeo.browser_host.chrome.json");
++const MANIFEST_FILE: &str = "dev.zeo.browser_host.json";
++pub const HOST_EXECUTABLE: &str = "zeo-browser-host";
++/// Chrome's and Chromium's per-user data directories under `~/Library/Application Support`; each
++/// reads `NativeMessagingHosts/` inside its own.
++const BROWSER_DIRS: [&str; 2] = ["Google/Chrome", "Chromium"];
++
++/// The manifest for a host at `host`: the template with its `path` replaced.
++pub fn manifest_for(host: &Path) -> Result<String> {
++    let mut manifest: serde_json::Value =
++        serde_json::from_str(CHROME_TEMPLATE).context("parsing the bundled manifest template")?;
++    let path = host
++        .to_str()
++        .with_context(|| format!("the host path is not UTF-8: {}", host.display()))?;
++    manifest["path"] = serde_json::Value::String(path.to_owned());
++    Ok(serde_json::to_string_pretty(&manifest)? + "\n")
++}
++
++/// Writes the manifest for `host` into every browser of [`BROWSER_DIRS`] present under
++/// `application_support`, and returns the files it wrote. A manifest already equal to the one
++/// it would write is left alone.
++pub fn install(application_support: &Path, host: &Path) -> Result<Vec<PathBuf>> {
++    let manifest = manifest_for(host)?;
++    let mut written = Vec::new();
++    for browser in BROWSER_DIRS {
++        let browser_dir = application_support.join(browser);
++        if !browser_dir.is_dir() {
++            continue;
++        }
++        let hosts_dir = browser_dir.join("NativeMessagingHosts");
++        let target = hosts_dir.join(MANIFEST_FILE);
++        if fs::read_to_string(&target).is_ok_and(|current| current == manifest) {
++            continue;
++        }
++        fs::create_dir_all(&hosts_dir)
++            .with_context(|| format!("creating {}", hosts_dir.display()))?;
++        fs::write(&target, &manifest).with_context(|| format!("writing {}", target.display()))?;
++        written.push(target);
++    }
++    Ok(written)
++}
++
++/// [`install`] for the host beside the running editor, when the app carries one (a build
++/// without USE browser-extension does not), into `~/Library/Application Support`.
++#[cfg(target_os = "macos")]
++pub fn install_for_this_app() {
++    let Some(host) = std::env::current_exe()
++        .ok()
++        .and_then(|exe| Some(exe.parent()?.join(HOST_EXECUTABLE)))
++        .filter(|host| host.is_file())
++    else {
++        return;
++    };
++    let Some(home) = std::env::home_dir() else {
++        log::warn!(
++            "devtools_bridge event=native_host_manifest outcome=skipped reason=\"no home directory\""
++        );
++        return;
++    };
++    match install(&home.join("Library/Application Support"), &host) {
++        Ok(written) if written.is_empty() => {}
++        Ok(written) => log::info!(
++            "devtools_bridge event=native_host_manifest outcome=written files={written:?} host={host:?}"
++        ),
++        Err(error) => log::warn!(
++            "devtools_bridge event=native_host_manifest outcome=failed host={host:?} error=\"{error:#}\""
++        ),
++    }
++}
++
++#[cfg(test)]
++#[path = "native_host_manifest_tests.rs"]
++mod tests;
+diff --git a/crates/devtools_bridge/src/native_host_manifest_tests.rs b/crates/devtools_bridge/src/native_host_manifest_tests.rs
+new file mode 100644
+index 0000000..ee2c838
+--- /dev/null
++++ b/crates/devtools_bridge/src/native_host_manifest_tests.rs
+@@ -0,0 +1,51 @@
++use std::fs;
++
++use crate::native_host_manifest::{install, manifest_for};
++
++const HOST: &str = "/Applications/Zeo.app/Contents/MacOS/zeo-browser-host";
++
++#[test]
++fn the_manifest_is_the_linux_template_with_the_bundled_host_path() {
++    let template: serde_json::Value = serde_json::from_str(include_str!(
++        "../../zeo_browser_host/manifests/dev.zeo.browser_host.chrome.json"
++    ))
++    .unwrap();
++    let manifest: serde_json::Value =
++        serde_json::from_str(&manifest_for(HOST.as_ref()).unwrap()).unwrap();
++    assert_eq!(manifest["path"], HOST);
++    let mut expected = template;
++    expected["path"] = HOST.into();
++    assert_eq!(
++        manifest, expected,
++        "only the path may differ from the template"
++    );
++}
++
++#[test]
++fn only_browsers_already_present_get_a_manifest_and_an_equal_one_is_not_rewritten() {
++    let support = tempfile::tempdir().unwrap();
++    fs::create_dir_all(support.path().join("Google/Chrome")).unwrap();
++
++    let written = install(support.path(), HOST.as_ref()).unwrap();
++    let chrome = support
++        .path()
++        .join("Google/Chrome/NativeMessagingHosts/dev.zeo.browser_host.json");
++    assert_eq!(written, vec![chrome.clone()]);
++    assert!(
++        !support.path().join("Chromium").exists(),
++        "a browser that is not there gets no directory"
++    );
++    assert_eq!(
++        fs::read_to_string(&chrome).unwrap(),
++        manifest_for(HOST.as_ref()).unwrap()
++    );
++
++    assert!(install(support.path(), HOST.as_ref()).unwrap().is_empty());
++
++    let moved = "/Users/me/Applications/Zeo.app/Contents/MacOS/zeo-browser-host";
++    assert_eq!(
++        install(support.path(), moved.as_ref()).unwrap(),
++        vec![chrome.clone()]
++    );
++    assert!(fs::read_to_string(&chrome).unwrap().contains(moved));
++}
 diff --git a/crates/devtools_bridge/src/protocol.rs b/crates/devtools_bridge/src/protocol.rs
 index 32879b8..9af6e9b 100644
 --- a/crates/devtools_bridge/src/protocol.rs

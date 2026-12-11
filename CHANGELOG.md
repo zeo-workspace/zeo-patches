@@ -66,6 +66,19 @@ After the tag: for the 0.54.0 binaries, and the first step towards macOS (hub
   `agent_sandbox` clean but for one warning in an untouched test file. Folded into the four
   patches with `rebase --autosquash` on the prepared tree; the tree is identical to the tested
   one. Nothing ran on a Mac; the overlay's copies are not synced.
+- macOS packaging, P1 M2: **new patch `0315`** (unconditional, right after `0127`) packages
+  the zeo channel as `Zeo.app` and `Zeo-<arch>.dmg` -- `bundle-zeo` metadata (`dev.zeo.Zeo`,
+  `zeo://`, the Zeo PNGs, from which cargo-bundle makes the `.icns`), the `zeo` binary, Zeo's
+  X.Y.Z version from `RELEASE_VERSION`, Info.plist strings saying Zeo, and none of Zed's
+  provisioning profile, DMG terms, Sentry upload or macOS remote server. It also fixes two
+  runtime defects a type-check cannot see: the CLI launched `Contents/MacOS/zed` and Install CLI
+  linked `/usr/local/bin/zed`. `0058` gains `devtools_bridge::native_host_manifest`: on macOS
+  Zeo writes the Chrome and Chromium native-messaging manifests at start, pointing at the
+  `zeo-browser-host` that `bundle-mac` puts in `Contents/MacOS` (Linux keeps the package's
+  system-wide copy). Fourteen other patches were regenerated with only their `index` lines and
+  hunk offsets moved (`0221`, `0235` had kept stale offsets since the `0217` amendment).
+  Evidence: `verify.sh` 303/303; `bundle-mac`'s version and Info.plist steps run on copies of
+  the real files; on bentoo-lab 175 of 175 tests of `devtools_bridge`, `zeo_browser_host`, `cli` and `install_cli` passed (job `20261211-012951-2bed86`), clippy on the four adds no warning, `darwin-check.sh` 65 of 65 crates; Red seen with the browser-present check removed (only-present-browsers test failed). `bundle-mac` itself runs only on macOS: first proof at P4/P5.
 - `0217` (unconditional): the kill switch's pidfd is now behind `target_os = "linux"`. Its two
   syscalls sat behind `#[cfg(unix)]`, which Windows never compiled and macOS cannot;
   `darwin-check.sh` found them. On macOS the kill switch sends SIGTERM only, since a SIGKILL by

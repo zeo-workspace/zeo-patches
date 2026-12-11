@@ -9443,7 +9443,7 @@ index a9b8eb4..bc49a67 100644
                      }
                      // For a broken or recursive symlink, return the symlink metadata. (Or
 diff --git a/crates/zed/Cargo.toml b/crates/zed/Cargo.toml
-index b7dadbf..dd811b8 100644
+index cbd63c7..05139cf 100644
 --- a/crates/zed/Cargo.toml
 +++ b/crates/zed/Cargo.toml
 @@ -111,6 +111,7 @@ devtools_bridge.workspace = true

@@ -17104,7 +17104,7 @@ index 0000000..8fac6d8
 +    }
 +}
 diff --git a/crates/zed/Cargo.toml b/crates/zed/Cargo.toml
-index a72f71f..a00f9b5 100644
+index 6c9bd38..24380f0 100644
 --- a/crates/zed/Cargo.toml
 +++ b/crates/zed/Cargo.toml
 @@ -69,6 +69,7 @@ action_log = { workspace = true, optional = true }

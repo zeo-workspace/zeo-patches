@@ -16279,7 +16279,7 @@ index 0000000..35ea624
 +    );
 +}
 diff --git a/crates/zed/Cargo.toml b/crates/zed/Cargo.toml
-index dd811b8..0926404 100644
+index 05139cf..3d3f619 100644
 --- a/crates/zed/Cargo.toml
 +++ b/crates/zed/Cargo.toml
 @@ -228,6 +228,7 @@ util.workspace = true
