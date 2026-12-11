@@ -1176,6 +1176,11 @@
 # 0303 (0.51.0, §6.74): secret:// references in an extension's MCP server settings are resolved from
 # the vault by the host, only for the extension's own servers. Needs secret_vault, not azukari.
 0303-extension-host-an-extension-s-mcp-server-settings-may-hold-secret-references-resolved-by-zeo.patch
+# 0316 (macOS P2, 2026-12-11): off Linux a default limit or host view kekkai cannot apply is
+# skipped and recorded; a project's own choice still refuses. Linux unchanged. Last of the group.
+0316-agent-sandbox-off-linux-a-default-the-jail-cannot-apply-is-skipped.patch
+# 0317 (macOS P2, 2026-12-11): the lock's popover names the default 0316 skipped, in the warning colour.
+0317-agent-ui-the-lock-says-which-default-the-jail-skipped.patch
 
 # @feature: kyomei
 # @platform: linux

@@ -79,6 +79,18 @@ After the tag: for the 0.54.0 binaries, and the first step towards macOS (hub
   hunk offsets moved (`0221`, `0235` had kept stale offsets since the `0217` amendment).
   Evidence: `verify.sh` 303/303; `bundle-mac`'s version and Info.plist steps run on copies of
   the real files; on bentoo-lab 175 of 175 tests of `devtools_bridge`, `zeo_browser_host`, `cli` and `install_cli` passed (job `20261211-012951-2bed86`), clippy on the four adds no warning, `darwin-check.sh` 65 of 65 crates; Red seen with the browser-present check removed (only-present-browsers test failed). `bundle-mac` itself runs only on macOS: first proof at P4/P5.
+- macOS P2, the jail's defaults: **new patches `0316` and `0317`** (USE `kekkai`, right after
+  `0303`). kekkai's macOS build offers no limits and no host view, and both are on by default,
+  so Zeo would have refused every jailed start on a Mac. Now, off Linux, a *default* the jail
+  cannot apply is skipped -- `event=default_skipped`, `LaunchRecord.skipped_defaults`, no limit
+  watchdog -- while a project that set it on itself is still refused; Linux is unchanged
+  (`0316`, `agent_sandbox::platform_defaults`). `0317` names each skipped default in the lock's
+  popover, in the warning colour, with two messages in all sixteen languages. `0218` was
+  regenerated (hunk offsets only). Evidence: `verify.sh` 305/305; on bentoo-lab 798 of 798
+  tests of `agent_sandbox`, `agent_servers`, `zeo_i18n` and `agent_ui`'s jail tests passed (job
+  `20261211-020500-ceee87`), clippy on the three crates adds no warning, `darwin-check.sh`
+  green; Red seen with the popover loop emptied (job `20261211-021304-b51134`). Only a non-Linux
+  build takes the skip; its decision is unit-tested with the platform as a parameter.
 - `0217` (unconditional): the kill switch's pidfd is now behind `target_os = "linux"`. Its two
   syscalls sat behind `#[cfg(unix)]`, which Windows never compiled and macOS cannot;
   `darwin-check.sh` found them. On macOS the kill switch sends SIGTERM only, since a SIGKILL by
