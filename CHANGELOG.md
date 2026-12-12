@@ -31,6 +31,19 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.56.0_p20261212] — 2026-12-12
+
+Zeo `0.56.0` on the same Zed snapshot `3eac46f5`: series `zeo-0.56.0_p20261212`, 307 patches --
+the 0.55.0 series plus two, both at the end of the `claude-agent-acp-plus` group.
+
+- `0319` -- new: upstream's "Fork Thread" entry (f556ceff8) is hidden where Zeo's fork from a turn
+  (`0112`) is offered; one rule, `sub_thread::ForkOffer`, decides both.
+- `0320` -- new: a forked sub-thread (`0112`, `0070`) carries the parent's messages as text to its
+  "Inherited N messages" band, which opens them read-only; two new `zed-core` strings, drafted in
+  fifteen languages without native review.
+- `0052`, `0057`, `0223`, `0235`, `0253`, `0256`, `0290` -- regenerated for context only (`@@`/`index`
+  lines), headers untouched.
+
 ## [0.55.0_p20261211] — 2026-12-11
 
 Zeo `0.55.0` on Zed snapshot `3eac46f5` (was `1ca4abb3`, seventeen commits) with GPUI
