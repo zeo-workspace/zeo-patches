@@ -1,0 +1,245 @@
+From 6eb51c706661156f6c9730220027ea030ab6e221 Mon Sep 17 00:00:00 2001
+From: lucascouts <lucascs@protonmail.com>
+Date: Wed, 9 Dec 2026 23:36:17 -0300
+Subject: [PATCH] workspace: GPUI is read from the tree, where the series can
+ patch it
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Since Zed 2b464f8ca (2026-12-09, "gpui: Use GPUI from the zed-industries/gpui
+repository") GPUI is no longer part of the Zed repository. gpui, its platform
+crates, gpui_macros, http_client, refineable, scheduler and sum_tree -- nineteen
+packages -- are a git dependency pinned by `rev` in the root Cargo.toml.
+
+Zeo patches six of those crates: smooth and kinetic scrolling (0274, 0275), the
+floating controls' eased scroll (0205) and three fixes carried from upstream
+pull requests that are still open (0283, 0284, 0286). A git dependency cannot be
+patched by a series that applies to the Zed tree, and a second series against a
+second base would have to be taught to every script and every build.
+
+So the pinned GPUI is unpacked INSIDE the tree, at gpui/ -- by prepare-tree.sh
+for the baseline, by the ebuild's src_prepare for a build, from the same
+checksummed archive -- and this patch makes the workspace read it from there:
+
+- every `git = "https://github.com/zed-industries/gpui", rev = "…"` in the root
+  Cargo.toml becomes `path = "gpui/crates/<crate>"`;
+- `exclude = ["gpui"]` in [workspace]: GPUI is a workspace of its own (its
+  crates inherit from gpui/Cargo.toml), and cargo would otherwise claim a path
+  dependency inside this directory as a member of this one;
+- the nineteen packages lose their `source` line in Cargo.lock, which is how
+  cargo records a path dependency. The release builds run --locked.
+
+Every build then compiles the same GPUI, patched: the ebuild, test.sh, the
+portable and the Windows builds. Nothing fetches GPUI from the network.
+
+This diff is generated, not written: scripts/gpui-in-tree.sh in zeo-patches.
+Its hunks carry the pinned `rev`, so it conflicts at every GPUI bump; rerun the
+script on the new baseline instead of resolving by hand.
+
+What it costs: GPUI's crates are not members of Zed's workspace, so
+`cargo test -p gpui` from the Zed root is refused ("requires dev-dependencies
+and is not a member of the workspace"). Their tests run from gpui/ itself.
+
+Checked 2026-12-09 on Zed 1ca4abb3 with GPUI 72729192: `cargo metadata
+--offline` resolves the whole workspace from the ebuild's vendored crates, the
+nineteen packages come from gpui/ with no source, and cargo leaves Cargo.lock
+exactly as this patch writes it.
+
+Rebased onto Zed 3eac46f5 (2026-12-11): GPUI moved to 66c3bc71 and renamed
+four packages (gpui-macros, gpui_http_client, gpui_refineable, gpui_sum_tree);
+Zed's Cargo.toml now names them with `package = ...`. scripts/gpui-in-tree.sh
+looks a crate up by its package name and keeps the key, and this diff was
+generated again by it, not resolved by hand.
+---
+
+diff --git a/Cargo.lock b/Cargo.lock
+index d70c397..98777cf 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -7402,7 +7402,6 @@ dependencies = [
+ [[package]]
+ name = "gpui"
+ version = "0.3.0"
+-source = "git+https://github.com/zed-industries/gpui?rev=66c3bc717f3930b216031296cecaadd5b5f78767#66c3bc717f3930b216031296cecaadd5b5f78767"
+ dependencies = [
+  "accesskit",
+  "anyhow",
+@@ -7477,7 +7476,6 @@ dependencies = [
+ [[package]]
+ name = "gpui-macros"
+ version = "0.3.0"
+-source = "git+https://github.com/zed-industries/gpui?rev=66c3bc717f3930b216031296cecaadd5b5f78767#66c3bc717f3930b216031296cecaadd5b5f78767"
+ dependencies = [
+  "heck 0.5.0",
+  "proc-macro2",
+@@ -7488,7 +7486,6 @@ dependencies = [
+ [[package]]
+ name = "gpui_bench_metrics"
+ version = "0.3.0"
+-source = "git+https://github.com/zed-industries/gpui?rev=66c3bc717f3930b216031296cecaadd5b5f78767#66c3bc717f3930b216031296cecaadd5b5f78767"
+ dependencies = [
+  "anyhow",
+  "criterion",
+@@ -7500,7 +7497,6 @@ dependencies = [
+ [[package]]
+ name = "gpui_derive_refineable"
+ version = "0.3.0"
+-source = "git+https://github.com/zed-industries/gpui?rev=66c3bc717f3930b216031296cecaadd5b5f78767#66c3bc717f3930b216031296cecaadd5b5f78767"
+ dependencies = [
+  "proc-macro2",
+  "quote",
+@@ -7510,7 +7506,6 @@ dependencies = [
+ [[package]]
+ name = "gpui_http_client"
+ version = "0.3.0"
+-source = "git+https://github.com/zed-industries/gpui?rev=66c3bc717f3930b216031296cecaadd5b5f78767#66c3bc717f3930b216031296cecaadd5b5f78767"
+ dependencies = [
+  "anyhow",
+  "bytes 1.12.1",
+@@ -7528,7 +7523,6 @@ dependencies = [
+ [[package]]
+ name = "gpui_platform"
+ version = "0.3.0"
+-source = "git+https://github.com/zed-industries/gpui?rev=66c3bc717f3930b216031296cecaadd5b5f78767#66c3bc717f3930b216031296cecaadd5b5f78767"
+ dependencies = [
+  "anyhow",
+  "console_error_panic_hook",
+@@ -7544,7 +7538,6 @@ dependencies = [
+ [[package]]
+ name = "gpui_platform_apple"
+ version = "0.3.0"
+-source = "git+https://github.com/zed-industries/gpui?rev=66c3bc717f3930b216031296cecaadd5b5f78767#66c3bc717f3930b216031296cecaadd5b5f78767"
+ dependencies = [
+  "anyhow",
+  "async-task",
+@@ -7583,7 +7576,6 @@ dependencies = [
+ [[package]]
+ name = "gpui_platform_ios"
+ version = "0.3.0"
+-source = "git+https://github.com/zed-industries/gpui?rev=66c3bc717f3930b216031296cecaadd5b5f78767#66c3bc717f3930b216031296cecaadd5b5f78767"
+ dependencies = [
+  "anyhow",
+  "block2 0.6.2",
+@@ -7604,7 +7596,6 @@ dependencies = [
+ [[package]]
+ name = "gpui_platform_linux"
+ version = "0.3.0"
+-source = "git+https://github.com/zed-industries/gpui?rev=66c3bc717f3930b216031296cecaadd5b5f78767#66c3bc717f3930b216031296cecaadd5b5f78767"
+ dependencies = [
+  "accesskit",
+  "accesskit_unix",
+@@ -7647,7 +7638,6 @@ dependencies = [
+ [[package]]
+ name = "gpui_platform_macos"
+ version = "0.3.0"
+-source = "git+https://github.com/zed-industries/gpui?rev=66c3bc717f3930b216031296cecaadd5b5f78767#66c3bc717f3930b216031296cecaadd5b5f78767"
+ dependencies = [
+  "accesskit",
+  "accesskit_macos",
+@@ -7688,7 +7678,6 @@ dependencies = [
+ [[package]]
+ name = "gpui_platform_web"
+ version = "0.3.0"
+-source = "git+https://github.com/zed-industries/gpui?rev=66c3bc717f3930b216031296cecaadd5b5f78767#66c3bc717f3930b216031296cecaadd5b5f78767"
+ dependencies = [
+  "anyhow",
+  "async-channel 2.5.0",
+@@ -7717,7 +7706,6 @@ dependencies = [
+ [[package]]
+ name = "gpui_platform_windows"
+ version = "0.3.0"
+-source = "git+https://github.com/zed-industries/gpui?rev=66c3bc717f3930b216031296cecaadd5b5f78767#66c3bc717f3930b216031296cecaadd5b5f78767"
+ dependencies = [
+  "accesskit",
+  "accesskit_windows",
+@@ -7746,7 +7734,6 @@ dependencies = [
+ [[package]]
+ name = "gpui_refineable"
+ version = "0.3.0"
+-source = "git+https://github.com/zed-industries/gpui?rev=66c3bc717f3930b216031296cecaadd5b5f78767#66c3bc717f3930b216031296cecaadd5b5f78767"
+ dependencies = [
+  "gpui_derive_refineable",
+ ]
+@@ -7754,7 +7741,6 @@ dependencies = [
+ [[package]]
+ name = "gpui_renderer_d3d11"
+ version = "0.3.0"
+-source = "git+https://github.com/zed-industries/gpui?rev=66c3bc717f3930b216031296cecaadd5b5f78767#66c3bc717f3930b216031296cecaadd5b5f78767"
+ dependencies = [
+  "anyhow",
+  "etagere",
+@@ -7771,7 +7757,6 @@ dependencies = [
+ [[package]]
+ name = "gpui_renderer_wgpu"
+ version = "0.3.0"
+-source = "git+https://github.com/zed-industries/gpui?rev=66c3bc717f3930b216031296cecaadd5b5f78767#66c3bc717f3930b216031296cecaadd5b5f78767"
+ dependencies = [
+  "anyhow",
+  "bytemuck",
+@@ -7799,7 +7784,6 @@ dependencies = [
+ [[package]]
+ name = "gpui_scheduler"
+ version = "0.3.0"
+-source = "git+https://github.com/zed-industries/gpui?rev=66c3bc717f3930b216031296cecaadd5b5f78767#66c3bc717f3930b216031296cecaadd5b5f78767"
+ dependencies = [
+  "async-task",
+  "backtrace",
+@@ -7813,7 +7797,6 @@ dependencies = [
+ [[package]]
+ name = "gpui_shared_string"
+ version = "0.3.0"
+-source = "git+https://github.com/zed-industries/gpui?rev=66c3bc717f3930b216031296cecaadd5b5f78767#66c3bc717f3930b216031296cecaadd5b5f78767"
+ dependencies = [
+  "schemars 1.0.4",
+  "serde",
+@@ -7823,7 +7806,6 @@ dependencies = [
+ [[package]]
+ name = "gpui_sum_tree"
+ version = "0.3.0"
+-source = "git+https://github.com/zed-industries/gpui?rev=66c3bc717f3930b216031296cecaadd5b5f78767#66c3bc717f3930b216031296cecaadd5b5f78767"
+ dependencies = [
+  "heapless",
+  "rayon",
+@@ -7842,7 +7824,6 @@ dependencies = [
+ [[package]]
+ name = "gpui_util"
+ version = "0.3.0"
+-source = "git+https://github.com/zed-industries/gpui?rev=66c3bc717f3930b216031296cecaadd5b5f78767#66c3bc717f3930b216031296cecaadd5b5f78767"
+ dependencies = [
+  "anyhow",
+  "log",
+diff --git a/Cargo.toml b/Cargo.toml
+index 38dff5f..dbae365 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -1,5 +1,6 @@
+ [workspace]
+ resolver = "2"
++exclude = ["gpui"]
+ members = [
+     "crates/acp_thread",
+     "crates/acp_tools",
+@@ -502,14 +503,14 @@ ztracing_macro = { path = "crates/ztracing_macro" }
+ # GPUI crates
+ #
+ 
+-gpui = { git = "https://github.com/zed-industries/gpui", rev = "66c3bc717f3930b216031296cecaadd5b5f78767", default-features = false }
+-gpui_macros = { package = "gpui-macros", git = "https://github.com/zed-industries/gpui", rev = "66c3bc717f3930b216031296cecaadd5b5f78767" }
+-gpui_platform = { git = "https://github.com/zed-industries/gpui", rev = "66c3bc717f3930b216031296cecaadd5b5f78767", default-features = false }
+-gpui_shared_string = { git = "https://github.com/zed-industries/gpui", rev = "66c3bc717f3930b216031296cecaadd5b5f78767" }
+-gpui_util = { git = "https://github.com/zed-industries/gpui", rev = "66c3bc717f3930b216031296cecaadd5b5f78767" }
+-http_client = { package = "gpui_http_client", git = "https://github.com/zed-industries/gpui", rev = "66c3bc717f3930b216031296cecaadd5b5f78767" }
+-refineable = { package = "gpui_refineable", git = "https://github.com/zed-industries/gpui", rev = "66c3bc717f3930b216031296cecaadd5b5f78767" }
+-sum_tree = { package = "gpui_sum_tree", git = "https://github.com/zed-industries/gpui", rev = "66c3bc717f3930b216031296cecaadd5b5f78767" }
++gpui = { path = "gpui/crates/gpui", default-features = false }
++gpui_macros = { package = "gpui-macros", path = "gpui/crates/gpui_macros" }
++gpui_platform = { path = "gpui/crates/gpui_platform", default-features = false }
++gpui_shared_string = { path = "gpui/crates/gpui_shared_string" }
++gpui_util = { path = "gpui/crates/gpui_util" }
++http_client = { package = "gpui_http_client", path = "gpui/crates/http_client" }
++refineable = { package = "gpui_refineable", path = "gpui/crates/refineable" }
++sum_tree = { package = "gpui_sum_tree", path = "gpui/crates/sum_tree" }
+ 
+ #
+ # External crates
