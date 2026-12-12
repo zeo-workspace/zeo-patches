@@ -27,7 +27,7 @@
 #   --doc       `cargo test --doc` for the same crates (nextest runs no doctests).
 #   --ignored   the upstream-ignored tests, minus the e2e suites (keyless they can
 #               only fail on authentication).
-#   --gpui      GPUI's own tests (gpui, gpui_linux), run from <tree>/gpui WITH
+#   --gpui      GPUI's own tests (gpui, gpui_platform_linux), run from <tree>/gpui WITH
 #               network. Since Zed 2b464f8ca GPUI is a workspace of its own
 #               (patch 0314): cargo refuses to test its crates from Zed's, and
 #               its dev-dependencies are not among the crates the ebuild
@@ -79,11 +79,11 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 # The crates the series touches -- what a regression from a patch can break.
-# gpui and gpui_linux are NOT here although six patches touch them: since Zed 2b464f8ca GPUI is
+# gpui and gpui_platform_linux are NOT here although six patches touch them: since Zed 2b464f8ca GPUI is
 # a workspace of its own (unpacked at gpui/, patch 0314) and cargo refuses to test a package
 # that is not a member of this one. Their tests run from gpui/ and need crates Zed's lock does
 # not carry: the --gpui phase, which is the one phase with network.
-GPUI_CRATES=(gpui gpui_linux)
+GPUI_CRATES=(gpui gpui_platform_linux)
 CRATES=(acp_thread agent agent_sandbox agent_servers agent_settings agent_tasks_panel agent_ui
 	auto_update claude_code_ide claude_home cli client context_server devtools_bridge editor epic_panel extension_host
 	feature_flags icons install_cli markdown oauth_callback_server onboarding paths

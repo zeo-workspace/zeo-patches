@@ -40,14 +40,20 @@ before="$(grep -c "git = \"${GPUI_URL}\", rev = \"[0-9a-f]\{40\}\"" "${tree}/Car
 ((before > 0)) || die 1 "Cargo.toml names no ${GPUI_URL} dependency"
 
 # Each crate's directory is looked up, not assumed: derive_refineable lives
-# under refineable/.
-while IFS= read -r name; do
-	dir="$(grep -lx "name = \"${name}\"" "${tree}"/gpui/crates/*/Cargo.toml "${tree}"/gpui/crates/*/*/Cargo.toml 2>/dev/null | head -n1)"
-	[[ -n "${dir}" ]] || die 1 "GPUI has no crate named ${name}"
+# under refineable/. Since GPUI 66c3bc71 (Zed 3eac46f5, 2026-12-11) some
+# dependencies are renamed packages -- `http_client = { package =
+# "gpui_http_client", git = ... }` -- so the crate is looked up by its package
+# name when the entry gives one, and the `package =` key is kept.
+while IFS=' ' read -r name pkg; do
+	dir="$(grep -lx "name = \"${pkg}\"" "${tree}"/gpui/crates/*/Cargo.toml "${tree}"/gpui/crates/*/*/Cargo.toml 2>/dev/null | head -n1)"
+	[[ -n "${dir}" ]] || die 1 "GPUI has no crate named ${pkg}"
 	dir="$(dirname "${dir}")"
 	dir="${dir#"${tree}/"}"
-	sed -i "s|^${name} = { git = \"${GPUI_URL}\", rev = \"[0-9a-f]\{40\}\"|${name} = { path = \"${dir}\"|" "${tree}/Cargo.toml"
-done < <(sed -n "s|^\([A-Za-z0-9_-]*\) = { git = \"${GPUI_URL}\", rev = .*|\1|p" "${tree}/Cargo.toml")
+	sed -i "/^${name} = { /s|git = \"${GPUI_URL}\", rev = \"[0-9a-f]\{40\}\"|path = \"${dir}\"|" "${tree}/Cargo.toml"
+done < <(sed -n \
+	-e "s|^\([A-Za-z0-9_-]*\) = { package = \"\([A-Za-z0-9_-]*\)\", git = \"${GPUI_URL}\", rev = .*|\1 \2|p" \
+	-e "s|^\([A-Za-z0-9_-]*\) = { git = \"${GPUI_URL}\", rev = .*|\1 \1|p" \
+	"${tree}/Cargo.toml")
 
 if grep -q "${GPUI_URL}" "${tree}/Cargo.toml"; then
 	die 1 "Cargo.toml still names ${GPUI_URL} after the rewrite"

@@ -25,8 +25,8 @@
 #     in a rustup home of its own (ZP_DARWIN_RUSTUP_HOME). Downloaded once.
 #   - C: build scripts compile C for the target. A type-check links nothing, so the
 #     compiler and ar used for the target only write empty files.
-#   - Metal: gpui_apple compiles its shaders with Apple's toolchain unless the
-#     runtime_shaders feature is on, so it is turned on in a copy of the tree
+#   - Metal: gpui_platform_apple (gpui_apple until GPUI 66c3bc71) compiles its shaders
+#     with Apple's toolchain unless the runtime_shaders feature is on, so it is turned on in a copy of the tree
 #     (${ZP_TEST_ROOT}/darwin-src); the tree test.sh uses is never edited.
 #
 # What it cannot reach, and leaves to the runner (EXPECTED_BUILD_FAILURES below):
@@ -184,18 +184,18 @@ main() {
 	fi
 
 	# --- the tree -----------------------------------------------------------------
-	step "source: a copy of ${src} with gpui_apple's runtime_shaders on"
+	step "source: a copy of ${src} with gpui_platform_apple's runtime_shaders on"
 	rsync -a --delete --exclude target "${src}/" "${copy}/"
-	local gpui_apple="${copy}/gpui/crates/gpui_apple/Cargo.toml"
+	local gpui_apple="${copy}/gpui/crates/gpui_platform_apple/Cargo.toml"
 	grep -q '^default = \[\]' "${gpui_apple}" ||
-		die 2 "gpui_apple's default features are not empty any more -- check ${gpui_apple}"
+		die 2 "gpui_platform_apple's default features are not empty any more -- check ${gpui_apple}"
 	sed -i 's/^default = \[\]/default = ["runtime_shaders"]/' "${gpui_apple}"
 	# Its build script does its work only when the HOST is an Apple one, so from Linux it
 	# writes nothing and metal_renderer.rs's include_str! of the stitched shader source finds
 	# no file. A type-check needs the file, not its contents: an empty one.
-	local build_rs="${copy}/gpui/crates/gpui_apple/build.rs"
+	local build_rs="${copy}/gpui/crates/gpui_platform_apple/build.rs"
 	grep -qx '    apple_build::run();' "${build_rs}" ||
-		die 2 "gpui_apple's build.rs changed shape -- check ${build_rs}"
+		die 2 "gpui_platform_apple's build.rs changed shape -- check ${build_rs}"
 	sed -i 's|^    apple_build::run();$|&\
     #[cfg(not(any(target_os = "macos", target_os = "ios")))]\
     std::fs::write(std::path::Path::new(\&std::env::var("OUT_DIR").unwrap()).join("stitched_shaders.metal"), "").unwrap();|' "${build_rs}"
