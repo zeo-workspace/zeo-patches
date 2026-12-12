@@ -1283,10 +1283,10 @@ index 6b2c3fa..0917486 100644
                  .children(paused_controls)
                  .children(shared_label)
 diff --git a/crates/agent_ui/src/tasks_card.rs b/crates/agent_ui/src/tasks_card.rs
-index 1269a97..45d7105 100644
+index 0bf73c3..ffeea71 100644
 --- a/crates/agent_ui/src/tasks_card.rs
 +++ b/crates/agent_ui/src/tasks_card.rs
-@@ -49,7 +49,8 @@ pub use merge::SUBAGENT_TASK_ID_PREFIX;
+@@ -52,7 +52,8 @@ pub(crate) use tray::dock as tray_dock;
  mod sub_thread_row;
  pub mod task_log;
  pub use sub_thread_row::SubThreadRow;

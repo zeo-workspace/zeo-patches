@@ -13603,7 +13603,7 @@ index 0000000..0c6c92d
 +    }
 +}
 diff --git a/crates/agent_ui/src/agent_panel.rs b/crates/agent_ui/src/agent_panel.rs
-index 7ec8012..a7d3e64 100644
+index ab521f6..80f7404 100644
 --- a/crates/agent_ui/src/agent_panel.rs
 +++ b/crates/agent_ui/src/agent_panel.rs
 @@ -838,6 +838,7 @@ pub fn init(cx: &mut App) {

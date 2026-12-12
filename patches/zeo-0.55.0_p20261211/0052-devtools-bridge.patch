@@ -580,7 +580,7 @@ index 9d20eed..f01718a 100644
  
                      language_model::MessageContent::Text(uri.as_link().to_string())
 diff --git a/crates/agent_ui/src/agent_panel.rs b/crates/agent_ui/src/agent_panel.rs
-index 8411972..7ec8012 100644
+index 8ce572e..ab521f6 100644
 --- a/crates/agent_ui/src/agent_panel.rs
 +++ b/crates/agent_ui/src/agent_panel.rs
 @@ -2700,6 +2700,34 @@ impl AgentPanel {

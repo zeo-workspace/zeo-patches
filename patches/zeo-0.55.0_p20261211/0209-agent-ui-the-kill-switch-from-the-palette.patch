@@ -81,7 +81,7 @@ index 5b50b11..7fb97bc 100644
      #[allow(
          clippy::disallowed_methods,
 diff --git a/crates/agent_ui/src/agent_panel.rs b/crates/agent_ui/src/agent_panel.rs
-index a7d3e64..92a1b95 100644
+index 80f7404..325ee33 100644
 --- a/crates/agent_ui/src/agent_panel.rs
 +++ b/crates/agent_ui/src/agent_panel.rs
 @@ -603,6 +603,22 @@ pub fn init(cx: &mut App) {

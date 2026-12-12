@@ -201,7 +201,7 @@ index 1ebf247..c40f985 100644
    // that receives element selections from a dev-server page and hands them to
    // the agent panel. Turning it off stops listening and removes the socket.
 diff --git a/crates/agent_ui/src/agent_panel.rs b/crates/agent_ui/src/agent_panel.rs
-index 660b8f5..7b71fa6 100644
+index d6a7355..25ca82b 100644
 --- a/crates/agent_ui/src/agent_panel.rs
 +++ b/crates/agent_ui/src/agent_panel.rs
 @@ -4053,6 +4053,58 @@ impl AgentPanel {

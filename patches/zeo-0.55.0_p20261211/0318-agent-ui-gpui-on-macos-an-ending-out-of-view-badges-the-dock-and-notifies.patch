@@ -38,10 +38,16 @@ run only on a Mac (darwin-check.sh type-checks them; the proof is P5's).
 
 Rebased onto Zed 3eac46f5 (2026-12-11): GPUI 66c3bc71 renamed gpui_macos to
 gpui_platform_macos; the diff follows the move, its content unchanged.
+
+Fixed 2026-12-12 (the Windows build of 0.55.0 failed on it): agent_panel
+named `tasks_card::tray::dock`, but `tray` is private unless 0225 (USE
+kekkai, applied after this patch) widens it, so every build without that
+group -- Windows, and Linux with -kekkai -- stopped at E0603. tasks_card now
+re-exports the module as `tray_dock` and the panel goes through it.
 ---
 
 diff --git a/crates/agent_ui/src/agent_panel.rs b/crates/agent_ui/src/agent_panel.rs
-index 86d38ce..8411972 100644
+index 86d38ce..8ce572e 100644
 --- a/crates/agent_ui/src/agent_panel.rs
 +++ b/crates/agent_ui/src/agent_panel.rs
 @@ -1671,6 +1671,16 @@ impl AgentPanel {
@@ -50,10 +56,10 @@ index 86d38ce..8411972 100644
          };
 +        // macOS (0318): a Zeo window coming to the front means the user is back, so the
 +        // Dock badge of the endings they missed goes.
-+        if crate::tasks_card::tray::dock::IN_APP {
++        if crate::tasks_card::tray_dock::IN_APP {
 +            cx.observe_window_activation(window, |_, window, cx| {
 +                if window.is_window_active() {
-+                    crate::tasks_card::tray::dock::clear(cx);
++                    crate::tasks_card::tray_dock::clear(cx);
 +                }
 +            })
 +            .detach();
@@ -62,10 +68,20 @@ index 86d38ce..8411972 100644
          // all, so the card's own notify would never reach the screen: whether it
          // shows is decided here, in `render`. Once shown, the card repaints itself;
 diff --git a/crates/agent_ui/src/tasks_card.rs b/crates/agent_ui/src/tasks_card.rs
-index dac6614..1269a97 100644
+index dac6614..0bf73c3 100644
 --- a/crates/agent_ui/src/tasks_card.rs
 +++ b/crates/agent_ui/src/tasks_card.rs
-@@ -2031,6 +2031,9 @@ impl TasksCard {
+@@ -46,6 +46,9 @@ use crate::task_label::{TaskLabels, collapse_label, display_label};
+ mod merge;
+ mod preview;
+ pub use merge::SUBAGENT_TASK_ID_PREFIX;
++// 0318: the panel reaches the Dock through this re-export, because `tray` is
++// private unless 0225 (USE kekkai) widens it; Windows and -kekkai builds lack it.
++pub(crate) use tray::dock as tray_dock;
+ mod sub_thread_row;
+ pub mod task_log;
+ pub use sub_thread_row::SubThreadRow;
+@@ -2031,6 +2034,9 @@ impl TasksCard {
          log::debug!(
              "tasks card: telling zeo-systray that task {task_id} of session {session_id} ended"
          );
