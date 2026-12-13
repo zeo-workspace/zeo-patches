@@ -2126,6 +2126,9 @@ test_xvfb_proof_drive_sends_every_step_to_the_private_display() {
 		{\"key\": [\"ctrl+shift+p\", \"Return\"]},
 		{\"click\": [10, 20]},
 		{\"rclick\": [50, 60]},
+		{\"sclick\": [70, 80]},
+		{\"wheel\": [90, 100, 3]},
+		{\"wheel\": [90, 100, -2]},
 		{\"move\": [30, 40]},
 		{\"sleep\": 0.01},
 		{\"shot\": \"${tmp}/caps/panel.png\"}]")")"
@@ -2136,6 +2139,9 @@ test_xvfb_proof_drive_sends_every_step_to_the_private_display() {
 		assert_contains "${log}" "DISPLAY=:90 xdotool key -- ctrl+shift+p Return" &&
 		assert_contains "${log}" "DISPLAY=:90 xdotool mousemove 10 20 click 1" &&
 		assert_contains "${log}" "DISPLAY=:90 xdotool mousemove 50 60 click 3" &&
+		assert_contains "${log}" "DISPLAY=:90 xdotool mousemove 70 80 keydown shift click 1 keyup shift" &&
+		assert_contains "${log}" "DISPLAY=:90 xdotool mousemove 90 100 click --repeat 3 --delay 40 5" &&
+		assert_contains "${log}" "DISPLAY=:90 xdotool mousemove 90 100 click --repeat 2 --delay 40 4" &&
 		assert_contains "${log}" "DISPLAY=:90 xdotool mousemove 30 40" &&
 		assert_contains "${log}" "DISPLAY=:90 import -window root ${tmp}/caps/panel.png" &&
 		assert_not_contains "${log}" "DISPLAY=:0 xdotool" &&

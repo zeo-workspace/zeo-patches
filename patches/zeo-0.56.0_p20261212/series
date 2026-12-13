@@ -325,6 +325,10 @@
 # 0312 (0.53.0, §6.80): Appearance > Project Colours -- the colour of 0300/0301 chosen in the
 # settings window, for the open window's projects and every coloured one.
 0312-settings-ui-workspace-the-project-s-colour-has-a-page-in-the-settings-window.patch
+# 0323 (0.57.0, Zed #56393): a gzip, zstd or bzip2 file opens read-only as its text, highlighted
+# as the file without the suffix; archives of several files, binary or non-UTF-8 content and more
+# than 2 GB decompressed are refused. The compression is read off the header already read.
+0323-worktree-language-a-gzip-zstd-or-bzip2-file-opens-read-only-as-its-text.patch
 
 # @feature: claude-agent-acp-plus
 0001-force-enable-claude-agent-acp-plus.patch
@@ -986,6 +990,15 @@
 # 0320 (operator, 2026-12-12): a forked sub-thread's band opens the inherited messages, copied at
 # the fork, read-only and closed by default. On 0070/0112/0113.
 0320-agent-ui-a-forked-sub-thread-shows-the-messages-it-inherited-read-only-under-its-band.patch
+# 0321 (0.57.0, Zed #58330): Copy From Here / Copy Through Here in the per-entry menu copy a range
+# as Markdown; Copy Thread as Markdown in the options menu, beside Open Thread as Markdown.
+0321-agent-ui-copy-a-range-of-a-thread-or-the-whole-thread-as-markdown.patch
+# 0322 (0.57.0, Zed #68087): Shift+click in the + menu makes an agent the default for new panels
+# (agent.default_agent), pinned as 0010 pins a thread option.
+0322-agent-ui-shift-click-in-the-menu-makes-an-agent-the-default-for-new-panels.patch
+# 0325 (0.57.0): the catalog follows 0321-0323 -- 8 strings, en-US and fifteen translations drafted
+# by hand. Last of this group, after 0320, whose catalog block it must not take the context of.
+0325-zeo-i18n-the-catalog-follows-0321-0323-8-new-strings-in-sixteen-languages.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch
@@ -1190,6 +1203,9 @@
 0316-agent-sandbox-off-linux-a-default-the-jail-cannot-apply-is-skipped.patch
 # 0317 (macOS P2, 2026-12-11): the lock's popover names the default 0316 skipped, in the warning colour.
 0317-agent-ui-the-lock-says-which-default-the-jail-skipped.patch
+# 0324 (0.57.0, Zed #57402): Start in Bypass per jailed project; outside the jail a bypass default
+# is dropped. Questions, plan approval and escalations still reach the operator.
+0324-agent-servers-settings-ui-a-jailed-project-can-start-its-agent-in-bypass.patch
 
 # @feature: kyomei
 # @platform: linux

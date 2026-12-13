@@ -12,7 +12,8 @@
 #
 # Steps use live-proof.py's JSON format -- an array of one-key objects:
 #   {"type": "<text>"} | {"key": ["<keysym>", ...]} | {"chord": ["<mod>", ..., "<key>"]} |
-#   {"click": [x, y]} | {"rclick": [x, y]} | {"move": [x, y]} | {"drag": [x1, y1, x2, y2]} |
+#   {"click": [x, y]} | {"rclick": [x, y]} | {"sclick": [x, y]} | {"move": [x, y]} |
+#   {"drag": [x1, y1, x2, y2]} | {"wheel": [x, y, notches]} |
 #   {"sleep": <seconds, at most 60>} | {"shot": "<path.png>"}
 # A one-character key name that is not an ASCII letter or digit ("/", "é") is
 # sent as its keysym, as live-proof.py does, and so is each such part of an
@@ -115,23 +116,27 @@ parse_args() {
 # accepted beside "shot" because live-proof.py reads it there.
 # shellcheck disable=SC2016  # jq program, not shell
 readonly STEP_CHECK='
-def kinds: ["type", "key", "chord", "click", "rclick", "move", "drag", "sleep", "shot"];
+def kinds: ["type", "key", "chord", "click", "rclick", "sclick", "move", "drag", "wheel", "sleep", "shot"];
 def pixels($n): type == "array" and length == $n and all(.[]; type == "number" and . >= 0 and . == floor);
 def point: pixels(2);
 def check($k; $v):
   if $k == "type" then ($v | type == "string" and length > 0) // false
   elif $k == "key" then ($v | type == "array" and length > 0 and all(.[]; type == "string" and length > 0)) // false
   elif $k == "chord" then ($v | type == "array" and length >= 2 and all(.[]; type == "string" and length > 0)) // false
-  elif $k == "click" or $k == "rclick" or $k == "move" then ($v | point) // false
+  elif $k == "click" or $k == "rclick" or $k == "sclick" or $k == "move" then ($v | point) // false
   elif $k == "drag" then ($v | pixels(4)) // false
+  elif $k == "wheel" then ($v | type == "array" and length == 3 and (.[0:2] | pixels(2))
+    and (.[2] | type == "number" and . == floor and . != 0 and . >= -50 and . <= 50)) // false
   elif $k == "sleep" then ($v | type == "number" and . > 0 and . <= 60) // false
   elif $k == "shot" then ($v | type == "string" and length > 0) // false
   else false end;
 def need($k):
   {"type": "a non-empty string", "key": "a non-empty list of keysyms",
    "chord": "modifiers then a key, at least two keysyms",
-   "click": "[x, y] in whole pixels", "rclick": "[x, y] in whole pixels", "move": "[x, y] in whole pixels",
-   "drag": "[x1, y1, x2, y2] in whole pixels", "sleep": "seconds, above 0 and at most 60",
+   "click": "[x, y] in whole pixels", "rclick": "[x, y] in whole pixels",
+   "sclick": "[x, y] in whole pixels", "move": "[x, y] in whole pixels",
+   "drag": "[x1, y1, x2, y2] in whole pixels",
+   "wheel": "[x, y, notches]: whole pixels, then -50..50 notches, not 0 (positive scrolls down)", "sleep": "seconds, above 0 and at most 60",
    "shot": "a file path"}[$k];
 if type != "array" then "err\t0\t-\tthe step script is not a JSON array"
 else
@@ -568,16 +573,33 @@ run_steps() {
 			)"
 			xdo_key "${n}" chord "${value}"
 			;;
-		click | rclick | move)
+		click | rclick | sclick | move)
 			read -r x y <<<"$(step_value "${i}" "${kind}")"
 			if [[ "${kind}" == click ]]; then
 				xdo mousemove "${x}" "${y}" click 1 || die 1 "step ${n} (click): xdotool failed at ${x},${y}"
+			elif [[ "${kind}" == sclick ]]; then
+				# Button 1 with Shift held, for the set-as-default gesture (0010, 0320): the app
+				# reads the modifier state at the click, and no key step can hold it across one.
+				xdo mousemove "${x}" "${y}" keydown shift click 1 keyup shift ||
+					die 1 "step ${n} (sclick): xdotool failed at ${x},${y}"
 			elif [[ "${kind}" == rclick ]]; then
 				# Button 3, for a context menu; the same seat-level injection as click.
 				xdo mousemove "${x}" "${y}" click 3 || die 1 "step ${n} (rclick): xdotool failed at ${x},${y}"
 			else
 				xdo mousemove "${x}" "${y}" || die 1 "step ${n} (move): xdotool failed at ${x},${y}"
 			fi
+			;;
+		wheel)
+			# Wheel notches at a point: button 5 scrolls down, 4 up. A page whose
+			# scrollbar auto-hides cannot be dragged, and no key scrolls every view.
+			read -r x y notches <<<"$(step_value "${i}" wheel)"
+			local button=5
+			if ((notches < 0)); then
+				button=4
+				notches=$((-notches))
+			fi
+			xdo mousemove "${x}" "${y}" click --repeat "${notches}" --delay 40 "${button}" ||
+				die 1 "step ${n} (wheel): xdotool failed at ${x},${y}"
 			;;
 		drag)
 			read -r x y x2 y2 <<<"$(step_value "${i}" drag)"
