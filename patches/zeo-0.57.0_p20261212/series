@@ -329,6 +329,21 @@
 # as the file without the suffix; archives of several files, binary or non-UTF-8 content and more
 # than 2 GB decompressed are refused. The compression is read off the header already read.
 0323-worktree-language-a-gzip-zstd-or-bzip2-file-opens-read-only-as-its-text.patch
+# 0326-0331 (0.58.0, Zed discussion #25936): Jupyter notebooks. Five open Zed PRs carried with
+# their authors, then the editor turned on. UNGROUPED: they touch crates/repl, gpui's
+# svg_renderer.rs and the notebook flag, lines no other patch in any USE group touches.
+# 0326 (Zed PR #63064): saving keeps image, table, JSON and Markdown outputs; the precondition of 0331.
+0326-repl-a-notebook-keeps-its-outputs-on-save.patch
+# 0327 (Zed PR #64349): an image output shrinks with a narrow pane instead of being clipped.
+0327-repl-an-image-output-shrinks-to-fit-a-narrow-notebook-or-editor.patch
+# 0328 (Zed PR #62889): image/svg+xml renders, sharp at its laid-out size; merges with 0327's wrapper.
+0328-repl-gpui-an-svg-cell-output-renders-as-an-image.patch
+# 0329 (Zed PR #65469): a vertical scrollbar on the cell list.
+0329-repl-the-notebook-s-cell-list-has-a-vertical-scrollbar.patch
+# 0330 (Zed PR #62422): a local kernel starts with the project's environment (direnv, a venv).
+0330-repl-a-local-kernel-starts-with-the-project-s-environment.patch
+# 0331: the notebook editor on for everyone; "feature_flags": { "notebooks": "off" } turns it off.
+0331-feature-flags-repl-the-notebook-editor-is-on-for-everyone-with-an-off-switch.patch
 
 # @feature: claude-agent-acp-plus
 0001-force-enable-claude-agent-acp-plus.patch
@@ -999,6 +1014,9 @@
 # 0325 (0.57.0): the catalog follows 0321-0323 -- 8 strings, en-US and fifteen translations drafted
 # by hand. Last of this group, after 0320, whose catalog block it must not take the context of.
 0325-zeo-i18n-the-catalog-follows-0321-0323-8-new-strings-in-sixteen-languages.patch
+# 0332 (0.58.0): the catalog follows 0328 -- 2 strings, en-US and fifteen translations drafted
+# by hand. Last of this group, after 0325, for 0325's reason.
+0332-zeo-i18n-the-catalog-follows-0328-2-new-strings-in-sixteen-languages.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch
