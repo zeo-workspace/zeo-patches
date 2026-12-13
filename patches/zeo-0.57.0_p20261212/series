@@ -1023,6 +1023,17 @@
 # 0334 (0.58.0): the catalog follows 0333 -- 3 strings, en-US and fifteen translations drafted by
 # hand. Last of this group, for 0325's reason.
 0334-zeo-i18n-the-catalog-follows-0333-3-new-strings-in-sixteen-languages.patch
+# 0335 (0.58.0, zeo#1 step 2b): crate zeo_hooks -- hook edits through `claude edit-hook`, Zeo's own
+# history of each write, the unreviewed-project-hooks fingerprint. Here because the Hooks page reads
+# Plus's _claude/hooks/listing.
+0335-zeo-hooks-edit-claude-code-hooks-through-the-cli-with-zeo-s-own-history-and-a-review-mark.patch
+# 0336 (0.58.0, zeo#1 step 2b): AgentConnection::hooks_listing over Plus's _claude/hooks/listing.
+0336-acp-thread-agent-servers-the-hooks-that-apply-to-a-session-from-plus-s-claude-hooks-listing.patch
+# 0337 (0.58.0, zeo#1 step 2b): the Hooks view -- list, add, edit, remove through claude edit-hook,
+# Zeo's own history, a warning for unreviewed project hooks. On 0335 and 0336.
+0337-agent-ui-the-hooks-view-list-add-edit-and-remove-a-session-s-claude-code-hooks.patch
+# 0338 (0.58.0): the i18n catalog follows 0336/0337 -- 22 strings, 15 translations. Last in the group.
+0338-zeo-i18n-the-catalog-follows-0336-and-0337-22-new-strings-in-sixteen-languages.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch
