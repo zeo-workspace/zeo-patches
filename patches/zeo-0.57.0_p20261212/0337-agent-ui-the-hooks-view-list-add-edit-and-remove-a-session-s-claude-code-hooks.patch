@@ -1,4 +1,4 @@
-From 689b687f71ea292c1c26a2d38a6388fee3990308 Mon Sep 17 00:00:00 2001
+From 4138227a56c0fdb68ae3276293402cc8fe0c64de Mon Sep 17 00:00:00 2001
 From: zed-patches <zed-patches@localhost>
 Date: Sun, 13 Dec 2026 09:20:51 -0300
 Subject: [PATCH] agent_ui: the Hooks view -- list, add, edit and remove a
@@ -109,7 +109,7 @@ index 21088f8c..054228ce 100644
  mod ui;
 diff --git a/crates/agent_ui/src/hooks_modal.rs b/crates/agent_ui/src/hooks_modal.rs
 new file mode 100644
-index 00000000..560c91b6
+index 00000000..d457823b
 --- /dev/null
 +++ b/crates/agent_ui/src/hooks_modal.rs
 @@ -0,0 +1,346 @@
@@ -140,7 +140,7 @@ index 00000000..560c91b6
 +use crate::hooks_modal_write::HookWriter;
 +
 +/// The entry's label in the agent menu.
-+pub const HOOKS_MENU_LABEL: &str = "Hooks\u{2026}";
++pub const HOOKS_MENU_LABEL: &str = "Hooks…";
 +
 +enum HooksLoad {
 +    Loading,
@@ -338,7 +338,7 @@ index 00000000..560c91b6
 +        match &self.load {
 +            HooksLoad::Loading => {
 +                body = body.child(
-+                    Label::new("Reading the hooks\u{2026}")
++                    Label::new("Reading the hooks…")
 +                        .size(LabelSize::Small)
 +                        .color(Color::Muted),
 +                );

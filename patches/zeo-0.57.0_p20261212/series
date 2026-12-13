@@ -1032,8 +1032,13 @@
 # 0337 (0.58.0, zeo#1 step 2b): the Hooks view -- list, add, edit, remove through claude edit-hook,
 # Zeo's own history, a warning for unreviewed project hooks. On 0335 and 0336.
 0337-agent-ui-the-hooks-view-list-add-edit-and-remove-a-session-s-claude-code-hooks.patch
-# 0338 (0.58.0): the i18n catalog follows 0336/0337 -- 22 strings, 15 translations. Last in the group.
+# 0338 (0.58.0): the i18n catalog follows 0336/0337 -- 22 strings, 15 translations.
 0338-zeo-i18n-the-catalog-follows-0336-and-0337-22-new-strings-in-sixteen-languages.patch
+# 0339 (0.58.0, zeo#1 step 2b): the Hooks view's history and restore; a thread callout for unreviewed
+# project hooks. On 0337.
+0339-agent-ui-the-hooks-view-s-history-and-restore-and-a-thread-warning-for-unreviewed-hooks.patch
+# 0340 (0.58.0): the i18n catalog follows 0337/0339 -- 8 strings, 15 translations. Last in the group.
+0340-zeo-i18n-the-catalog-follows-0337-and-0339-8-new-strings-in-sixteen-languages.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch
