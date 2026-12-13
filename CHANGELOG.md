@@ -31,6 +31,24 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.57.0_p20261212] — 2026-12-12
+
+Zeo `0.57.0` on the same Zed snapshot `3eac46f5`: series `zeo-0.57.0_p20261212`, 312 patches --
+the 0.56.0 series plus five, drafted for 0.56.0 as `0319`-`0323` and renumbered when 0.56.0 shipped
+with its own.
+
+- `0321` -- new (`claude-agent-acp-plus`): "Copy From Here" / "Copy Through Here" in each entry's
+  menu and "Copy Thread as Markdown" in the options menu (zed#58330).
+- `0322` -- new (`claude-agent-acp-plus`): Shift-click in the + menu writes `default_agent`; the
+  pin needs the menu's `end_slot_action` to render (zed#68087).
+- `0323` -- new (ungrouped): `.gz`/`.zst`/`.bz2` open read-only as text, archives refused; a
+  benchmark in the header shows plain-file loads unchanged (zed#56393).
+- `0324` -- new (`kekkai`): `agent_sandbox` `start_in_bypass`, honoured only inside the jail
+  (zed#57402).
+- `0325` -- new (`claude-agent-acp-plus`): eight `zed-core` strings in sixteen languages, drafted
+  without native review; without USE `claude-agent-acp-plus`, 0323's three refusals stay English.
+- `0256` -- one hunk's context refreshed for 0325's catalog lines.
+
 ## [0.56.0_p20261212] — 2026-12-12
 
 Zeo `0.56.0` on the same Zed snapshot `3eac46f5`: series `zeo-0.56.0_p20261212`, 307 patches --
