@@ -1057,9 +1057,14 @@
 0355-agent-ui-the-composer-puts-the-accents-on-a-word-when-it-ends-backspace-takes-them-back.patch
 # 0356: on 0355, the Automatic Accents switch on the agent settings page (Zeo badge).
 0356-settings-ui-the-agent-page-gets-an-automatic-accents-switch.patch
-# 0357: the catalog follows 0356 -- 2 new strings in sixteen languages; last in the group for
-# 0325's reason.
+# 0357: the catalog follows 0356 -- 2 new strings in sixteen languages.
 0357-zeo-i18n-the-catalog-follows-0356-2-new-strings-in-sixteen-languages.patch
+# 0358: conservative autocorrection (spell_check + composer): a word of 4+ letters with exactly one
+# candidate one edit away, after the accent fix; setting agent.spell_check_autocorrect, default false.
+0358-spell-check-agent-ui-conservative-autocorrection-one-candidate-one-edit-away-off-by-default.patch
+# 0359: the Autocorrect switch and its 2 strings in sixteen languages; last in the group for
+# 0325's reason.
+0359-settings-ui-zeo-i18n-the-autocorrect-switch-and-its-2-strings-in-sixteen-languages.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch
