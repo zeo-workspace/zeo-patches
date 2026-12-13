@@ -1039,6 +1039,17 @@
 0339-agent-ui-the-hooks-view-s-history-and-restore-and-a-thread-warning-for-unreviewed-hooks.patch
 # 0340 (0.58.0): the i18n catalog follows 0337/0339 -- 8 strings, 15 translations. Last in the group.
 0340-zeo-i18n-the-catalog-follows-0337-and-0339-8-new-strings-in-sixteen-languages.patch
+# 0350: the composer's spell checker, the checker alone (crate spell_check, on spellbook 0.4.2):
+# finds the misspelled prose words of a draft. docs/COMPOSER-SPELLCHECK-PROPOSAL.md, phase 1.
+0350-spell-check-a-crate-that-finds-the-misspelled-prose-words-of-a-draft.patch
+# 0351: on 0350, the composer underlines misspelled words (debounced, off the UI thread) and a
+# right click offers corrections, Add to Dictionary, Ignore in This Message; agent.spell_check*.
+0351-agent-ui-the-composer-underlines-misspelled-words-and-offers-corrections-on-right-click.patch
+# 0352: on 0351, the Spell Check switch on the agent settings page (Zeo badge).
+0352-settings-ui-the-agent-page-gets-a-spell-check-switch.patch
+# 0353: the catalog follows 0351 and 0352 -- 5 new strings in sixteen languages; last in the group
+# for 0325's reason.
+0353-zeo-i18n-the-catalog-follows-0351-and-0352-5-new-strings-in-sixteen-languages.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch
