@@ -1017,6 +1017,12 @@
 # 0332 (0.58.0): the catalog follows 0328 -- 2 strings, en-US and fifteen translations drafted
 # by hand. Last of this group, after 0325, for 0325's reason.
 0332-zeo-i18n-the-catalog-follows-0328-2-new-strings-in-sixteen-languages.patch
+# 0333 (0.58.0, zeo#1 step 2): a tool card a Claude Code hook refused names the hook, from the
+# Plus adapter's _meta.claudeCode.blockedByHook stamp. Here because only Plus sends it.
+0333-agent-ui-a-tool-card-a-claude-code-hook-refused-names-the-hook.patch
+# 0334 (0.58.0): the catalog follows 0333 -- 3 strings, en-US and fifteen translations drafted by
+# hand. Last of this group, for 0325's reason.
+0334-zeo-i18n-the-catalog-follows-0333-3-new-strings-in-sixteen-languages.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch
