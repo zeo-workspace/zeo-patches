@@ -1062,9 +1062,16 @@
 # 0358: conservative autocorrection (spell_check + composer): a word of 4+ letters with exactly one
 # candidate one edit away, after the accent fix; setting agent.spell_check_autocorrect, default false.
 0358-spell-check-agent-ui-conservative-autocorrection-one-candidate-one-edit-away-off-by-default.patch
-# 0359: the Autocorrect switch and its 2 strings in sixteen languages; last in the group for
-# 0325's reason.
+# 0359: the Autocorrect switch and its 2 strings in sixteen languages.
 0359-settings-ui-zeo-i18n-the-autocorrect-switch-and-its-2-strings-in-sixteen-languages.patch
+# 0360: a word history (spell_check): counts of the accepted words and word pairs of sent messages,
+# in a 0600 file written through a temporary one.
+0360-spell-check-a-word-history-counts-of-the-words-and-word-pairs-of-sent-messages.patch
+# 0361: the composer's suggestion strip and next-word prediction; Ctrl+Alt+1..3; settings
+# agent.spell_check_suggestion_strip and agent.spell_check_prediction, default false.
+0361-agent-ui-the-composer-s-suggestion-strip-and-next-word-prediction-both-off-by-default.patch
+# 0362: their switches and 7 strings in sixteen languages; last in the group for 0325's reason.
+0362-settings-ui-zeo-i18n-the-strip-and-prediction-switches-and-their-7-strings-in-sixteen-languages.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch
