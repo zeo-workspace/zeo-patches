@@ -1,4 +1,4 @@
-From 7e80fbfcaf349772ef77b7abd478d501e8fed06d Mon Sep 17 00:00:00 2001
+From e905b871dcab61d241c6202b6ac170dca13d5137 Mon Sep 17 00:00:00 2001
 From: zed-patches <zed-patches@localhost>
 Date: Sun, 13 Dec 2026 10:06:16 -0300
 Subject: [PATCH] agent_ui: the Hooks view's history and restore, and a thread

@@ -1,4 +1,4 @@
-From b3ec71c829892bac18e069ef1d73e4cad15a2338 Mon Sep 17 00:00:00 2001
+From 476184e2f224fada4dc6a57761a45c10ddcbaa09 Mon Sep 17 00:00:00 2001
 From: zed-patches <zed-patches@localhost>
 Date: Sun, 13 Dec 2026 09:08:53 -0300
 Subject: [PATCH] zeo_hooks: edit Claude Code hooks through the CLI, with Zeo's
@@ -119,10 +119,10 @@ index 00000000..2e71ef2f
 +tempfile.workspace = true
 diff --git a/crates/zeo_hooks/src/edit.rs b/crates/zeo_hooks/src/edit.rs
 new file mode 100644
-index 00000000..300f2a11
+index 00000000..efddd384
 --- /dev/null
 +++ b/crates/zeo_hooks/src/edit.rs
-@@ -0,0 +1,166 @@
+@@ -0,0 +1,173 @@
 +//! One hook edit, as `claude edit-hook --json` reads it on stdin.
 +//!
 +//! The shape -- `{op: add|replace|remove, source, event, matcher, hook, target}`, `target` being
@@ -250,7 +250,14 @@ index 00000000..300f2a11
 +    /// The JSON written to `claude edit-hook --json`'s stdin.
 +    pub fn to_json(&self) -> Result<String> {
 +        self.validate()?;
-+        Ok(serde_json::to_string(self)?)
++        let mut written = serde_json::to_value(self)?;
++        // `edit-hook` checks a top-level `event` on every op, remove included, and answers
++        // `bad_request` without it: measured with CLI 2.1.346 (the step 2b probe). The VS Code
++        // extension 2.1.345 sends the same shape, `{op, source, event, target}`.
++        if let (HookEdit::Remove { target, .. }, Value::Object(object)) = (self, &mut written) {
++            object.insert("event".into(), Value::String(target.event.clone()));
++        }
++        Ok(serde_json::to_string(&written)?)
 +    }
 +
 +    /// One line for the history's commit message: `add PreToolUse[Write] (projectSettings)`.
@@ -291,7 +298,7 @@ index 00000000..300f2a11
 +mod tests;
 diff --git a/crates/zeo_hooks/src/edit_tests.rs b/crates/zeo_hooks/src/edit_tests.rs
 new file mode 100644
-index 00000000..86aefdc9
+index 00000000..b001754f
 --- /dev/null
 +++ b/crates/zeo_hooks/src/edit_tests.rs
 @@ -0,0 +1,129 @@
@@ -347,7 +354,7 @@ index 00000000..86aefdc9
 +    let written: Value = serde_json::from_str(&remove.to_json().unwrap()).unwrap();
 +    assert_eq!(
 +        written,
-+        json!({"op": "remove", "source": "userSettings",
++        json!({"op": "remove", "source": "userSettings", "event": "PreToolUse",
 +               "target": {"event": "PreToolUse", "matcher": "Write", "hook": guard()}})
 +    );
 +}
