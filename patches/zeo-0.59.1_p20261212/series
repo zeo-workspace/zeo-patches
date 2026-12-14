@@ -353,6 +353,9 @@
 0343-agent-claude-code-hooks-for-the-native-agent-pretooluse-with-its-decision-posttooluse-stop.patch
 # 0344: the catalog follows 0342 and 0343 -- "Zed Agent (Plus)" in sixteen languages.
 0344-zeo-i18n-the-catalog-follows-0342-and-0343-the-native-agent-s-new-label.patch
+# 0369 (review of 0343): a hook's ask prompts for every tool, an always_confirm pattern outranks its
+# allow, Stop ends a running hook, and no hooks on a remote project. On 0343.
+0369-agent-native-hooks-ask-on-every-tool-always-confirm-outranks-allow-stop-ends-a-hook-none-on-remote.patch
 
 # @feature: claude-agent-acp-plus
 0001-force-enable-claude-agent-acp-plus.patch

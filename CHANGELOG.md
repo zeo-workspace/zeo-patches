@@ -31,8 +31,18 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.59.1_p20261212] — 2026-12-14
+
+Zeo `0.59.1` on the same Zed snapshot `3eac46f5`: series `zeo-0.59.1_p20261212`, 351 patches --
+the 0.59.0 series plus one.
+
 ### Series
 
+- `0369` -- new (ungrouped, after 0344): the review of 0342-0344 (findings 1-4) -- a hook's `ask`
+  prompts in `run_tool_with_native_hooks` for every tool, not only those that call `authorize`;
+  a hook's `allow` answers a default `Confirm` but not an explicit `always_confirm` pattern;
+  Stop races the PreToolUse hooks and the ask prompt; no hooks on a remote project.
+  `NativeHookPermission::Ask` became `Approved`. Findings 5-9 are not in it.
 - `0147` -- changed (`claude-agent-acp-plus`): carries the `agent_servers -> paths` edge of
   `Cargo.lock`, beside the dependency it adds. Only `0057` (`kekkai`) carried it, so a tree
   without the jail resolved a lock the series left short -- harmless so far (every `--locked`
@@ -49,6 +59,10 @@ bumps inside a range are summarised rather than listed one by one.
   `0368`) while the suite stayed green. Crates the selection lacks are skipped, the i18n id check
   is left to the full run, and the target defaults to `target-without-<groups>`. Selftest case
   `series_without` covers the selection.
+
+Proof: verify.sh 351/351; bentoo-lab full suite 10084/10084 (28 skipped), `--without=kekkai`
+9520/9520 (27 skipped), clippy clean on `agent`. Red probe: 0369 with fixes 2, 3 and the
+deny-before-ask undone fails exactly its four tests (15/19 of the hooks tests pass).
 
 ## [0.59.0_p20261212] — 2026-12-14
 
