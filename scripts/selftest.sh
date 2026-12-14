@@ -2534,6 +2534,15 @@ test_release_patches_skips_other_platforms_groups() {
 	assert_status 0 "${status}" && assert_contains "${out}" "PASS:" && ok
 }
 
+# --- test.sh --without: the series minus a group and its combined groups (Zeo 0.59.0, 0368) --
+test_series_without_drops_groups_and_their_combinations() {
+	case_start "series_without: --without=kekkai drops kekkai and kyomei-kekkai, keeps the rest in order, refuses a typo"
+	local out status
+	out="$(ZP_REPO="${REPO_ROOT}" bash "${SCRIPTS}/tests/series-without.sh" 2>&1)"
+	status=$?
+	assert_status 0 "${status}" && assert_contains "${out}" "PASS:" && ok
+}
+
 # --- lab.sh: builds on the lab host, proven against a local fake host ---------
 test_lab_builds_detached_and_fetches_checked() {
 	case_start "lab.sh: sends the working tree, runs release-portable detached under podman, reports state, refuses a 2nd build, fetches with checksums"
@@ -3293,6 +3302,7 @@ main() {
 		test_checksync_companions_low_floor_is_drift
 		test_checksync_companions_binary_held_to_the_table
 		test_release_patches_skips_other_platforms_groups
+		test_series_without_drops_groups_and_their_combinations
 		test_release_portable_untilde_artefacts
 		test_private_dir_refuses_shared_directories
 		test_lab_builds_detached_and_fetches_checked

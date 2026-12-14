@@ -31,6 +31,16 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+### Tooling
+
+- `test.sh <PF> --without=<group>[,<group>...]` tests the series minus those groups and the
+  combined groups that need them (`kyomei-kekkai` goes with `kekkai`), selected by the new
+  `scripts/series-without.sh`. A full run applies every group at once, so it cannot see a group
+  that needs another: `USE="kyomei -kekkai"` did not compile from 0.50.0 to 0.59.0 (fixed by
+  `0368`) while the suite stayed green. Crates the selection lacks are skipped, the i18n id check
+  is left to the full run, and the target defaults to `target-without-<groups>`. Selftest case
+  `series_without` covers the selection.
+
 ## [0.59.0_p20261212] — 2026-12-14
 
 Zeo `0.59.0` on the same Zed snapshot `3eac46f5`: series `zeo-0.59.0_p20261212`, 350 patches --

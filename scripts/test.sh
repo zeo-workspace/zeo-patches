@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run the test suites of the crates the series touches, the way the release ships them.
 #
-#     test.sh <PF> [--from-tree] [--doc] [--ignored] [--gpui]
+#     test.sh <PF> [--from-tree | --without=<group>[,<group>...]] [--doc] [--ignored] [--gpui]
 #             [--e2e | --e2e-subscription[=kyomei:<ref>]] [-- <nextest args>]
 #
 # The source tested is the packaged Zed commit with the series applied:
@@ -10,6 +10,17 @@
 #                 tree's baseline in a scratch worktree (as verify.sh applies it)
 #   --from-tree   the prepared tree's working copy as it stands -- for a fix in
 #                 progress on a branch there, before it is a series
+#   --without=<groups>
+#                 the series minus those groups and the combined groups that need
+#                 them (kyomei-kekkai goes with kekkai; scripts/series-without.sh):
+#                 a USE selection without a flag. Every group applied at once hides
+#                 a group that needs another -- USE="kyomei -kekkai" did not compile
+#                 from Zeo 0.50.0 to 0.59.0 and the full suite passed throughout.
+#                 Run once per batch with --without=kekkai. The CRATES the selection
+#                 leaves out are skipped, the i18n id check is left to the full run
+#                 (the dropped groups' strings read as stale), and the target is
+#                 ${ZP_TEST_ROOT}/target-without-<groups> unless ZP_TEST_TARGET is
+#                 set, so the full run's target stays warm.
 #
 # Either way the tree is copied to ${ZP_TEST_ROOT}/src and given the ebuild's own
 # offline [patch] rewrite, so cargo resolves from the same vendored crates
@@ -77,6 +88,8 @@ set -euo pipefail
 
 # shellcheck source=scripts/lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+# shellcheck source=scripts/series-without.sh
+source "$(dirname "${BASH_SOURCE[0]}")/series-without.sh"
 
 # The crates the series touches -- what a regression from a patch can break.
 # gpui and gpui_platform_linux are NOT here although six patches touch them: since Zed 2b464f8ca GPUI is
@@ -118,11 +131,13 @@ usage() {
 step() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 
 main() {
-	local pf="" from_tree=0 doc=0 ignored=0 gpui=0 e2e=0 e2e_sub=0 kyomei_ref=""
+	local pf="" from_tree=0 without="" doc=0 ignored=0 gpui=0 e2e=0 e2e_sub=0 kyomei_ref=""
 	local -a extra=()
 	while (($# > 0)); do
 		case "$1" in
 		--from-tree) from_tree=1 ;;
+		--without=?*) without="${1#--without=}" ;;
+		--without | --without=) die 2 "--without needs groups: --without=<group>[,<group>...]" ;;
 		--doc) doc=1 ;;
 		--ignored) ignored=1 ;;
 		--gpui) gpui=1 ;;
@@ -144,6 +159,9 @@ main() {
 		shift
 	done
 	[[ -n "${pf}" ]] || usage
+	if [[ -n "${without}" ]] && ((from_tree)); then
+		die 2 "--without selects from the series; --from-tree takes the tree as it stands"
+	fi
 	for tool in cargo cargo-nextest rsync ebuild; do
 		command -v "${tool}" >/dev/null || die 2 "${tool} is not on PATH"
 	done
@@ -154,7 +172,7 @@ main() {
 	local root="${ZP_TEST_ROOT:-${HOME}/.cache/zeo-test}"
 	zp_private_dir "${root}" || die 2 "unsafe test root ${root} (set ZP_TEST_ROOT to a directory of your own)"
 	local src="${root}/src" meta="${root}/meta" portage_tmp="${root}/portage"
-	local target="${ZP_TEST_TARGET:-${root}/target}"
+	local target="${ZP_TEST_TARGET:-${root}/target${without:+-without-${without//,/-}}}"
 	local workdir="${ZP_TEST_WORKDIR:-${portage_tmp}/portage/${ZP_CATEGORY_PATH%/*}/${pf}/work}"
 	if [[ -n "${ZP_TEST_TARGET:-}" ]]; then
 		zp_private_dir "${target}" || die 2 "unsafe ZP_TEST_TARGET ${target}"
@@ -191,11 +209,20 @@ main() {
 		trap "git -C '${ZP_WORKTREE}' worktree remove --force '${scratch}/tree' >/dev/null 2>&1; rm -rf '${scratch}'" EXIT
 		git -C "${ZP_WORKTREE}" worktree add --detach --quiet "${scratch}/tree" "${baseline}"
 		tree="${scratch}/tree"
-		step "source: ${pf} series applied onto ${baseline:0:12}"
-		while IFS= read -r name; do
+		local -a names=()
+		if [[ -n "${without}" ]]; then
+			mapfile -t names < <(series_without "${series}" "${without}") ||
+				die 2 "cannot select ${pf} without ${without}"
+			((${#names[@]} > 0)) || die 2 "cannot select ${pf} without ${without}"
+			step "source: ${pf} series without ${without} (${#names[@]} patches) applied onto ${baseline:0:12}"
+		else
+			mapfile -t names < <(read_series "${series}" "")
+			step "source: ${pf} series applied onto ${baseline:0:12}"
+		fi
+		for name in "${names[@]}"; do
 			(cd "${tree}" && patch -p1 -f -g0 -s <"${ZP_REPO}/patches/${pf}/${name}" >/dev/null) ||
-				die 1 "${name} does not apply -- run verify.sh ${pf}"
-		done < <(read_series "${series}" "")
+				die 1 "${name} does not apply${without:+ without ${without}} -- run verify.sh ${pf}"
+		done
 	fi
 
 	# rsync keeps excluded paths, so a cloned test grammar would keep its .git and
@@ -222,7 +249,9 @@ main() {
 
 	# Translation ids (0177) against the t! calls: seconds, so before the compile rather
 	# than behind it. A PF without crates/zeo_i18n has nothing to check.
-	if [[ -d "${src}/crates/zeo_i18n" ]]; then
+	if [[ -n "${without}" ]]; then
+		step "i18n ids: left to the full run (without ${without}, its strings read as stale)"
+	elif [[ -d "${src}/crates/zeo_i18n" ]]; then
 		step "i18n ids: scripts/i18n-check.py"
 		python3 -I "${ZP_REPO}/scripts/i18n-check.py" "${src}" ||
 			die 1 "translation ids and t! calls disagree -- see the lines above"
@@ -239,11 +268,28 @@ main() {
 	step "Cargo.lock edges: scripts/lock-edges-check.py"
 	(cd "${src}" && "${sysenv[@]}" cargo metadata --offline --format-version 1 >/dev/null) ||
 		die 2 "cargo metadata failed on the rewritten tree"
-	python3 -I "${ZP_REPO}/scripts/lock-edges-check.py" "${meta}/Cargo.lock.series" "${src}/Cargo.lock" ||
+	if python3 -I "${ZP_REPO}/scripts/lock-edges-check.py" "${meta}/Cargo.lock.series" "${src}/Cargo.lock"; then
+		:
+	elif [[ -n "${without}" ]]; then
+		# Fatal only for the full series: the --locked builds (portable, macOS) carry every
+		# default group, and a build without one resolves unlocked, cargo filling in a
+		# workspace edge offline. 0147 adds agent_servers' paths edge whose lock line only
+		# 0057 (kekkai) carries -- found by this check on 2026-12-14.
+		printf 'warning: without %s the Cargo.lock lacks the edges above -- fatal only for the full series\n' "${without}"
+	else
 		die 1 "the series' Cargo.lock lacks edges cargo resolves -- add them to the patch's Cargo.lock hunk"
+	fi
 	local -a pkgs=()
 	local crate
-	for crate in "${CRATES[@]}"; do pkgs+=(-p "${crate}"); done
+	for crate in "${CRATES[@]}"; do
+		# A selection without a group lacks the crates only that group adds (agent_sandbox
+		# without kekkai); a full run must have them all, so only --without skips one.
+		if [[ -n "${without}" && ! -f "${src}/crates/${crate}/Cargo.toml" ]]; then
+			printf 'skipped crate %s: not in the selection without %s\n' "${crate}" "${without}"
+			continue
+		fi
+		pkgs+=(-p "${crate}")
+	done
 	local toolchain="${ZP_RUSTUP_TOOLCHAIN:-$(rustc --version | awk '{print $2}')}"
 	local -a runenv=(PATH="${CARGO_HOME:-${HOME}/.cargo}/bin:${PATH}" RUSTUP_TOOLCHAIN="${toolchain}")
 	local failed=0
@@ -269,7 +315,7 @@ main() {
 
 	local -a skips=(--)
 	for name in "${HOST_SKIP[@]}"; do skips+=(--skip "${name}"); done
-	nextest_phase "nextest: ${#CRATES[@]} crates" "${pkgs[@]}" -- "${skips[@]}"
+	nextest_phase "nextest: $((${#pkgs[@]} / 2)) crates" "${pkgs[@]}" -- "${skips[@]}"
 
 	if ((doc)); then
 		step "doctests"
