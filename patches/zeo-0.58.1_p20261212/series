@@ -1286,6 +1286,9 @@
 # 0324 (0.57.0, Zed #57402): Start in Bypass per jailed project; outside the jail a bypass default
 # is dropped. Questions, plan approval and escalations still reach the operator.
 0324-agent-servers-settings-ui-a-jailed-project-can-start-its-agent-in-bypass.patch
+# 0341 (0.58.1, zeo#1): the Hooks view (0337, claude-agent-acp-plus) reads a jailed agent's Claude
+# folder from its launch record; 0337 itself builds without kekkai since 0.58.1. Last of the group.
+0341-agent-ui-the-hooks-view-reads-a-jailed-agent-s-claude-folder-from-its-launch-record.patch
 
 # @feature: kyomei
 # @platform: linux

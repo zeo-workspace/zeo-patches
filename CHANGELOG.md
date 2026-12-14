@@ -31,6 +31,23 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.58.1_p20261212] — 2026-12-14
+
+Zeo `0.58.1` on the same Zed snapshot `3eac46f5`: series `zeo-0.58.1_p20261212`, 344 patches --
+the 0.58.0 series plus one.
+
+- `0337`, `0339` -- changed (`claude-agent-acp-plus`): the Hooks view and the thread's warning
+  called `agent_sandbox::launch` and `agent_jail_restart`, which only USE `kekkai` brings; the
+  0.58.0 Windows release build failed on them (E0432/E0433), and so would any `-kekkai` build.
+  They now take the project root and the Claude folder by `claude_home`'s rule for an agent
+  outside a jail. `ebuild prepare` with `claude-agent-acp-plus` alone had passed: it applies, it
+  does not compile.
+- `0341` -- new (`kekkai`, last of the group): the launch record's Claude folder in front of that
+  rule, for a jailed agent.
+- Checked on bentoo-lab both ways: the Windows selection (257 patches, no kekkai) and the whole
+  series, `zeo_hooks` + `hooks_modal` tests 21/21 and clippy on `agent_ui` clean in each.
+- Recorded in Zeo `0.58.1`.
+
 ## [0.58.0_p20261212] — 2026-12-14
 
 Zeo `0.58.0` on the same Zed snapshot `3eac46f5`: series `zeo-0.58.0_p20261212`, 343 patches --
