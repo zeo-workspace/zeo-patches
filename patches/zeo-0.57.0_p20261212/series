@@ -1070,8 +1070,15 @@
 # 0361: the composer's suggestion strip and next-word prediction; Ctrl+Alt+1..3; settings
 # agent.spell_check_suggestion_strip and agent.spell_check_prediction, default false.
 0361-agent-ui-the-composer-s-suggestion-strip-and-next-word-prediction-both-off-by-default.patch
-# 0362: their switches and 7 strings in sixteen languages; last in the group for 0325's reason.
+# 0362: their switches and 7 strings in sixteen languages.
 0362-settings-ui-zeo-i18n-the-strip-and-prediction-switches-and-their-7-strings-in-sixteen-languages.patch
+# 0363: corrections ranked by the history (spell_check): the autocorrection candidate and the
+# accented form clearly sent most, 3 sends and 3 times the runner-up.
+0363-spell-check-corrections-ranked-by-the-word-history-the-candidate-clearly-sent-most.patch
+# 0364: the composer's accents and autocorrection use them while the strip or prediction learns.
+0364-agent-ui-the-composer-s-accents-and-autocorrection-rank-by-the-learned-history.patch
+# 0365: the two descriptions say so, in sixteen languages; last in the group for 0325's reason.
+0365-settings-ui-zeo-i18n-the-accents-and-autocorrect-descriptions-say-what-ranks-by-the-history.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch
