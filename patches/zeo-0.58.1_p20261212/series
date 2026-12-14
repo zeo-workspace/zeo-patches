@@ -344,6 +344,15 @@
 0330-repl-a-local-kernel-starts-with-the-project-s-environment.patch
 # 0331: the notebook editor on for everyone; "feature_flags": { "notebooks": "off" } turns it off.
 0331-feature-flags-repl-the-notebook-editor-is-on-for-everyone-with-an-off-switch.patch
+# 0342 (zeo#1 step 3): agent.zeo_extras (default on) and the native agent shown as "Zed Agent
+# (Plus)" -- only the label changes, the stored id stays "Zed Agent".
+0342-agent-settings-agent-ui-agent-zeo-extras-and-the-native-agent-shown-as-zed-agent-plus.patch
+# 0343 (zeo#1 step 3): Claude Code hooks for the native agent, read from Claude Code's own files --
+# PreToolUse with allow/deny/ask, PostToolUse, Stop; project hooks only in a trusted project.
+# Ungrouped: the native agent and claude_home (0237) are in every build. On 0342.
+0343-agent-claude-code-hooks-for-the-native-agent-pretooluse-with-its-decision-posttooluse-stop.patch
+# 0344: the catalog follows 0342 and 0343 -- "Zed Agent (Plus)" in sixteen languages.
+0344-zeo-i18n-the-catalog-follows-0342-and-0343-the-native-agent-s-new-label.patch
 
 # @feature: claude-agent-acp-plus
 0001-force-enable-claude-agent-acp-plus.patch
