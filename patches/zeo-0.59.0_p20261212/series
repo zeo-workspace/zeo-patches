@@ -1366,6 +1366,14 @@
 # 0294 (0.50.0): the context ring's five-hour arc takes kyomei's cached usage reading when it is
 # newer than the adapter's push -- a long turn no longer leaves it stale. On 0292.
 0294-zeo-kyomei-agent-ui-the-context-ring-reads-kyomei-s-usage-during-a-long-turn.patch
+# 0366 (0.59.0): a team member's accounts -- kyomei 0.8.0's teamAccounts -- are listed on the AI
+# Accounts page and in the agent menu, picked and held by their slot (t4), never by the number an
+# own account may share. On 0294.
+0366-zeo-kyomei-a-team-member-s-accounts-from-kyomei-are-listed-and-picked-by-slot.patch
+# 0368 (0.59.0): the kyomei group builds without the kekkai group -- the setup token's placeholder is
+# a `&'static str` (0178 widens the signature only with kekkai) and the page's tests make their
+# scratch dirs with std (0057 adds `tempfile` only with kekkai). On 0366.
+0368-settings-ui-the-ai-accounts-page-builds-without-the-jail-use-kyomei-kekkai.patch
 
 # @feature: kyomei-kekkai
 # @platform: linux
@@ -1390,6 +1398,9 @@
 # 0293 (0.50.0): the jail's side of 0292 -- the two test fixtures of 0218/0247 that build a
 # KyomeiAccount name its new long_lived field. On 0291.
 0293-agent-sandbox-settings-ui-the-jail-s-account-fixtures-name-long-lived.patch
+# 0367 (0.59.0): the jail's side of 0366 -- its account picker names a team account t4, and the two
+# fixtures of 0218/0247 name the new slot field. On 0293.
+0367-agent-sandbox-settings-ui-the-jail-s-account-picker-names-a-team-account-by-its-slot.patch
 
 # @feature: browser-extension
 # 0058: the browser sidebar (story 045) -- zeo-browser, a local Chrome/Firefox

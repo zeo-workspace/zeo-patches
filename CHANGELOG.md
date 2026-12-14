@@ -31,6 +31,41 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.59.0_p20261212] — 2026-12-14
+
+Zeo `0.59.0` on the same Zed snapshot `3eac46f5`: series `zeo-0.59.0_p20261212`, 350 patches --
+the 0.58.1 series plus six.
+
+- `0342` -- new (ungrouped): `agent.zeo_extras` (default on), the switch for Zeo's extras on the
+  native agent, and its label "Zed Agent (Plus)" while it is on. Only the label changes; the
+  stored id stays "Zed Agent". `0322` changed in its menu hunk only: it now starts from 0342's
+  label call, which sits before it in the series.
+- `0343` -- new (ungrouped, on 0342): Claude Code's hooks for the native agent, read from Claude
+  Code's own files -- PreToolUse with allow/deny/ask in the authorization loop, PostToolUse,
+  Stop; project hooks only in a trusted worktree (zeo#1 step 3).
+- `0344` -- new (ungrouped): the i18n catalog follows 0342/0343.
+- `0366` -- new (`kyomei`, after 0294): kyomei 0.8.0's `teamAccounts` -- a team member's accounts
+  -- listed on the AI Accounts page and in the agent menu, picked, delivered and held by their
+  slot (`t4`). `Handed::holds` and `InPlace::Delivered` became reference strings: a team
+  account's number is the coordinator's and collides with own accounts' numbers.
+- `0367` -- new (`kyomei-kekkai`, after 0293): 0366's half for the jail's account picker and the
+  two jail fixtures that build a `KyomeiAccount` (0292/0293's precedent).
+- `0368` -- new (`kyomei`, after 0366): the kyomei group builds without the kekkai group, broken
+  since 0.50.0 -- 0292's placeholder became a `&'static str` (0178, in kekkai, is what widens
+  `with_placeholder`), and the page's tests make scratch dirs with std instead of `tempfile`
+  (a dev-dependency only 0057 adds). Neither 0178 nor 0057 changed: both groups apply together
+  on a full build, so the fix cannot repeat their hunks.
+
+Proof: verify.sh 350/350, no offset; bentoo-lab full suite 10078/10078 (28 skipped) with all six, clippy
+clean on the touched crates; the `-kekkai` selection (every group but kekkai, kyomei-kekkai,
+azukari-kekkai) compiled on the lab and its 205 kyomei/settings tests passed -- it did not
+compile before 0368; red probes for 0343 (six) and 0366 (three hostile tests); Xvfb proofs in the hub,
+`docs/assets/agent-hooks-step3-native-2026-12-14/` and `docs/assets/zeo-0366-kyomei-team-2026-12-14/`.
+
+Learned: a debug binary built on the lab runs here from an rsync of `/zp/test/src` only if the
+copy has a `.git` (an empty directory will do) -- `util::dev_repo_root` walks up from the binary
+to one to find the assets.
+
 ## [0.58.1_p20261212] — 2026-12-14
 
 Zeo `0.58.1` on the same Zed snapshot `3eac46f5`: series `zeo-0.58.1_p20261212`, 344 patches --
