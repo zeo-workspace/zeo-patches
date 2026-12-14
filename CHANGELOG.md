@@ -31,6 +31,15 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+### Series
+
+- `0147` -- changed (`claude-agent-acp-plus`): carries the `agent_servers -> paths` edge of
+  `Cargo.lock`, beside the dependency it adds. Only `0057` (`kekkai`) carried it, so a tree
+  without the jail resolved a lock the series left short -- harmless so far (every `--locked`
+  build ships kekkai, the others let cargo fill the edge in offline), found by
+  `test.sh --without=kekkai`. `0057` loses the line, `0151` follows in context. The tree the
+  whole series builds is byte for byte the same.
+
 ### Tooling
 
 - `test.sh <PF> --without=<group>[,<group>...]` tests the series minus those groups and the
