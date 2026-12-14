@@ -31,6 +31,35 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.58.0_p20261212] — 2026-12-14
+
+Zeo `0.58.0` on the same Zed snapshot `3eac46f5`: series `zeo-0.58.0_p20261212`, 343 patches --
+the 0.57.0 series plus 31. `0341`-`0349` are held for the agent hooks' later steps and unused.
+
+- `0326`-`0330` -- new, UNGROUPED: five Zed PRs for notebooks -- outputs kept on save (#63064),
+  images that fit (#64349), SVG outputs (#62889), a cell-list scrollbar (#65469), the project's
+  environment for a local kernel (#62422).
+- `0331` -- new, UNGROUPED: the notebook editor on for everyone, `feature_flags.notebooks` to
+  turn it off.
+- `0332` -- new (`claude-agent-acp-plus`): 0328's strings in sixteen languages.
+- `0333`, `0334` -- new (`claude-agent-acp-plus`): a tool card a Claude Code hook refused names
+  the hook, and its strings.
+- `0335` -- new (`claude-agent-acp-plus`): crate `zeo_hooks` -- edits through `claude edit-hook
+  --json`, Zeo's own history of every write (a git repository under Zeo's data dir), the review
+  mark. A remove carries a top-level `event`: the operator's probe found CLI 2.1.346 refuses one
+  without it.
+- `0336` -- new (`claude-agent-acp-plus`): the session's hooks from Plus's
+  `_claude/hooks/listing`.
+- `0337`, `0338` -- new (`claude-agent-acp-plus`): the Hooks view (list, add, edit, remove) and
+  its 22 strings; `0256`'s en-US hunk context gained the line `0338` adds before it.
+- `0339`, `0340` -- new (`claude-agent-acp-plus`): History and Restore, the thread's warning for
+  unreviewed hooks, and their 8 strings.
+- `0350`-`0365` -- new (`claude-agent-acp-plus`): the composer's spell check (`0350`-`0353`, crate
+  `spell_check` on `spellbook 0.4.2`, a new `CRATES` entry), automatic accents (`0354`-`0357`),
+  autocorrection (`0358`, `0359`), the suggestion strip and next-word prediction (`0360`-`0362`),
+  and history ranking (`0363`-`0365`).
+- Recorded in Zeo `0.58.0`.
+
 ## [0.57.0_p20261212] — 2026-12-12
 
 Zeo `0.57.0` on the same Zed snapshot `3eac46f5`: series `zeo-0.57.0_p20261212`, 312 patches --
