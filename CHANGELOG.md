@@ -31,6 +31,11 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.59.2_p20261212] — 2026-12-15
+
+Zeo `0.59.2` on the same Zed snapshot `3eac46f5`: series `zeo-0.59.2_p20261212`, 353 patches --
+the 0.59.1 series plus two.
+
 ### Series
 
 - `0370` -- new (ungrouped, after 0369): findings 5-8 of the review of 0342-0344.
