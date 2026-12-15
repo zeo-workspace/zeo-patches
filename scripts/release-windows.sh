@@ -3,6 +3,7 @@
 # for one packaged version, in the Windows build guest (release/windows/, W3).
 #
 #     release-windows.sh <PF> [--remote-server <file> | --no-remote-server]
+#     release-windows.sh <PF> --attach
 #
 # Mirrors release-portable.sh, with the compile moved into the guest:
 #
@@ -29,6 +30,16 @@
 # this runs from a worktree outside the hub. ZP_WINDOWS_JOBS caps cargo's jobs (default: the
 # guest's processor count).
 #
+# The guest build does not depend on this host's session. build-detached.ps1 starts build.ps1
+# through WMI, outside the ssh session's job object, which Win32-OpenSSH kills on disconnect
+# (measured 2026-12-15: a Start-Process child died with its session, a Win32_Process.Create one
+# did not). This script then polls the guest's C:\zeo\run\{log,pid,rc}. If this script dies -- an
+# agent session ending, a laptop sleeping -- the build goes on and the guest stays up;
+# `--attach` from any later session waits for that same build and does the host's steps 4.
+# HUP, INT and TERM during the wait leave the guest running for that reason; `guest.sh stop`
+# stops it. To keep the host's steps from depending on a session too, run the whole script
+# under `systemd-run --user`.
+#
 # ZEO_WIN_HOST=lab builds in the guest on bentoo-lab (release/windows/guest-lab.sh) instead of
 # the desktop's libvirt guest. Either way the guest is started for the build and stopped after it
 # (ZEO_WIN_KEEP=1 leaves it running).
@@ -46,7 +57,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/../release/portable/release-patches.sh"
 log() { printf 'release-windows event=%s\n' "$*"; }
 
 main() {
-	local pf="" remote_server="" no_remote_server=0
+	local pf="" remote_server="" no_remote_server=0 attach=0
 	while (($# > 0)); do
 		case "$1" in
 		--remote-server)
@@ -54,12 +65,14 @@ main() {
 			shift
 			;;
 		--no-remote-server) no_remote_server=1 ;;
+		--attach) attach=1 ;;
 		-*) die 2 "unknown option: $1" ;;
 		*) pf="$1" ;;
 		esac
 		shift
 	done
-	[[ -n "${pf}" ]] || die 2 "usage: release-windows.sh <PF> [--remote-server <file> | --no-remote-server]"
+	[[ -n "${pf}" ]] || die 2 "usage: release-windows.sh <PF> [--remote-server <file> | --no-remote-server] | --attach"
+	((attach && (no_remote_server || ${#remote_server} > 0))) && die 2 "--attach takes no remote-server option: the started build already has one"
 	resolve_version "${pf}"
 	local chain
 	chain="$(_zp_chain_root)"
@@ -104,6 +117,12 @@ main() {
 	if [[ "${ZEO_WIN_KEEP:-0}" != 1 ]]; then
 		# shellcheck disable=SC2064 # guest is fixed by now; expand it here.
 		trap "${guest[*]} stop || true" EXIT
+	fi
+	mkdir -p "${root}"
+	if ((attach)); then
+		[[ -f "${root}/run.env" ]] || die 2 "no started build to attach to: ${root}/run.env is missing"
+		wait_and_collect "${root}" "${pf}" "${pvr}"
+		return
 	fi
 	"${guest[@]}" ssh "if (-not (Test-Path 'C:\\Program Files\\PowerShell\\7\\pwsh.exe')) { exit 3 }" ||
 		die 2 "the guest lacks PowerShell 7 (release/windows/guest.sh provision)"
@@ -161,15 +180,37 @@ main() {
 	# target\ survives a rerun; everything else in the guest's tree is replaced.
 	"${guest[@]}" ssh "New-Item -ItemType Directory -Force -Path C:\\zeo\\src, C:\\zeo\\inputs | Out-Null; Get-ChildItem C:\\zeo\\src -Force | Where-Object Name -ne 'target' | Remove-Item -Recurse -Force; Get-ChildItem C:\\zeo\\inputs -Force | Remove-Item -Recurse -Force" ||
 		die 1 "clearing the guest's tree failed"
-	"${guest[@]}" put C:/zeo/inputs "${root}/src.tar.gz" "${here}/build.ps1" "${here}/build-inputs.lock" "${inputs[@]}"
+	"${guest[@]}" put C:/zeo/inputs "${root}/src.tar.gz" "${here}/build.ps1" "${here}/build-detached.ps1" "${here}/build-inputs.lock" "${inputs[@]}"
 	"${guest[@]}" ssh "tar.exe -xzf C:\\zeo\\inputs\\src.tar.gz -C C:\\zeo\\src; if (\$LASTEXITCODE) { exit 1 }" ||
 		die 1 "unpacking the tree in the guest failed"
 
-	log "building jobs=${jobs} log=${root}/build.log"
-	local status=0
-	"${guest[@]}" ssh "& 'C:\\Program Files\\PowerShell\\7\\pwsh.exe' -NoProfile -ExecutionPolicy Bypass -File C:\\zeo\\inputs\\build.ps1 -Src C:\\zeo\\src -Inputs C:\\zeo\\inputs -Out C:\\zeo\\out -Version ${pv} -Pvr ${pvr} -Commit ${ZP_COMMIT} -Jobs ${jobs}; exit \$LASTEXITCODE" 2>&1 |
-		tee "${root}/build.log" || status=$?
-	((status == 0)) || die 1 "the guest build failed (exit ${status}); see ${root}/build.log"
+	# What --attach needs and only this run knows: the provenance's server origin and patch list.
+	{
+		printf 'server_origin=%q\n' "${server_origin}"
+		printf 'no_remote_server=%q\n' "${no_remote_server}"
+		printf 'applied=('
+		printf '%q ' "${applied[@]}"
+		printf ')\n'
+	} >"${root}/run.env"
+	log "building jobs=${jobs} log=${root}/build.log detached=wmi"
+	# [char]34: a literal double quote would not survive the trip through the guest's sshd. The pid
+	# is written here, not only by build-detached.ps1: the first poll can come before pwsh starts.
+	"${guest[@]}" ssh "Remove-Item -Recurse -Force -ErrorAction SilentlyContinue C:\\zeo\\run; \$q = [char]34; \$r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = \$q + 'C:\\Program Files\\PowerShell\\7\\pwsh.exe' + \$q + ' -NoProfile -NonInteractive -ExecutionPolicy Bypass -File C:\\zeo\\inputs\\build-detached.ps1 -Dir C:\\zeo\\run -Src C:\\zeo\\src -Inputs C:\\zeo\\inputs -Out C:\\zeo\\out -Version ${pv} -Pvr ${pvr} -Commit ${ZP_COMMIT} -Jobs ${jobs}'; CurrentDirectory = 'C:\\zeo' }; if (\$r.ReturnValue -ne 0) { exit 1 }; New-Item -ItemType Directory -Force -Path C:\\zeo\\run | Out-Null; Set-Content -Path C:\\zeo\\run\\pid -Value \$r.ProcessId; 'release-windows event=started pid=' + \$r.ProcessId" ||
+		die 1 "starting the build in the guest failed"
+	wait_and_collect "${root}" "${pf}" "${pvr}"
+}
+
+# wait_and_collect <root> <pf> <pvr> -- wait for the guest's detached build, then bring its
+# artefacts out, check them and write PROVENANCE and SHA256SUMS (step 4).
+wait_and_collect() {
+	local root=$1 pf=$2 pvr=$3
+	local server_origin no_remote_server applied=()
+	# shellcheck source=/dev/null # written by this script before the build started.
+	source "${root}/run.env"
+	# Not $(wait_build): its traps and its die must act on this shell, not on a subshell.
+	local build_rc=""
+	wait_build "${root}"
+	((build_rc == 0)) || die 1 "the guest build failed (exit ${build_rc}); see ${root}/build.log"
 
 	local dist="${root}/dist"
 	rm -rf "${dist}"
@@ -185,6 +226,52 @@ main() {
 	(cd "${dist}" && sha256sum -- "${zip}" "${setup}" "PROVENANCE-windows-${pvr}.txt" >"SHA256SUMS-windows-${pvr}")
 	printf '\nartefacts in %s:\n' "${dist}"
 	ls -la "${dist}"
+}
+
+# wait_build <root> -- poll the guest's C:\zeo\run until rc appears, mirroring its log into
+# <root>/build.log and onto stdout as it grows; sets the caller's build_rc to the exit code.
+# A failed poll is retried for ZEO_WIN_POLL_MISSES rounds (default 20, ten minutes): the guest
+# is reached through the lab, and one dropped hop is no reason to give up on a running build.
+wait_build() {
+	local root=$1
+	local run="${root}/run" seen=0 size misses=0 state
+	local poll="${ZEO_WIN_POLL:-30}" max_misses="${ZEO_WIN_POLL_MISSES:-20}"
+	rm -rf "${run}"
+	mkdir -p "${run}"
+	: >"${root}/build.log"
+	# From here a signal leaves the build running: it is the guest's, not this process's.
+	trap 'trap - EXIT; log "detached build=running resume=--attach"; exit 129' HUP INT TERM
+	while :; do
+		state="$("${guest[@]}" ssh "if (Test-Path C:\\zeo\\run\\rc) { 'rc=' + (Get-Content C:\\zeo\\run\\rc -Raw).Trim() } elseif ((Test-Path C:\\zeo\\run\\pid) -and (Get-Process -Id (Get-Content C:\\zeo\\run\\pid -Raw).Trim() -ErrorAction SilentlyContinue)) { 'running' } else { 'lost' }" 2>/dev/null | tr -d '\r')" || state=""
+		if [[ -z "${state}" ]]; then
+			misses=$((misses + 1))
+			if ((misses > max_misses)); then
+				trap - EXIT # the build may still be running there: leave the guest up
+				die 1 "the guest stopped answering (${max_misses} polls); the build may still run: --attach"
+			fi
+			sleep "${poll}"
+			continue
+		fi
+		misses=0
+		if "${guest[@]}" get C:/zeo/run/log "${run}" 2>/dev/null; then
+			size="$(stat -c %s "${run}/log")"
+			if ((size > seen)); then
+				tail -c "+$((seen + 1))" "${run}/log" | tee -a "${root}/build.log"
+				seen=${size}
+			fi
+		fi
+		case "${state}" in
+		rc=*)
+			trap - HUP INT TERM
+			build_rc="${state#rc=}"
+			[[ "${build_rc}" =~ ^-?[0-9]+$ ]] || die 1 "the guest wrote an unreadable exit code: ${build_rc}"
+			return 0
+			;;
+		running) ;;
+		*) die 1 "the guest build is gone without an exit code (state=${state}); see ${root}/build.log" ;;
+		esac
+		sleep "${poll}"
+	done
 }
 
 # find_remote_server <pvr> <given> <root> -- print the Linux zeo-remote-server to bundle.

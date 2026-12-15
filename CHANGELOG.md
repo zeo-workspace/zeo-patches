@@ -31,6 +31,19 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+### Changed
+
+- `release-windows.sh`: the guest build no longer dies with the host's session. A process
+  started through ssh is in the session's job object, which Win32-OpenSSH kills on disconnect
+  (measured 2026-12-15: a `Start-Process` child died with its session, a
+  `Win32_Process.Create` one did not). The new `release/windows/build-detached.ps1` runs
+  `build.ps1` started through WMI and writes `C:\zeo\run\{log,pid,rc}`; the host polls them,
+  tolerates ten minutes of dropped polls, and on HUP/INT/TERM leaves the guest running.
+  `release-windows.sh <PF> --attach` picks the same build up from any later session and does the
+  host's checks, PROVENANCE and SHA256SUMS. Proved on the lab: the host script stopped
+  mid-compile, the guest build kept going (rustc running, log growing) and `--attach` resumed
+  it; `--attach` running through to the artefacts was not, the operator stopped that run.
+
 ## [0.59.2_p20261212] — 2026-12-15
 
 Zeo `0.59.2` on the same Zed snapshot `3eac46f5`: series `zeo-0.59.2_p20261212`, 353 patches --
