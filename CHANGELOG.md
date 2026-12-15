@@ -31,6 +31,23 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+### Series
+
+- `0370` -- new (ungrouped, after 0369): findings 5-8 of the review of 0342-0344.
+  - The tool input a hook sees: `edits` sent as a JSON string, `.`/`..` resolved on the text,
+    `~/` under home, and the terminal's `cd` as the payload's `cwd`.
+  - `SubagentStop` instead of `Stop` at the end of a subagent's turn.
+  - The project marker is read on the background, not on the UI thread per call.
+  - The hook runs in its own process group: a timeout or a Stop kills what it started. The
+    verdict follows the shell's exit, with a 1 s drain, so a background process holding a pipe
+    cannot turn a deny into a pass.
+  - The output is capped at 1 MiB per stream, and identical commands run once.
+  - The mapping moved to `zeo_native_hooks_view.rs` (500-line rule).
+  - Finding 9 (hooks outside a jail) is kept by decision; see the header.
+- `0371` -- new (ungrouped, after 0370): the en-US catalog follows `0369`. The published
+  0.59.1 series fails `i18n-extract.py --check` with 3 new strings (the hook ask prompt and its
+  cancel message).
+
 ## [0.59.1_p20261212] — 2026-12-14
 
 Zeo `0.59.1` on the same Zed snapshot `3eac46f5`: series `zeo-0.59.1_p20261212`, 351 patches --

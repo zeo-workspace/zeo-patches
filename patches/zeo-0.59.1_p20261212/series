@@ -356,6 +356,11 @@
 # 0369 (review of 0343): a hook's ask prompts for every tool, an always_confirm pattern outranks its
 # allow, Stop ends a running hook, and no hooks on a remote project. On 0343.
 0369-agent-native-hooks-ask-on-every-tool-always-confirm-outranks-allow-stop-ends-a-hook-none-on-remote.patch
+# 0370 (review of 0343, findings 5-8): the tool input a hook sees (edits string, .., ~, cd as cwd),
+# SubagentStop, the marker read off the UI thread, the hook in its own process group.
+0370-agent-native-hooks-tool-input-as-claude-code-sees-it-subagentstop-no-file-read-per-call-background-deny.patch
+# 0371: the en-US catalog follows 0369 (the hook ask prompt), which left it 3 strings behind.
+0371-zeo-i18n-the-catalog-follows-0369-the-hook-ask-prompt-and-its-cancel-message.patch
 
 # @feature: claude-agent-acp-plus
 0001-force-enable-claude-agent-acp-plus.patch
