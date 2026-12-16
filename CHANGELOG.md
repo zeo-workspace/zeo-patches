@@ -31,6 +31,35 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.61.0_p20261212] — 2026-12-16
+
+Zeo `0.61.0` on the same Zed snapshot `3eac46f5`: series `zeo-0.61.0_p20261212`, 361 patches --
+the 0.60.0 series plus seven. Needs `>=app-crypt/kyomei-0.9.0` under USE `kyomei`. The hub's
+`docs/ACCOUNTS-SYNC-PROPOSAL.md` holds the design.
+
+### Series
+
+- `0373` -- new (USE `kyomei`, after 0372): zeo_kyomei reads kyomei's whole state
+  (`activeAccount`, `disabled`, `folders`, `orphanedBindings`, `watchPaths`) and runs its new
+  commands (`bind`, `switch`, `disable`/`enable`, `deliver` with no REF). `ListedAccounts` polls
+  the watch paths' mtimes every 2 s.
+- `0374` -- new (USE `kyomei` + `kekkai`, after 0367): the jail's fixtures carry `disabled`.
+- `0375` -- new (USE `kyomei`): when kyomei keeps bindings, kyomei decides a project's account
+  and launch delivers through `deliver --config-dir`. `migrate.rs` carries `claude_accounts`
+  into kyomei once.
+- `0376` -- new (USE `kyomei` + `kekkai`): the jail's account and its 0.33-0.37 fields follow
+  0375.
+- `0377` -- new (USE `kyomei`): the AI Accounts page gains the active line, Make Active,
+  Disable/Enable, the holding count and the orphan banner (en-US and pt-BR strings).
+- `0378` -- new (USE `kyomei`): `choose.rs` -- the agent menu and the usage-limit card bind
+  through kyomei.
+- `0379` -- new (USE `kyomei` + `kekkai`): the jail's account picker binds through kyomei.
+- Lab, every group: zeo_kyomei, settings_ui, agent_sandbox and agent_ui pass 2523/2523 (the
+  known agent_ui flake passes alone), and clippy is clean. With `--without=kekkai`: 2030/2030.
+  After the 0377 wrap fix: settings_ui 203/203, clippy clean.
+- Xvfb proof with a fake kyomei in the hub's `docs/assets/zeo-0373-0379-accounts-sync-2026-12-16/`.
+  It found the active line clipped; 0377 now wraps it.
+
 ## [0.60.0_p20261212] — 2026-12-15
 
 Zeo `0.60.0` on the same Zed snapshot `3eac46f5`: series `zeo-0.60.0_p20261212`, 354 patches --
