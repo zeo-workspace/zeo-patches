@@ -1382,6 +1382,11 @@
 # a `&'static str` (0178 widens the signature only with kekkai) and the page's tests make their
 # scratch dirs with std (0057 adds `tempfile` only with kekkai). On 0366.
 0368-settings-ui-the-ai-accounts-page-builds-without-the-jail-use-kyomei-kekkai.patch
+# 0372 (0.59.3): 0255's warning, one notice per account and window -- the folders that ran out
+# together -- named by project (the started root, else claude_home's marker), its record kept on
+# disk so a restart is quiet, and the account with room first; 34 notices at once on 2026-12-15.
+# On 0368.
+0372-zeo-kyomei-one-swap-notice-per-account-and-window-named-by-project-not-repeated-on-a-restart.patch
 
 # @feature: kyomei-kekkai
 # @platform: linux
