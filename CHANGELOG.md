@@ -31,6 +31,26 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.60.0_p20261212] — 2026-12-15
+
+Zeo `0.60.0` on the same Zed snapshot `3eac46f5`: series `zeo-0.60.0_p20261212`, 354 patches --
+the 0.59.2 series plus one.
+
+### Series
+
+- `0372` -- new (USE `kyomei`, at the end of its group, after 0368): 0255's swap warning.
+  - One notice per account and window for the folders that ran out together; 34 at once on
+    2026-12-15, one per folder.
+  - The project named by its started root, else claude_home's marker beside the folder, else
+    the parent directory -- not `<data>/projects/<name>-<hash>/claude`.
+  - The announced episodes kept in `<data>/kyomei-swap-announced.json` (folder → kyomei's
+    `exhaustedAt`), so a restart inside an episode is quiet.
+  - The account whose window starts over first, from kyomei's cached usage, said as today /
+    tomorrow / a date (three messages per catalog, plus the many-projects one).
+  - zeo_kyomei gains the chrono edge (Cargo.toml and Cargo.lock).
+  - Lab: zeo_kyomei + zeo_i18n with every group and with `--without=kekkai`; Xvfb proof in the
+    hub's `docs/assets/zeo-0372-swap-notice-2026-12-15/`.
+
 ### Changed
 
 - `release-windows.sh`: the guest build no longer dies with the host's session. A process
