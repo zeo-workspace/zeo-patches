@@ -36,13 +36,15 @@ Now (swap_notice.rs, the pure part; swap_watch.rs keeps the loop and the notific
   off no longer clears it, so turning the swap back on inside an episode does not repeat it.
 - The notice ends with the account whose window starts over first, and when -- from kyomei's
   cached usage (`kyomei quota --json`, no refresh, as the context ring reads it): at 0 % after
-  its reset that account has room. On 2026-12-15 that was account 3 at 01:59. The hour alone on
-  the same day, the date too otherwise, in the local zone.
+  its reset that account has room. On 2026-12-15 that was account 3 at 01:59. In the local zone
+  and in words where it can: the hour alone today, "tomorrow at" the next day, the date after
+  that -- the Xvfb proof's "às 2026-12-16 01:58" read wrong in Portuguese.
 - The log line names the account, the window, the folder count and the projects once per group
   instead of once per folder.
 
-zeo_kyomei gains the chrono edge (clock), in Cargo.toml and Cargo.lock. Two messages in the
-sixteen catalogs: claude-accounts-swap-exhausted-many and claude-accounts-swap-exhausted-next.
+zeo_kyomei gains the chrono edge (clock), in Cargo.toml and Cargo.lock. Four messages in the
+sixteen catalogs: claude-accounts-swap-exhausted-many and claude-accounts-swap-exhausted-next
+(-tomorrow, -later).
 
 Not changed: kyomei's choice of target (the account with the most room; the operator kept it on
 2026-12-15), and a jailed project still hands kyomei no policy (0255's own gap, covered by 0259).
@@ -51,7 +53,7 @@ Tests (swap_notice_tests): folders that ran out together make one group per acco
 an episode is announced once, a new one again; the record survives a restart and a garbled one
 reads as empty; a folder is named by its marker's root, or by its parent without one; the list
 shows three names and counts the rest; the account with room first, from the 2026-12-15
-readings; a reset shows the hour today and the date otherwise. swap_tests' per-folder test is
+readings; a reset says today, tomorrow or the date. swap_tests' per-folder test is
 replaced by these.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -70,226 +72,258 @@ index 0ee6e86e..4d98bdbf 100644
   "collections",
   "fs",
 diff --git a/crates/zeo_i18n/locales/cs/claude-accounts.ftl b/crates/zeo_i18n/locales/cs/claude-accounts.ftl
-index 36c90cd3..a0e06cba 100644
+index 36c90cd3..81047607 100644
 --- a/crates/zeo_i18n/locales/cs/claude-accounts.ftl
 +++ b/crates/zeo_i18n/locales/cs/claude-accounts.ftl
-@@ -66,6 +66,9 @@ kyomei-usage-plan = Plán: { $plan }
+@@ -66,6 +66,11 @@ kyomei-usage-plan = Plán: { $plan }
  kyomei-usage-minutes = { $count } min
  kyomei-usage-hours = { $count } h
  claude-accounts-swap-exhausted = Žádný účet nemá volnou kapacitu pro { $project }: zůstává na účtu { $account } ({ $window } nad prahem).
 +# 0372: one notice for the projects that ran out together, and the account with room first.
 +claude-accounts-swap-exhausted-many = Žádný účet nemá volnou kapacitu pro tyto projekty: { $projects }. Zůstávají na účtu { $account } ({ $window } nad prahem).
 +claude-accounts-swap-exhausted-next = Účet { $next } bude mít opět volnou kapacitu v { $time }.
++claude-accounts-swap-exhausted-next-tomorrow = Účet { $next } bude mít opět volnou kapacitu zítra v { $time }.
++claude-accounts-swap-exhausted-next-later = Účet { $next } bude mít opět volnou kapacitu { $date } v { $time }.
  kyomei-accounts-provider = { $provider }
  kyomei-swap-title = Automatické přepínání
  kyomei-swap-intro = Když účet projektu dosáhne prahu, kyomei přesune projekt na účet s největší volnou kapacitou. Běžící thread pokračuje pod novým účtem od svého dalšího požadavku. Pokud není kam přesunout, projekt zůstane a Zeo na to upozorní.
 diff --git a/crates/zeo_i18n/locales/de/claude-accounts.ftl b/crates/zeo_i18n/locales/de/claude-accounts.ftl
-index b152722f..2dea8149 100644
+index b152722f..6a714a11 100644
 --- a/crates/zeo_i18n/locales/de/claude-accounts.ftl
 +++ b/crates/zeo_i18n/locales/de/claude-accounts.ftl
-@@ -69,6 +69,9 @@ kyomei-usage-minutes = { $count } Min.
+@@ -69,6 +69,11 @@ kyomei-usage-minutes = { $count } Min.
  kyomei-usage-hours = { $count } Std.
  # Zeo 0.44.0 (0255): the automatic swap found no account with room for a project.
  claude-accounts-swap-exhausted = Kein Konto hat Spielraum für { $project }: Es bleibt auf Konto { $account } ({ $window } über dem Schwellenwert).
 +# 0372: one notice for the projects that ran out together, and the account with room first.
 +claude-accounts-swap-exhausted-many = Kein Konto hat Spielraum für diese Projekte: { $projects }. Sie bleiben auf Konto { $account } ({ $window } über dem Schwellenwert).
 +claude-accounts-swap-exhausted-next = Konto { $next } hat ab { $time } wieder Spielraum.
++claude-accounts-swap-exhausted-next-tomorrow = Konto { $next } hat morgen ab { $time } wieder Spielraum.
++claude-accounts-swap-exhausted-next-later = Konto { $next } hat am { $date } ab { $time } wieder Spielraum.
  # Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
  kyomei-accounts-provider = { $provider }
  # Zeo 0.45.0 (0257): the Automatic Swap section of the accounts page.
 diff --git a/crates/zeo_i18n/locales/en-US/claude-accounts.ftl b/crates/zeo_i18n/locales/en-US/claude-accounts.ftl
-index b0ae0b29..6a40f504 100644
+index b0ae0b29..8d48bef1 100644
 --- a/crates/zeo_i18n/locales/en-US/claude-accounts.ftl
 +++ b/crates/zeo_i18n/locales/en-US/claude-accounts.ftl
-@@ -70,6 +70,9 @@ kyomei-usage-minutes = { $count } min
+@@ -70,6 +70,11 @@ kyomei-usage-minutes = { $count } min
  kyomei-usage-hours = { $count } h
  # Zeo 0.44.0 (0255): the automatic swap found no account with room for a project.
  claude-accounts-swap-exhausted = No account has room for { $project }: it stays on account { $account } ({ $window } over its threshold).
 +# 0372: one notice for the projects that ran out together, and the account with room first.
 +claude-accounts-swap-exhausted-many = No account has room for these projects: { $projects }. They stay on account { $account } ({ $window } over its threshold).
 +claude-accounts-swap-exhausted-next = Account { $next } has room again at { $time }.
++claude-accounts-swap-exhausted-next-tomorrow = Account { $next } has room again tomorrow at { $time }.
++claude-accounts-swap-exhausted-next-later = Account { $next } has room again on { $date } at { $time }.
  # Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
  kyomei-accounts-provider = { $provider }
  # Zeo 0.45.0 (0257): the Automatic Swap section of the accounts page.
 diff --git a/crates/zeo_i18n/locales/es/claude-accounts.ftl b/crates/zeo_i18n/locales/es/claude-accounts.ftl
-index 2b4bbcd9..ef680202 100644
+index 2b4bbcd9..6606c171 100644
 --- a/crates/zeo_i18n/locales/es/claude-accounts.ftl
 +++ b/crates/zeo_i18n/locales/es/claude-accounts.ftl
-@@ -69,6 +69,9 @@ kyomei-usage-minutes = { $count } min
+@@ -69,6 +69,11 @@ kyomei-usage-minutes = { $count } min
  kyomei-usage-hours = { $count } h
  # Zeo 0.44.0 (0255): the automatic swap found no account with room for a project.
  claude-accounts-swap-exhausted = Ninguna cuenta tiene margen para { $project }: sigue en la cuenta { $account } ({ $window } por encima de su umbral).
 +# 0372: one notice for the projects that ran out together, and the account with room first.
 +claude-accounts-swap-exhausted-many = Ninguna cuenta tiene margen para estos proyectos: { $projects }. Siguen en la cuenta { $account } ({ $window } por encima de su umbral).
 +claude-accounts-swap-exhausted-next = La cuenta { $next } vuelve a tener margen a las { $time }.
++claude-accounts-swap-exhausted-next-tomorrow = La cuenta { $next } vuelve a tener margen mañana a las { $time }.
++claude-accounts-swap-exhausted-next-later = La cuenta { $next } vuelve a tener margen el { $date } a las { $time }.
  # Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
  kyomei-accounts-provider = { $provider }
  # Zeo 0.45.0 (0257): the Automatic Swap section of the accounts page.
 diff --git a/crates/zeo_i18n/locales/fr/claude-accounts.ftl b/crates/zeo_i18n/locales/fr/claude-accounts.ftl
-index 1d3afe15..e6d25c80 100644
+index 1d3afe15..b1c374bc 100644
 --- a/crates/zeo_i18n/locales/fr/claude-accounts.ftl
 +++ b/crates/zeo_i18n/locales/fr/claude-accounts.ftl
-@@ -69,6 +69,9 @@ kyomei-usage-minutes = { $count } min
+@@ -69,6 +69,11 @@ kyomei-usage-minutes = { $count } min
  kyomei-usage-hours = { $count } h
  # Zeo 0.44.0 (0255): the automatic swap found no account with room for a project.
  claude-accounts-swap-exhausted = Aucun compte n'a de marge pour { $project } : il reste sur le compte { $account } ({ $window } au-delà de son seuil).
 +# 0372: one notice for the projects that ran out together, and the account with room first.
 +claude-accounts-swap-exhausted-many = Aucun compte n'a de marge pour ces projets : { $projects }. Ils restent sur le compte { $account } ({ $window } au-delà de son seuil).
 +claude-accounts-swap-exhausted-next = Le compte { $next } retrouve de la marge à { $time }.
++claude-accounts-swap-exhausted-next-tomorrow = Le compte { $next } retrouve de la marge demain à { $time }.
++claude-accounts-swap-exhausted-next-later = Le compte { $next } retrouve de la marge le { $date } à { $time }.
  # Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
  kyomei-accounts-provider = { $provider }
  # Zeo 0.45.0 (0257): the Automatic Swap section of the accounts page.
 diff --git a/crates/zeo_i18n/locales/it/claude-accounts.ftl b/crates/zeo_i18n/locales/it/claude-accounts.ftl
-index fb7c5a39..9ee62d6f 100644
+index fb7c5a39..832c88c6 100644
 --- a/crates/zeo_i18n/locales/it/claude-accounts.ftl
 +++ b/crates/zeo_i18n/locales/it/claude-accounts.ftl
-@@ -69,6 +69,9 @@ kyomei-usage-minutes = { $count } min
+@@ -69,6 +69,11 @@ kyomei-usage-minutes = { $count } min
  kyomei-usage-hours = { $count } h
  # Zeo 0.44.0 (0255): the automatic swap found no account with room for a project.
  claude-accounts-swap-exhausted = Nessun account ha margine per { $project }: resta sull'account { $account } ({ $window } oltre la soglia).
 +# 0372: one notice for the projects that ran out together, and the account with room first.
 +claude-accounts-swap-exhausted-many = Nessun account ha margine per questi progetti: { $projects }. Restano sull'account { $account } ({ $window } oltre la soglia).
 +claude-accounts-swap-exhausted-next = L'account { $next } torna ad avere margine alle { $time }.
++claude-accounts-swap-exhausted-next-tomorrow = L'account { $next } torna ad avere margine domani alle { $time }.
++claude-accounts-swap-exhausted-next-later = L'account { $next } torna ad avere margine il { $date } alle { $time }.
  # Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
  kyomei-accounts-provider = { $provider }
  # Zeo 0.45.0 (0257): the Automatic Swap section of the accounts page.
 diff --git a/crates/zeo_i18n/locales/ja/claude-accounts.ftl b/crates/zeo_i18n/locales/ja/claude-accounts.ftl
-index 6c8d6720..3973898d 100644
+index 6c8d6720..4fd1529f 100644
 --- a/crates/zeo_i18n/locales/ja/claude-accounts.ftl
 +++ b/crates/zeo_i18n/locales/ja/claude-accounts.ftl
-@@ -69,6 +69,9 @@ kyomei-usage-minutes = { $count } 分
+@@ -69,6 +69,11 @@ kyomei-usage-minutes = { $count } 分
  kyomei-usage-hours = { $count } 時間
  # Zeo 0.44.0 (0255): the automatic swap found no account with room for a project.
  claude-accounts-swap-exhausted = { $project } に余裕のあるアカウントがありません: アカウント { $account } のままです ({ $window } がしきい値を超過)。
 +# 0372: one notice for the projects that ran out together, and the account with room first.
 +claude-accounts-swap-exhausted-many = 次のプロジェクトに余裕のあるアカウントがありません: { $projects }。アカウント { $account } のままです ({ $window } がしきい値を超過)。
 +claude-accounts-swap-exhausted-next = アカウント { $next } は { $time } に再び余裕ができます。
++claude-accounts-swap-exhausted-next-tomorrow = アカウント { $next } は明日 { $time } に再び余裕ができます。
++claude-accounts-swap-exhausted-next-later = アカウント { $next } は { $date } { $time } に再び余裕ができます。
  # Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
  kyomei-accounts-provider = { $provider }
  # Zeo 0.45.0 (0257): the Automatic Swap section of the accounts page.
 diff --git a/crates/zeo_i18n/locales/ko/claude-accounts.ftl b/crates/zeo_i18n/locales/ko/claude-accounts.ftl
-index a0b10c83..5b315121 100644
+index a0b10c83..43b9a0df 100644
 --- a/crates/zeo_i18n/locales/ko/claude-accounts.ftl
 +++ b/crates/zeo_i18n/locales/ko/claude-accounts.ftl
-@@ -66,6 +66,9 @@ kyomei-usage-plan = 플랜: { $plan }
+@@ -66,6 +66,11 @@ kyomei-usage-plan = 플랜: { $plan }
  kyomei-usage-minutes = { $count }분
  kyomei-usage-hours = { $count }시간
  claude-accounts-swap-exhausted = { $project }을(를) 받을 여유가 있는 계정이 없습니다. 계정 { $account }에 그대로 남습니다({ $window } 임계값 초과).
 +# 0372: one notice for the projects that ran out together, and the account with room first.
 +claude-accounts-swap-exhausted-many = 다음 프로젝트를 받을 여유가 있는 계정이 없습니다: { $projects }. 계정 { $account }에 그대로 남습니다({ $window } 임계값 초과).
 +claude-accounts-swap-exhausted-next = 계정 { $next }은(는) { $time }에 다시 여유가 생깁니다.
++claude-accounts-swap-exhausted-next-tomorrow = 계정 { $next }은(는) 내일 { $time }에 다시 여유가 생깁니다.
++claude-accounts-swap-exhausted-next-later = 계정 { $next }은(는) { $date } { $time }에 다시 여유가 생깁니다.
  kyomei-accounts-provider = { $provider }
  kyomei-swap-title = 자동 전환
  kyomei-swap-intro = 프로젝트의 계정이 임계값에 도달하면 kyomei가 프로젝트를 여유가 가장 많은 계정으로 옮깁니다. 실행 중인 thread는 다음 요청부터 새 계정으로 계속됩니다. 옮길 계정이 없으면 프로젝트는 그대로 남고 Zeo가 경고합니다.
 diff --git a/crates/zeo_i18n/locales/pl/claude-accounts.ftl b/crates/zeo_i18n/locales/pl/claude-accounts.ftl
-index 3efc7321..bc75fa75 100644
+index 3efc7321..b0c739cb 100644
 --- a/crates/zeo_i18n/locales/pl/claude-accounts.ftl
 +++ b/crates/zeo_i18n/locales/pl/claude-accounts.ftl
-@@ -74,6 +74,9 @@ kyomei-usage-minutes = { $count } min
+@@ -74,6 +74,11 @@ kyomei-usage-minutes = { $count } min
  kyomei-usage-hours = { $count } h
  # Zeo 0.44.0 (0255): the automatic swap found no account with room for a project.
  claude-accounts-swap-exhausted = Żadne konto nie ma zapasu dla { $project }: projekt zostaje na koncie { $account } ({ $window } ponad progiem).
 +# 0372: one notice for the projects that ran out together, and the account with room first.
 +claude-accounts-swap-exhausted-many = Żadne konto nie ma zapasu dla tych projektów: { $projects }. Zostają na koncie { $account } ({ $window } ponad progiem).
 +claude-accounts-swap-exhausted-next = Konto { $next } znów będzie mieć zapas o { $time }.
++claude-accounts-swap-exhausted-next-tomorrow = Konto { $next } znów będzie mieć zapas jutro o { $time }.
++claude-accounts-swap-exhausted-next-later = Konto { $next } znów będzie mieć zapas { $date } o { $time }.
  # Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
  kyomei-accounts-provider = { $provider }
  # Zeo 0.45.0 (0257): the Automatic Swap section of the accounts page.
 diff --git a/crates/zeo_i18n/locales/pt-BR/claude-accounts.ftl b/crates/zeo_i18n/locales/pt-BR/claude-accounts.ftl
-index a345cc81..1961303d 100644
+index a345cc81..c8d14209 100644
 --- a/crates/zeo_i18n/locales/pt-BR/claude-accounts.ftl
 +++ b/crates/zeo_i18n/locales/pt-BR/claude-accounts.ftl
-@@ -69,6 +69,9 @@ kyomei-usage-minutes = { $count } min
+@@ -69,6 +69,11 @@ kyomei-usage-minutes = { $count } min
  kyomei-usage-hours = { $count } h
  # Zeo 0.44.0 (0255): the automatic swap found no account with room for a project.
  claude-accounts-swap-exhausted = Nenhuma conta tem folga para { $project }: ele continua na conta { $account } ({ $window } acima do limite).
 +# 0372: one notice for the projects that ran out together, and the account with room first.
 +claude-accounts-swap-exhausted-many = Nenhuma conta tem folga para estes projetos: { $projects }. Eles continuam na conta { $account } ({ $window } acima do limite).
 +claude-accounts-swap-exhausted-next = A conta { $next } volta a ter folga às { $time }.
++claude-accounts-swap-exhausted-next-tomorrow = A conta { $next } volta a ter folga amanhã às { $time }.
++claude-accounts-swap-exhausted-next-later = A conta { $next } volta a ter folga em { $date } às { $time }.
  # Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
  kyomei-accounts-provider = { $provider }
  # Zeo 0.45.0 (0257): the Automatic Swap section of the accounts page.
 diff --git a/crates/zeo_i18n/locales/pt-PT/claude-accounts.ftl b/crates/zeo_i18n/locales/pt-PT/claude-accounts.ftl
-index 6da1db9a..3aae650c 100644
+index 6da1db9a..898d6e31 100644
 --- a/crates/zeo_i18n/locales/pt-PT/claude-accounts.ftl
 +++ b/crates/zeo_i18n/locales/pt-PT/claude-accounts.ftl
-@@ -73,6 +73,9 @@ kyomei-usage-minutes = { $count } min
+@@ -73,6 +73,11 @@ kyomei-usage-minutes = { $count } min
  kyomei-usage-hours = { $count } h
  # Zeo 0.44.0 (0255): the automatic swap found no account with room for a project.
  claude-accounts-swap-exhausted = Nenhuma conta tem margem para { $project }: o projeto continua na conta { $account } ({ $window } acima do limite).
 +# 0372: one notice for the projects that ran out together, and the account with room first.
 +claude-accounts-swap-exhausted-many = Nenhuma conta tem margem para estes projetos: { $projects }. Continuam na conta { $account } ({ $window } acima do limite).
 +claude-accounts-swap-exhausted-next = A conta { $next } volta a ter margem às { $time }.
++claude-accounts-swap-exhausted-next-tomorrow = A conta { $next } volta a ter margem amanhã às { $time }.
++claude-accounts-swap-exhausted-next-later = A conta { $next } volta a ter margem a { $date } às { $time }.
  # Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
  kyomei-accounts-provider = { $provider }
  # Zeo 0.45.0 (0257): the Automatic Swap section of the accounts page.
 diff --git a/crates/zeo_i18n/locales/ru/claude-accounts.ftl b/crates/zeo_i18n/locales/ru/claude-accounts.ftl
-index 26ed2661..94ceb31c 100644
+index 26ed2661..80a73e44 100644
 --- a/crates/zeo_i18n/locales/ru/claude-accounts.ftl
 +++ b/crates/zeo_i18n/locales/ru/claude-accounts.ftl
-@@ -69,6 +69,9 @@ kyomei-usage-minutes = { $count } мин
+@@ -69,6 +69,11 @@ kyomei-usage-minutes = { $count } мин
  kyomei-usage-hours = { $count } ч
  # Zeo 0.44.0 (0255): the automatic swap found no account with room for a project.
  claude-accounts-swap-exhausted = Ни у одной учётной записи нет запаса для { $project }: он остаётся на учётной записи { $account } ({ $window } выше порога).
 +# 0372: one notice for the projects that ran out together, and the account with room first.
 +claude-accounts-swap-exhausted-many = Ни у одной учётной записи нет запаса для этих проектов: { $projects }. Они остаются на учётной записи { $account } ({ $window } выше порога).
 +claude-accounts-swap-exhausted-next = У учётной записи { $next } снова будет запас в { $time }.
++claude-accounts-swap-exhausted-next-tomorrow = У учётной записи { $next } снова будет запас завтра в { $time }.
++claude-accounts-swap-exhausted-next-later = У учётной записи { $next } снова будет запас { $date } в { $time }.
  # Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
  kyomei-accounts-provider = { $provider }
  # Zeo 0.45.0 (0257): the Automatic Swap section of the accounts page.
 diff --git a/crates/zeo_i18n/locales/tr/claude-accounts.ftl b/crates/zeo_i18n/locales/tr/claude-accounts.ftl
-index c5b05be6..ba67cf9d 100644
+index c5b05be6..5d878eb3 100644
 --- a/crates/zeo_i18n/locales/tr/claude-accounts.ftl
 +++ b/crates/zeo_i18n/locales/tr/claude-accounts.ftl
-@@ -66,6 +66,9 @@ kyomei-usage-plan = Plan: { $plan }
+@@ -66,6 +66,11 @@ kyomei-usage-plan = Plan: { $plan }
  kyomei-usage-minutes = { $count } dk
  kyomei-usage-hours = { $count } sa
  claude-accounts-swap-exhausted = Hiçbir hesapta { $project } için yer yok: { $account } hesabında kalıyor ({ $window } eşiğin üzerinde).
 +# 0372: one notice for the projects that ran out together, and the account with room first.
 +claude-accounts-swap-exhausted-many = Hiçbir hesapta bu projeler için yer yok: { $projects }. { $account } hesabında kalıyorlar ({ $window } eşiğin üzerinde).
 +claude-accounts-swap-exhausted-next = { $next } hesabında { $time } itibarıyla yeniden yer olacak.
++claude-accounts-swap-exhausted-next-tomorrow = { $next } hesabında yarın { $time } itibarıyla yeniden yer olacak.
++claude-accounts-swap-exhausted-next-later = { $next } hesabında { $date } { $time } itibarıyla yeniden yer olacak.
  kyomei-accounts-provider = { $provider }
  kyomei-swap-title = Otomatik geçiş
  kyomei-swap-intro = Bir projenin hesabı bir eşiğe ulaştığında kyomei projeyi en çok boş kapasitesi olan hesaba taşır. Çalışan bir thread, bir sonraki isteğinde yeni hesapla devam eder. Taşınacak bir hesap yoksa proje olduğu yerde kalır ve Zeo sizi uyarır.
 diff --git a/crates/zeo_i18n/locales/uk/claude-accounts.ftl b/crates/zeo_i18n/locales/uk/claude-accounts.ftl
-index fdefff86..4f56278b 100644
+index fdefff86..36b42226 100644
 --- a/crates/zeo_i18n/locales/uk/claude-accounts.ftl
 +++ b/crates/zeo_i18n/locales/uk/claude-accounts.ftl
-@@ -69,6 +69,9 @@ kyomei-usage-minutes = { $count } хв
+@@ -69,6 +69,11 @@ kyomei-usage-minutes = { $count } хв
  kyomei-usage-hours = { $count } год
  # Zeo 0.44.0 (0255): the automatic swap found no account with room for a project.
  claude-accounts-swap-exhausted = Жоден обліковий запис не має запасу для { $project }: він лишається на обліковому записі { $account } ({ $window } понад поріг).
 +# 0372: one notice for the projects that ran out together, and the account with room first.
 +claude-accounts-swap-exhausted-many = Жоден обліковий запис не має запасу для цих проєктів: { $projects }. Вони лишаються на обліковому записі { $account } ({ $window } понад поріг).
 +claude-accounts-swap-exhausted-next = Обліковий запис { $next } знову матиме запас о { $time }.
++claude-accounts-swap-exhausted-next-tomorrow = Обліковий запис { $next } знову матиме запас завтра о { $time }.
++claude-accounts-swap-exhausted-next-later = Обліковий запис { $next } знову матиме запас { $date } о { $time }.
  # Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
  kyomei-accounts-provider = { $provider }
  # Zeo 0.45.0 (0257): the Automatic Swap section of the accounts page.
 diff --git a/crates/zeo_i18n/locales/zh-CN/claude-accounts.ftl b/crates/zeo_i18n/locales/zh-CN/claude-accounts.ftl
-index 52ae5831..12d98bf8 100644
+index 52ae5831..dc4207c9 100644
 --- a/crates/zeo_i18n/locales/zh-CN/claude-accounts.ftl
 +++ b/crates/zeo_i18n/locales/zh-CN/claude-accounts.ftl
-@@ -69,6 +69,9 @@ kyomei-usage-minutes = { $count } 分钟
+@@ -69,6 +69,11 @@ kyomei-usage-minutes = { $count } 分钟
  kyomei-usage-hours = { $count } 小时
  # Zeo 0.44.0 (0255): the automatic swap found no account with room for a project.
  claude-accounts-swap-exhausted = 没有账户可供 { $project } 使用：它仍使用账户 { $account }（{ $window } 超过阈值）。
 +# 0372: one notice for the projects that ran out together, and the account with room first.
 +claude-accounts-swap-exhausted-many = 没有账户可供这些项目使用：{ $projects }。它们仍使用账户 { $account }（{ $window } 超过阈值）。
 +claude-accounts-swap-exhausted-next = 账户 { $next } 将于 { $time } 重新有余量。
++claude-accounts-swap-exhausted-next-tomorrow = 账户 { $next } 将于明天 { $time } 重新有余量。
++claude-accounts-swap-exhausted-next-later = 账户 { $next } 将于 { $date } { $time } 重新有余量。
  # Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
  kyomei-accounts-provider = { $provider }
  # Zeo 0.45.0 (0257): the Automatic Swap section of the accounts page.
 diff --git a/crates/zeo_i18n/locales/zh-TW/claude-accounts.ftl b/crates/zeo_i18n/locales/zh-TW/claude-accounts.ftl
-index fe63d15c..8a24651b 100644
+index fe63d15c..203a99b9 100644
 --- a/crates/zeo_i18n/locales/zh-TW/claude-accounts.ftl
 +++ b/crates/zeo_i18n/locales/zh-TW/claude-accounts.ftl
-@@ -73,6 +73,9 @@ kyomei-usage-minutes = { $count }分鐘
+@@ -73,6 +73,11 @@ kyomei-usage-minutes = { $count }分鐘
  kyomei-usage-hours = { $count }小時
  # Zeo 0.44.0 (0255): the automatic swap found no account with room for a project.
  claude-accounts-swap-exhausted = 沒有帳戶可供{ $project }使用：它仍使用帳戶{ $account }（超過門檻{ $window }）。
 +# 0372: one notice for the projects that ran out together, and the account with room first.
 +claude-accounts-swap-exhausted-many = 沒有帳戶可供這些專案使用：{ $projects }。它們仍使用帳戶{ $account }（超過門檻{ $window }）。
 +claude-accounts-swap-exhausted-next = 帳戶{ $next }將於{ $time }重新有餘量。
++claude-accounts-swap-exhausted-next-tomorrow = 帳戶{ $next }將於明天{ $time }重新有餘量。
++claude-accounts-swap-exhausted-next-later = 帳戶{ $next }將於{ $date } { $time }重新有餘量。
  # Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
  kyomei-accounts-provider = { $provider }
  # Zeo 0.45.0 (0257): the Automatic Swap section of the accounts page.
@@ -307,10 +341,10 @@ index d8395cd4..d69a0855 100644
  fs.workspace = true
 diff --git a/crates/zeo_kyomei/src/swap_notice.rs b/crates/zeo_kyomei/src/swap_notice.rs
 new file mode 100644
-index 00000000..d1ff47b8
+index 00000000..7bc0e943
 --- /dev/null
 +++ b/crates/zeo_kyomei/src/swap_notice.rs
-@@ -0,0 +1,170 @@
+@@ -0,0 +1,192 @@
 +//! What the swap warning says, and when (patch 0372, the operator's report of 2026-12-15).
 +//!
 +//! 0255 announced each exhausted folder on its own, named it by its Claude folder unless the
@@ -443,17 +477,39 @@ index 00000000..d1ff47b8
 +        .min_by_key(|(number, resets)| (*resets, *number))
 +}
 +
-+/// A reset as the notice shows it, in `zone`: the hour alone on the same day, the date too
-+/// otherwise -- the accounts page's format.
-+pub(crate) fn reset_shown<Tz: TimeZone>(at: DateTime<Utc>, now: DateTime<Utc>, zone: &Tz) -> String
++/// When a window starts over, as the notice says it: a day word, not a date format, where it
++/// can -- "às 2026-12-16 01:58" read wrong in Portuguese on the 2026-12-15 proof.
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub(crate) enum ResetShown {
++    /// The same day in `zone`: the hour alone.
++    Today { time: String },
++    /// The next day.
++    Tomorrow { time: String },
++    /// Later: the date as the accounts page writes it, and the hour.
++    Later { date: String, time: String },
++}
++
++/// The reset `at`, seen from `now`, in `zone`.
++pub(crate) fn reset_shown<Tz: TimeZone>(
++    at: DateTime<Utc>,
++    now: DateTime<Utc>,
++    zone: &Tz,
++) -> ResetShown
 +where
 +    Tz::Offset: std::fmt::Display,
 +{
 +    let at = at.with_timezone(zone);
-+    if at.date_naive() == now.with_timezone(zone).date_naive() {
-+        at.format("%H:%M").to_string()
++    let today = now.with_timezone(zone).date_naive();
++    let time = at.format("%H:%M").to_string();
++    if at.date_naive() == today {
++        ResetShown::Today { time }
++    } else if today.succ_opt() == Some(at.date_naive()) {
++        ResetShown::Tomorrow { time }
 +    } else {
-+        at.format("%Y-%m-%d %H:%M").to_string()
++        ResetShown::Later {
++            date: at.format("%Y-%m-%d").to_string(),
++            time,
++        }
 +    }
 +}
 +
@@ -483,10 +539,10 @@ index 00000000..d1ff47b8
 +}
 diff --git a/crates/zeo_kyomei/src/swap_notice_tests.rs b/crates/zeo_kyomei/src/swap_notice_tests.rs
 new file mode 100644
-index 00000000..a01bc427
+index 00000000..f59971cc
 --- /dev/null
 +++ b/crates/zeo_kyomei/src/swap_notice_tests.rs
-@@ -0,0 +1,208 @@
+@@ -0,0 +1,225 @@
 +//! 0372: one swap notice per account and window, named by project, not repeated on a restart,
 +//! saying which account has room first.
 +
@@ -496,8 +552,8 @@ index 00000000..a01bc427
 +
 +use crate::backend::{AccountUsage, AccountUsageStats, FolderPolicyState, UsageWindow};
 +use crate::swap_notice::{
-+    AnnouncedEpisodes, marker_root, name_list, newly_exhausted, next_room, project_name,
-+    read_announced, reset_shown, write_announced,
++    AnnouncedEpisodes, ResetShown, marker_root, name_list, newly_exhausted, next_room,
++    project_name, read_announced, reset_shown, write_announced,
 +};
 +
 +fn folder(dir: &str, account: u32, exhausted_at: Option<&str>) -> FolderPolicyState {
@@ -687,13 +743,30 @@ index 00000000..a01bc427
 +}
 +
 +#[test]
-+fn a_reset_shows_the_hour_today_and_the_date_otherwise() {
++fn a_reset_says_today_tomorrow_or_the_date() {
 +    let brt = FixedOffset::west_opt(3 * 3600).expect("offset");
 +    let now = utc("2026-12-16T01:20:00Z"); // 22:20 on the 15th in -03:00
-+    let tonight = utc("2026-12-16T02:00:00Z");
-+    assert_eq!(reset_shown(tonight, now, &brt), "23:00");
-+    let tomorrow = utc("2026-12-16T04:59:00Z");
-+    assert_eq!(reset_shown(tomorrow, now, &brt), "2026-12-16 01:59");
++    let time = |text: &str| text.to_string();
++    assert_eq!(
++        reset_shown(utc("2026-12-16T02:00:00Z"), now, &brt),
++        ResetShown::Today {
++            time: time("23:00")
++        }
++    );
++    assert_eq!(
++        reset_shown(utc("2026-12-16T04:59:00Z"), now, &brt),
++        ResetShown::Tomorrow {
++            time: time("01:59")
++        },
++        "past midnight in the zone, though the same UTC day as now"
++    );
++    assert_eq!(
++        reset_shown(utc("2026-12-17T08:00:00Z"), now, &brt),
++        ResetShown::Later {
++            date: time("2026-12-17"),
++            time: time("05:00")
++        }
++    );
 +}
 diff --git a/crates/zeo_kyomei/src/swap_tests.rs b/crates/zeo_kyomei/src/swap_tests.rs
 index 12de3f05..87025909 100644
@@ -747,7 +820,7 @@ index 12de3f05..87025909 100644
  fn kyomeis_policy_list_is_read_by_its_schema_version() {
      let dirs = parse_policies(
 diff --git a/crates/zeo_kyomei/src/swap_watch.rs b/crates/zeo_kyomei/src/swap_watch.rs
-index f7fb501a..b859baff 100644
+index f7fb501a..24a8c537 100644
 --- a/crates/zeo_kyomei/src/swap_watch.rs
 +++ b/crates/zeo_kyomei/src/swap_watch.rs
 @@ -2,68 +2,107 @@
@@ -775,7 +848,7 @@ index f7fb501a..b859baff 100644
  use crate::launch::PolicyFolders;
  use crate::settings::ClaudeAccountsSettings;
 +use crate::swap_notice::{
-+    ExhaustedGroup, announced_path, marker_root, name_list, newly_exhausted, next_room,
++    ExhaustedGroup, ResetShown, announced_path, marker_root, name_list, newly_exhausted, next_room,
 +    project_name, read_announced, reset_shown, write_announced,
 +};
  
@@ -885,7 +958,7 @@ index f7fb501a..b859baff 100644
                  }
              });
          }
-@@ -93,26 +132,49 @@ pub(crate) fn window_name(window: &str) -> String {
+@@ -93,26 +132,65 @@ pub(crate) fn window_name(window: &str) -> String {
      }
  }
  
@@ -939,11 +1012,27 @@ index f7fb501a..b859baff 100644
 +    if let Some((number, at)) = next {
 +        let now = chrono::Utc::now();
 +        message.push(' ');
-+        message.push_str(&t!(
-+            "claude-accounts-swap-exhausted-next",
-+            next = number.to_string(),
-+            time = reset_shown(at, now, &chrono::Local)
-+        ));
++        let next = number.to_string();
++        message.push_str(&match reset_shown(at, now, &chrono::Local) {
++            ResetShown::Today { time } => {
++                t!(
++                    "claude-accounts-swap-exhausted-next",
++                    next = next,
++                    time = time
++                )
++            }
++            ResetShown::Tomorrow { time } => t!(
++                "claude-accounts-swap-exhausted-next-tomorrow",
++                next = next,
++                time = time
++            ),
++            ResetShown::Later { date, time } => t!(
++                "claude-accounts-swap-exhausted-next-later",
++                next = next,
++                date = date,
++                time = time
++            ),
++        });
 +    }
 +    // One notice per account and window: the next group of the same pair replaces it.
      show_app_notification(
