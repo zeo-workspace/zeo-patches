@@ -1,4 +1,4 @@
-From a5281df87084ac8a28d4ff681e06d90898554895 Mon Sep 17 00:00:00 2001
+From 40ae722535dc495041a30dd7b58e5b4c6cffd5cc Mon Sep 17 00:00:00 2001
 From: lucascouts <lucascs@protonmail.com>
 Date: Wed, 16 Dec 2026 10:25:45 -0300
 Subject: [PATCH] settings_ui: the AI Accounts page shows and changes kyomei's active
@@ -30,7 +30,7 @@ Strings in en-US and pt-BR; the other languages fall back to English until trans
 ---
 
 diff --git a/crates/settings_ui/src/pages/kyomei_accounts_page.rs b/crates/settings_ui/src/pages/kyomei_accounts_page.rs
-index 74fc125a..cbba18ef 100644
+index 74fc125a..c2edf810 100644
 --- a/crates/settings_ui/src/pages/kyomei_accounts_page.rs
 +++ b/crates/settings_ui/src/pages/kyomei_accounts_page.rs
 @@ -267,12 +267,22 @@ pub(crate) struct KyomeiAccountsPage {
@@ -156,7 +156,7 @@ index 74fc125a..cbba18ef 100644
          let connect = Button::new("kyomei-accounts-connect", t!("kyomei-accounts-connect"))
              .style(ButtonStyle::Outlined)
              .tab_index(0_isize)
-@@ -641,11 +682,12 @@ impl Render for KyomeiAccountsPage {
+@@ -641,11 +682,19 @@ impl Render for KyomeiAccountsPage {
          if let Some((severity, message)) = &self.status {
              page = page.child(Banner::new().severity(*severity).child(message.clone()));
          }
@@ -164,13 +164,21 @@ index 74fc125a..cbba18ef 100644
          page.child(
              h_flex()
                  .gap_2()
-                 .child(Label::new(default_line).size(LabelSize::Small))
+-                .child(Label::new(default_line).size(LabelSize::Small))
 -                .child(clear_default),
++                // The active line names an account and says who follows it: it must wrap, not
++                // run past the page (seen clipped in the 0377 Xvfb proof).
++                .child(
++                    div()
++                        .flex_1()
++                        .min_w_0()
++                        .child(Label::new(default_line).size(LabelSize::Small)),
++                )
 +                .children(clear_default),
          )
          .child(
              Label::new(t!(
-@@ -752,6 +794,9 @@ mod swap_section;
+@@ -752,6 +801,9 @@ mod swap_section;
  #[path = "kyomei_setup_token_section.rs"]
  mod setup_token;
  
