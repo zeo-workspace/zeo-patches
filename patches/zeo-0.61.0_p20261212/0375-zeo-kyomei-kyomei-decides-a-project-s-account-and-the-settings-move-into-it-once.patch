@@ -41,6 +41,12 @@ bindings:
 - every moved entry is dropped from the settings in one write. Other places that stored a choice
   -- the jail's 0.33.0-0.37.0 fields -- register a LegacyAccountChoices (the sandbox does, 0376),
   read after claude_accounts as the jail's start read them.
+
+The floor (zeo-patches' companions): app-crypt/kyomei 0.9.0, named by this patch, for zeo and
+zeo-bin alike. With 0.8.0 Zeo still starts -- the listing has no `folders`, so the settings decide
+as before -- but then nothing above happens, and the 2026-12-15 failure (a project asking for an
+account kyomei no longer has) stays possible. The fix is this patch's reason to exist, so the
+package requires the kyomei that makes it work.
 ---
 
 diff --git a/crates/zeo_kyomei/Cargo.toml b/crates/zeo_kyomei/Cargo.toml
