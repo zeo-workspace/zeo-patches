@@ -1387,6 +1387,20 @@
 # disk so a restart is quiet, and the account with room first; 34 notices at once on 2026-12-15.
 # On 0368.
 0372-zeo-kyomei-one-swap-notice-per-account-and-window-named-by-project-not-repeated-on-a-restart.patch
+# 0373 (0.61.0): kyomei is the source of truth for accounts (docs/ACCOUNTS-SYNC-PROPOSAL.md) --
+# KyomeiState from kyomei 0.9.0's `list --json` (active, bindings, disabled, orphans), the bind,
+# switch, disable/enable and bound-deliver commands, and ListedAccounts following kyomei's files.
+# On 0372.
+0373-zeo-kyomei-kyomei-s-whole-state-its-commands-and-a-cache-that-follows-kyomei-s-files.patch
+# 0375 (0.61.0): kyomei decides a project's account when it keeps the bindings -- the launch
+# delivers the folder's own binding, in place follows kyomei, and the settings' accounts move into
+# kyomei once. On 0373.
+0375-zeo-kyomei-kyomei-decides-a-project-s-account-and-the-settings-move-into-it-once.patch
+# 0377 (0.61.0): the AI Accounts page follows kyomei -- the active account, Make Active, Disable,
+# the folders holding each account, and one question per orphaned binding. On 0375.
+0377-settings-ui-the-ai-accounts-page-shows-and-changes-kyomei-s-active-account-disabled-accounts-and-orphans.patch
+# 0378 (0.61.0): the agent menu and the usage-limit card choose through kyomei (choose.rs). On 0377.
+0378-zeo-kyomei-agent-ui-the-agent-menu-and-the-usage-limit-card-choose-through-kyomei.patch
 
 # @feature: kyomei-kekkai
 # @platform: linux
@@ -1414,6 +1428,15 @@
 # 0367 (0.59.0): the jail's side of 0366 -- its account picker names a team account t4, and the two
 # fixtures of 0218/0247 name the new slot field. On 0293.
 0367-agent-sandbox-settings-ui-the-jail-s-account-picker-names-a-team-account-by-its-slot.patch
+# 0374 (0.61.0): the jail's side of 0373 -- the two fixtures of 0218/0247 name the new disabled
+# field. On 0367.
+0374-agent-sandbox-settings-ui-the-jail-s-account-fixtures-name-disabled.patch
+# 0376 (0.61.0): the jail's side of 0375 -- kyomei's account for a jailed project, delivered by
+# binding, and the jail's 0.33.0-0.37.0 account fields carried into kyomei. On 0374.
+0376-agent-sandbox-a-jail-s-account-is-kyomei-s-and-its-old-fields-move-into-kyomei.patch
+# 0379 (0.61.0): the jail's side of 0378 -- its account picker reads and writes through kyomei.
+# On 0376.
+0379-settings-ui-the-jail-s-account-picker-chooses-through-kyomei.patch
 
 # @feature: browser-extension
 # 0058: the browser sidebar (story 045) -- zeo-browser, a local Chrome/Firefox
