@@ -81,6 +81,13 @@ offer without the host's account, the offer ignoring the record, the
 restore running switch, switch without --json, adopted dropped, the
 label not in Title Case, the record not written).
 
+The stop and the reconnect walk every window from the app, not from
+inside the card's window (in_app): a window being updated cannot be
+read, so the walk skipped the card's own window, the one holding the
+thread. Every unit test passed and the Xvfb proof logged threads=0;
+a_host_change_sees_the_card_s_own_window now runs the walk from a task
+of that window, and was red (0 panels) before the fix.
+
 The strings are in en-US (claude-host.ftl); the other fifteen languages
 are this group's catalog patch.
 ---
@@ -443,10 +450,10 @@ index c6d0edb7..179869a7 100644
  mod tests;
 diff --git a/crates/agent_ui/src/account_quota_switch_host.rs b/crates/agent_ui/src/account_quota_switch_host.rs
 new file mode 100644
-index 00000000..3ed42274
+index 00000000..6f6e0d93
 --- /dev/null
 +++ b/crates/agent_ui/src/account_quota_switch_host.rs
-@@ -0,0 +1,288 @@
+@@ -0,0 +1,297 @@
 +//! §6.79, "stop and reconnect" (operator, 2026-12-17): kyomei refuses to move `~/.claude` (exit 3)
 +//! while a Claude Code runs on the host's login, and Zeo's own threads of projects on `~/.claude`
 +//! are such sessions. So the switch stops them first, waits up to five seconds for their processes
@@ -457,7 +464,9 @@ index 00000000..3ed42274
 +use std::future::Future;
 +
 +use futures::{FutureExt as _, channel::oneshot, future::BoxFuture};
-+use gpui::{AnyWindowHandle, App, Context, Entity, WeakEntity, Window};
++use gpui::{
++    AnyWindowHandle, App, AsyncApp, AsyncWindowContext, Context, Entity, WeakEntity, Window,
++};
 +use settings::Settings as _;
 +use util::ResultExt as _;
 +use workspace::MultiWorkspace;
@@ -510,11 +519,9 @@ index 00000000..3ed42274
 +        .is_some_and(|marker| marker.mode == claude_home::Mode::Native)
 +}
 +
-+/// Stops, in every window, the agents on a kyomei account of every project on `~/.claude`: the
-+/// stores' adapters, and each thread's hold on its own.
-+pub(crate) fn stop_native_agents(cx: &mut App) -> StoppedAgents {
-+    let mut stores = Vec::new();
-+    let mut threads: Vec<(AnyWindowHandle, Entity<ConversationView>)> = Vec::new();
++/// The agent panel of every workspace, in every window, whose project runs on `~/.claude`.
++pub(crate) fn native_agent_panels(cx: &App) -> Vec<(AnyWindowHandle, Entity<AgentPanel>)> {
++    let mut panels = Vec::new();
 +    for window in cx.windows() {
 +        let Some(multi_workspace) = window
 +            .downcast::<MultiWorkspace>()
@@ -530,22 +537,36 @@ index 00000000..3ed42274
 +                .visible_worktrees(cx)
 +                .next()
 +                .is_some_and(|tree| runs_on_claude_home(&tree.read(cx).abs_path(), cx));
-+            if !native {
-+                continue;
++            if let Some(panel) = workspace.panel::<AgentPanel>(cx).filter(|_| native) {
++                panels.push((window, panel));
 +            }
-+            let Some(panel) = workspace.panel::<AgentPanel>(cx) else {
-+                continue;
-+            };
-+            let panel = panel.read(cx);
-+            stores.push(panel.connection_store().clone());
-+            threads.extend(
-+                panel
-+                    .conversation_views()
-+                    .into_iter()
-+                    .filter(|view| view.read(cx).takes_kyomei_account())
-+                    .map(|view| (window, view)),
-+            );
 +        }
++    }
++    panels
++}
++
++/// Runs `f` on the app from a task of the card's window, outside that window's update: a window
++/// being updated cannot be read, so a walk of every window run inside it skipped the card's own
++/// window -- the one holding the thread (`threads=0` in the Xvfb proof of 2026-12-17).
++pub(crate) fn in_app<R>(cx: &mut AsyncWindowContext, f: impl FnOnce(&mut App) -> R) -> R {
++    AsyncApp::update(cx, f)
++}
++
++/// Stops, in every window, the agents on a kyomei account of every project on `~/.claude`: the
++/// stores' adapters, and each thread's hold on its own.
++pub(crate) fn stop_native_agents(cx: &mut App) -> StoppedAgents {
++    let mut stores = Vec::new();
++    let mut threads: Vec<(AnyWindowHandle, Entity<ConversationView>)> = Vec::new();
++    for (window, panel) in native_agent_panels(cx) {
++        let panel = panel.read(cx);
++        stores.push(panel.connection_store().clone());
++        threads.extend(
++            panel
++                .conversation_views()
++                .into_iter()
++                .filter(|view| view.read(cx).takes_kyomei_account())
++                .map(|view| (window, view)),
++        );
 +    }
 +    // The Plus/TUI processes, read before the stop drops their connections (not Zed's own agent,
 +    // which runs in Zeo and holds no Claude login).
@@ -663,11 +684,7 @@ index 00000000..3ed42274
 +            let wait_executor = executor.clone();
 +            let changed = stop_switch_reconnect(
 +                cx,
-+                |cx| {
-+                    cx.update(|_, cx| stop_native_agents(cx))
-+                        .log_err()
-+                        .unwrap_or_default()
-+                },
++                |cx| in_app(cx, stop_native_agents),
 +                move |_, stopped| {
 +                    let processes = stopped.processes.clone();
 +                    async move {
@@ -687,13 +704,12 @@ index 00000000..3ed42274
 +                    None => async { Err(AccountProblem::NotInstalled) }.boxed(),
 +                },
 +                |cx, stopped| {
-+                    cx.update(|_, cx| {
++                    in_app(cx, |cx| {
 +                        // For the tooltip and AI Accounts: a thread on ~/.claude takes its account
 +                        // from ~/.claude itself, so the reconnect does not wait for the listing.
 +                        zeo_kyomei::ListedAccounts::reload(cx).detach();
 +                        reconnect_native_agents(stopped, cx);
-+                    })
-+                    .log_err();
++                    });
 +                },
 +            )
 +            .await;
@@ -845,10 +861,10 @@ index 00000000..dc768854
 +    }
 +}
 diff --git a/crates/agent_ui/src/account_quota_switch_tests.rs b/crates/agent_ui/src/account_quota_switch_tests.rs
-index e0b72747..ce8a5de7 100644
+index e0b72747..a5ce51fc 100644
 --- a/crates/agent_ui/src/account_quota_switch_tests.rs
 +++ b/crates/agent_ui/src/account_quota_switch_tests.rs
-@@ -29,3 +29,279 @@ fn text_without_a_kind_has_none() {
+@@ -29,3 +29,347 @@ fn text_without_a_kind_has_none() {
          assert_eq!(error_kind_of(text), None, "{text}");
      }
  }
@@ -1127,6 +1143,74 @@ index e0b72747..ce8a5de7 100644
 +    use zeo_kyomei::AccountProblem;
 +    assert!(host_restore_failure(&AccountProblem::Blocked).contains("Close those sessions"));
 +    assert!(host_restore_failure(&AccountProblem::TimedOut).contains("timed-out"));
++}
++
++/// The stop and the reconnect run from a task of the card's window, and must still see that
++/// window: a window being updated cannot be read, so a walk run inside it skipped the very
++/// window that holds the thread. The Xvfb proof of 2026-12-17 found it (`threads=0`).
++#[gpui::test]
++async fn a_host_change_sees_the_card_s_own_window(cx: &mut gpui::TestAppContext) {
++    use super::host::{in_app, native_agent_panels};
++    use gpui::AppContext as _;
++    crate::conversation_view::tests::init_test(cx);
++    let temp = tempfile::tempdir().unwrap();
++    let (data, home, native) = (
++        temp.path().join("data"),
++        temp.path().join("home"),
++        temp.path().join("w/native"),
++    );
++    let dir = data
++        .join("projects")
++        .join(claude_home::folder_name(&native));
++    std::fs::create_dir_all(&dir).unwrap();
++    std::fs::write(
++        dir.join(claude_home::MARKER_FILE),
++        serde_json::json!({
++            "schema": 1, "root": native, "mode": "native", "origin": "fresh", "decided_at": 1
++        })
++        .to_string(),
++    )
++    .unwrap();
++    let fs = fs::FakeFs::new(cx.executor());
++    fs.insert_tree(&native, serde_json::json!({ "file.txt": "" }))
++        .await;
++    cx.update(|cx| {
++        agent::ThreadStore::init_global(cx);
++        language_model::LanguageModelRegistry::test(cx);
++        <dyn fs::Fs>::set_global(fs.clone(), cx);
++        claude_home::ClaudeHome::set_dirs(
++            claude_home::HomeDirs {
++                data_dir: data.clone(),
++                host_dir: home.join(".claude"),
++                home: home.clone(),
++            },
++            cx,
++        );
++    });
++    let project = project::Project::test(fs.clone(), [native.as_path()], cx).await;
++    let window =
++        cx.add_window(|window, cx| workspace::MultiWorkspace::test_new(project, window, cx));
++    let workspace = window
++        .read_with(cx, |multi_workspace, _| multi_workspace.workspace().clone())
++        .unwrap();
++    let mut vcx = gpui::VisualTestContext::from_window(window.into(), cx);
++    workspace.update_in(&mut vcx, |workspace, window, cx| {
++        let panel = cx.new(|cx| crate::AgentPanel::test_new(workspace, window, cx));
++        workspace.add_panel(panel, window, cx);
++    });
++    vcx.run_until_parked();
++    // From the app, outside any window update: the panel is there.
++    assert_eq!(vcx.cx.update(|cx| native_agent_panels(cx).len()), 1);
++
++    let seen = window
++        .update(&mut vcx, |_, window, cx| {
++            window.spawn(cx, async move |cx| {
++                in_app(cx, |cx| native_agent_panels(cx).len())
++            })
++        })
++        .unwrap();
++    vcx.run_until_parked();
++    assert_eq!(seen.await, 1, "the card's own window is walked too");
 +}
 diff --git a/crates/agent_ui/src/account_quota_switch_wait.rs b/crates/agent_ui/src/account_quota_switch_wait.rs
 new file mode 100644
