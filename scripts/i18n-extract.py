@@ -232,7 +232,10 @@ ENUM_WITH_NAMES = re.compile(
 
 def enum_dropdown_labels(text: str):
     """What settings_ui's EnumVariantDropdown shows for every enum deriving VariantNames:
-    each variant's name (or its strum(serialize)), title-cased."""
+    each variant's name (or its strum(serialize)), title-cased -- and a strum(serialize) as
+    written too, when title-casing changes it: a page item with `should_do_titlecase:
+    Some(false)` shows the label verbatim (base_keymap, line_ending, the open behaviours,
+    the sub-threads mode), and its title-cased form alone never matched it (round 34)."""
     for match in ENUM_WITH_NAMES.finditer(text):
         depth, index = 1, match.end()
         while index < len(text) and depth:
@@ -248,6 +251,8 @@ def enum_dropdown_labels(text: str):
                 variant = re.match(r"([A-Z]\w*)\b", stripped)
                 if variant:
                     yield heck_title_case(renamed or variant.group(1))
+                    if renamed and heck_title_case(renamed) != renamed:
+                        yield renamed
                     renamed = None
             level += line.count("{") + line.count("(") - line.count("}") - line.count(")")
 

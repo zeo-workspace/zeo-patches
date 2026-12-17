@@ -66,10 +66,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index a5588bb2..c1d71d2e 100644
+index df1fd5da..d2efae40 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3282,7 +3282,7 @@
+@@ -3287,7 +3287,7 @@
      // Where each jailed project keeps its own home, /tmp and Claude config (its own
      // login): a directory per project under this one. Needs an ai-jail with --state-root;
      // without one, the jail uses `claude_config_dir`.

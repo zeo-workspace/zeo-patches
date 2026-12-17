@@ -55,10 +55,10 @@ leaves it alone.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 35fcb436..7ce9accf 100644
+index 7629ccb6..a97b6194 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3315,12 +3315,14 @@
+@@ -3320,12 +3320,14 @@
      // build measured no cost (operator, 2026-11-23); skipped on an ai-jail without the option.
      "overlay_system": true,
      // Also answer uname(2) and sysinfo(2) from ai-jail under the host view, so the kernel

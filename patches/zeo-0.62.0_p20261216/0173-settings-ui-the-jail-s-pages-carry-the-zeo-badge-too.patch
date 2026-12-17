@@ -14,10 +14,10 @@ the predicate marks Agent Sandbox as Zeo's.
 ---
 
 diff --git a/crates/settings_ui/src/zeo_badge.rs b/crates/settings_ui/src/zeo_badge.rs
-index 101ee0eb..fda0a248 100644
+index 5d30ba9f..1fe39783 100644
 --- a/crates/settings_ui/src/zeo_badge.rs
 +++ b/crates/settings_ui/src/zeo_badge.rs
-@@ -40,6 +40,9 @@ pub(crate) const ZEO_SETTING_PATHS: &[&str] = &[
+@@ -42,6 +42,9 @@ pub(crate) const ZEO_SETTING_PATHS: &[&str] = &[
  /// The title of every sub-page that is Zeo's alone.
  pub(crate) const ZEO_PAGE_TITLES: &[&str] = &[
      "Panel Button Order",

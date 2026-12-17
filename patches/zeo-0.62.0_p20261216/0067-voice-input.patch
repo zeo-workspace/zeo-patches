@@ -256,10 +256,10 @@ index eae6b65f..f1ee5791 100644
  windows-registry = "0.6.0"
  yaml-rust2 = { version = "0.8", default-features = false }
 diff --git a/assets/keymaps/default-linux.json b/assets/keymaps/default-linux.json
-index 3937cd78..0bf52522 100644
+index 504c9530..fd2298e3 100644
 --- a/assets/keymaps/default-linux.json
 +++ b/assets/keymaps/default-linux.json
-@@ -411,6 +411,46 @@
+@@ -412,6 +412,46 @@
        "ctrl-alt-3": "agent::AcceptStripCandidate3",
      },
    },
@@ -307,10 +307,10 @@ index 3937cd78..0bf52522 100644
      "context": "Elicitation || (Elicitation > Editor)",
      "use_key_equivalents": true,
 diff --git a/assets/keymaps/default-macos.json b/assets/keymaps/default-macos.json
-index c2310651..2296a562 100644
+index 5cca1bc0..c8caa7e0 100644
 --- a/assets/keymaps/default-macos.json
 +++ b/assets/keymaps/default-macos.json
-@@ -445,6 +445,46 @@
+@@ -446,6 +446,46 @@
        "ctrl-alt-3": "agent::AcceptStripCandidate3",
      },
    },
@@ -358,10 +358,10 @@ index c2310651..2296a562 100644
      "context": "Elicitation || (Elicitation > Editor)",
      "use_key_equivalents": true,
 diff --git a/assets/keymaps/default-windows.json b/assets/keymaps/default-windows.json
-index c2c97c92..6a721f67 100644
+index e2e5f2f1..021331d8 100644
 --- a/assets/keymaps/default-windows.json
 +++ b/assets/keymaps/default-windows.json
-@@ -414,6 +414,46 @@
+@@ -415,6 +415,46 @@
        "ctrl-alt-3": "agent::AcceptStripCandidate3",
      },
    },
@@ -464,10 +464,10 @@ index e490d984..d8bfbc89 100644
    {
      "context": "SettingsWindow > NavigationMenu && !search",
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 6a14d886..08eb939e 100644
+index 3f1c18b7..e9ca4fe6 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3269,6 +3269,25 @@
+@@ -3274,6 +3274,25 @@
    // Example: {"log": {"client": "warn"}}
    "log": {},
  
@@ -514,10 +514,10 @@ index c2048dde..e9ff8bcc 100644
  db = { workspace = true, features = ["test-support"] }
  editor = { workspace = true, features = ["test-support"] }
 diff --git a/crates/agent_ui/src/agent_ui.rs b/crates/agent_ui/src/agent_ui.rs
-index 379c4263..12c8dff2 100644
+index 37a191f8..ae60b52e 100644
 --- a/crates/agent_ui/src/agent_ui.rs
 +++ b/crates/agent_ui/src/agent_ui.rs
-@@ -86,6 +86,8 @@ mod hooks_modal_write;
+@@ -88,6 +88,8 @@ mod hooks_modal_write;
  pub mod threads_archive_view;
  mod ui;
  mod unicode_confusables;
@@ -526,7 +526,7 @@ index 379c4263..12c8dff2 100644
  
  use std::rc::Rc;
  use std::sync::Arc;
-@@ -790,6 +792,7 @@ pub fn init(
+@@ -792,6 +794,7 @@ pub fn init(
      claude_home_ui::init(cx);
      // Zeo (operator, 2026-11-22): the composer's Markdown look in the editor's Markdown files.
      markdown_file_look::init(cx);
@@ -534,7 +534,7 @@ index 379c4263..12c8dff2 100644
      context_server_configuration::init(language_registry, fs.clone(), cx);
      thread_metadata_store::init(cx);
      thread_organization::init(cx);
-@@ -1129,6 +1132,43 @@ pub(crate) fn slash_command_in_code_block(code: &str) -> Option<&str> {
+@@ -1131,6 +1134,43 @@ pub(crate) fn slash_command_in_code_block(code: &str) -> Option<&str> {
      Some(command)
  }
  

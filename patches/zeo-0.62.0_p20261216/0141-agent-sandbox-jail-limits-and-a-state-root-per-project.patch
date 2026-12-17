@@ -78,10 +78,10 @@ index 9a567cb1..f9e8b591 100644
   "parking_lot",
   "paths",
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index cf9615d4..5969a3b9 100644
+index cf42c6e8..d7e34d4c 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3279,6 +3279,21 @@
+@@ -3284,6 +3284,21 @@
      "rw_maps": [],
      // Hosts every jailed project may reach, before its own.
      "allow_hosts": ["anthropic.com", "platform.claude.com"],
@@ -2578,7 +2578,7 @@ index 0c6c92d4..22b18aa6 100644
 +    assert!(!has(&installed.lines, "needs ai-jail"));
 +}
 diff --git a/crates/agent_ui/src/agent_ui.rs b/crates/agent_ui/src/agent_ui.rs
-index dd86664a..70f7f718 100644
+index cdc2862e..d8f0c372 100644
 --- a/crates/agent_ui/src/agent_ui.rs
 +++ b/crates/agent_ui/src/agent_ui.rs
 @@ -1,6 +1,8 @@

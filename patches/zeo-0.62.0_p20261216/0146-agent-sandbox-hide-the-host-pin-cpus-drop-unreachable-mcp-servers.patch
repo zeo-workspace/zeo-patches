@@ -148,10 +148,10 @@ thread without the notices; Plus loads, so it does not reach that path.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 5969a3b9..3def5f7b 100644
+index d7e34d4c..3751a5e6 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3292,8 +3292,19 @@
+@@ -3297,8 +3297,19 @@
        "max_tasks": 4096,
        // Disk the jail's state and the project may grow by, such as "20G"; past it the
        // agent is paused. `null` measures nothing.

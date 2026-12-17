@@ -652,7 +652,7 @@ index 7c5c57cf..c2048dde 100644
  [dev-dependencies]
  acp_thread = { workspace = true, features = ["test-support"] }
 diff --git a/crates/agent_ui/src/agent_ui.rs b/crates/agent_ui/src/agent_ui.rs
-index 064cc4ef..a58c54e0 100644
+index 77c9e8e4..cae7a4c4 100644
 --- a/crates/agent_ui/src/agent_ui.rs
 +++ b/crates/agent_ui/src/agent_ui.rs
 @@ -13,6 +13,8 @@ mod agent_panel;
@@ -664,7 +664,7 @@ index 064cc4ef..a58c54e0 100644
  mod card_fade;
  mod claude_home_modals;
  pub mod claude_home_ui;
-@@ -125,7 +127,10 @@ pub use crate::agent_session_router::{
+@@ -127,7 +129,10 @@ pub use crate::agent_session_router::{
      OpenAgentSessionOptions, OpenedAgentSession, OpenedAgentSubagent, open_agent_session,
      open_agent_subagent,
  };
@@ -676,7 +676,7 @@ index 064cc4ef..a58c54e0 100644
  pub use crate::message_editor::MessageEditorEvent;
  pub use crate::sub_thread_reporter::{SubThreadActivity, SubThreadRecord};
  pub use crate::task_label::{
-@@ -1115,6 +1120,8 @@ pub(crate) fn slash_command_in_code_block(code: &str) -> Option<&str> {
+@@ -1117,6 +1122,8 @@ pub(crate) fn slash_command_in_code_block(code: &str) -> Option<&str> {
  #[cfg(test)]
  mod slash_command_in_code_block_tests;
  

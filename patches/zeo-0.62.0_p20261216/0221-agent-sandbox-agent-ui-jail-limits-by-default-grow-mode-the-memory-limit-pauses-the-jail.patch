@@ -64,10 +64,10 @@ the fixtures that turned every limit off now turn the disk quota off too.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index c1d71d2e..22db5c42 100644
+index d2efae40..43e4adf9 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3277,6 +3277,8 @@
+@@ -3282,6 +3282,8 @@
      "claude_config_dir": "~/.claude-jailed",
      // Writable folders every jailed project gets, before its own.
      "rw_maps": [],
@@ -76,7 +76,7 @@ index c1d71d2e..22db5c42 100644
      // Hosts every jailed project may reach, before its own.
      "allow_hosts": ["anthropic.com", "platform.claude.com"],
      // Where each jailed project keeps its own home, /tmp and Claude config (its own
-@@ -3290,9 +3292,13 @@
+@@ -3295,9 +3297,13 @@
        "memory": "8G",
        "cpu_quota": 400,
        "max_tasks": 4096,

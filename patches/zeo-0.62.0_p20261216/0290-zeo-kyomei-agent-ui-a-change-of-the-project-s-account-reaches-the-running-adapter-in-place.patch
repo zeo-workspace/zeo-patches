@@ -111,10 +111,10 @@ index 7c7b2ea0..5d79d56b 100644
          })
          .detach();
 diff --git a/crates/agent_ui/src/agent_panel.rs b/crates/agent_ui/src/agent_panel.rs
-index 5933df21..35058cc4 100644
+index c97047d8..e45f9dc5 100644
 --- a/crates/agent_ui/src/agent_panel.rs
 +++ b/crates/agent_ui/src/agent_panel.rs
-@@ -6794,7 +6794,9 @@ impl AgentPanel {
+@@ -6800,7 +6800,9 @@ impl AgentPanel {
  
          let workspace = self.workspace.clone();
          let fs = self.fs.clone();
@@ -125,7 +125,7 @@ index 5933df21..35058cc4 100644
          let kyomei_account = {
              let root = self
                  .project
-@@ -6802,9 +6804,11 @@ impl AgentPanel {
+@@ -6808,9 +6810,11 @@ impl AgentPanel {
                  .visible_worktrees(cx)
                  .next()
                  .map(|tree| tree.read(cx).abs_path());

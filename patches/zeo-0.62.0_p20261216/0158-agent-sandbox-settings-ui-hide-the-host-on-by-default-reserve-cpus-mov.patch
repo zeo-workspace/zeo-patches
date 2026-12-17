@@ -46,10 +46,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 00921f7c..59894115 100644
+index 6d6eabc9..d19b612f 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3301,7 +3301,9 @@
+@@ -3306,7 +3306,9 @@
      // memory the limits allow, only the jail's own cgroup, a machine id of its own. It hides
      // hardware and cgroup details; nested sandboxes are unavailable in the jail either way.
      // Needs an ai-jail with --mask-host; without one, a jail that asks for it does not start.

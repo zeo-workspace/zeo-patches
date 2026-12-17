@@ -84,10 +84,10 @@ terminal (kyomei 0.7.0 is unreleased); with the jail, the literals of 0218/0247'
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index f545792a..cf2eb2e1 100644
+index 42187fb3..68754edf 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3215,6 +3215,11 @@
+@@ -3220,6 +3220,11 @@
      // A project's own choice, keyed by its absolute root path: "/home/me/src/app": "work", or ""
      // for the project's own login.
      "projects": {},

@@ -10,7 +10,9 @@ right click as well (ask 102, Zeo proposal §6.81), and approved its
 look on 2026-12-17 (round 28 mockups 07, 08, r2-08 and r2-09).
 
 **The card.** "By the way · N questions on the side", and "· the turn
-keeps running" while a turn runs. The excerpt it was opened on, quoted;
+keeps running" while a turn runs. The excerpt it was opened on, quoted
+and drawn by the thread's Markdown renderer (round 34: as plain text its
+backticks and asterisks showed);
 each question in a box over its answer; a focused "Ask a follow-up…"
 input with an Ask button (Enter asks, Escape closes and gives the focus
 back to the composer); the footer "Not added to the conversation · each
@@ -58,10 +60,13 @@ sent exactly as typed, as before.
   asked (a side question is text only): the row says so and is inert.
 - The queue's BTW (0121) opens the same card.
 
-**An agent without `_claude/btw`** keeps the behaviour it had: /btw is
-sent as text, the context menu has no "Ask on the Side", the send
-button has no chevron, and Alt-Enter is not bound. Hidden, not
-disabled.
+**An agent without `_claude/btw`** keeps Zed's behaviour: /btw opens no
+card and takes the normal send path, where the composer refuses it as
+an unknown command unless the agent lists a `btw` command of its own
+(then it is sent as that command). The context menu has no "Ask on the
+Side", the send button has no chevron, and Alt-Enter is not bound.
+Hidden, not disabled. (The module's comment said /btw went out "as a
+prompt", as in 0115's time; corrected in round 34.)
 
 **Precedence with 0385** is unchanged: the suggestion card is not drawn
 while this card is open, whichever way it was opened.
@@ -78,12 +83,14 @@ Markdown); /btw opening the card and emptying the composer; a follow-up
 carrying the first exchange; Escape; Copy; Alt-Enter during a turn
 (composer emptied, turn still running) and not without a turn or
 without the capability; the chevron only during a turn with a draft;
-the menu entry's place, its card on the selection and its absence
+the menu entry's place, its card on the selection (its excerpt drawn
+as Markdown) and its absence
 without the capability or a selection. Red probes, each alone: the
 follow-up sent without its preamble, the composer kept, the turn check
 dropped, the capability check dropped, the excerpt dropped, the newest
 exchange dropped first, the input not focused, the suggestion card's
-precedence removed, Copy taking the last answer only -- each turns its
+precedence removed, Copy taking the last answer only, the excerpt
+drawn as a plain label (round 34) -- each turns its
 tests red.
 ---
 
@@ -1322,10 +1329,10 @@ index 00000000..ae23ab53
 +    );
 +}
 diff --git a/crates/agent_ui/src/conversation_view/thread_view/side_question_card.rs b/crates/agent_ui/src/conversation_view/thread_view/side_question_card.rs
-index f07949c6..0ab6028b 100644
+index f07949c6..703a9c7b 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view/side_question_card.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view/side_question_card.rs
-@@ -1,32 +1,38 @@
+@@ -1,32 +1,40 @@
 -//! `/btw`: a side question answered in a card (Zeo next proposal §6.8, ask 29).
 +//! `/btw`: side questions answered in a card (Zeo next proposal §6.8, ask 29), held as a
 +//! conversation since §6.81 (ask 102, round 28).
@@ -1350,8 +1357,10 @@ index f07949c6..0ab6028b 100644
 +//! composer's text is the first question). The queue's BTW (§6.45) opens it too. One card per
 +//! thread view; closing it ends that conversation.
 +//!
-+//! An agent that does not advertise `_claude/btw` gets `/btw` text as before, as a prompt, and
-+//! is offered neither "Ask on the Side".
++//! An agent that does not advertise `_claude/btw` opens no card: the message takes the normal
++//! send path, where the composer's slash-command check refuses `/btw` unless the agent lists a
++//! `btw` command of its own (then it goes out as that command). Neither "Ask on the Side" is
++//! offered.
  
 -use crate::card_fade::{CARD_FADE_OUT, CardFade as _, close_waits_for_fade};
 +use crate::card_fade::{CARD_FADE_OUT, close_waits_for_fade};
@@ -1383,7 +1392,7 @@ index f07949c6..0ab6028b 100644
       The agent answers here, even while it works, and the answer is not added to the \
       conversation.";
  
-@@ -59,44 +65,92 @@ pub(crate) fn side_question_invocation(text: &str) -> Option<SideQuestionInvocat
+@@ -59,44 +67,94 @@ pub(crate) fn side_question_invocation(text: &str) -> Option<SideQuestionInvocat
      Some(SideQuestionInvocation::Ask(question.to_string()))
  }
  
@@ -1437,6 +1446,8 @@ index f07949c6..0ab6028b 100644
 -    scroll: ScrollHandle,
 -    _ask: Task<()>,
 +    pub(super) excerpt: Option<SharedString>,
++    /// The excerpt as the thread draws it: Markdown, with the thread's renderer.
++    pub(super) excerpt_markdown: Option<Entity<Markdown>>,
 +    pub(super) exchanges: Vec<SideExchange>,
 +    /// Words for the reader that are not an exchange: the usage of a bare `/btw`.
 +    pub(super) note: Option<SharedString>,
@@ -1493,7 +1504,7 @@ index f07949c6..0ab6028b 100644
      pub(super) fn send_side_question(
          &mut self,
          window: &mut Window,
-@@ -110,86 +164,208 @@ impl ThreadView {
+@@ -110,86 +168,216 @@ impl ThreadView {
          let Some(invocation) = side_question_invocation(&text) else {
              return false;
          };
@@ -1516,8 +1527,8 @@ index f07949c6..0ab6028b 100644
          &mut self,
          invocation: SideQuestionInvocation,
 +        window: &mut Window,
-         cx: &mut Context<Self>,
-     ) {
++        cx: &mut Context<Self>,
++    ) {
 +        self.open_side_conversation(None, window, cx);
 +        match invocation {
 +            SideQuestionInvocation::Usage => {
@@ -1544,8 +1555,8 @@ index f07949c6..0ab6028b 100644
 +        &mut self,
 +        excerpt: Option<String>,
 +        window: &mut Window,
-+        cx: &mut Context<Self>,
-+    ) {
+         cx: &mut Context<Self>,
+     ) {
 +        let input = cx.new(|cx| {
 +            let mut editor = Editor::single_line(window, cx);
 +            editor.set_placeholder_text(&t!("agent-btw-follow-up"), window, cx);
@@ -1561,8 +1572,16 @@ index f07949c6..0ab6028b 100644
 +            self.thread.read(cx).session_id(),
 +            excerpt.is_some()
 +        );
++        let languages = self
++            .project
++            .upgrade()
++            .map(|project| project.read(cx).languages().clone());
++        let excerpt_markdown = excerpt
++            .clone()
++            .map(|excerpt| cx.new(|cx| Markdown::new(excerpt, languages, None, cx)));
 +        self.side_question_card = Some(SideQuestionCard {
 +            excerpt,
++            excerpt_markdown,
 +            exchanges: Vec::new(),
 +            note: None,
 +            dropped: 0,
@@ -1701,7 +1720,7 @@ index f07949c6..0ab6028b 100644
 -            _ask: ask,
 -            leaving: None,
 +            answer: SideAnswerState::Asking,
-+        });
+         });
 +        card.scroll.scroll_to_bottom();
 +        // Counts only: neither the question nor an answer is logged.
 +        log::info!(
@@ -1738,7 +1757,7 @@ index f07949c6..0ab6028b 100644
 +                cx.notify();
 +            })
 +            .ok();
-         });
++        });
 +        if let Some(card) = self.side_question_card.as_mut() {
 +            card.ask = ask;
 +        }
@@ -1764,7 +1783,7 @@ index f07949c6..0ab6028b 100644
          let waits = close_waits_for_fade(cx);
          let Some(card) = self.side_question_card.as_mut() else {
              return;
-@@ -221,140 +397,40 @@ impl ThreadView {
+@@ -221,140 +409,53 @@ impl ThreadView {
              .is_some_and(|card| card.leaving.is_some())
      }
  
@@ -1793,7 +1812,14 @@ index f07949c6..0ab6028b 100644
 -                        Icon::new(IconName::Chat)
 -                            .size(IconSize::XSmall)
 -                            .color(Color::Muted),
--                    )
++        Some(
++            card.exchanges
++                .iter()
++                .map(|exchange| {
++                    (
++                        exchange.question.to_string(),
++                        exchange.answer.answer_text(cx),
+                     )
 -                    .child(Label::new(t!("agent-btw")).size(LabelSize::Small))
 -                    .child(
 -                        Label::new(card.question.clone())
@@ -1828,7 +1854,11 @@ index f07949c6..0ab6028b 100644
 -                            })),
 -                    ),
 -            );
--
++                })
++                .collect(),
++        )
++    }
+ 
 -        let body = match &card.state {
 -            SideQuestionState::Asking => Label::new(t!("agent-btw-asking"))
 -                .size(LabelSize::Small)
@@ -1867,30 +1897,42 @@ index f07949c6..0ab6028b 100644
 -                            .tracked_scroll_handle(&card.scroll),
 -                        window,
 -                        cx,
-+        Some(
-+            card.exchanges
-+                .iter()
-+                .map(|exchange| {
-+                    (
-+                        exchange.question.to_string(),
-+                        exchange.answer.answer_text(cx),
-                     )
+-                    )
 -                    .into_any_element()
 -            }
 -        };
--
++    /// The source the card's Markdown excerpt was built from, `None` with no excerpt.
++    #[cfg(test)]
++    pub(crate) fn side_question_excerpt_markdown(&self, cx: &App) -> Option<String> {
++        let card = self.side_question_card.as_ref()?;
++        Some(
++            card.excerpt_markdown
++                .as_ref()?
++                .read(cx)
++                .source()
++                .to_string(),
++        )
++    }
+ 
 -        let footer = match &card.state {
 -            SideQuestionState::Answered { fallback_model, .. } => Some(
 -                Label::new(match fallback_model {
 -                    Some(model) => t!("agent-btw-footer-model", model = model.to_string()),
 -                    None => t!("agent-btw-footer"),
-                 })
+-                })
 -                .size(LabelSize::XSmall)
 -                .color(Color::Muted),
 -            ),
 -            _ => None,
 -        };
-+                .collect(),
++    #[cfg(test)]
++    pub(crate) fn side_question_excerpt(&self) -> Option<String> {
++        Some(
++            self.side_question_card
++                .as_ref()?
++                .excerpt
++                .as_ref()?
++                .to_string(),
 +        )
 +    }
  
@@ -1917,17 +1959,6 @@ index f07949c6..0ab6028b 100644
 -            .as_ref()
 -            .is_some_and(|card| card.leaving.is_some());
 -        Some(content_column(card, cx).fade("side-question-card-fade", leaving, cx))
-+    #[cfg(test)]
-+    pub(crate) fn side_question_excerpt(&self) -> Option<String> {
-+        Some(
-+            self.side_question_card
-+                .as_ref()?
-+                .excerpt
-+                .as_ref()?
-+                .to_string(),
-+        )
-+    }
-+
 +    #[cfg(test)]
 +    pub(crate) fn side_question_input(&self) -> Option<Entity<Editor>> {
 +        Some(self.side_question_card.as_ref()?.input.clone())
@@ -1977,10 +2008,10 @@ index d5a2573d..d40bc24c 100644
  }
 diff --git a/crates/agent_ui/src/conversation_view/thread_view/side_question_card_view.rs b/crates/agent_ui/src/conversation_view/thread_view/side_question_card_view.rs
 new file mode 100644
-index 00000000..3b752522
+index 00000000..16f8e618
 --- /dev/null
 +++ b/crates/agent_ui/src/conversation_view/thread_view/side_question_card_view.rs
-@@ -0,0 +1,271 @@
+@@ -0,0 +1,272 @@
 +//! How the `/btw` card draws (§6.81, the approved mockup of round 28, shot 08): "By the way ·
 +//! N questions on the side" (and "· the turn keeps running" while a turn runs), the excerpt
 +//! quoted, each question over its answer, a focused "Ask a follow-up…" input with its Ask
@@ -2072,24 +2103,25 @@ index 00000000..3b752522
 +            return None;
 +        }
 +        let colors = cx.theme().colors().clone();
-+        let excerpt = card.excerpt.clone().map(|excerpt| {
++        let style = MarkdownStyle::themed(MarkdownFont::Agent, window, cx);
++        // The quoted selection is drawn with the thread's Markdown renderer (round 34): it is
++        // usually agent Markdown, and as plain text its backticks and asterisks showed.
++        let mut excerpt_style = style.clone();
++        excerpt_style.base_text_style.color = colors.text_muted;
++        let excerpt = card.excerpt_markdown.clone().map(|markdown| {
 +            div()
++                .debug_selector(|| "side-question-excerpt-markdown".to_string())
 +                .w_full()
 +                .pl_2()
 +                .border_l_2()
 +                .border_color(colors.border)
-+                .child(
-+                    Label::new(excerpt)
-+                        .size(LabelSize::Small)
-+                        .color(Color::Muted)
-+                        .italic(),
-+                )
++                .text_ui_sm(cx)
++                .child(self.render_markdown(markdown, excerpt_style, cx))
 +        });
 +        let note = card
 +            .note
 +            .clone()
 +            .map(|note| Label::new(note).size(LabelSize::Small).color(Color::Muted));
-+        let style = MarkdownStyle::themed(MarkdownFont::Agent, window, cx);
 +        let exchanges = card.exchanges.iter().map(|exchange| {
 +            let answer = match &exchange.answer {
 +                SideAnswerState::Asking => Label::new(t!("agent-btw-asking"))
@@ -2315,10 +2347,10 @@ index f163f813..70db8668 100644
  mod header;
 diff --git a/crates/agent_ui/src/sub_thread_tests/side_question_menu_tests.rs b/crates/agent_ui/src/sub_thread_tests/side_question_menu_tests.rs
 new file mode 100644
-index 00000000..16f31677
+index 00000000..c9ce7955
 --- /dev/null
 +++ b/crates/agent_ui/src/sub_thread_tests/side_question_menu_tests.rs
-@@ -0,0 +1,123 @@
+@@ -0,0 +1,131 @@
 +// Zeo proposal §6.81 (round 28): "Ask on the Side" in an agent message's context menu, right
 +// after "Open to a new sub-thread". Wiring: `crates/agent_ui/src/sub_thread.rs`. Filter:
 +// `side_question_menu`. Same recipe as `menu.rs`: a double-click selects `Quincunx` in the
@@ -2386,6 +2418,14 @@ index 00000000..16f31677
 +        (view.side_question_excerpt(), view.side_question_input())
 +    });
 +    assert_eq!(excerpt.as_deref(), Some("**Quincunx**"));
++    // The excerpt is drawn by the thread's Markdown renderer, not as a plain label (round 34).
++    let markdown = view.read_with(&cx, |view, cx| view.side_question_excerpt_markdown(cx));
++    assert_eq!(markdown.as_deref(), Some("**Quincunx**"));
++    cx.run_until_parked();
++    assert!(
++        cx.debug_bounds("side-question-excerpt-markdown").is_some(),
++        "the excerpt is painted as Markdown"
++    );
 +    let input = input.expect("the card is open");
 +    let focused =
 +        cx.update(|window, cx| gpui::Focusable::focus_handle(&input, cx).is_focused(window));

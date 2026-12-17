@@ -72,10 +72,10 @@ switch).
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 22db5c42..35fcb436 100644
+index 43e4adf9..7629ccb6 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3333,6 +3333,25 @@
+@@ -3338,6 +3338,25 @@
        // Zeo's skills, as plugins mapped read-only.
        "skills": true
      },

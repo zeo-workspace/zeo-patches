@@ -269,6 +269,27 @@ class ExtractTest(unittest.TestCase):
         found = self.collect(code, crate="settings_content")
         self.assertTrue({"Light", "Dark", "Follow The System", "Custom"} <= found)
 
+    def test_an_enum_label_shown_verbatim_is_collected_as_written(self):
+        # A dropdown with `should_do_titlecase: Some(false)` shows the strum label as written
+        # (base_keymap, line_ending, the sub-threads mode), so both forms are collected.
+        code = """
+        #[derive(Clone, Copy, strum::VariantArray, strum::VariantNames)]
+        pub enum SubThreadsSidebarMode {
+            #[strum(serialize = "Hidden (Sub-threads Panel Only)")]
+            Hidden,
+            #[strum(serialize = "Enforce CRLF")]
+            Crlf,
+            #[strum(serialize = "Follow The System")]
+            System,
+        }
+        """
+        found = self.collect(code, crate="settings_content")
+        self.assertTrue(
+            {"Hidden (Sub-threads Panel Only)", "Hidden Sub Threads Panel Only",
+             "Enforce CRLF", "Enforce Crlf", "Follow The System"} <= found,
+            found,
+        )
+
     def test_run_time_text_is_collected_as_a_template(self):
         t = i18n_extract.format_template
         self.assertEqual(t("About {}"), "About %1")

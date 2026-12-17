@@ -1110,6 +1110,10 @@
 0387-agent-ui-the-btw-card-becomes-a-conversation-with-three-ways-in.patch
 # 0388: the catalog follows 0387 in sixteen languages; last in the group for 0325's reason.
 0388-zeo-i18n-the-catalog-follows-0387-in-sixteen-languages.patch
+# 0389: a Sub-threads panel beside the thread (header button, Ctrl-Alt-Shift-T, the hidden mode's badge) and agent.threads_sidebar.sub_threads: nested (default), hidden or drill-in.
+0389-agent-ui-sidebar-a-sub-threads-panel-and-a-setting-for-how-the-sidebar-shows-sub-threads.patch
+# 0390: the catalog follows 0389 in sixteen languages, and eight enum labels shown as written; last in the group for 0325's reason.
+0390-zeo-i18n-the-catalog-follows-0389-in-sixteen-languages.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch

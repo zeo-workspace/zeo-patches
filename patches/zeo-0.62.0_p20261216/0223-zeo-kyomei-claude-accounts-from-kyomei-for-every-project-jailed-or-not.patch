@@ -146,10 +146,10 @@ index a2837959..6c890bf8 100644
  anthropic = { path = "crates/anthropic" }
  askpass = { path = "crates/askpass" }
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 74ffcafb..f545792a 100644
+index 39051584..42187fb3 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3201,6 +3201,21 @@
+@@ -3206,6 +3206,21 @@
      "claude-agent-acp-plus": { "type": "registry" },
      "claude-agent-tui": { "type": "registry" },
    },
@@ -184,10 +184,10 @@ index cd6688f4..7c5c57cf 100644
  audio = { workspace = true, optional = true }
  base64.workspace = true
 diff --git a/crates/agent_ui/src/agent_panel.rs b/crates/agent_ui/src/agent_panel.rs
-index 09e2f97b..aa3c8b77 100644
+index ed790f50..b9bda24b 100644
 --- a/crates/agent_ui/src/agent_panel.rs
 +++ b/crates/agent_ui/src/agent_panel.rs
-@@ -117,17 +117,22 @@ use workspace::{
+@@ -120,17 +120,22 @@ use workspace::{
  
  struct AgentAccountLabels {
      status: watch::Receiver<Option<acp_v2::AuthStatusResponse>>,
@@ -210,7 +210,7 @@ index 09e2f97b..aa3c8b77 100644
              _updates: cx.spawn(async move |this, cx| {
                  while updates.changed().await.is_ok() {
                      if this.update(cx, |_, cx| cx.notify()).is_err() {
-@@ -161,6 +166,9 @@ impl Render for AgentAccountLabels {
+@@ -164,6 +169,9 @@ impl Render for AgentAccountLabels {
                  .into_iter()
                  .filter_map(|field| field.as_deref())
                  .find(|text| !text.is_empty());
@@ -220,7 +220,7 @@ index 09e2f97b..aa3c8b77 100644
                  let label = match detail {
                      Some(detail) => format!("{} · {detail}", account.label),
                      None => account.label.clone(),
-@@ -6786,6 +6794,18 @@ impl AgentPanel {
+@@ -6792,6 +6800,18 @@ impl AgentPanel {
  
          let workspace = self.workspace.clone();
          let fs = self.fs.clone();
@@ -239,7 +239,7 @@ index 09e2f97b..aa3c8b77 100644
  
          // The ToDo toggle is read from the root thread: the option belongs to
          // the session, and a subagent thread in focus shares it.
-@@ -7110,8 +7130,9 @@ impl AgentPanel {
+@@ -7116,8 +7136,9 @@ impl AgentPanel {
                              menu = menu.separator()
                          }
                          if let Some(status) = auth_status {

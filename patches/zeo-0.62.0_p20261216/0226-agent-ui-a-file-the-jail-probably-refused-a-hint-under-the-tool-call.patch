@@ -267,7 +267,7 @@ index 00000000..ed0f8731
 +    assert_eq!(find_refusal(texts), Some(JailRefusal::PermissionDenied));
 +}
 diff --git a/crates/agent_ui/src/agent_ui.rs b/crates/agent_ui/src/agent_ui.rs
-index fa1d7852..df45d3e0 100644
+index e016f420..6d5b8151 100644
 --- a/crates/agent_ui/src/agent_ui.rs
 +++ b/crates/agent_ui/src/agent_ui.rs
 @@ -2,6 +2,7 @@ mod agent_configuration;
