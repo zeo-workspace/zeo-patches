@@ -249,7 +249,7 @@ index b5ccc024..d8057d3d 100644
  channel = { path = "crates/channel" }
  claude_home = { path = "crates/claude_home" }
 diff --git a/assets/keymaps/default-linux.json b/assets/keymaps/default-linux.json
-index b417d5f2..d0c70153 100644
+index 041df295..3937cd78 100644
 --- a/assets/keymaps/default-linux.json
 +++ b/assets/keymaps/default-linux.json
 @@ -141,6 +141,7 @@
@@ -261,7 +261,7 @@ index b417d5f2..d0c70153 100644
        "ctrl-shift-backspace": "editor::GoToPreviousChange",
        "ctrl-shift-alt-backspace": "editor::GoToNextChange",
 diff --git a/assets/keymaps/default-macos.json b/assets/keymaps/default-macos.json
-index 667ef3b4..7fde95c5 100644
+index f52cca1a..c2310651 100644
 --- a/assets/keymaps/default-macos.json
 +++ b/assets/keymaps/default-macos.json
 @@ -163,6 +163,7 @@
@@ -273,7 +273,7 @@ index 667ef3b4..7fde95c5 100644
        "alt-enter": "editor::OpenSelectionsInMultibuffer",
        "alt-cmd-f": "text_finder::Toggle",
 diff --git a/assets/keymaps/default-windows.json b/assets/keymaps/default-windows.json
-index b4115a1a..1200b6f1 100644
+index 6d0c00af..c2c97c92 100644
 --- a/assets/keymaps/default-windows.json
 +++ b/assets/keymaps/default-windows.json
 @@ -137,6 +137,7 @@

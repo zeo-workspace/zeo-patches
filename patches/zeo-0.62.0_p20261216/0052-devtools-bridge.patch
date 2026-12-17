@@ -718,10 +718,10 @@ index c875dc03..26fb9e9b 100644
  mod tests {
      use super::*;
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index 2adca831..334e9ff1 100644
+index 14f32486..f44c3b28 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -16911,6 +16911,20 @@ pub(crate) fn open_link(
+@@ -16938,6 +16938,20 @@ pub(crate) fn open_link(
                  );
              }
              MentionUri::Selection { abs_path: None, .. } => {}
@@ -3451,7 +3451,7 @@ index 226dd7e8..912159bd 100644
  mod tests {
      use super::*;
 diff --git a/crates/agent_ui/src/message_editor.rs b/crates/agent_ui/src/message_editor.rs
-index bfe1ece1..2a64b138 100644
+index 09b22d4f..f4c8aac2 100644
 --- a/crates/agent_ui/src/message_editor.rs
 +++ b/crates/agent_ui/src/message_editor.rs
 @@ -6,12 +6,12 @@ use crate::{

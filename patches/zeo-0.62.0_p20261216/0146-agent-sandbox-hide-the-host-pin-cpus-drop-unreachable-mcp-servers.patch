@@ -2335,10 +2335,10 @@ index 00000000..324eecf7
 +    assert_eq!(plain.clone().with_cpu_reservation(None), plain);
 +}
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index 638e546d..111cb672 100644
+index 3031fbd4..f810b566 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7355,8 +7355,14 @@ impl ThreadView {
+@@ -7360,8 +7360,14 @@ impl ThreadView {
                  agent_sandbox::AgentSandboxSettings::get_global(cx),
              ),
          );
@@ -2355,7 +2355,7 @@ index 638e546d..111cb672 100644
          // Zeo next §6.53/§6.54: the kill switch, for a jail whose process runs. A paused jail is
          // thawed first: a frozen process only acts on the signal once it runs again.
          let stop = move |pid: u32, paused: bool| {
-@@ -7399,10 +7405,38 @@ impl ThreadView {
+@@ -7404,10 +7410,38 @@ impl ThreadView {
              }),
              _ => None,
          };

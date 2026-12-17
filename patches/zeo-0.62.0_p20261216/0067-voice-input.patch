@@ -256,7 +256,7 @@ index eae6b65f..f1ee5791 100644
  windows-registry = "0.6.0"
  yaml-rust2 = { version = "0.8", default-features = false }
 diff --git a/assets/keymaps/default-linux.json b/assets/keymaps/default-linux.json
-index d0c70153..a4470b6a 100644
+index 3937cd78..0bf52522 100644
 --- a/assets/keymaps/default-linux.json
 +++ b/assets/keymaps/default-linux.json
 @@ -411,6 +411,46 @@
@@ -307,7 +307,7 @@ index d0c70153..a4470b6a 100644
      "context": "Elicitation || (Elicitation > Editor)",
      "use_key_equivalents": true,
 diff --git a/assets/keymaps/default-macos.json b/assets/keymaps/default-macos.json
-index 7fde95c5..a11648d5 100644
+index c2310651..2296a562 100644
 --- a/assets/keymaps/default-macos.json
 +++ b/assets/keymaps/default-macos.json
 @@ -445,6 +445,46 @@
@@ -358,7 +358,7 @@ index 7fde95c5..a11648d5 100644
      "context": "Elicitation || (Elicitation > Editor)",
      "use_key_equivalents": true,
 diff --git a/assets/keymaps/default-windows.json b/assets/keymaps/default-windows.json
-index 1200b6f1..fffc6244 100644
+index c2c97c92..6a721f67 100644
 --- a/assets/keymaps/default-windows.json
 +++ b/assets/keymaps/default-windows.json
 @@ -414,6 +414,46 @@
@@ -579,7 +579,7 @@ index 379c4263..12c8dff2 100644
  mod slash_command_in_code_block_tests;
  
 diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
-index 05fd305c..7f579f6e 100644
+index fa05c21c..f4c92629 100644
 --- a/crates/agent_ui/src/conversation_view.rs
 +++ b/crates/agent_ui/src/conversation_view.rs
 @@ -113,7 +113,7 @@ mod session_stats;
@@ -592,7 +592,7 @@ index 05fd305c..7f579f6e 100644
  pub use thread_view::*;
  
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index 395f5648..5438f043 100644
+index 501a0876..1d84c312 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
 @@ -27,12 +27,22 @@ use sandbox::{SandboxFsPolicy, SandboxNetPolicy, SandboxPolicy};
@@ -618,7 +618,7 @@ index 395f5648..5438f043 100644
  
  use db::kvp::KeyValueStore;
  use gpui::List;
-@@ -907,7 +917,27 @@ pub struct ThreadView {
+@@ -911,7 +921,27 @@ pub struct ThreadView {
      dismissed_skill_loading_issues: HashSet<SkillLoadingIssue>,
      pub(crate) thread_search_bar: Option<Entity<super::thread_search_bar::ThreadSearchBar>>,
      pub(crate) thread_search_visible: bool,
@@ -646,7 +646,7 @@ index 395f5648..5438f043 100644
  impl Focusable for ThreadView {
      fn focus_handle(&self, _cx: &App) -> FocusHandle {
          self.focus_handle.clone()
-@@ -1534,12 +1564,14 @@ impl ThreadView {
+@@ -1538,12 +1568,14 @@ impl ThreadView {
              dismissed_skill_loading_issues: HashSet::default(),
              thread_search_bar: None,
              thread_search_visible: false,
@@ -661,7 +661,7 @@ index 395f5648..5438f043 100644
          let list_state_for_scroll = this.list_state.clone();
          let thread_view = cx.entity().downgrade();
  
-@@ -6568,6 +6600,25 @@ impl ThreadView {
+@@ -6572,6 +6604,25 @@ impl ThreadView {
          let has_messages = self.has_visible_conversation(cx);
          let fills_container = !has_messages || editor_expanded;
          let composer_is_read_only = self.message_editor.read(cx).editor().read(cx).read_only(cx);
@@ -687,7 +687,7 @@ index 395f5648..5438f043 100644
          let send_to_parent = self.render_send_to_parent(window, cx);
          let discard_draft_button = composer_is_read_only.then(|| {
              div()
-@@ -6581,6 +6632,7 @@ impl ThreadView {
+@@ -6585,6 +6636,7 @@ impl ThreadView {
                                  editor.set_read_only(false, cx);
                                  editor.set_message(Vec::new(), window, cx);
                              });
@@ -695,7 +695,7 @@ index 395f5648..5438f043 100644
                              this.clear_thread_error(cx);
                          })),
                  )
-@@ -6614,6 +6666,7 @@ impl ThreadView {
+@@ -6619,6 +6671,7 @@ impl ThreadView {
                      .flex_grow_0()
                      .justify_between()
                      .gap_2()
@@ -703,7 +703,7 @@ index 395f5648..5438f043 100644
                      .children(send_to_parent)
                      .child(
                          v_flex()
-@@ -6705,6 +6758,7 @@ impl ThreadView {
+@@ -6710,6 +6763,7 @@ impl ThreadView {
                                              .children(self.mode_selector.clone())
                                              .children(self.model_selector.clone()),
                                      })
@@ -711,7 +711,7 @@ index 395f5648..5438f043 100644
                                      .child(self.render_send_button(cx)),
                              ),
                      ),
-@@ -10603,6 +10657,259 @@ impl ThreadView {
+@@ -10614,6 +10668,259 @@ impl ThreadView {
          self.message_editor.read(cx).set_local_commands(commands);
      }
  
@@ -971,7 +971,7 @@ index 395f5648..5438f043 100644
      /// Mirrors the conversation's pending question into the composer's key
      /// context. Read on every render rather than on the elicitation events, so
      /// every way a question ends -- answered, declined, cancelled, the turn
-@@ -16783,6 +17090,8 @@ impl Render for ThreadView {
+@@ -16810,6 +17117,8 @@ impl Render for ThreadView {
          // renders (settings, connection state, feature flags).
          self.sync_local_commands(cx);
          self.sync_question_pending(cx);
@@ -980,7 +980,7 @@ index 395f5648..5438f043 100644
  
          // Prompts that fit on screen, or come to fit after a resize, never emit
          // a scroll event, so check again once this frame has laid out the
-@@ -16826,8 +17135,19 @@ impl Render for ThreadView {
+@@ -16853,8 +17162,19 @@ impl Render for ThreadView {
              });
  
          v_flex()
@@ -1002,7 +1002,7 @@ index 395f5648..5438f043 100644
                  if this.parent_session_id.is_none() {
                      this.confirm_cancel_generation(window, cx);
 diff --git a/crates/agent_ui/src/message_editor.rs b/crates/agent_ui/src/message_editor.rs
-index 8c653e75..b19a3a4b 100644
+index ad4c8697..e3e75f04 100644
 --- a/crates/agent_ui/src/message_editor.rs
 +++ b/crates/agent_ui/src/message_editor.rs
 @@ -169,6 +169,9 @@ pub struct MessageEditor {

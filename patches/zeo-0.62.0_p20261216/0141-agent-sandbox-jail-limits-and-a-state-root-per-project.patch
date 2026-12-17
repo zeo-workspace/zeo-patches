@@ -2591,7 +2591,7 @@ index dd86664a..70f7f718 100644
  mod agent_panel;
  mod agent_registry_ui;
 diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
-index a5195656..aab5216c 100644
+index 4b4870cb..b02da78c 100644
 --- a/crates/agent_ui/src/conversation_view.rs
 +++ b/crates/agent_ui/src/conversation_view.rs
 @@ -1396,7 +1396,44 @@ impl ConversationView {
@@ -2673,10 +2673,10 @@ index a5195656..aab5216c 100644
                                  login,
                                  workspace,
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index bcb6551a..638e546d 100644
+index 20e8615f..3031fbd4 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7357,10 +7357,55 @@ impl ThreadView {
+@@ -7362,10 +7362,55 @@ impl ThreadView {
          );
          let summary =
              crate::agent_jail_status::jail_status_summary(&record, drifted).with_pending(pending);
@@ -2734,7 +2734,7 @@ index bcb6551a..638e546d 100644
      }
  
      /// Restarts the agent so a changed sandbox setting applies (§6.50). The thread is resumed
-@@ -7373,7 +7418,7 @@ impl ThreadView {
+@@ -7378,7 +7423,7 @@ impl ThreadView {
              log::info!("agent_sandbox event=restart_for_jail generating={generating}");
              if !generating {
                  server_view
@@ -2743,7 +2743,7 @@ index bcb6551a..638e546d 100644
                      .log_err();
                  return;
              }
-@@ -7389,7 +7434,7 @@ impl ThreadView {
+@@ -7394,7 +7439,7 @@ impl ThreadView {
                  .spawn(cx, async move |cx| {
                      if answer.await == Ok(0) {
                          server_view

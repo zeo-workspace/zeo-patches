@@ -310,10 +310,10 @@ index 22b18aa6..146ecc88 100644
          summary.lines
      );
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index d28ed20d..19179a26 100644
+index 14e2d5a6..c6d95e6f 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7405,38 +7405,21 @@ impl ThreadView {
+@@ -7410,38 +7410,21 @@ impl ThreadView {
              }),
              _ => None,
          };

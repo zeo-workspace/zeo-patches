@@ -1592,7 +1592,7 @@ index 66d522de..f067cfb3 100644
      }
  }
 diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
-index 43d5ef75..f6e966db 100644
+index 4a2c661e..1a4ad2f8 100644
 --- a/crates/agent_ui/src/conversation_view.rs
 +++ b/crates/agent_ui/src/conversation_view.rs
 @@ -2776,21 +2776,34 @@ impl ConversationView {
@@ -1657,10 +1657,10 @@ index 9aac50a2..4c2185c6 100644
      }
  }
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index ccb29cd1..666f242d 100644
+index 22bbb550..3ce29b0d 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7373,10 +7373,11 @@ impl ThreadView {
+@@ -7378,10 +7378,11 @@ impl ThreadView {
          // Zeo next §6.53/§6.54: the kill switch, for a jail whose process runs. A paused jail is
          // thawed first: a frozen process only acts on the signal once it runs again.
          // §6.9: the operator's restricted ssh-agent is emptied with the jail.
@@ -1675,7 +1675,7 @@ index ccb29cd1..666f242d 100644
          let stop = move |pid: u32, paused: bool| {
              agent_sandbox::control::kill_switch(pid, paused, "button", ssh_agent.as_deref())
                  .log_err();
-@@ -7527,10 +7528,11 @@ impl ThreadView {
+@@ -7532,10 +7533,11 @@ impl ThreadView {
              return false;
          };
          let paused = record.paused;

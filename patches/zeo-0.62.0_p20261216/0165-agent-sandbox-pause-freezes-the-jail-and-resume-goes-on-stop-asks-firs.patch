@@ -440,10 +440,10 @@ index 146ecc88..80505933 100644
 +#[path = "agent_jail_status_pause_tests.rs"]
 +mod pause;
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index 19179a26..9954112d 100644
+index c6d95e6f..b7324d56 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7373,19 +7373,50 @@ impl ThreadView {
+@@ -7378,19 +7378,50 @@ impl ThreadView {
              }
              agent_sandbox::control::stop_jail(pid).log_err();
          };
@@ -497,7 +497,7 @@ index 19179a26..9954112d 100644
          let paused_controls = match (record.paused, record.jail_pid) {
              (true, Some(pid)) => agent_sandbox::LaunchRegistry::get_with_id(
                  &self.agent_id,
-@@ -7394,13 +7425,14 @@ impl ThreadView {
+@@ -7399,13 +7430,14 @@ impl ThreadView {
              )
              .map(|(launch_id, _)| {
                  crate::agent_jail_status::render_jail_paused(

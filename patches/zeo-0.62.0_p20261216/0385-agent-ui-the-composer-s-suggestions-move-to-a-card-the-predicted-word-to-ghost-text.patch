@@ -30,9 +30,10 @@ prediction).
 
 **Next word: ghost text after the cursor.** When 0361 would predict the
 next word (agent.spell_check_prediction, right after a space), the top
-prediction is drawn dimmed right after the cursor as an editor inlay,
-with the style the editor uses for edit predictions
-(`make_suggestion_styles`). Tab or Right takes it (`agent::AcceptPredictedWord`,
+prediction is drawn right after the cursor as an editor inlay, in the
+grey of the composer's placeholder (`text_placeholder`, the operator's
+call of 2026-12-17: the edit predictions' dimmed accent blue,
+`make_suggestion_styles`, read as a link). Tab or Right takes it (`agent::AcceptPredictedWord`,
 bound in `AcpThread > Editor && composer_ghost && !menu`, a context the
 strip's addon adds only while the ghost is shown); without a ghost both
 keys keep their composer meaning -- the handler propagates and the
@@ -60,6 +61,11 @@ and an inlay there was drawn before the caret, so the caret showed right
 of the predicted word. The ghost is anchored after the cursor, as edit
 predictions are; the ghost test now checks the caret's column (Red
 before the fix: 7, green: 6).
+
+The ghost's colour changed after the first proof (operator,
+2026-12-17): it was the accent blue the editor gives edit predictions,
+and is the placeholder's grey. Its test reads the style the composer
+hands its editor (Red: the blue).
 ---
 
 diff --git a/assets/keymaps/default-linux.json b/assets/keymaps/default-linux.json
@@ -136,13 +142,14 @@ index 5a74e275..c875dc03 100644
  mod config_options;
 diff --git a/crates/agent_ui/src/composer_ghost.rs b/crates/agent_ui/src/composer_ghost.rs
 new file mode 100644
-index 00000000..472ac67e
+index 00000000..5fc04b9b
 --- /dev/null
 +++ b/crates/agent_ui/src/composer_ghost.rs
-@@ -0,0 +1,123 @@
+@@ -0,0 +1,136 @@
 +//! Next-word prediction as ghost text (0385; operator, 2026-12-17): the word 0361 predicts
-+//! after a space is drawn dimmed right after the caret, in the look the editor gives an inline
-+//! edit prediction, instead of in a strip or a card. Tab or Right takes it, and only while it
++//! after a space is drawn right after the caret, in the grey of the composer's placeholder (the
++//! operator's call: the edit prediction's dimmed accent blue read as a link), instead of in a
++//! strip or a card. Tab or Right takes it, and only while it
 +//! shows: the `composer_ghost` key context is set then, and otherwise both keys keep their
 +//! composer meaning (completions, indent, caret). Ctrl+Alt+1 takes it too, as it takes the
 +//! strip's first word. Any other key dismisses it. The ghost is an inlay, so it never edits the
@@ -151,9 +158,11 @@ index 00000000..472ac67e
 +use std::cell::{Cell, RefCell};
 +use std::rc::Rc;
 +
++use editor::display_map::EditPredictionStyles;
 +use editor::{Anchor, Editor, Inlay, ToOffset as _};
-+use gpui::{App, Context, Entity, Focusable as _, Keystroke, Window, actions};
++use gpui::{App, Context, Entity, Focusable as _, HighlightStyle, Keystroke, Window, actions};
 +use project::InlayId;
++use theme::ActiveTheme as _;
 +
 +use crate::composer_strip::ComposerStrip;
 +use crate::message_editor::MessageEditor;
@@ -169,6 +178,16 @@ index 00000000..472ac67e
 +/// The composer has no edit predictions of its own, so a fixed id far from the editor's
 +/// counter cannot collide with one.
 +const GHOST_INLAY_ID: InlayId = InlayId::EditPrediction(usize::MAX - 0x385);
++
++/// How the composer draws the ghost: an edit prediction's inlay, in the placeholder's grey.
++pub(crate) fn ghost_word_styles(cx: &App) -> EditPredictionStyles {
++    let mut styles = editor::make_suggestion_styles(cx);
++    styles.insertion = HighlightStyle {
++        color: Some(cx.theme().colors().text_placeholder),
++        ..styles.insertion
++    };
++    styles
++}
 +
 +/// The ghost drawn now, if any, and the flag the key context reads.
 +#[derive(Default)]
@@ -711,10 +730,10 @@ index d6e527f4..a5195656 100644
  
 diff --git a/crates/agent_ui/src/conversation_view/tests/suggestion_card_tests.rs b/crates/agent_ui/src/conversation_view/tests/suggestion_card_tests.rs
 new file mode 100644
-index 00000000..06cd942a
+index 00000000..a81d4b99
 --- /dev/null
 +++ b/crates/agent_ui/src/conversation_view/tests/suggestion_card_tests.rs
-@@ -0,0 +1,319 @@
+@@ -0,0 +1,338 @@
 +//! The suggestion card and the predicted word's ghost text (0385), in a real thread view.
 +//!
 +//! Wiring: inside `crates/agent_ui/src/conversation_view.rs`'s `mod tests { .. }`, declare
@@ -980,6 +999,25 @@ index 00000000..06cd942a
 +    assert_eq!(composer_text(&view, cx), "rodar o ");
 +    // It chains, as 0361's prediction did.
 +    assert_eq!(ghost(&view, cx), Some("teste".into()));
++}
++
++/// The ghost word is drawn in the grey of the composer's placeholder, not the accent blue of an
++/// edit prediction (operator, 2026-12-17).
++#[gpui::test]
++async fn ghost_word_is_drawn_in_the_placeholder_grey(cx: &mut TestAppContext) {
++    let (view, _spelling, cx) = spelling_composer(true, cx).await;
++    type_keys("rodar ", cx);
++    assert_eq!(ghost(&view, cx), Some("o".into()));
++    // Drawn once, so the composer's element has handed its style to the editor.
++    composer_height(cx);
++    let editor = message_editor(&view, cx).read_with(cx, |editor, _| editor.editor().clone());
++    let (ghost_color, placeholder) = editor.update(cx, |editor, cx| {
++        (
++            editor.style(cx).edit_prediction_styles.insertion.color,
++            cx.theme().colors().text_placeholder,
++        )
++    });
++    assert_eq!(ghost_color, Some(placeholder));
 +}
 +
 +#[gpui::test]
@@ -1271,7 +1309,7 @@ index 00000000..fc682e3a
 +    }
 +}
 diff --git a/crates/agent_ui/src/message_editor.rs b/crates/agent_ui/src/message_editor.rs
-index 64ea8f00..bfe1ece1 100644
+index 64ea8f00..09b22d4f 100644
 --- a/crates/agent_ui/src/message_editor.rs
 +++ b/crates/agent_ui/src/message_editor.rs
 @@ -674,6 +674,10 @@ impl MessageEditor {
@@ -1297,8 +1335,8 @@ index 64ea8f00..bfe1ece1 100644
                          text: text_style,
                          syntax: cx.theme().syntax().clone(),
                          inlay_hints_style: editor::make_inlay_hints_style(cx),
-+                        // 0385: the predicted word's ghost text, dimmed as an edit prediction.
-+                        edit_prediction_styles: editor::make_suggestion_styles(cx),
++                        // 0385: the predicted word's ghost text, in the placeholder's grey.
++                        edit_prediction_styles: crate::composer_ghost::ghost_word_styles(cx),
                          // Zeo §6.66 (ask 96): the default width is 0, which draws no scrollbar.
                          scrollbar_width,
                          ..Default::default()

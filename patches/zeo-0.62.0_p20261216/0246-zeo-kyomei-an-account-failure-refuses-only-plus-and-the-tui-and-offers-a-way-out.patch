@@ -210,7 +210,7 @@ index ee78957f..4c194d9a 100644
  pub mod agent_connection_store;
  mod agent_diff;
 diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
-index 7d568acc..7dd802b9 100644
+index 075b222b..59a64a38 100644
 --- a/crates/agent_ui/src/conversation_view.rs
 +++ b/crates/agent_ui/src/conversation_view.rs
 @@ -3788,6 +3788,18 @@ impl ConversationView {

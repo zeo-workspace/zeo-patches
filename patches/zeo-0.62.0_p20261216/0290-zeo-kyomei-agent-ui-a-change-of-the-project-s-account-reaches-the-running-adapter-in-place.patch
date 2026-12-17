@@ -141,7 +141,7 @@ index 5933df21..35058cc4 100644
          // Zeo 0.44.0 (0253): what the menu's account entries need.
          let kyomei_root = self
 diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
-index 7dd802b9..3b0519b4 100644
+index 59a64a38..dbf0ae94 100644
 --- a/crates/agent_ui/src/conversation_view.rs
 +++ b/crates/agent_ui/src/conversation_view.rs
 @@ -1392,6 +1392,23 @@ impl ConversationView {

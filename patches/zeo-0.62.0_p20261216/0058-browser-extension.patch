@@ -194,7 +194,7 @@ index a2e0c1c7..a45b8934 100644
  pub mod notices;
  pub mod prompt_capabilities;
 diff --git a/crates/acp_thread/src/connection.rs b/crates/acp_thread/src/connection.rs
-index 20e1412e..958f8f47 100644
+index 2c9b9530..ef3a2bdf 100644
 --- a/crates/acp_thread/src/connection.rs
 +++ b/crates/acp_thread/src/connection.rs
 @@ -1280,7 +1280,7 @@ mod test_support {
@@ -214,7 +214,7 @@ index 20e1412e..958f8f47 100644
          supports_receipt_submissions: bool,
          supports_retry: bool,
          supports_load_session: bool,
-@@ -1405,6 +1406,7 @@ mod test_support {
+@@ -1407,6 +1408,7 @@ mod test_support {
                  cancel_calls: Default::default(),
                  shutdown_calls: Default::default(),
                  next_cancel_error: Default::default(),
@@ -222,7 +222,7 @@ index 20e1412e..958f8f47 100644
                  permission_requests: HashMap::default(),
                  sessions: Arc::default(),
                  supports_receipt_submissions: false,
-@@ -1498,6 +1500,11 @@ mod test_support {
+@@ -1516,6 +1518,11 @@ mod test_support {
              self.receipt_prompt.lock().take()
          }
  
@@ -234,7 +234,7 @@ index 20e1412e..958f8f47 100644
          pub fn take_set_title_calls(&self) -> Vec<(acp_v2::SessionId, SharedString)> {
              std::mem::take(&mut *self.set_title_calls.lock())
          }
-@@ -1906,9 +1913,10 @@ mod test_support {
+@@ -1945,9 +1952,10 @@ mod test_support {
                      } else {
                          None
                      };
@@ -246,7 +246,7 @@ index 20e1412e..958f8f47 100644
                                  .update(cx, |thread, cx| {
                                      thread.request_tool_call_authorization(
                                          tool_call.clone().into(),
-@@ -1918,6 +1926,7 @@ mod test_support {
+@@ -1957,6 +1965,7 @@ mod test_support {
                                      )
                                  })??
                                  .await;
@@ -7188,7 +7188,7 @@ index 00000000..fb36f808
 +    assert_eq!(decoded, msg);
 +}
 diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
-index 3b0519b4..05fd305c 100644
+index dbf0ae94..fa05c21c 100644
 --- a/crates/agent_ui/src/conversation_view.rs
 +++ b/crates/agent_ui/src/conversation_view.rs
 @@ -763,7 +763,7 @@ pub struct StateChange;
@@ -7201,10 +7201,10 @@ index 3b0519b4..05fd305c 100644
      selection: Option<&thread_view::PermissionSelection>,
      is_allow: bool,
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index 12045986..727d4f1a 100644
+index 7cbabc25..f1af444c 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -1696,7 +1696,7 @@ impl ThreadView {
+@@ -1700,7 +1700,7 @@ impl ThreadView {
      /// Resolves the message editor's contents into content blocks. For profiles
      /// that do not enable any tools, directory mentions are expanded to inline
      /// file contents since the agent can't read files on its own.
@@ -7213,7 +7213,7 @@ index 12045986..727d4f1a 100644
          &self,
          message_editor: &Entity<MessageEditor>,
          cx: &mut App,
-@@ -2669,6 +2669,89 @@ impl ThreadView {
+@@ -2673,6 +2673,89 @@ impl ThreadView {
          self.send_content(contents_task, false, window, cx);
      }
  
@@ -7303,7 +7303,7 @@ index 12045986..727d4f1a 100644
      pub fn send_content(
          &mut self,
          contents_task: Task<
-@@ -2678,6 +2761,23 @@ impl ThreadView {
+@@ -2682,6 +2765,23 @@ impl ThreadView {
          window: &mut Window,
          cx: &mut Context<Self>,
      ) {
@@ -7327,7 +7327,7 @@ index 12045986..727d4f1a 100644
          let session_id = self.thread.read(cx).session_id().clone();
          let parent_session_id = self.thread.read(cx).parent_session_id().cloned();
          let agent_telemetry_id = self.thread.read(cx).connection().telemetry_id();
-@@ -2720,9 +2820,11 @@ impl ThreadView {
+@@ -2724,9 +2824,11 @@ impl ThreadView {
                  (!uses_reported_activity).then(|| this.start_turn(cx))
              })?;
  
@@ -7342,7 +7342,7 @@ index 12045986..727d4f1a 100644
  
              let _ = this.update(cx, |this, cx| {
                  this.list_state.scroll_to_end();
-@@ -2800,6 +2902,9 @@ impl ThreadView {
+@@ -2804,6 +2906,9 @@ impl ThreadView {
                  }
              })?;
              let submission_id = send.id;
@@ -7352,7 +7352,7 @@ index 12045986..727d4f1a 100644
  
              let _ = this.update(cx, |this, cx| {
                  this.current_submission = Some(submission_id);
-@@ -2930,94 +3035,14 @@ impl ThreadView {
+@@ -2934,94 +3039,14 @@ impl ThreadView {
          cx.notify();
      }
  
@@ -7454,7 +7454,7 @@ index 12045986..727d4f1a 100644
  
          let agent_telemetry_id = self.thread.read(cx).connection().telemetry_id();
          let session_id = self.thread.read(cx).session_id().clone();
-@@ -3122,6 +3147,99 @@ impl ThreadView {
+@@ -3126,6 +3151,99 @@ impl ThreadView {
          );
      }
  
@@ -7554,7 +7554,7 @@ index 12045986..727d4f1a 100644
      pub fn cancel_generation(&mut self, cx: &mut Context<Self>) {
          self.thread_retry_status.take();
          self.thread_error.take();
-@@ -17299,6 +17417,7 @@ pub(crate) fn open_link(
+@@ -17326,6 +17444,7 @@ pub(crate) fn open_link(
              MentionUri::TerminalSelection { .. } => {}
              MentionUri::GitDiff { .. } => {}
              MentionUri::MergeConflict { .. } => {}
@@ -8435,7 +8435,7 @@ index 912159bd..433fc73e 100644
      fn test_is_raster_image_path_is_case_insensitive(cx: &App) {
          // Regression test for #54308: drag-and-dropping a file whose extension
 diff --git a/crates/agent_ui/src/message_editor.rs b/crates/agent_ui/src/message_editor.rs
-index 2a64b138..8c653e75 100644
+index f4c8aac2..ad4c8697 100644
 --- a/crates/agent_ui/src/message_editor.rs
 +++ b/crates/agent_ui/src/message_editor.rs
 @@ -6,7 +6,10 @@ use crate::{
