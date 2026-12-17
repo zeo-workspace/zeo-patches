@@ -299,7 +299,7 @@ index 810d44bd..1096b0f4 100644
   "agent_settings",
   "agent_skills",
 diff --git a/Cargo.toml b/Cargo.toml
-index 1eeef20d..901a5603 100644
+index 18b6d6c0..c8f2f7a2 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -7,6 +7,7 @@ members = [
@@ -11163,10 +11163,10 @@ index 418344a8..8a96b584 100644
 +    }
  }
 diff --git a/crates/agent_servers/src/acp/v1.rs b/crates/agent_servers/src/acp/v1.rs
-index 5047a855..bef44da9 100644
+index 19ea868b..a20ee436 100644
 --- a/crates/agent_servers/src/acp/v1.rs
 +++ b/crates/agent_servers/src/acp/v1.rs
-@@ -703,22 +703,35 @@ impl AgentSessionList for AcpSessionList {
+@@ -739,22 +739,35 @@ impl AgentSessionList for AcpSessionList {
      }
  }
  
@@ -11204,7 +11204,7 @@ index 5047a855..bef44da9 100644
          cx,
      )
      .await?;
-@@ -1045,6 +1058,9 @@ impl AcpConnection {
+@@ -1166,6 +1179,9 @@ impl AcpConnection {
          self.debug_log.subscribe()
      }
  
@@ -11214,7 +11214,7 @@ index 5047a855..bef44da9 100644
      pub async fn stdio(
          agent_id: AgentId,
          project: Entity<Project>,
-@@ -1054,6 +1070,30 @@ impl AcpConnection {
+@@ -1175,6 +1191,30 @@ impl AcpConnection {
          default_config_options: HashMap<String, AgentConfigOptionValue>,
          cx: &mut AsyncApp,
      ) -> Result<Self> {
@@ -11245,7 +11245,7 @@ index 5047a855..bef44da9 100644
          let ResolvedAgentServerCommand {
              command,
              installation_lease,
-@@ -1065,7 +1105,7 @@ impl AcpConnection {
+@@ -1186,7 +1226,7 @@ impl AcpConnection {
              outgoing,
              stderr,
              debug_log,
@@ -11254,7 +11254,7 @@ index 5047a855..bef44da9 100644
          let mut child = transport::OwnedChild(child);
          let sessions = Rc::new(RefCell::new(HashMap::default()));
  
-@@ -1116,7 +1156,14 @@ impl AcpConnection {
+@@ -1237,7 +1277,14 @@ impl AcpConnection {
              connection_tx,
              runtime::shutdown_requested(shutdown),
          );

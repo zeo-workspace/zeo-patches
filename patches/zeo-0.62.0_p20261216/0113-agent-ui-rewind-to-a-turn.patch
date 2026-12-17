@@ -49,14 +49,34 @@ place. This patch's method, which asks Plus to copy the kept turns into a
 new session, is renamed rewind_to_new_session, and supports_rewind_session
 becomes supports_rewind_to_new_session. Upstream's ExistingSession and this
 patch's RewindOutcome both stay; behaviour unchanged.
+
+Parity item 274 (2026-12-16): at a session cursor the rewind is ACP's
+fork plus one plus extension. With the files, the cursor whose fork
+capability offers `_claude/restoreFiles` (plus's `before:` cursor) gets
+`_claude/restoreFiles {sessionId, cursorId}` first -- a failure stops
+there, nothing is forked -- then `session/fork {cursorId}` at the same
+cursor; conversation only forks at the newest cursor. The fork is not
+registered: its id goes back and the sub-thread loads it, as
+`_claude/rewind`'s session was, so the user sees the same thing. It is
+sent with no MCP servers: the load carries the project's, and plus
+restarts the fork's query with them in the source's live mode. Without
+such a cursor (an older plus, a turn without one) `_claude/rewind` is
+used as before; the errors keep their words. Log: zeo_turn_fork
+event=rewind_request via=cursor|rewind. No visible change. Tests:
+v1::turn_cursor_tests (restore then fork at one cursor; a failed restore
+forks nothing; a refused fork after restored files says so; conversation
+only restores nothing; no restoring cursor falls back to
+`_claude/rewind`) and rewind_tests::a_restore_answer_reads. Seen
+failing, each probe alone: the restore requirement ignored (2 tests), a
+failed restore not stopping the fork (1).
 ---
 
 diff --git a/crates/acp_thread/src/connection.rs b/crates/acp_thread/src/connection.rs
-index d8f4e5c2..b03d50ee 100644
+index 273b183d..4d133fab 100644
 --- a/crates/acp_thread/src/connection.rs
 +++ b/crates/acp_thread/src/connection.rs
-@@ -109,6 +109,17 @@ pub enum ExistingSession {
-     Active(Entity<AcpThread>),
+@@ -124,6 +124,17 @@ pub struct TurnCut {
+     pub later_turns: usize,
  }
  
 +/// What a rewind into a new session (`AgentConnection::rewind_to_new_session`) produced (Zeo next proposal §6.33).
@@ -73,7 +93,7 @@ index d8f4e5c2..b03d50ee 100644
  pub trait AgentConnection {
      fn agent_id(&self) -> AgentId;
  
-@@ -232,6 +243,28 @@ pub trait AgentConnection {
+@@ -246,6 +257,28 @@ pub trait AgentConnection {
          )))
      }
  
@@ -90,7 +110,7 @@ index d8f4e5c2..b03d50ee 100644
 +    fn rewind_to_new_session(
 +        self: Rc<Self>,
 +        _session_id: &acp_v2::SessionId,
-+        _cut: serde_json::Value,
++        _cut: TurnCut,
 +        _restore_files: bool,
 +        _cx: &mut App,
 +    ) -> Task<Result<RewindOutcome>> {
@@ -103,7 +123,7 @@ index d8f4e5c2..b03d50ee 100644
      /// version 2). Unsupported unless the connection overrides it.
      fn fetch_task_output(
 diff --git a/crates/agent_servers/src/acp/v1.rs b/crates/agent_servers/src/acp/v1.rs
-index 3778185f..46cdb5ec 100644
+index 900d2f2a..376df490 100644
 --- a/crates/agent_servers/src/acp/v1.rs
 +++ b/crates/agent_servers/src/acp/v1.rs
 @@ -69,6 +69,8 @@ const CLAUDE_USAGE_REFRESH_METHOD: &str = "_claude/usage/refresh";
@@ -112,13 +132,44 @@ index 3778185f..46cdb5ec 100644
  const CLAUDE_REWIND_CAPABILITY: &str = "_claude/rewind";
 +/// Takes a session back to the end of a turn (plus 0.38.0).
 +const CLAUDE_REWIND_METHOD: &str = "_claude/rewind";
- /// Where a `session/fork` names the turn it keeps up to (plus 0.38.0).
+ /// Where a `session/fork` names the turn it keeps up to (plus 0.38.0), for an agent that
+ /// announced no session cursor there.
  const CLAUDE_FORK_AT_META_KEY: &str = "_claude/forkAt";
- /// The most `_claude/tasks/output` serves; the adapter clamps to the same value.
-@@ -111,6 +113,63 @@ async fn send_task_request(
+@@ -116,6 +118,94 @@ async fn send_task_request(
          .map_err(failed)
  }
  
++/// The cursor a rewind forks at: with the files, one whose `fork` capability offers
++/// `_claude/restoreFiles` (plus's `before:` cursor, the only one it restores at); without, the
++/// newest at the end of the turn.
++fn rewind_cursor(
++    cut: &acp_thread::TurnCut,
++    restore_files: bool,
++) -> Option<&acp_thread::ForkCursor> {
++    cut.cursors
++        .iter()
++        .find(|cursor| !restore_files || cursor.offers(CLAUDE_RESTORE_FILES_CAPABILITY))
++}
++
++/// Reads a `_claude/restoreFiles` answer (plus's `RestoreFilesResult`): `Ok` once the files are
++/// back, else an error in the words `parse_rewind_answer` uses, since it is a rewind's first step.
++fn parse_restore_files_answer(answer: &serde_json::Value) -> Result<()> {
++    match answer.get("status").and_then(|status| status.as_str()) {
++        Some("restored") => Ok(()),
++        Some("busy") => Err(anyhow!("Wait for the turn to end, then rewind.")),
++        Some("failed") => Err(anyhow!(
++            "The files could not be restored, so nothing was changed: {}",
++            answer
++                .get("message")
++                .and_then(|message| message.as_str())
++                .unwrap_or("no reason given")
++        )),
++        other => Err(anyhow!(
++            "{CLAUDE_RESTORE_FILES_CAPABILITY} answered an unknown status {other:?}"
++        )),
++    }
++}
++
 +/// Reads a `_claude/rewind` answer (plus 0.38.0's `RewindResult`) into an outcome, or an
 +/// error that says what happened in words the user can act on.
 +fn parse_rewind_answer(answer: &serde_json::Value) -> Result<acp_thread::RewindOutcome> {
@@ -179,9 +230,101 @@ index 3778185f..46cdb5ec 100644
  /// Reads a `_claude/tasks/output` result strictly: a missing or wrong-typed field is an
  /// error naming it, never a default value.
  fn parse_task_output(response: &serde_json::Value) -> Result<acp_thread::TaskOutput> {
-@@ -2028,6 +2087,9 @@ mod round_trip_tests;
+@@ -799,6 +889,91 @@ impl AcpConnection {
+             .is_some_and(|meta| meta.contains_key(capability))
+     }
+ 
++    /// Whether a rewind can be a fork at a session cursor (plus with session cursors): the
++    /// agent forks, restores files at a cursor, and its fork is opened with `session/load`.
++    fn rewinds_at_cursors(&self) -> bool {
++        self.agent_supports_session_fork()
++            && self.agent_capabilities.load_session
++            && self.agent_advertises(CLAUDE_RESTORE_FILES_CAPABILITY)
++    }
++
++    /// A rewind at a session cursor (parity item 274): `_claude/restoreFiles` first when the
++    /// files go back too -- if that fails nothing else is touched -- then `session/fork` at the
++    /// same cursor. The fork is not registered here: the caller loads it as a sub-thread, as it
++    /// loads the session `_claude/rewind` answers, so the user sees the same thing either way.
++    fn rewind_at_cursor(
++        self: Rc<Self>,
++        session_id: &acp_v2::SessionId,
++        cursor_id: acp_v2::CursorId,
++        dropped_turns: usize,
++        restore_files: bool,
++        cx: &mut App,
++    ) -> Task<Result<acp_thread::RewindOutcome>> {
++        let source = self
++            .sessions
++            .borrow()
++            .get(session_id)
++            .and_then(|session| session.thread.upgrade());
++        let Some(source) = source else {
++            return Task::ready(Err(anyhow!("The thread to rewind is not open.")));
++        };
++        let Some(work_dirs) = source.read(cx).work_dirs().cloned() else {
++            return Task::ready(Err(anyhow!("the parent thread has no working directories")));
++        };
++        let directories = match self.session_directories_from_work_dirs(&work_dirs) {
++            Ok(directories) => directories,
++            Err(error) => return Task::ready(Err(error)),
++        };
++        // No MCP servers: the `session/load` that opens the fork carries the project's, and plus
++        // restarts the fork's query with them (in its live mode), so none is started twice --
++        // as `_claude/rewind`, which started no query at all, never did.
++        let fork = directories.into_fork_session_request(
++            session_id.clone(),
++            Vec::new(),
++            Some(&acp_thread::TurnCut {
++                at: serde_json::Value::Null,
++                cursors: vec![acp_thread::ForkCursor {
++                    id: cursor_id.clone(),
++                    fork_meta: None,
++                }],
++                later_turns: dropped_turns,
++            }),
++        );
++        let restoring = restore_files.then(|| {
++            send_task_request(
++                self.connection.clone(),
++                CLAUDE_RESTORE_FILES_CAPABILITY,
++                serde_json::json!({ "sessionId": session_id, "cursorId": cursor_id }),
++                session_id.to_string(),
++            )
++        });
++        let connection = self.connection.clone();
++        cx.foreground_executor().spawn(async move {
++            if let Some(restoring) = restoring {
++                let answer = restoring.await.map_err(|error| {
++                    anyhow!("The files could not be restored, so nothing was changed: {error:#}")
++                })?;
++                parse_restore_files_answer(&answer)?;
++            }
++            let forked = connection.send_request(fork).block_task().await;
++            match forked {
++                Ok(response) => Ok(acp_thread::RewindOutcome {
++                    session_id: acp_v2::SessionId::new(response.session_id.0),
++                    dropped_turns,
++                    files_restored: restore_files,
++                }),
++                Err(error) if restore_files => Err(anyhow!(
++                    "The files were restored, but the conversation could not be: {}",
++                    error.message
++                )),
++                Err(error) => Err(anyhow!(
++                    "The conversation could not be rewound: {}",
++                    error.message
++                )),
++            }
++        })
++    }
++
+     /// Binds supported v2 client handlers to the existing foreground owners.
+     /// This does not change the protocol used by the connection's transport.
+     pub fn with_v2_client_ingress<Handler: HandleDispatchFrom<Agent>>(
+@@ -2036,6 +2211,9 @@ mod fork_session_tests;
  #[cfg(test)]
- mod fork_session_tests;
+ mod turn_cursor_tests;
  
 +#[cfg(test)]
 +mod rewind_tests;
@@ -189,27 +332,46 @@ index 3778185f..46cdb5ec 100644
  #[cfg(test)]
  mod fork_config_tests;
  
-@@ -2290,6 +2352,35 @@ impl AgentConnection for AcpConnection {
-         self.agent_supports_session_fork() && self.agent_advertises(CLAUDE_REWIND_CAPABILITY)
+@@ -2312,6 +2490,54 @@ impl AgentConnection for AcpConnection {
+                 || self.agent_advertises(CLAUDE_RESTORE_FILES_CAPABILITY))
      }
  
 +    fn supports_rewind_to_new_session(&self) -> bool {
-+        self.agent_advertises(CLAUDE_REWIND_CAPABILITY)
++        self.agent_advertises(CLAUDE_REWIND_CAPABILITY) || self.rewinds_at_cursors()
 +    }
 +
 +    fn rewind_to_new_session(
 +        self: Rc<Self>,
 +        session_id: &acp_v2::SessionId,
-+        cut: serde_json::Value,
++        cut: acp_thread::TurnCut,
 +        restore_files: bool,
 +        cx: &mut App,
 +    ) -> Task<Result<acp_thread::RewindOutcome>> {
-+        if !self.supports_rewind_to_new_session() {
++        if let Some(cursor) = rewind_cursor(&cut, restore_files)
++            && self.rewinds_at_cursors()
++        {
++            log::info!(
++                "zeo_turn_fork event=rewind_request session={session_id} via=cursor restore_files={restore_files} later_turns={}",
++                cut.later_turns
++            );
++            return self.rewind_at_cursor(
++                session_id,
++                cursor.id.clone(),
++                cut.later_turns,
++                restore_files,
++                cx,
++            );
++        }
++        if !self.agent_advertises(CLAUDE_REWIND_CAPABILITY) {
 +            return Task::ready(Err(anyhow!("Rewinding is not supported by this agent.")));
 +        }
++        log::info!(
++            "zeo_turn_fork event=rewind_request session={session_id} via=rewind restore_files={restore_files} later_turns={}",
++            cut.later_turns
++        );
 +        let params = serde_json::json!({
 +            "sessionId": session_id,
-+            "at": cut,
++            "at": cut.at,
 +            "restoreFiles": restore_files,
 +        });
 +        let request = send_task_request(
@@ -227,17 +389,17 @@ index 3778185f..46cdb5ec 100644
          session_id: &acp_v2::SessionId,
 diff --git a/crates/agent_servers/src/acp/v1/rewind_tests.rs b/crates/agent_servers/src/acp/v1/rewind_tests.rs
 new file mode 100644
-index 00000000..7be0011e
+index 00000000..4f83803a
 --- /dev/null
 +++ b/crates/agent_servers/src/acp/v1/rewind_tests.rs
-@@ -0,0 +1,66 @@
+@@ -0,0 +1,86 @@
 +// Zeo next proposal §6.33 (ask 61): reading Claude Agent (Plus) 0.38.0's `_claude/rewind`
 +// answer. Filter: `v1::rewind_tests`.
 +
 +use agent_client_protocol::v2::schema as acp_v2;
 +use serde_json::json;
 +
-+use super::parse_rewind_answer;
++use super::{parse_restore_files_answer, parse_rewind_answer};
 +
 +#[test]
 +fn a_rewound_answer_names_the_new_session() {
@@ -297,6 +459,169 @@ index 00000000..7be0011e
 +        "rewound without a session id"
 +    );
 +}
++
++// Parity item 274: plus's `_claude/restoreFiles` answer, a rewind's first step at a cursor.
++
++#[test]
++fn a_restore_answer_reads() {
++    assert!(
++        parse_restore_files_answer(&json!({ "status": "restored", "filesChanged": [] })).is_ok()
++    );
++    for (answer, words) in [
++        (json!({ "status": "busy" }), "Wait for the turn"),
++        (
++            json!({ "status": "failed", "message": "no checkpoint" }),
++            "nothing was changed: no checkpoint",
++        ),
++        (json!({ "status": "something_new" }), "unknown status"),
++    ] {
++        let error = parse_restore_files_answer(&answer).unwrap_err().to_string();
++        assert!(error.contains(words), "{answer}: {error}");
++    }
++}
+diff --git a/crates/agent_servers/src/acp/v1/turn_cursor_tests.rs b/crates/agent_servers/src/acp/v1/turn_cursor_tests.rs
+index 86011248..5c7c7f48 100644
+--- a/crates/agent_servers/src/acp/v1/turn_cursor_tests.rs
++++ b/crates/agent_servers/src/acp/v1/turn_cursor_tests.rs
+@@ -356,3 +356,138 @@ async fn a_turn_without_a_cursor_is_forked_by_fork_at(cx: &mut gpui::TestAppCont
+     .expect("a fork by name");
+     assert_eq!(agent.events(), [r#"fork forkAt={"messageId":"msg_1"}"#]);
+ }
++
++// Rewind to a turn (`0113`): `_claude/restoreFiles` then `session/fork` at the same cursor.
++
++fn rewind(
++    agent: &CursorAgent,
++    cut: acp_thread::TurnCut,
++    restore_files: bool,
++    cx: &mut gpui::TestAppContext,
++) -> Task<Result<acp_thread::RewindOutcome>> {
++    cx.update(|cx| {
++        agent.connection.clone().rewind_to_new_session(
++            &acp_v2::SessionId::new(PARENT),
++            cut,
++            restore_files,
++            cx,
++        )
++    })
++}
++
++#[gpui::test]
++async fn a_rewind_with_files_restores_at_the_cursor_then_forks_there(
++    cx: &mut gpui::TestAppContext,
++) {
++    let agent = CursorAgent::connect(Script::default(), cx).await;
++    let _parent = agent.open_parent(cx).await;
++    assert!(agent.connection.supports_rewind_to_new_session());
++    // The end cursor is the newest, but only `before:` restores files.
++    let cursors = vec![cursor("after:msg_1", false), cursor("before:p2", true)];
++    let outcome = rewind(&agent, cut(cursors), true, cx)
++        .await
++        .expect("rewound");
++    assert_eq!(
++        outcome,
++        acp_thread::RewindOutcome {
++            session_id: acp_v2::SessionId::new(FORKED),
++            dropped_turns: 2,
++            files_restored: true,
++        }
++    );
++    assert_eq!(
++        agent.events(),
++        [
++            r#"_claude/restoreFiles {"sessionId":"parent-1","cursorId":"before:p2"}"#,
++            "fork before:p2",
++        ],
++        "files first, then the fork, at the same cursor"
++    );
++    assert!(
++        !agent
++            .connection
++            .sessions
++            .borrow()
++            .contains_key(&acp_v2::SessionId::new(FORKED)),
++        "the fork is the caller's to load, as `_claude/rewind`'s session is"
++    );
++}
++
++/// Hostile: a restore that failed must leave the conversation alone too.
++#[gpui::test]
++async fn a_failed_restore_forks_nothing(cx: &mut gpui::TestAppContext) {
++    let agent = CursorAgent::connect(
++        Script {
++            restore_answer: json!({ "status": "failed", "message": "no checkpoint" }),
++            ..Script::default()
++        },
++        cx,
++    )
++    .await;
++    let _parent = agent.open_parent(cx).await;
++    let error = rewind(&agent, cut(vec![cursor("before:p2", true)]), true, cx)
++        .await
++        .unwrap_err()
++        .to_string();
++    assert!(error.contains("nothing was changed"), "{error}");
++    assert!(error.contains("no checkpoint"), "{error}");
++    assert_eq!(agent.events().len(), 1, "no fork: {:?}", agent.events());
++}
++
++/// Hostile: a fork refused after the files went back must say they did.
++#[gpui::test]
++async fn a_refused_fork_after_restored_files_says_so(cx: &mut gpui::TestAppContext) {
++    let agent = CursorAgent::connect(
++        Script {
++            refuse_fork: true,
++            ..Script::default()
++        },
++        cx,
++    )
++    .await;
++    let _parent = agent.open_parent(cx).await;
++    let error = rewind(&agent, cut(vec![cursor("before:p2", true)]), true, cx)
++        .await
++        .unwrap_err()
++        .to_string();
++    assert!(error.contains("files were restored"), "{error}");
++}
++
++#[gpui::test]
++async fn conversation_only_forks_at_the_newest_cursor_and_restores_nothing(
++    cx: &mut gpui::TestAppContext,
++) {
++    let agent = CursorAgent::connect(Script::default(), cx).await;
++    let _parent = agent.open_parent(cx).await;
++    let cursors = vec![cursor("after:msg_1", false), cursor("before:p2", true)];
++    let outcome = rewind(&agent, cut(cursors), false, cx)
++        .await
++        .expect("rewound");
++    assert!(!outcome.files_restored);
++    assert_eq!(agent.events(), ["fork after:msg_1"]);
++}
++
++#[gpui::test]
++async fn without_a_cursor_that_restores_files_the_rewind_is_plus_rewind(
++    cx: &mut gpui::TestAppContext,
++) {
++    let agent = CursorAgent::connect(
++        Script {
++            rewind: true,
++            ..Script::default()
++        },
++        cx,
++    )
++    .await;
++    let _parent = agent.open_parent(cx).await;
++    let outcome = rewind(&agent, cut(vec![cursor("after:msg_1", false)]), true, cx)
++        .await
++        .expect("rewound");
++    assert_eq!(outcome.session_id, acp_v2::SessionId::new("rewound-1"));
++    assert_eq!(
++        agent.events(),
++        [
++            r#"_claude/rewind {"sessionId":"parent-1","at":{"messageId":"msg_1"},"restoreFiles":true}"#
++        ]
++    );
++}
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
 index 4ec785b0..07c01c94 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
@@ -321,7 +646,7 @@ index 4ec785b0..07c01c94 100644
              && last_turn_tokens_label.is_none()
              && session_clock.is_none()
 diff --git a/crates/agent_ui/src/sub_thread/forked_sub_thread.rs b/crates/agent_ui/src/sub_thread/forked_sub_thread.rs
-index 2715a10a..a1cdef95 100644
+index ef295818..2d3bb051 100644
 --- a/crates/agent_ui/src/sub_thread/forked_sub_thread.rs
 +++ b/crates/agent_ui/src/sub_thread/forked_sub_thread.rs
 @@ -151,6 +151,76 @@ impl AgentPanel {
@@ -402,7 +727,7 @@ index 2715a10a..a1cdef95 100644
          &self,
          parent_session: &acp_v2::SessionId,
 diff --git a/crates/agent_ui/src/sub_thread/turn_fork.rs b/crates/agent_ui/src/sub_thread/turn_fork.rs
-index a7eaeffc..d9dcfa2f 100644
+index a64dc987..cb4b88da 100644
 --- a/crates/agent_ui/src/sub_thread/turn_fork.rs
 +++ b/crates/agent_ui/src/sub_thread/turn_fork.rs
 @@ -1,4 +1,4 @@
@@ -411,23 +736,24 @@ index a7eaeffc..d9dcfa2f 100644
  //!
  //! The row of controls under each finished turn gains a fork button: it opens a "with context"
  //! sub-thread (story 039's fork, `0070`) that keeps the conversation only up to the end of that
-@@ -7,9 +7,14 @@
- //! among the user's prompts. The button shows only when the agent takes a cut point
+@@ -8,9 +8,15 @@
+ //! transcript, or else by its position among the user's prompts. The button shows only when the agent takes a cut point
  //! (`supports_fork_at_turn`), on the root session's view, and waits while a turn runs, as
  //! `0070`'s menu entry does.
 +//!
 +//! "Rewind to Here" sits beside it on every turn but the last: after a confirmation that asks
-+//! whether the files go back too, the agent (`_claude/rewind`) copies the kept turns into a new
-+//! session, restoring the files first when asked, and that session opens as a sub-thread of this
-+//! one, which is kept as it was (operator, 2026-11-15).
++//! whether the files go back too, the kept turns are copied into a new session, the files
++//! restored first when asked, and that session opens as a sub-thread of this one, which is kept
++//! as it was (operator, 2026-11-15). At a session cursor that is `_claude/restoreFiles` then
++//! `session/fork`; without one, plus's `_claude/rewind` does both.
  
- use acp_thread::{AgentThreadEntry, ThreadStatus};
+ use acp_thread::{AcpThread, AgentThreadEntry, ThreadStatus, TurnCut};
 -use gpui::{AnyElement, App, Context, Entity, Window};
 +use gpui::{AnyElement, App, Context, Entity, PromptLevel, Window};
  use serde_json::json;
  use ui::{IconButton, IconName, IconSize, Tooltip, prelude::*};
  
-@@ -19,6 +24,28 @@ use crate::conversation_view::ThreadView;
+@@ -20,6 +26,28 @@ use crate::conversation_view::ThreadView;
  use crate::thread_organization::ForkKind;
  
  pub(crate) const FORK_TURN_TOOLTIP: &str = "Fork to a Sub-thread from Here";
@@ -456,7 +782,7 @@ index a7eaeffc..d9dcfa2f 100644
  const WAIT_FOR_TURN: &str = "Wait for the turn to end";
  
  /// How the agent is told which turn a fork keeps up to, for the turn that ends at
-@@ -84,15 +111,114 @@ impl ThreadView {
+@@ -104,15 +132,114 @@ impl ThreadView {
                  .into_any_element(),
          )
      }
@@ -477,7 +803,7 @@ index a7eaeffc..d9dcfa2f 100644
 +        if !offered {
 +            return None;
 +        }
-+        let cut = turn_cut(thread.entries(), entry_ix)?;
++        let cut = turn_cut_of(thread, entry_ix)?;
 +        let turn_running = thread.status() != ThreadStatus::Idle;
 +        Some(
 +            IconButton::new(("rewind-turn", entry_ix), IconName::RotateCcw)
@@ -505,7 +831,7 @@ index a7eaeffc..d9dcfa2f 100644
 +fn confirm_rewind(
 +    thread_view: Entity<ThreadView>,
 +    entry_ix: usize,
-+    cut: serde_json::Value,
++    cut: TurnCut,
 +    window: &mut Window,
 +    cx: &mut App,
 +) {
@@ -535,7 +861,7 @@ index a7eaeffc..d9dcfa2f 100644
 +fn start_rewind(
      thread_view: &Entity<ThreadView>,
      entry_ix: usize,
-     cut: serde_json::Value,
+     cut: TurnCut,
 +    restore_files: bool,
      window: &mut Window,
      cx: &mut App,
@@ -572,7 +898,7 @@ index a7eaeffc..d9dcfa2f 100644
      let view = thread_view.read(cx);
      let thread = view.thread.read(cx);
      let parent_session_id = thread.session_id().clone();
-@@ -102,9 +228,9 @@ fn open_fork_at_turn(
+@@ -122,9 +249,9 @@ fn open_fork_at_turn(
          .map(|conversation| conversation.read(cx).agent_key().clone())
      else {
          log::warn!(
@@ -584,7 +910,7 @@ index a7eaeffc..d9dcfa2f 100644
      };
      let entries = thread.entries();
      let kept = entries.get(..=entry_ix).unwrap_or(entries);
-@@ -123,10 +249,24 @@ fn open_fork_at_turn(
+@@ -143,10 +270,24 @@ fn open_fork_at_turn(
          .and_then(|workspace| workspace.read(cx).panel::<AgentPanel>(cx))
      else {
          log::warn!(
@@ -599,7 +925,7 @@ index a7eaeffc..d9dcfa2f 100644
 +fn open_fork_at_turn(
 +    thread_view: &Entity<ThreadView>,
 +    entry_ix: usize,
-+    cut: serde_json::Value,
++    cut: TurnCut,
 +    window: &mut Window,
 +    cx: &mut App,
 +) {
@@ -611,21 +937,21 @@ index a7eaeffc..d9dcfa2f 100644
          panel.open_sub_thread_at(request, cut, true, window, cx)
      });
 diff --git a/crates/agent_ui/src/sub_thread/turn_fork_tests.rs b/crates/agent_ui/src/sub_thread/turn_fork_tests.rs
-index 33aee430..0b0f7a2b 100644
+index 3254fa77..05a001a9 100644
 --- a/crates/agent_ui/src/sub_thread/turn_fork_tests.rs
 +++ b/crates/agent_ui/src/sub_thread/turn_fork_tests.rs
 @@ -12,7 +12,7 @@ use project::Project;
  use serde_json::json;
  use util::path_list::PathList;
  
--use super::turn_cut;
-+use super::{REWIND_ANSWERS, has_later_turn, rewind_choice, turn_cut};
+-use super::{turn_cut, turn_cut_of};
++use super::{REWIND_ANSWERS, has_later_turn, rewind_choice, turn_cut, turn_cut_of};
  
  fn user(text: &str) -> acp_v1::SessionUpdate {
      acp_v1::SessionUpdate::UserMessageChunk(acp_v1::ContentChunk::new(text.into()))
-@@ -123,3 +123,41 @@ async fn nothing_to_fork_before_the_first_prompt(cx: &mut TestAppContext) {
-     assert_eq!(cut_at(&empty, 0, cx), None);
-     assert_eq!(cut_at(&empty, 9, cx), None, "an index past the entries");
+@@ -208,3 +208,41 @@ async fn a_turn_without_a_cursor_keeps_only_its_name(cx: &mut TestAppContext) {
+         assert_eq!(cut.at, json!({ "messageId": "msg_1" }));
+     });
  }
 +
 +// Rewind (ask 61).

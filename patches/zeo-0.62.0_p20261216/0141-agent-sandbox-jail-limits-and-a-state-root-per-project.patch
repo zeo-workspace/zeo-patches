@@ -1805,10 +1805,10 @@ index 96215afd..d5fb4ef1 100644
      )
      .await
 diff --git a/crates/agent_servers/src/acp/v1.rs b/crates/agent_servers/src/acp/v1.rs
-index bef44da9..18d5024a 100644
+index a20ee436..f3fca349 100644
 --- a/crates/agent_servers/src/acp/v1.rs
 +++ b/crates/agent_servers/src/acp/v1.rs
-@@ -712,6 +712,9 @@ pub(crate) struct StdioLaunch {
+@@ -748,6 +748,9 @@ pub(crate) struct StdioLaunch {
      /// Held by the connection's IO task and dropped when it ends — the agent exited or the
      /// connection was dropped — so the receiver learns that the launch is over.
      pub io_ended: Option<futures::channel::oneshot::Sender<()>>,
@@ -1818,7 +1818,7 @@ index bef44da9..18d5024a 100644
  }
  
  pub(crate) async fn connect(
-@@ -1093,7 +1096,11 @@ impl AcpConnection {
+@@ -1214,7 +1217,11 @@ impl AcpConnection {
          launch: StdioLaunch,
          cx: &mut AsyncApp,
      ) -> Result<Self> {
@@ -1831,7 +1831,7 @@ index bef44da9..18d5024a 100644
          let ResolvedAgentServerCommand {
              command,
              installation_lease,
-@@ -1106,6 +1113,9 @@ impl AcpConnection {
+@@ -1227,6 +1234,9 @@ impl AcpConnection {
              stderr,
              debug_log,
          } = transport::spawn_stdio(&project, command, cwd.as_deref(), cx)?;

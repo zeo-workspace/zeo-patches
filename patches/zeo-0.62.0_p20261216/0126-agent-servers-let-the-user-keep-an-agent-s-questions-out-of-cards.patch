@@ -148,10 +148,10 @@ index 00000000..4920c64d
 +    }
 +}
 diff --git a/crates/agent_servers/src/acp/v1.rs b/crates/agent_servers/src/acp/v1.rs
-index 57ae1702..a1500e50 100644
+index 60834bdf..4fe52604 100644
 --- a/crates/agent_servers/src/acp/v1.rs
 +++ b/crates/agent_servers/src/acp/v1.rs
-@@ -2192,6 +2192,9 @@ mod recorder_mode_tests;
+@@ -2313,6 +2313,9 @@ mod recorder_mode_tests;
  #[cfg(test)]
  mod round_trip_tests;
  
@@ -161,7 +161,7 @@ index 57ae1702..a1500e50 100644
  #[cfg(test)]
  mod fork_session_tests;
  
-@@ -2359,11 +2362,14 @@ impl AgentConnection for AcpConnection {
+@@ -2494,11 +2497,14 @@ impl AgentConnection for AcpConnection {
          };
          let mcp_servers = self.mcp_servers_for_project(&project, cx);
          let sends_initial_config_options = self.agent_supports_initial_config_options(cx);
@@ -177,7 +177,7 @@ index 57ae1702..a1500e50 100644
              if sends_initial_config_options {
                  // The default-application pass below still runs, so defaults the agent ignored
                  // here (for example, ones that depend on another option) get another chance.
-@@ -2624,6 +2630,7 @@ impl AgentConnection for AcpConnection {
+@@ -2790,6 +2796,7 @@ impl AgentConnection for AcpConnection {
          }
  
          let mcp_servers = self.mcp_servers_for_project(&project, cx);
@@ -185,7 +185,7 @@ index 57ae1702..a1500e50 100644
          self.open_or_create_session(
              session_id,
              project,
-@@ -2634,7 +2641,9 @@ impl AgentConnection for AcpConnection {
+@@ -2800,7 +2807,9 @@ impl AgentConnection for AcpConnection {
                  Box::pin(async move {
                      let response = ordered_response(
                          &connection,
@@ -196,7 +196,7 @@ index 57ae1702..a1500e50 100644
                          applied,
                      )
                      .await?;
-@@ -2663,6 +2672,7 @@ impl AgentConnection for AcpConnection {
+@@ -2829,6 +2838,7 @@ impl AgentConnection for AcpConnection {
          }
  
          let mcp_servers = self.mcp_servers_for_project(&project, cx);
@@ -204,7 +204,7 @@ index 57ae1702..a1500e50 100644
          self.open_or_create_session(
              session_id,
              project,
-@@ -2673,7 +2683,9 @@ impl AgentConnection for AcpConnection {
+@@ -2839,7 +2849,9 @@ impl AgentConnection for AcpConnection {
                  Box::pin(async move {
                      let response = ordered_response(
                          &connection,

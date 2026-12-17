@@ -257,10 +257,10 @@ index 81be85be..93a8cc20 100644
              })
              .map_err(|_| unavailable("belongs to a project that is closed"))?;
 diff --git a/crates/agent_servers/src/acp/v1.rs b/crates/agent_servers/src/acp/v1.rs
-index dbe33f6d..f2ce62b7 100644
+index 789fa4e2..bd374bde 100644
 --- a/crates/agent_servers/src/acp/v1.rs
 +++ b/crates/agent_servers/src/acp/v1.rs
-@@ -967,11 +967,17 @@ impl AcpConnection {
+@@ -1003,11 +1003,17 @@ impl AcpConnection {
          servers: Vec<acp::McpServer>,
          cx: &App,
      ) -> Vec<acp::McpServer> {
@@ -280,7 +280,7 @@ index dbe33f6d..f2ce62b7 100644
      }
  
      /// Which servers this connection may reach through the proxy: the hook a sandboxed launch
-@@ -2254,6 +2260,9 @@ mod mcp_over_acp_harness;
+@@ -2378,6 +2384,9 @@ mod mcp_over_acp_harness;
  #[cfg(test)]
  mod mcp_over_acp_tests;
  

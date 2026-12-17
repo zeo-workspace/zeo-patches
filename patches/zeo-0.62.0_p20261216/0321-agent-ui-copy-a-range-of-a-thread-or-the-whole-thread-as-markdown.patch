@@ -48,10 +48,10 @@ own 0319 and 0320 (2026-12-12).
 ---
 
 diff --git a/crates/acp_thread/src/acp_thread.rs b/crates/acp_thread/src/acp_thread.rs
-index 7c49225d..5ec05c6d 100644
+index 53d8ffd6..df1f3600 100644
 --- a/crates/acp_thread/src/acp_thread.rs
 +++ b/crates/acp_thread/src/acp_thread.rs
-@@ -51,7 +51,7 @@ use std::borrow::Cow;
+@@ -52,7 +52,7 @@ use std::borrow::Cow;
  use std::collections::{BTreeMap, HashMap};
  use std::error::Error;
  use std::fmt::{Formatter, Write};
@@ -60,7 +60,7 @@ index 7c49225d..5ec05c6d 100644
  use std::process::ExitStatus;
  use std::rc::Rc;
  use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
-@@ -9967,19 +9967,41 @@ impl AcpThread {
+@@ -9982,19 +9982,41 @@ impl AcpThread {
      pub fn to_markdown(&self, cx: &App) -> String {
          self.entries
              .iter()
@@ -112,7 +112,7 @@ index 7c49225d..5ec05c6d 100644
      pub fn emit_load_error(&mut self, error: LoadError, cx: &mut Context<Self>) {
          // Every caller reports the agent process exiting, so no task can end normally
          // from here on.
-@@ -29363,4 +29385,5 @@ mod tests {
+@@ -29378,4 +29400,5 @@ mod tests {
      include!("acp_thread_tasks_turn_end_tests.rs");
      include!("acp_thread_message_times_tests.rs");
      include!("acp_thread_account_refresh_tests.rs");

@@ -51,10 +51,10 @@ steps opening twice with every record kept), panel::purpose_chip
 ---
 
 diff --git a/crates/acp_thread/src/acp_thread.rs b/crates/acp_thread/src/acp_thread.rs
-index 9f2c9db4..7c49225d 100644
+index 79f4278e..53d8ffd6 100644
 --- a/crates/acp_thread/src/acp_thread.rs
 +++ b/crates/acp_thread/src/acp_thread.rs
-@@ -4214,36 +4214,49 @@ pub struct AgentTaskUsage {
+@@ -4215,36 +4215,49 @@ pub struct AgentTaskUsage {
      pub duration: Duration,
  }
  
@@ -117,7 +117,7 @@ index 9f2c9db4..7c49225d 100644
          }
      }
  }
-@@ -4398,7 +4411,7 @@ impl From<WireTask> for AgentTask {
+@@ -4399,7 +4412,7 @@ impl From<WireTask> for AgentTask {
                  .purpose
                  .as_ref()
                  .and_then(serde_json::Value::as_str)

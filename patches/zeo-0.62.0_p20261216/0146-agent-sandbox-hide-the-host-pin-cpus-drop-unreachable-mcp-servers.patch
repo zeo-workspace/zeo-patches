@@ -1906,10 +1906,10 @@ index 00000000..a61a30f6
 +    assert!(hidden.is_empty());
 +}
 diff --git a/crates/agent_servers/src/acp/v1.rs b/crates/agent_servers/src/acp/v1.rs
-index 18d5024a..8cf4ad64 100644
+index f3fca349..9cee3042 100644
 --- a/crates/agent_servers/src/acp/v1.rs
 +++ b/crates/agent_servers/src/acp/v1.rs
-@@ -411,6 +411,8 @@ pub struct AcpConnection {
+@@ -447,6 +447,8 @@ pub struct AcpConnection {
      dispatch_tx: mpsc::UnboundedSender<ForegroundWork>,
      _wait_task: Task<()>,
      _stderr_task: Shared<Task<()>>,
@@ -1918,7 +1918,7 @@ index 18d5024a..8cf4ad64 100644
  }
  
  #[derive(Clone, Default)]
-@@ -715,6 +717,9 @@ pub(crate) struct StdioLaunch {
+@@ -751,6 +753,9 @@ pub(crate) struct StdioLaunch {
      /// Set to the spawned process's id, for the agent sandbox's kill switch and disk watchdog
      /// (Zeo next §6.54). A v2 attempt that falls back to v1 spawns twice; the last one wins.
      pub jail_pid: Option<std::sync::Arc<std::sync::atomic::AtomicU32>>,
@@ -1928,7 +1928,7 @@ index 18d5024a..8cf4ad64 100644
  }
  
  pub(crate) async fn connect(
-@@ -1100,6 +1105,7 @@ impl AcpConnection {
+@@ -1221,6 +1226,7 @@ impl AcpConnection {
              cwd,
              io_ended,
              jail_pid,
@@ -1936,7 +1936,7 @@ index 18d5024a..8cf4ad64 100644
          } = launch;
          let ResolvedAgentServerCommand {
              command,
-@@ -1323,6 +1329,7 @@ impl AcpConnection {
+@@ -1444,6 +1450,7 @@ impl AcpConnection {
              _wait_task: wait_task,
              _stderr_task: stderr_task,
              _child: Some(child),
@@ -1944,7 +1944,7 @@ index 18d5024a..8cf4ad64 100644
          };
          cx.update(|cx| result.refresh_auth_status(cx));
          Ok(result)
-@@ -1379,6 +1386,7 @@ impl AcpConnection {
+@@ -1500,6 +1507,7 @@ impl AcpConnection {
              dispatch_tx,
              _wait_task: Task::ready(()),
              _stderr_task: Task::ready(()).shared(),
@@ -1952,7 +1952,7 @@ index 18d5024a..8cf4ad64 100644
          }
      }
  
-@@ -1392,7 +1400,8 @@ impl AcpConnection {
+@@ -1513,7 +1521,8 @@ impl AcpConnection {
  
      fn mcp_servers_for_project(&self, project: &Entity<Project>, cx: &App) -> Vec<acp::McpServer> {
          let capabilities = &self.agent_capabilities.mcp_capabilities;
@@ -1962,7 +1962,7 @@ index 18d5024a..8cf4ad64 100644
              .into_iter()
              .filter_map(|(name, configuration)| mcp_server(name, &configuration, capabilities))
              .collect()
-@@ -1547,9 +1556,12 @@ impl AcpConnection {
+@@ -1668,9 +1677,12 @@ impl AcpConnection {
              .as_ref()
              .map(|options| self.apply_session_config_options(&session_id, options, recorded, cx));
  
@@ -1975,7 +1975,7 @@ index 18d5024a..8cf4ad64 100644
  
          let recorded_mode = recorded.and_then(|recorded| recorded.mode.as_deref());
          if let (Some(modes), Some(recorded_mode)) = (modes.as_ref(), recorded_mode) {
-@@ -1853,9 +1865,12 @@ impl AcpConnection {
+@@ -1974,9 +1986,12 @@ impl AcpConnection {
              Err(error) => return Task::ready(Err(error)),
          };
  

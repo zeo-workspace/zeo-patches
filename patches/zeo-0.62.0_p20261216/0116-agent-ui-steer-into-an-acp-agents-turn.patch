@@ -61,10 +61,10 @@ PromptRequired and error paths (the stub's turn was always running).
 ---
 
 diff --git a/crates/acp_thread/src/connection.rs b/crates/acp_thread/src/connection.rs
-index a5e0f4a5..2deafe9e 100644
+index 3ae65f7e..c7698330 100644
 --- a/crates/acp_thread/src/connection.rs
 +++ b/crates/acp_thread/src/connection.rs
-@@ -135,6 +135,17 @@ pub struct SideAnswer {
+@@ -150,6 +150,17 @@ pub struct SideAnswer {
      pub fallback_model: Option<String>,
  }
  
@@ -82,7 +82,7 @@ index a5e0f4a5..2deafe9e 100644
  pub trait AgentConnection {
      fn agent_id(&self) -> AgentId;
  
-@@ -315,6 +326,23 @@ pub trait AgentConnection {
+@@ -329,6 +340,23 @@ pub trait AgentConnection {
          Task::ready(Err(anyhow::Error::msg("Side questions are not supported")))
      }
  
@@ -107,7 +107,7 @@ index a5e0f4a5..2deafe9e 100644
      /// version 2). Unsupported unless the connection overrides it.
      fn fetch_task_output(
 diff --git a/crates/agent_servers/src/acp/v1.rs b/crates/agent_servers/src/acp/v1.rs
-index c857d421..57ae1702 100644
+index eb511e78..60834bdf 100644
 --- a/crates/agent_servers/src/acp/v1.rs
 +++ b/crates/agent_servers/src/acp/v1.rs
 @@ -79,6 +79,13 @@ const CLAUDE_CONTEXT_USAGE_METHOD: &str = "_claude/context/usage";
@@ -121,10 +121,10 @@ index c857d421..57ae1702 100644
 +/// (`InitializeResponse._meta.steering.supported`), outside the capabilities the connection
 +/// keeps. See `with_steering_capability`.
 +const ZEO_STEERING_CAPABILITY: &str = "_zeo/steering";
- /// Where a `session/fork` names the turn it keeps up to (plus 0.38.0).
+ /// Where a `session/fork` names the turn it keeps up to (plus 0.38.0), for an agent that
+ /// announced no session cursor there.
  const CLAUDE_FORK_AT_META_KEY: &str = "_claude/forkAt";
- /// The most `_claude/tasks/output` serves; the adapter clamps to the same value.
-@@ -234,6 +241,40 @@ fn parse_side_question_answer(answer: &serde_json::Value) -> Result<acp_thread::
+@@ -270,6 +277,40 @@ fn parse_side_question_answer(answer: &serde_json::Value) -> Result<acp_thread::
      }
  }
  
@@ -165,7 +165,7 @@ index c857d421..57ae1702 100644
  /// Reads a `_claude/tasks/output` result strictly: a missing or wrong-typed field is an
  /// error naming it, never a default value.
  fn parse_task_output(response: &serde_json::Value) -> Result<acp_thread::TaskOutput> {
-@@ -1137,7 +1178,10 @@ impl AcpConnection {
+@@ -1258,7 +1299,10 @@ impl AcpConnection {
              sessions,
              pending_sessions: RefCell::new(HashMap::default()),
              closing_sessions: RefCell::new(HashSet::default()),
@@ -177,7 +177,7 @@ index c857d421..57ae1702 100644
              accepts_subagent_updates,
              request_elicitations,
              defaults,
-@@ -2160,6 +2204,9 @@ mod context_usage_tests;
+@@ -2284,6 +2328,9 @@ mod context_usage_tests;
  #[cfg(test)]
  mod side_question_tests;
  
@@ -187,7 +187,7 @@ index c857d421..57ae1702 100644
  #[cfg(test)]
  mod fork_config_tests;
  
-@@ -2498,6 +2545,47 @@ impl AgentConnection for AcpConnection {
+@@ -2655,6 +2702,47 @@ impl AgentConnection for AcpConnection {
              .spawn(async move { parse_side_question_answer(&request.await?) })
      }
  

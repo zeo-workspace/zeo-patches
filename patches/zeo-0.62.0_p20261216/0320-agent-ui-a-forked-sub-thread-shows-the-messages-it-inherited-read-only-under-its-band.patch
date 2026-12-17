@@ -346,7 +346,7 @@ index 0f2632c5..03e8617e 100644
                  let opening = panel.update(cx, |panel, cx| {
                      panel.open_sub_thread(request, true, window, cx)
 diff --git a/crates/agent_ui/src/sub_thread.rs b/crates/agent_ui/src/sub_thread.rs
-index 85677337..f43260fa 100644
+index 388f4f04..f163f813 100644
 --- a/crates/agent_ui/src/sub_thread.rs
 +++ b/crates/agent_ui/src/sub_thread.rs
 @@ -3,10 +3,13 @@
@@ -425,7 +425,7 @@ index 85677337..f43260fa 100644
 +#[path = "sub_thread_tests/inherited.rs"]
 +mod inherited;
 diff --git a/crates/agent_ui/src/sub_thread/forked_sub_thread.rs b/crates/agent_ui/src/sub_thread/forked_sub_thread.rs
-index a1cdef95..7d3d8304 100644
+index 2d3bb051..418b4738 100644
 --- a/crates/agent_ui/src/sub_thread/forked_sub_thread.rs
 +++ b/crates/agent_ui/src/sub_thread/forked_sub_thread.rs
 @@ -12,7 +12,10 @@ use util::path_list::PathList;
@@ -624,10 +624,10 @@ index 0e18ef6a..cac11214 100644
      let Some(panel) = view
          .workspace
 diff --git a/crates/agent_ui/src/sub_thread/turn_fork.rs b/crates/agent_ui/src/sub_thread/turn_fork.rs
-index e05b4112..d317380e 100644
+index c9f701bf..c064b47a 100644
 --- a/crates/agent_ui/src/sub_thread/turn_fork.rs
 +++ b/crates/agent_ui/src/sub_thread/turn_fork.rs
-@@ -18,7 +18,7 @@ use gpui::{AnyElement, App, Context, Entity, PromptLevel, Window};
+@@ -20,7 +20,7 @@ use gpui::{AnyElement, App, Context, Entity, PromptLevel, Window};
  use serde_json::json;
  use ui::{IconButton, IconName, IconSize, Tooltip, prelude::*};
  
@@ -636,7 +636,7 @@ index e05b4112..d317380e 100644
  use crate::AgentPanel;
  use crate::conversation_view::ThreadView;
  use crate::thread_organization::ForkKind;
-@@ -241,6 +241,7 @@ fn sub_thread_request_at(
+@@ -262,6 +262,7 @@ fn sub_thread_request_at(
          kind: ForkKind::WithContext,
          excerpt: "".into(),
          inherited_messages: Some(inherited_message_count(kept)),

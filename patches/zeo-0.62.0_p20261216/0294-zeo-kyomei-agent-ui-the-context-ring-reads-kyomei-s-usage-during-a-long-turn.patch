@@ -32,10 +32,10 @@ reading; a failed read drops the old value).
 ---
 
 diff --git a/crates/acp_thread/src/acp_thread.rs b/crates/acp_thread/src/acp_thread.rs
-index b9db532c..e1edf5d8 100644
+index 7922d205..a2e0c1c7 100644
 --- a/crates/acp_thread/src/acp_thread.rs
 +++ b/crates/acp_thread/src/acp_thread.rs
-@@ -5964,6 +5964,12 @@ impl AcpThread {
+@@ -5979,6 +5979,12 @@ impl AcpThread {
          (!self.account_usage.is_empty()).then_some(&self.account_usage)
      }
  

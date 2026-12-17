@@ -112,10 +112,10 @@ index 4920c64d..d17869d7 100644
      (!ask_questions_in_cards).then(|| {
          Map::from_iter([(
 diff --git a/crates/agent_servers/src/acp/v1.rs b/crates/agent_servers/src/acp/v1.rs
-index a1500e50..bd38d343 100644
+index 4fe52604..f20069e1 100644
 --- a/crates/agent_servers/src/acp/v1.rs
 +++ b/crates/agent_servers/src/acp/v1.rs
-@@ -2362,7 +2362,7 @@ impl AgentConnection for AcpConnection {
+@@ -2497,7 +2497,7 @@ impl AgentConnection for AcpConnection {
          };
          let mcp_servers = self.mcp_servers_for_project(&project, cx);
          let sends_initial_config_options = self.agent_supports_initial_config_options(cx);
@@ -124,7 +124,7 @@ index a1500e50..bd38d343 100644
  
          cx.spawn(async move |cx| {
              let (response_sender, response_received) = futures::channel::oneshot::channel();
-@@ -2630,7 +2630,7 @@ impl AgentConnection for AcpConnection {
+@@ -2796,7 +2796,7 @@ impl AgentConnection for AcpConnection {
          }
  
          let mcp_servers = self.mcp_servers_for_project(&project, cx);
@@ -133,7 +133,7 @@ index a1500e50..bd38d343 100644
          self.open_or_create_session(
              session_id,
              project,
-@@ -2672,7 +2672,7 @@ impl AgentConnection for AcpConnection {
+@@ -2838,7 +2838,7 @@ impl AgentConnection for AcpConnection {
          }
  
          let mcp_servers = self.mcp_servers_for_project(&project, cx);

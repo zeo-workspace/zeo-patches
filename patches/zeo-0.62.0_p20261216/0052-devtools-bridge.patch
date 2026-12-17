@@ -157,7 +157,7 @@ index 2d8ee13f..810d44bd 100644
   "edit_prediction",
   "edit_prediction_ui",
 diff --git a/Cargo.toml b/Cargo.toml
-index 8f605a0a..1eeef20d 100644
+index d8057d3d..18b6d6c0 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -59,6 +59,7 @@ members = [
@@ -192,7 +192,7 @@ index d1e0060b..a0146584 100644
 +  },
  }
 diff --git a/crates/acp_thread/src/acp_thread.rs b/crates/acp_thread/src/acp_thread.rs
-index bd4ea425..b9db532c 100644
+index 18cd90bd..7922d205 100644
 --- a/crates/acp_thread/src/acp_thread.rs
 +++ b/crates/acp_thread/src/acp_thread.rs
 @@ -10,6 +10,8 @@ mod cursors;
