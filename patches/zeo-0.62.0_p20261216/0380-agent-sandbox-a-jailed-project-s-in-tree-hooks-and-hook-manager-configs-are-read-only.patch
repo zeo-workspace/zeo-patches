@@ -61,13 +61,29 @@ A writable folder's own `.git` stays writable, as before 0380: sealing it would 
 the agent in a folder the operator made writable. For such a folder this closes the in-tree half
 only; its `.git/hooks` and `.git/config` remain the agent's to write.
 
-Tests (`hook_seal`, 16): every config kind; nothing when absent; hooksPath relative, deep
-(sealed by its top folder), absolute, `..`-folded, through a symlink, into another writable
+A writable folder that is a repository is named at every start instead (the operator's decision
+of 2026-12-17). Its `.git/hooks` and `.git/config` cannot be sealed: they are two levels below
+the writable folder, so kekkai's `nested_ro_refusal` drops the whole folder (run with kekkai
+3.7.1: `--rw-map W --map W/.git/hooks` left `W` not writable at all), and the rule is right --
+under plain bwrap with those binds, `mv W/.git W/x; mkdir W/.git` succeeded and the agent could
+plant hooks the operator's next commit runs. Sealing all of `W/.git` would take git from the
+agent there. So for each extra writable folder whose `.git` is a folder or a file naming a
+`gitdir:` (a linked worktree or a submodule), the start logs one WARN `agent_sandbox
+event=hooks_unsealed reason=git_dir_writable path=<folder>` -- the path only -- and goes on;
+nothing is ever refused for it. The project root needs nothing: 0057 maps all of its `.git`
+read-only.
+
+Tests (`hook_seal`, 16, then 19): every config kind; nothing when absent; hooksPath relative,
+deep (sealed by its top folder), absolute, `..`-folded, through a symlink, into another writable
 folder, in `.git` (already sealed), the folder itself; outside and missing paths not mapped; a
 symlinked config left out; a writable folder that is a repository versus one that is not; git
 reading the value (`~` expanded) and not reading a parent repository's; and the launch argv
-holding each map as `--map`, never `--rw-map`. Red first: 12 of 16 failed against a stub; the
-launch wiring and the discovery ceiling each failed alone when removed.
+holding each map as `--map`, never `--rw-map`; since 2026-12-17, a writable folder with a `.git`
+folder or `gitdir:` file reported, the root and a folder whose `.git` is neither not, and the
+launch logging the WARN while the folder stays `--rw-map`. Red: 2 of the 3 new failed before the
+check existed; each probe alone (the `gitdir:` file not read, every writable folder reported,
+the report dropped) failed again. The first 16, red first: 12 failed against a stub; the launch
+wiring and the discovery ceiling each failed alone when removed.
 ---
 
 diff --git a/crates/agent_sandbox/src/agent_sandbox.rs b/crates/agent_sandbox/src/agent_sandbox.rs
@@ -93,10 +109,10 @@ index 72f2f96f..c955951b 100644
  mod host_view_layer_tests;
 diff --git a/crates/agent_sandbox/src/hook_seal.rs b/crates/agent_sandbox/src/hook_seal.rs
 new file mode 100644
-index 00000000..645ef82e
+index 00000000..83ef1e5a
 --- /dev/null
 +++ b/crates/agent_sandbox/src/hook_seal.rs
-@@ -0,0 +1,265 @@
+@@ -0,0 +1,294 @@
 +//! The hooks a jailed project's repositories run on the host, mapped read-only in the jail
 +//! (parity round 28, item 288; the operator's decision of 2026-12-16: read-only).
 +//!
@@ -135,7 +151,13 @@ index 00000000..645ef82e
 +//!
 +//! A writable folder's own `.git` stays writable, as before: sealing it would take git from the
 +//! agent there. Its `.git/hooks` and `.git/config` are therefore still the agent's to write;
-+//! what this closes for such a folder is only the in-tree half.
++//! what this closes for such a folder is only the in-tree half. They cannot be sealed alone
++//! either: they are two levels down, so kekkai refuses the writable folder (the rule above), and
++//! under plain bwrap `mv W/.git W/x; mkdir W/.git` rebuilds a `.git` around such binds
++//! (measured 2026-12-17). So each writable folder that is a repository -- a `.git` folder, or a
++//! `.git` file naming a `gitdir:` (a linked worktree or a submodule) -- is reported as
++//! [`Unsealed::GitDirWritable`] and logged at every start; the start goes on (the operator's
++//! decision of 2026-12-17). The root needs nothing: 0057 maps all of its `.git` read-only.
 +
 +use std::path::{Component, Path, PathBuf};
 +
@@ -191,6 +213,9 @@ index 00000000..645ef82e
 +    Symlink(PathBuf),
 +    /// `core.hooksPath` is the writable folder itself, which cannot be read-only in its own jail.
 +    WholeFolder(PathBuf),
++    /// A writable folder (not the root) that is a repository: its `.git`, hooks and config
++    /// included, stays the agent's to write. The path is the folder.
++    GitDirWritable(PathBuf),
 +}
 +
 +impl Unsealed {
@@ -200,12 +225,16 @@ index 00000000..645ef82e
 +            Self::Missing(_) => "missing",
 +            Self::Symlink(_) => "symlink",
 +            Self::WholeFolder(_) => "whole_folder",
++            Self::GitDirWritable(_) => "git_dir_writable",
 +        }
 +    }
 +
 +    pub fn path(&self) -> &Path {
 +        match self {
-+            Self::Missing(path) | Self::Symlink(path) | Self::WholeFolder(path) => path,
++            Self::Missing(path)
++            | Self::Symlink(path)
++            | Self::WholeFolder(path)
++            | Self::GitDirWritable(path) => path,
 +        }
 +    }
 +}
@@ -250,6 +279,9 @@ index 00000000..645ef82e
 +        .chain(rw_maps.iter().map(PathBuf::as_path))
 +        .collect();
 +    let mut seal = HookSeal::default();
++    for folder in rw_maps.iter().filter(|folder| holds_git_dir(folder)) {
++        seal.refuse(Unsealed::GitDirWritable(folder.clone()));
++    }
 +    for repo in repositories(root, rw_maps) {
 +        for name in HOOK_MANAGER_ENTRIES {
 +            seal_entry(&mut seal, repo.join(name));
@@ -290,6 +322,19 @@ index 00000000..645ef82e
 +        }
 +    }
 +    seal
++}
++
++/// Whether `folder` is a repository's top as git sees it: `.git` is a folder, or a file whose
++/// content starts with `gitdir:` (gitrepository-layout(5)). A symlinked `.git` is followed.
++fn holds_git_dir(folder: &Path) -> bool {
++    let dot_git = folder.join(".git");
++    match std::fs::metadata(&dot_git) {
++        Ok(metadata) if metadata.is_dir() => true,
++        Ok(metadata) if metadata.is_file() => {
++            std::fs::read(&dot_git).is_ok_and(|content| content.starts_with(b"gitdir:"))
++        }
++        _ => false,
++    }
 +}
 +
 +/// Maps `path` when it exists and is no symlink.
@@ -364,10 +409,10 @@ index 00000000..645ef82e
 +}
 diff --git a/crates/agent_sandbox/src/hook_seal_tests.rs b/crates/agent_sandbox/src/hook_seal_tests.rs
 new file mode 100644
-index 00000000..659408a9
+index 00000000..81eb2d9d
 --- /dev/null
 +++ b/crates/agent_sandbox/src/hook_seal_tests.rs
-@@ -0,0 +1,303 @@
+@@ -0,0 +1,381 @@
 +// Parity round 28, item 288: a jailed project's in-tree hooks and hook-manager configs are mapped
 +// read-only, so the agent cannot plant code the operator's next commit or push runs on the host.
 +// Filter: `hook_seal`.
@@ -670,6 +715,84 @@ index 00000000..659408a9
 +        );
 +        assert_eq!(count(&cmd.args, "--rw-map", &path), 0, "{name}");
 +    }
++}
++
++// Operator's decision of 2026-12-17: a writable folder's `.git/hooks` and `.git/config` cannot
++// be sealed (kekkai keeps a read-only map only as a direct child, and `mv .git` would carry a
++// deeper one away), so each writable repository is named in a WARN instead, and the start goes
++// on.
++
++#[test]
++fn hook_seal_writable_repository_is_reported_unsealed() {
++    let t = tree();
++    let repo = t.base.join("lib");
++    dir(&repo.join(".git"));
++    let linked = t.base.join("worktree");
++    dir(&linked);
++    std::fs::write(linked.join(".git"), "gitdir: /elsewhere/.git/worktrees/w\n").expect("write");
++    let seal = sealed(&t, &[repo.clone(), linked.clone()], &[]);
++    assert_eq!(
++        seal.unsealed,
++        vec![
++            Unsealed::GitDirWritable(repo),
++            Unsealed::GitDirWritable(linked)
++        ]
++    );
++    assert_eq!(seal.unsealed[0].reason(), "git_dir_writable");
++}
++
++#[test]
++fn hook_seal_root_and_non_repositories_are_not_reported() {
++    let t = tree();
++    let plain = t.base.join("data");
++    dir(&plain);
++    let not_a_link = t.base.join("notes");
++    file(&not_a_link.join(".git"));
++    let seal = sealed(&t, &[plain, not_a_link], &[]);
++    assert!(
++        seal.unsealed.is_empty(),
++        "the root's .git is read-only (0057); a folder with no git dir is no repository: {:?}",
++        seal.unsealed
++    );
++}
++
++#[gpui::test]
++async fn hook_seal_launch_warns_for_a_writable_repository(cx: &mut TestAppContext) {
++    use crate::test_log_capture::{LogCapture, kv};
++    init(cx);
++    let f = fixture("ai-jail 2.8.1");
++    let repo = f.base.join("data/cache");
++    dir(&repo.join(".git"));
++    set_user_settings(
++        sandbox(
++            &f,
++            true,
++            json!({ "rw_maps": [repo.display().to_string()] }),
++            memory_off(),
++        ),
++        cx,
++    );
++    let project = project(&f, cx).await;
++    let logs = LogCapture::start();
++    let (_, cmd) = jailed(run(&project, agent_cmd("/usr/bin/claude-agent-acp"), cx).await);
++    assert_eq!(
++        count(&cmd.args, "--rw-map", &repo.display().to_string()),
++        1,
++        "the start goes on, the folder stays writable: {:?}",
++        cmd.args
++    );
++    let warned: Vec<_> = logs
++        .matching("event=hooks_unsealed")
++        .into_iter()
++        .filter(|(_, line)| kv(line).get("reason").map(String::as_str) == Some("git_dir_writable"))
++        .collect();
++    assert_eq!(warned.len(), 1, "{:?}", logs.lines());
++    assert_eq!(warned[0].0, log::Level::Warn);
++    assert!(
++        warned[0].1.contains(&repo.display().to_string()),
++        "{}",
++        warned[0].1
++    );
 +}
 diff --git a/crates/agent_sandbox/src/launch.rs b/crates/agent_sandbox/src/launch.rs
 index 9aa06959..6e1f78a6 100644
