@@ -1114,6 +1114,15 @@
 0389-agent-ui-sidebar-a-sub-threads-panel-and-a-setting-for-how-the-sidebar-shows-sub-threads.patch
 # 0390: the catalog follows 0389 in sixteen languages, and eight enum labels shown as written; last in the group for 0325's reason.
 0390-zeo-i18n-the-catalog-follows-0389-in-sixteen-languages.patch
+# 0391 (§6.82): a moved project keeps its Claude folder, its history keys and its previous
+# roots; relink_project runs the features registered with add_relink. Here, not ungrouped,
+# because its first consumer is 0392 and the other two (0393, 0394) need plus anyway.
+0391-claude-home-a-moved-project-keeps-its-claude-folder-its-history-keys-and-its-previous-roots.patch
+# 0392 (§6.82): a root renamed under an open worktree asks (the existing prompt) and moves Zeo's
+# own records -- the workspace database except worktree trust, the thread stores, the colour.
+0392-agent-ui-a-project-renamed-while-zeo-watches-it-asks-to-bring-its-threads-and-settings-along.patch
+# 0396: the catalog follows 0392 in sixteen languages; last in the group for 0325's reason.
+0396-zeo-i18n-the-catalog-follows-0392-in-sixteen-languages.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch
@@ -1328,6 +1337,9 @@
 # in a writable folder and the pre-commit, husky and lefthook configs present at the start -- are
 # mapped read-only, for the root and every writable folder that is a repository. Last of the group.
 0380-agent-sandbox-a-jailed-project-s-in-tree-hooks-and-hook-manager-configs-are-read-only.patch
+# 0393 (§6.82): a moved jailed project keeps its jail settings, state folder and kekkai policy.
+# A relink feature of 0391; after 0380, the group's last before it.
+0393-agent-sandbox-a-moved-project-keeps-its-jail-settings-state-folder-and-kekkai-policy.patch
 
 # @feature: kyomei
 # @platform: linux
@@ -1423,6 +1435,16 @@
 0377-settings-ui-the-ai-accounts-page-shows-and-changes-kyomei-s-active-account-disabled-accounts-and-orphans.patch
 # 0378 (0.61.0): the agent menu and the usage-limit card choose through kyomei (choose.rs). On 0377.
 0378-zeo-kyomei-agent-ui-the-agent-menu-and-the-usage-limit-card-choose-through-kyomei.patch
+# 0394 (§6.79, §6.82): kyomei restore --host and move-dir in the backend; a moved project's
+# kyomei records follow it (a relink feature of 0391). Needs kyomei's feat/restore-move-dir.
+0394-zeo-kyomei-restore-the-host-login-and-move-a-project-s-kyomei-records.patch
+# 0395 (§6.79): on a project on ~/.claude, the usage-limit card switches kyomei's active
+# account after asking (the existing prompt), stopping Zeo's own agents on ~/.claude first and
+# reconnecting them after (waiting up to 5 s for their processes to exit); and, while kyomei holds the
+# host's saved login, "Give ~/.claude Its Own Login Back" through the same flow. On 0378 and 0394.
+0395-agent-ui-the-usage-limit-card-switches-the-host-s-kyomei-account-for-a-project-on-claude.patch
+# 0397: the catalog follows 0395 in sixteen languages; last in the group for 0325's reason.
+0397-zeo-i18n-the-catalog-follows-0395-in-sixteen-languages.patch
 
 # @feature: kyomei-kekkai
 # @platform: linux

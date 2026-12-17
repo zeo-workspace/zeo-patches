@@ -130,7 +130,7 @@ deprecated in GPUI ae352876; the attachments decode as ImageFormat::PNG and
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 8402eff9..5523c5e8 100644
+index 3cf6ce4e..3a500363 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -588,6 +588,7 @@ dependencies = [
@@ -149,7 +149,7 @@ index 8402eff9..5523c5e8 100644
   "spell_check",
   "task",
   "telemetry",
-@@ -23866,6 +23868,18 @@ version = "0.3.3"
+@@ -23867,6 +23869,18 @@ version = "0.3.3"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "6df3dc4292935e51816d896edcd52aa30bc297907c26167fec31e2b0c6a32524"
  
@@ -194,10 +194,10 @@ index a2e0c1c7..a45b8934 100644
  pub mod notices;
  pub mod prompt_capabilities;
 diff --git a/crates/acp_thread/src/connection.rs b/crates/acp_thread/src/connection.rs
-index 2c9b9530..ef3a2bdf 100644
+index 8838763f..6a7b0e42 100644
 --- a/crates/acp_thread/src/connection.rs
 +++ b/crates/acp_thread/src/connection.rs
-@@ -1280,7 +1280,7 @@ mod test_support {
+@@ -1286,7 +1286,7 @@ mod test_support {
      use gpui::{AppContext as _, Entity, WeakEntity};
      use parking_lot::Mutex;
  
@@ -206,7 +206,7 @@ index 2c9b9530..ef3a2bdf 100644
  
      use super::*;
  
-@@ -1351,6 +1351,7 @@ mod test_support {
+@@ -1357,6 +1357,7 @@ mod test_support {
          cancel_calls: Arc<Mutex<Vec<acp_v2::SessionId>>>,
          shutdown_calls: Arc<AtomicUsize>,
          next_cancel_error: Arc<Mutex<Option<anyhow::Error>>>,
@@ -214,7 +214,7 @@ index 2c9b9530..ef3a2bdf 100644
          supports_receipt_submissions: bool,
          supports_retry: bool,
          supports_load_session: bool,
-@@ -1407,6 +1408,7 @@ mod test_support {
+@@ -1413,6 +1414,7 @@ mod test_support {
                  cancel_calls: Default::default(),
                  shutdown_calls: Default::default(),
                  next_cancel_error: Default::default(),
@@ -222,7 +222,7 @@ index 2c9b9530..ef3a2bdf 100644
                  permission_requests: HashMap::default(),
                  sessions: Arc::default(),
                  supports_receipt_submissions: false,
-@@ -1516,6 +1518,11 @@ mod test_support {
+@@ -1522,6 +1524,11 @@ mod test_support {
              self.receipt_prompt.lock().take()
          }
  
@@ -234,7 +234,7 @@ index 2c9b9530..ef3a2bdf 100644
          pub fn take_set_title_calls(&self) -> Vec<(acp_v2::SessionId, SharedString)> {
              std::mem::take(&mut *self.set_title_calls.lock())
          }
-@@ -1945,9 +1952,10 @@ mod test_support {
+@@ -1951,9 +1958,10 @@ mod test_support {
                      } else {
                          None
                      };
@@ -246,7 +246,7 @@ index 2c9b9530..ef3a2bdf 100644
                                  .update(cx, |thread, cx| {
                                      thread.request_tool_call_authorization(
                                          tool_call.clone().into(),
-@@ -1957,6 +1965,7 @@ mod test_support {
+@@ -1963,6 +1971,7 @@ mod test_support {
                                      )
                                  })??
                                  .await;
@@ -632,7 +632,7 @@ index a678133c..5cf96453 100644
  
                      language_model::MessageContent::Text(uri.as_link().to_string())
 diff --git a/crates/agent_ui/Cargo.toml b/crates/agent_ui/Cargo.toml
-index 7c5c57cf..c2048dde 100644
+index 480d0562..f363ab25 100644
 --- a/crates/agent_ui/Cargo.toml
 +++ b/crates/agent_ui/Cargo.toml
 @@ -96,6 +96,7 @@ serde.workspace = true
@@ -643,7 +643,7 @@ index 7c5c57cf..c2048dde 100644
  spell_check.workspace = true
  task.workspace = true
  telemetry.workspace = true
-@@ -117,6 +118,7 @@ zeo_i18n.workspace = true
+@@ -118,6 +119,7 @@ zeo_i18n.workspace = true
  git_ui_core.workspace = true
  zed_actions.workspace = true
  image.workspace = true
@@ -652,7 +652,7 @@ index 7c5c57cf..c2048dde 100644
  [dev-dependencies]
  acp_thread = { workspace = true, features = ["test-support"] }
 diff --git a/crates/agent_ui/src/agent_ui.rs b/crates/agent_ui/src/agent_ui.rs
-index 77c9e8e4..cae7a4c4 100644
+index 81763eaf..0c4b295c 100644
 --- a/crates/agent_ui/src/agent_ui.rs
 +++ b/crates/agent_ui/src/agent_ui.rs
 @@ -13,6 +13,8 @@ mod agent_panel;
@@ -664,7 +664,7 @@ index 77c9e8e4..cae7a4c4 100644
  mod card_fade;
  mod claude_home_modals;
  pub mod claude_home_ui;
-@@ -127,7 +129,10 @@ pub use crate::agent_session_router::{
+@@ -129,7 +131,10 @@ pub use crate::agent_session_router::{
      OpenAgentSessionOptions, OpenedAgentSession, OpenedAgentSubagent, open_agent_session,
      open_agent_subagent,
  };
@@ -676,7 +676,7 @@ index 77c9e8e4..cae7a4c4 100644
  pub use crate::message_editor::MessageEditorEvent;
  pub use crate::sub_thread_reporter::{SubThreadActivity, SubThreadRecord};
  pub use crate::task_label::{
-@@ -1117,6 +1122,8 @@ pub(crate) fn slash_command_in_code_block(code: &str) -> Option<&str> {
+@@ -1121,6 +1126,8 @@ pub(crate) fn slash_command_in_code_block(code: &str) -> Option<&str> {
  #[cfg(test)]
  mod slash_command_in_code_block_tests;
  
@@ -7188,7 +7188,7 @@ index 00000000..fb36f808
 +    assert_eq!(decoded, msg);
 +}
 diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
-index dbf0ae94..fa05c21c 100644
+index 4a14e061..c3eab1e2 100644
 --- a/crates/agent_ui/src/conversation_view.rs
 +++ b/crates/agent_ui/src/conversation_view.rs
 @@ -763,7 +763,7 @@ pub struct StateChange;

@@ -71,7 +71,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 2ec99789..8402eff9 100644
+index b124d329..3cf6ce4e 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -413,6 +413,7 @@ dependencies = [
@@ -95,10 +95,10 @@ index 05829fde..2304ec1d 100644
  claude_home.workspace = true
  context_server.workspace = true
 diff --git a/crates/agent_sandbox/src/agent_sandbox.rs b/crates/agent_sandbox/src/agent_sandbox.rs
-index c955951b..5b1051d6 100644
+index 2c2078f5..f88f4b14 100644
 --- a/crates/agent_sandbox/src/agent_sandbox.rs
 +++ b/crates/agent_sandbox/src/agent_sandbox.rs
-@@ -40,6 +40,7 @@ pub use crate::settings::{
+@@ -41,6 +41,7 @@ pub use crate::settings::{
      ProjectPolicy, SandboxCapabilities, SandboxLimits, lexical_match, resolve_project_key,
  };
  
@@ -106,10 +106,10 @@ index c955951b..5b1051d6 100644
  use gpui::App;
  
  /// Sets up the launch registry and the project settings-file warning. Call once at startup.
-@@ -57,6 +58,12 @@ pub fn init(cx: &mut App) {
-     project_keys::init(cx);
-     git_reach::init(cx);
+@@ -60,6 +61,12 @@ pub fn init(cx: &mut App) {
      claude_folder::init(cx);
+     // §6.82: a moved project keeps its jail settings, state folder and kekkai policy.
+     relink::init(cx);
 +    // Zeo §6.70: a jailed project's kyomei account is delivered by the jail, into its own
 +    // config dir; zeo_kyomei' unjailed step stands aside for it.
 +    zeo_kyomei::JailClaims::set(
@@ -119,7 +119,7 @@ index c955951b..5b1051d6 100644
  }
  
  #[cfg(test)]
-@@ -84,6 +91,8 @@ mod jail_defaults_tests;
+@@ -87,6 +94,8 @@ mod jail_defaults_tests;
  #[cfg(test)]
  mod jail_hostname_tests;
  #[cfg(test)]

@@ -129,7 +129,7 @@ prettyplease edges are kept on top of it.
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index b417fa18..716377cb 100644
+index 04dd68be..39aa2d3e 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -569,6 +569,7 @@ dependencies = [
@@ -147,8 +147,8 @@ index b417fa18..716377cb 100644
 + "voice_input",
   "watch",
   "workspace",
-  "zed_actions",
-@@ -2354,6 +2356,8 @@ dependencies = [
+  "worktree",
+@@ -2355,6 +2357,8 @@ dependencies = [
   "cexpr",
   "clang-sys",
   "itertools 0.13.0",
@@ -157,7 +157,7 @@ index b417fa18..716377cb 100644
   "proc-macro2",
   "quote",
   "regex",
-@@ -20713,6 +20717,31 @@ dependencies = [
+@@ -20714,6 +20718,31 @@ dependencies = [
   "settings",
  ]
  
@@ -189,7 +189,7 @@ index b417fa18..716377cb 100644
  [[package]]
  name = "vscode_theme"
  version = "0.2.0"
-@@ -21806,6 +21835,29 @@ dependencies = [
+@@ -21807,6 +21836,29 @@ dependencies = [
   "zed_actions",
  ]
  
@@ -219,7 +219,7 @@ index b417fa18..716377cb 100644
  [[package]]
  name = "whoami"
  version = "1.6.1"
-@@ -23682,6 +23734,7 @@ dependencies = [
+@@ -23683,6 +23735,7 @@ dependencies = [
   "uuid",
   "vim",
   "vim_mode_setting",
@@ -494,7 +494,7 @@ index 3f1c18b7..e9ca4fe6 100644
    // toggled at runtime.
    "instrumentation": {
 diff --git a/crates/agent_ui/Cargo.toml b/crates/agent_ui/Cargo.toml
-index c2048dde..e9ff8bcc 100644
+index f363ab25..d93a937c 100644
 --- a/crates/agent_ui/Cargo.toml
 +++ b/crates/agent_ui/Cargo.toml
 @@ -111,6 +111,7 @@ unicode-segmentation.workspace = true
@@ -504,8 +504,8 @@ index c2048dde..e9ff8bcc 100644
 +voice_input.workspace = true
  watch.workspace = true
  workspace.workspace = true
- zeo_hooks.workspace = true
-@@ -126,6 +127,7 @@ agent = { workspace = true, features = ["test-support"] }
+ worktree.workspace = true
+@@ -127,6 +128,7 @@ agent = { workspace = true, features = ["test-support"] }
  agent_servers = { workspace = true, features = ["test-support"] }
  buffer_diff = { workspace = true, features = ["test-support"] }
  client = { workspace = true, features = ["test-support"] }
@@ -514,10 +514,10 @@ index c2048dde..e9ff8bcc 100644
  db = { workspace = true, features = ["test-support"] }
  editor = { workspace = true, features = ["test-support"] }
 diff --git a/crates/agent_ui/src/agent_ui.rs b/crates/agent_ui/src/agent_ui.rs
-index 37a191f8..ae60b52e 100644
+index 4cb9a592..8b221b12 100644
 --- a/crates/agent_ui/src/agent_ui.rs
 +++ b/crates/agent_ui/src/agent_ui.rs
-@@ -88,6 +88,8 @@ mod hooks_modal_write;
+@@ -90,6 +90,8 @@ mod hooks_modal_write;
  pub mod threads_archive_view;
  mod ui;
  mod unicode_confusables;
@@ -526,15 +526,15 @@ index 37a191f8..ae60b52e 100644
  
  use std::rc::Rc;
  use std::sync::Arc;
-@@ -792,6 +794,7 @@ pub fn init(
-     claude_home_ui::init(cx);
+@@ -796,6 +798,7 @@ pub fn init(
+     project_move::init(cx);
      // Zeo (operator, 2026-11-22): the composer's Markdown look in the editor's Markdown files.
      markdown_file_look::init(cx);
 +    voice_notice::init(cx);
      context_server_configuration::init(language_registry, fs.clone(), cx);
      thread_metadata_store::init(cx);
      thread_organization::init(cx);
-@@ -1131,6 +1134,43 @@ pub(crate) fn slash_command_in_code_block(code: &str) -> Option<&str> {
+@@ -1135,6 +1138,43 @@ pub(crate) fn slash_command_in_code_block(code: &str) -> Option<&str> {
      Some(command)
  }
  
@@ -579,7 +579,7 @@ index 37a191f8..ae60b52e 100644
  mod slash_command_in_code_block_tests;
  
 diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
-index fa05c21c..f4c92629 100644
+index c3eab1e2..d56b4efe 100644
 --- a/crates/agent_ui/src/conversation_view.rs
 +++ b/crates/agent_ui/src/conversation_view.rs
 @@ -113,7 +113,7 @@ mod session_stats;
