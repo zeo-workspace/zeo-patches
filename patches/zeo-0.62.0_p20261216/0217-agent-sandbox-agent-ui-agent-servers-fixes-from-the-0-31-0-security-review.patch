@@ -1026,10 +1026,10 @@ index c2d39cfa..7a836126 100644
                  agent_client_protocol::Error::new(
                      ErrorCode::RESOURCE_NOT_FOUND,
 diff --git a/crates/agent_servers/src/acp/v1.rs b/crates/agent_servers/src/acp/v1.rs
-index 31732da3..4fd5827e 100644
+index a97e2a3a..d788298c 100644
 --- a/crates/agent_servers/src/acp/v1.rs
 +++ b/crates/agent_servers/src/acp/v1.rs
-@@ -1067,7 +1067,7 @@ impl AcpConnection {
+@@ -1102,7 +1102,7 @@ impl AcpConnection {
              .mcp_over_acp
              .declare_zeo_lsp(project, servers, &policy, cx);
          self.mcp_over_acp
@@ -1038,7 +1038,7 @@ index 31732da3..4fd5827e 100644
      }
  
      /// Which servers this connection may reach through the proxy: the hook a sandboxed launch
-@@ -1076,10 +1076,7 @@ impl AcpConnection {
+@@ -1111,10 +1111,7 @@ impl AcpConnection {
          // A proxied server runs on the host with Zeo's files and network, so a jail reaches only
          // the servers its project chose on the Capabilities page (§6.64 step 2; none by
          // default), `zeo-lsp` included.
@@ -1050,7 +1050,7 @@ index 31732da3..4fd5827e 100644
      }
  
      /// Whether this connection hands Zeo's running servers over as `acp` ones: the gate of
-@@ -2324,6 +2321,19 @@ impl AcpConnection {
+@@ -2389,6 +2386,19 @@ impl AcpConnection {
      }
  }
  

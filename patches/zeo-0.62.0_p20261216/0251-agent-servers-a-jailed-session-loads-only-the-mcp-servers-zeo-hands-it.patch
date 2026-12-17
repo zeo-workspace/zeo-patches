@@ -167,10 +167,10 @@ index c5e90343..be680e7d 100644
      fn reads_the_merged_setting(cx: &mut TestAppContext) {
          cx.update(|cx| {
 diff --git a/crates/agent_servers/src/acp/v1.rs b/crates/agent_servers/src/acp/v1.rs
-index 4fd5827e..44043bca 100644
+index d788298c..7471a7b1 100644
 --- a/crates/agent_servers/src/acp/v1.rs
 +++ b/crates/agent_servers/src/acp/v1.rs
-@@ -2687,6 +2687,7 @@ impl AgentConnection for AcpConnection {
+@@ -2755,6 +2755,7 @@ impl AgentConnection for AcpConnection {
              &self.id,
              &project,
              super::jail_servers::skills_allowed(self.launch_id, cx),
@@ -178,7 +178,7 @@ index 4fd5827e..44043bca 100644
              cx,
          );
  
-@@ -3014,6 +3015,7 @@ impl AgentConnection for AcpConnection {
+@@ -3082,6 +3083,7 @@ impl AgentConnection for AcpConnection {
              &self.id,
              &project,
              super::jail_servers::skills_allowed(self.launch_id, cx),
@@ -186,7 +186,7 @@ index 4fd5827e..44043bca 100644
              cx,
          );
          self.open_or_create_session(
-@@ -3062,6 +3064,7 @@ impl AgentConnection for AcpConnection {
+@@ -3130,6 +3132,7 @@ impl AgentConnection for AcpConnection {
              &self.id,
              &project,
              super::jail_servers::skills_allowed(self.launch_id, cx),

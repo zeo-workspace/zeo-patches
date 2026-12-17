@@ -110,7 +110,7 @@ index e632f412..3ae65f7e 100644
      /// version 2). Unsupported unless the connection overrides it.
      fn fetch_task_output(
 diff --git a/crates/agent_servers/src/acp/v1.rs b/crates/agent_servers/src/acp/v1.rs
-index d744a67a..eb511e78 100644
+index 034ecddb..abb26732 100644
 --- a/crates/agent_servers/src/acp/v1.rs
 +++ b/crates/agent_servers/src/acp/v1.rs
 @@ -75,6 +75,10 @@ const CLAUDE_REWIND_METHOD: &str = "_claude/rewind";
@@ -124,7 +124,7 @@ index d744a67a..eb511e78 100644
  /// Where a `session/fork` names the turn it keeps up to (plus 0.38.0), for an agent that
  /// announced no session cursor there.
  const CLAUDE_FORK_AT_META_KEY: &str = "_claude/forkAt";
-@@ -232,6 +236,40 @@ fn parse_context_usage_answer(
+@@ -262,6 +266,40 @@ fn parse_context_usage_answer(
      }
  }
  
@@ -165,7 +165,7 @@ index d744a67a..eb511e78 100644
  /// Reads a `_claude/tasks/output` result strictly: a missing or wrong-typed field is an
  /// error naming it, never a default value.
  fn parse_task_output(response: &serde_json::Value) -> Result<acp_thread::TaskOutput> {
-@@ -2243,6 +2281,9 @@ mod rewind_tests;
+@@ -2311,6 +2349,9 @@ mod rewind_tests;
  #[cfg(test)]
  mod context_usage_tests;
  
@@ -175,7 +175,7 @@ index d744a67a..eb511e78 100644
  #[cfg(test)]
  mod fork_config_tests;
  
-@@ -2591,6 +2632,29 @@ impl AgentConnection for AcpConnection {
+@@ -2659,6 +2700,29 @@ impl AgentConnection for AcpConnection {
              .spawn(async move { parse_context_usage_answer(request.await?) })
      }
  

@@ -28,10 +28,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
 diff --git a/crates/agent_servers/src/acp/v1.rs b/crates/agent_servers/src/acp/v1.rs
-index 9cee3042..14aeaff7 100644
+index 21252441..2b2eeefd 100644
 --- a/crates/agent_servers/src/acp/v1.rs
 +++ b/crates/agent_servers/src/acp/v1.rs
-@@ -1072,8 +1072,15 @@ impl AcpConnection {
+@@ -1107,8 +1107,15 @@ impl AcpConnection {
  
      /// Which servers this connection may reach through the proxy: the hook a sandboxed launch
      /// narrows to its own opt-in list, since a proxied server runs outside the jail (§6.64).
@@ -49,7 +49,7 @@ index 9cee3042..14aeaff7 100644
      }
  
      /// Whether the agent lists `capability` in its `agentCapabilities._meta`.
-@@ -2495,6 +2502,9 @@ mod mcp_over_acp_tests;
+@@ -2563,6 +2570,9 @@ mod mcp_over_acp_tests;
  #[cfg(test)]
  mod zeo_lsp_tests;
  
