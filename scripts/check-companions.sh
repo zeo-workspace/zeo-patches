@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Answer whether an ebuild requires the workspace's own packages at the versions
-# the series needs.
+# the series needs -- and, the other direction, whether their ebuilds block the
+# Zeo they break.
 #
 #     check-companions.sh --table <file> --ebuild <file> --kind source|binary
+#     check-companions.sh --table <file> --breaks <file> --overlay <dir>
 #
 # The table (`companions` at the repository root) names, per package, the lowest
 # version a patch of the series works with. An ebuild that asks for less lets
@@ -11,6 +13,13 @@
 #
 # One line per package that falls short, on stdout. A package the ebuild names
 # more than once is judged by its lowest requirement.
+#
+# --breaks reads the overlay and writes nothing to it (step 3 of §6.83). The
+# breaks table (`companions-breaks`) names the versions of a package that break
+# an older Zeo; every ebuild of that package from such a version on must carry
+# `!<app-editors/zeo-<v>` and `!<app-editors/zeo-bin-<v>` with <v> at least the
+# table's. An ebuild of a package listed in either table that blocks zeo or
+# zeo-bin with no row is named too. One line per finding, on stdout.
 #
 # Exit: 0 every floor is met · 1 at least one is not · 2 environment problem.
 
@@ -25,8 +34,13 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 # _alpha/_p suffixes, so anything else is refused rather than compared wrongly.
 readonly VERSION_SHAPE='^[0-9]+(\.[0-9]+)*(-r[0-9]+)?$'
 
+# The two packages a companion's blocker can name. Ordered: the binary one is
+# the source one plus "-bin", and each is matched so that neither reads as the other.
+readonly ZEO_TARGETS=("app-editors/zeo" "app-editors/zeo-bin")
+
 usage() {
 	printf 'usage: %s --table <file> --ebuild <file> --kind source|binary\n' "${0##*/}" >&2
+	printf '       %s --table <file> --breaks <file> --overlay <dir>\n' "${0##*/}" >&2
 	exit 2
 }
 
@@ -56,18 +70,135 @@ names_atom() {
 		< <(grep -vE '^[[:space:]]*#' "${ebuild}")
 }
 
+# uncommented <ebuild> — the ebuild without its comment lines.
+uncommented() {
+	grep -vE '^[[:space:]]*#' "$1" || true
+}
+
+# blocker_versions <ebuild> <target> — every <v> of a `!<target-v` (or `!!<`)
+# blocker, one per line, with a Zeo snapshot suffix (_pYYYYMMDD) dropped: that
+# only lowers the bound, so a blocker read this way never passes for more than
+# it blocks. `app-editors/zeo-` followed by a digit is never zeo-bin.
+blocker_versions() {
+	local ebuild="$1" target="$2"
+	uncommented "${ebuild}" |
+		grep -oE "!!?<${target}-[0-9][0-9A-Za-z._-]*" |
+		sed -E "s|^!!?<${target}-||; s|_p[0-9]+||" || true
+}
+
+# blocks_target <ebuild> <target> — true when the ebuild blocks <target> in any
+# form: versioned or not, weak or strong, any operator.
+blocks_target() {
+	local ebuild="$1" target="$2"
+	grep -qE "!!?(<=|>=|<|>|=|~)?${target}(-[0-9][0-9A-Za-z._-]*)?([^A-Za-z0-9_+.-]|\$)" \
+		< <(uncommented "${ebuild}")
+}
+
+# table_atoms <file> — the first column of every row of a table.
+table_atoms() {
+	local line atom
+	while IFS= read -r line || [[ -n "${line}" ]]; do
+		line="${line%%#*}"
+		[[ -n "${line//[[:space:]]/}" ]] || continue
+		read -r atom _ <<<"${line}"
+		printf '%s\n' "${atom}"
+	done <"$1"
+}
+
+# check_breaks <companions> <breaks> <overlay> — the --breaks mode.
+check_breaks() {
+	local table="$1" breaks="$2" overlay="$3"
+	[[ -f "${table}" ]] || die 2 "no companions table: ${table}"
+	[[ -f "${breaks}" ]] || die 2 "no breaks table: ${breaks}"
+	[[ -d "${overlay}" ]] || die 2 "no overlay: ${overlay}"
+
+	local -A from=() below=()
+	local line atom first zeo extra
+	while IFS= read -r line || [[ -n "${line}" ]]; do
+		line="${line%%#*}"
+		[[ -n "${line//[[:space:]]/}" ]] || continue
+		read -r atom first zeo extra <<<"${line}"
+		[[ -n "${zeo:-}" && -z "${extra:-}" ]] ||
+			die 2 "${breaks}: expected '<atom> <from> <zeo-below>', got: ${line}"
+		[[ "${atom}" == */* ]] || die 2 "${breaks}: not an atom: ${atom}"
+		[[ "${first}" =~ ${VERSION_SHAPE} ]] ||
+			die 2 "${breaks}: ${atom}: a version this check cannot compare: ${first}"
+		[[ "${zeo}" =~ ${VERSION_SHAPE} ]] ||
+			die 2 "${breaks}: ${atom}: a Zeo version this check cannot compare: ${zeo}"
+		[[ -z "${from[${atom}]:-}" ]] || die 2 "${breaks}: ${atom} has two rows"
+		from["${atom}"]="${first}"
+		below["${atom}"]="${zeo}"
+	done <"${breaks}"
+
+	local short=0 ebuild name version target found
+	local -a atoms=()
+	mapfile -t atoms < <({
+		table_atoms "${table}"
+		table_atoms "${breaks}"
+	} | sort -u)
+	for atom in "${atoms[@]}"; do
+		[[ -d "${overlay}/${atom}" ]] || continue
+		for ebuild in "${overlay}/${atom}"/*.ebuild; do
+			[[ -f "${ebuild}" ]] || continue
+			name="${ebuild##*/}"
+			version="${name%.ebuild}"
+			version="${version#"${atom##*/}"-}"
+			[[ "${version}" =~ ${VERSION_SHAPE} ]] ||
+				die 2 "${atom}/${name}: a version this check cannot compare: ${version}"
+			local covered=0
+			if [[ -n "${from[${atom}]:-}" ]] && version_at_least "${version}" "${from[${atom}]}"; then
+				covered=1
+			fi
+			for target in "${ZEO_TARGETS[@]}"; do
+				if ((covered == 0)); then
+					if blocks_target "${ebuild}" "${target}"; then
+						printf '%s/%s: blocks %s with no row in the breaks table\n' "${atom}" "${name}" "${target}"
+						short=1
+					fi
+					continue
+				fi
+				local -a versions=()
+				mapfile -t versions < <(blocker_versions "${ebuild}" "${target}")
+				if ((${#versions[@]} == 0)); then
+					printf '%s/%s: does not block %s below %s (breaks from %s)\n' \
+						"${atom}" "${name}" "${target}" "${below[${atom}]}" "${from[${atom}]}"
+					short=1
+					continue
+				fi
+				for found in "${versions[@]}"; do
+					[[ "${found}" =~ ${VERSION_SHAPE} ]] ||
+						die 2 "${atom}/${name}: a ${target} blocker this check cannot compare: ${found}"
+					if ! version_at_least "${found}" "${below[${atom}]}"; then
+						printf '%s/%s: blocks %s below %s (needs below %s, breaks from %s)\n' \
+							"${atom}" "${name}" "${target}" "${found}" "${below[${atom}]}" "${from[${atom}]}"
+						short=1
+					fi
+				done
+			done
+		done
+	done
+	return "${short}"
+}
+
 main() {
-	local table="" ebuild="" kind=""
+	local table="" ebuild="" kind="" breaks="" overlay=""
 	while (($# > 0)); do
 		(($# >= 2)) || usage
 		case "$1" in
 		--table) table="$2" ;;
 		--ebuild) ebuild="$2" ;;
 		--kind) kind="$2" ;;
+		--breaks) breaks="$2" ;;
+		--overlay) overlay="$2" ;;
 		*) usage ;;
 		esac
 		shift 2
 	done
+	if [[ -n "${breaks}" || -n "${overlay}" ]]; then
+		[[ -n "${table}" && -n "${breaks}" && -n "${overlay}" && -z "${ebuild}" && -z "${kind}" ]] || usage
+		check_breaks "${table}" "${breaks}" "${overlay}"
+		return
+	fi
 	[[ -n "${table}" && -n "${ebuild}" ]] || usage
 	[[ "${kind}" == "source" || "${kind}" == "binary" ]] || usage
 	[[ -f "${table}" ]] || die 2 "no companions table: ${table}"

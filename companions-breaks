@@ -1,0 +1,35 @@
+# The other direction of `companions` (hub proposal §6.83, step 3): a version of one
+# of the workspace's own packages that breaks an older Zeo, so its ebuild must block
+# that Zeo.
+#
+#     <atom>  <from>  <zeo-below>
+#
+# <from>       the first version of <atom> that breaks an older Zeo; every ebuild
+#              of <atom> at <from> or newer carries the blockers.
+# <zeo-below>  the first Zeo that works with it. Those ebuilds must carry
+#                  !<app-editors/zeo-<zeo-below>
+#                  !<app-editors/zeo-bin-<zeo-below>
+#              in RDEPEND -- a higher bound blocks more and also passes.
+#
+# check-companions.sh --breaks (run by check-sync.sh against the overlay) fails
+# when an ebuild the table names lacks either blocker, and when an ebuild of a
+# package listed here or in `companions` blocks app-editors/zeo or zeo-bin with no
+# row saying why -- a blocker nobody wrote down is as unreviewable as a missing one.
+#
+# The overlay is only READ. A row lands here first; the ebuild edit follows through
+# the overlay's own workflow (the zeo-overlay skill), and until it does this gate is
+# red on purpose.
+#
+# Say why above each row, as in `companions`: which change, and where it is told.
+#
+# No rows yet. The case the proposal names, kyomei 0.3.0 -> 0.4.0, is NOT one:
+# kyomei's CHANGELOG ([0.4.0] "Upgrade notes") says "Zeo is unaffected by the new
+# `list --json` fields" -- what 0.4.0 broke was a kyomei 0.3.0 still WRITING the
+# vault (it drops `epoch`, `members`, `exportedAt`). Had it broken Zeo, say every
+# Zeo before 0.42.0, the row would read:
+#
+#     app-crypt/kyomei   0.4.0   0.42.0
+#
+# The Zeo-side case this table is for is a change of kyomei's `--json` contract:
+# zeo_kyomei reads exactly one `schemaVersion` (SCHEMA_VERSION = 1), so a kyomei
+# that writes 2 breaks every Zeo before the one that reads it.

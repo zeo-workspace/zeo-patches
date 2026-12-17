@@ -116,6 +116,90 @@ STATUS=0
 OUT="$(bash "${check}" --table "${tmp}/table.bad" --ebuild "${tmp}/met" --kind source 2>&1)" || STATUS=$?
 [[ "${STATUS}" == 2 ]] || fail "a row without its scope exited ${STATUS}"
 
+# --- --breaks: a companion that breaks an older Zeo blocks it (§6.83 step 3).
+
+ov="${tmp}/overlay"
+mkdir -p "${ov}/app-crypt/kyomei" "${ov}/sys-apps/kekkai"
+printf 'app-crypt/kyomei 0.4.0 0.42.0\n' >"${tmp}/breaks"
+
+# write_companion <atom/name.ebuild> <RDEPEND lines...>
+write_companion() {
+	local path="${ov}/$1"
+	shift
+	{
+		echo 'RDEPEND="'
+		printf '\t%s\n' "$@"
+		echo '"'
+	} >"${path}"
+}
+
+# breaks — the --breaks check over ${ov}: its output in OUT, its exit in STATUS.
+breaks() {
+	STATUS=0
+	OUT="$(bash "${check}" --table "${tmp}/table" --breaks "${tmp}/breaks" --overlay "${ov}" 2>&1)" || STATUS=$?
+}
+
+# Older than the row's version: nothing asked. From it on: both blockers, a
+# snapshot suffix read as its release, a higher bound passing as blocking more.
+write_companion app-crypt/kyomei/kyomei-0.3.0.ebuild 'dev-lang/go'
+write_companion app-crypt/kyomei/kyomei-0.4.0.ebuild \
+	'!<app-editors/zeo-0.42.0_p20261202' '!<app-editors/zeo-bin-0.42.0'
+write_companion app-crypt/kyomei/kyomei-0.10.0.ebuild \
+	'!<app-editors/zeo-0.50.0' '!!<app-editors/zeo-bin-0.50.0'
+write_companion sys-apps/kekkai/kekkai-3.7.1-r2.ebuild '!sys-apps/ai-jail'
+breaks
+[[ "${STATUS}" == 0 && -z "${OUT}" ]] || fail "met blockers reported: [${STATUS}] ${OUT}"
+
+# A missing zeo-bin blocker is named; zeo's does not stand for it.
+write_companion app-crypt/kyomei/kyomei-0.10.0.ebuild '!<app-editors/zeo-0.50.0'
+breaks
+[[ "${STATUS}" == 1 &&
+	"${OUT}" == "app-crypt/kyomei/kyomei-0.10.0.ebuild: does not block app-editors/zeo-bin below 0.42.0 (breaks from 0.4.0)" ]] ||
+	fail "a missing zeo-bin blocker said: [${STATUS}] ${OUT}"
+
+# A bound lower than the table's blocks too little.
+write_companion app-crypt/kyomei/kyomei-0.10.0.ebuild \
+	'!<app-editors/zeo-0.41.9' '!<app-editors/zeo-bin-0.42.0'
+breaks
+[[ "${STATUS}" == 1 &&
+	"${OUT}" == "app-crypt/kyomei/kyomei-0.10.0.ebuild: blocks app-editors/zeo below 0.41.9 (needs below 0.42.0, breaks from 0.4.0)" ]] ||
+	fail "a low blocker said: [${STATUS}] ${OUT}"
+write_companion app-crypt/kyomei/kyomei-0.10.0.ebuild \
+	'!<app-editors/zeo-0.50.0' '!<app-editors/zeo-bin-0.50.0'
+
+# A blocker with no row is named, in any form; a commented one is not a blocker.
+write_companion sys-apps/kekkai/kekkai-3.7.1-r2.ebuild \
+	'!sys-apps/ai-jail' '!<=app-editors/zeo-bin-0.40.0' '# !app-editors/zeo'
+breaks
+[[ "${STATUS}" == 1 &&
+	"${OUT}" == "sys-apps/kekkai/kekkai-3.7.1-r2.ebuild: blocks app-editors/zeo-bin with no row in the breaks table" ]] ||
+	fail "an unrecorded blocker said: [${STATUS}] ${OUT}"
+write_companion sys-apps/kekkai/kekkai-3.7.1-r2.ebuild '!sys-apps/ai-jail'
+
+# An empty table with a clean overlay passes; a malformed row is an environment problem.
+printf '# no rows\n' >"${tmp}/breaks"
+breaks
+[[ "${STATUS}" == 1 && "${OUT}" == *"kyomei-0.4.0.ebuild: blocks app-editors/zeo with no row"* ]] ||
+	fail "blockers left after their row went were not named: [${STATUS}] ${OUT}"
+rm "${ov}"/app-crypt/kyomei/kyomei-0.{4,10}.0.ebuild
+breaks
+[[ "${STATUS}" == 0 && -z "${OUT}" ]] || fail "an empty table over a clean overlay: [${STATUS}] ${OUT}"
+printf 'app-crypt/kyomei 0.4.0\n' >"${tmp}/breaks"
+breaks
+[[ "${STATUS}" == 2 ]] || fail "a row without its Zeo version exited ${STATUS}"
+
+# The real breaks table parses (it may have no rows).
+real_breaks="${repo}/companions-breaks"
+if [[ -f "${real_breaks}" ]]; then
+	STATUS=0
+	OUT="$(bash "${check}" --table "${repo}/companions" --breaks "${real_breaks}" --overlay "${tmp}/empty-overlay" 2>&1)" || STATUS=$?
+	[[ "${STATUS}" == 2 && "${OUT}" == *"no overlay"* ]] || fail "the real breaks table: [${STATUS}] ${OUT}"
+	mkdir -p "${tmp}/empty-overlay"
+	STATUS=0
+	OUT="$(bash "${check}" --table "${repo}/companions" --breaks "${real_breaks}" --overlay "${tmp}/empty-overlay" 2>&1)" || STATUS=$?
+	[[ "${STATUS}" == 0 ]] || fail "the real breaks table does not parse: [${STATUS}] ${OUT}"
+fi
+
 # The real table: every row parses, and every patch it names is a patch number.
 real="${repo}/companions"
 [[ -f "${real}" ]] || fail "${real} not found"

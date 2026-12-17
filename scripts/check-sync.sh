@@ -14,6 +14,8 @@
 #   6. ebuilds <-> companions zeo and zeo-bin require the workspace's own
 #                            packages at the versions the series needs
 #                            (check-companions.sh, the `companions` table)
+#                            -- and the companions' own ebuilds block the Zeo
+#                            they break (the `companions-breaks` table)
 #
 # 1 is the one no other script checks: sync-overlay.sh copies what the series
 # names and reports what the overlay has spare, but neither side reads the
@@ -240,12 +242,36 @@ check_companions() {
 			;;
 		esac
 	done
-	((short)) && return 0
-	if [[ -f "${binary}" ]]; then
-		report "ok" "ebuilds <-> companions: zeo and zeo-bin meet every floor"
-	else
-		report "ok" "ebuilds <-> companions: zeo meets every floor (no zeo-bin ebuild for this version yet)"
+	if ((short == 0)); then
+		if [[ -f "${binary}" ]]; then
+			report "ok" "ebuilds <-> companions: zeo and zeo-bin meet every floor"
+		else
+			report "ok" "ebuilds <-> companions: zeo meets every floor (no zeo-bin ebuild for this version yet)"
+		fi
 	fi
+	check_companion_breaks "${table}"
+}
+
+# check_companion_breaks <companions> — relation 6, the other direction: the
+# companions' own ebuilds in the overlay block the Zeo they break, as the
+# `companions-breaks` table says (§6.83 step 3). Read only; no table, no check.
+check_companion_breaks() {
+	local table="$1" here breaks out status=0
+	here="$(dirname "${BASH_SOURCE[0]}")"
+	breaks="${ZP_REPO}/companions-breaks"
+	[[ -f "${breaks}" ]] || return 0
+	out="$("${here}/check-companions.sh" --table "${table}" --breaks "${breaks}" --overlay "${ZP_OVERLAY}" 2>&1)" || status=$?
+	case "${status}" in
+	0) report "ok" "companions -> zeo: every blocker the breaks table asks for, and none it does not" ;;
+	1)
+		report "DRIFT" "companions -> zeo (blockers)"
+		printf '%s\n' "${out}" | sed 's/^/           /'
+		;;
+	*)
+		printf '%s\n' "${out}" >&2
+		exit 2
+		;;
+	esac
 }
 
 main() {
