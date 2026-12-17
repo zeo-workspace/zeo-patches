@@ -711,10 +711,10 @@ index d6e527f4..a5195656 100644
  
 diff --git a/crates/agent_ui/src/conversation_view/tests/suggestion_card_tests.rs b/crates/agent_ui/src/conversation_view/tests/suggestion_card_tests.rs
 new file mode 100644
-index 00000000..c55bdbea
+index 00000000..06cd942a
 --- /dev/null
 +++ b/crates/agent_ui/src/conversation_view/tests/suggestion_card_tests.rs
-@@ -0,0 +1,323 @@
+@@ -0,0 +1,319 @@
 +//! The suggestion card and the predicted word's ghost text (0385), in a real thread view.
 +//!
 +//! Wiring: inside `crates/agent_ui/src/conversation_view.rs`'s `mod tests { .. }`, declare
@@ -776,14 +776,10 @@ index 00000000..c55bdbea
 +    }
 +}
 +
-+async fn spelling_composer<'a>(
++async fn spelling_composer(
 +    prediction: bool,
-+    cx: &'a mut TestAppContext,
-+) -> (
-+    Entity<ConversationView>,
-+    Spelling,
-+    &'a mut VisualTestContext,
-+) {
++    cx: &mut TestAppContext,
++) -> (Entity<ConversationView>, Spelling, &mut VisualTestContext) {
 +    let connection = StubAgentConnection::new();
 +    connection.set_next_prompt_updates(vec![acp_v1::SessionUpdate::AgentMessageChunk(
 +        acp_v1::ContentChunk::new("Done.".into()),
