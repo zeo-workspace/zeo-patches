@@ -95,10 +95,10 @@ index 05829fde..2304ec1d 100644
  claude_home.workspace = true
  context_server.workspace = true
 diff --git a/crates/agent_sandbox/src/agent_sandbox.rs b/crates/agent_sandbox/src/agent_sandbox.rs
-index 72f2f96f..288285ba 100644
+index c955951b..5b1051d6 100644
 --- a/crates/agent_sandbox/src/agent_sandbox.rs
 +++ b/crates/agent_sandbox/src/agent_sandbox.rs
-@@ -39,6 +39,7 @@ pub use crate::settings::{
+@@ -40,6 +40,7 @@ pub use crate::settings::{
      ProjectPolicy, SandboxCapabilities, SandboxLimits, lexical_match, resolve_project_key,
  };
  
@@ -106,7 +106,7 @@ index 72f2f96f..288285ba 100644
  use gpui::App;
  
  /// Sets up the launch registry and the project settings-file warning. Call once at startup.
-@@ -56,6 +57,12 @@ pub fn init(cx: &mut App) {
+@@ -57,6 +58,12 @@ pub fn init(cx: &mut App) {
      project_keys::init(cx);
      git_reach::init(cx);
      claude_folder::init(cx);
@@ -119,7 +119,7 @@ index 72f2f96f..288285ba 100644
  }
  
  #[cfg(test)]
-@@ -81,6 +88,8 @@ mod jail_defaults_tests;
+@@ -84,6 +91,8 @@ mod jail_defaults_tests;
  #[cfg(test)]
  mod jail_hostname_tests;
  #[cfg(test)]
@@ -272,7 +272,7 @@ index 00000000..8a010f0e
 +    });
 +}
 diff --git a/crates/agent_sandbox/src/launch.rs b/crates/agent_sandbox/src/launch.rs
-index 9aa06959..32e0aeeb 100644
+index 6e1f78a6..56799ac8 100644
 --- a/crates/agent_sandbox/src/launch.rs
 +++ b/crates/agent_sandbox/src/launch.rs
 @@ -18,6 +18,7 @@ use project::agent_server_store::{AgentId, AgentServerCommand};
@@ -316,7 +316,7 @@ index 9aa06959..32e0aeeb 100644
          }
      }
  }
-@@ -841,6 +854,40 @@ impl LocalLaunch {
+@@ -844,6 +857,40 @@ impl LocalLaunch {
                  return self.refuse(Some(root), &policy, cause, version);
              }
          };
@@ -357,7 +357,7 @@ index 9aa06959..32e0aeeb 100644
          let mut checked = checked;
          jail_secrets::allow_secret_hosts(&secrets, &mut checked.allow_hosts);
          let secret_args = jail_secrets::secret_args(&secrets);
-@@ -1436,6 +1483,12 @@ impl LocalLaunch {
+@@ -1463,6 +1510,12 @@ impl LocalLaunch {
          policy: &ProjectPolicy,
          settings_key: Option<String>,
      ) -> LaunchRecord {
@@ -370,7 +370,7 @@ index 9aa06959..32e0aeeb 100644
          LaunchRecord {
              agent_id: self.agent_id.clone(),
              project_root: root,
-@@ -1446,11 +1499,7 @@ impl LocalLaunch {
+@@ -1473,11 +1526,7 @@ impl LocalLaunch {
              allow_hosts: Vec::new(),
              forward_ports: Vec::new(),
              memory_port: MemoryPort::Off,
@@ -383,7 +383,7 @@ index 9aa06959..32e0aeeb 100644
              memory_fingerprint: memory_fingerprint(&self.memory),
              settings_key,
              jail_pid: None,
-@@ -1684,6 +1733,7 @@ fn redact_endpoint(raw: &str) -> String {
+@@ -1711,6 +1760,7 @@ fn redact_endpoint(raw: &str) -> String {
  fn settings_fingerprint(
      sandbox: &AgentSandboxSettings,
      policy: &ProjectPolicy,
@@ -391,7 +391,7 @@ index 9aa06959..32e0aeeb 100644
      key: Option<&str>,
  ) -> u64 {
      let mut hasher = DefaultHasher::new();
-@@ -1706,6 +1756,12 @@ fn settings_fingerprint(
+@@ -1733,6 +1783,12 @@ fn settings_fingerprint(
      sandbox.secrets_for_key(key).hash(&mut hasher);
      sandbox.ssh_agent_socket.hash(&mut hasher);
      sandbox.ssh_agent.hash(&mut hasher);
@@ -404,7 +404,7 @@ index 9aa06959..32e0aeeb 100644
      policy.enabled.hash(&mut hasher);
      policy.rw_maps.hash(&mut hasher);
      policy.ro_maps.hash(&mut hasher);
-@@ -1814,8 +1870,12 @@ pub fn drifted(record: &LaunchRecord, settings: &AgentSandboxSettings) -> bool {
+@@ -1841,8 +1897,12 @@ pub fn drifted(record: &LaunchRecord, settings: &AgentSandboxSettings) -> bool {
          Reason::OwnCommand | Reason::Remote | Reason::NotClaude => false,
          Reason::On | Reason::Off => {
              let key = settings_key_now(record, settings);

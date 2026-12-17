@@ -1302,8 +1302,12 @@
 # is dropped. Questions, plan approval and escalations still reach the operator.
 0324-agent-servers-settings-ui-a-jailed-project-can-start-its-agent-in-bypass.patch
 # 0341 (0.58.1, zeo#1): the Hooks view (0337, claude-agent-acp-plus) reads a jailed agent's Claude
-# folder from its launch record; 0337 itself builds without kekkai since 0.58.1. Last of the group.
+# folder from its launch record; 0337 itself builds without kekkai since 0.58.1.
 0341-agent-ui-the-hooks-view-reads-a-jailed-agent-s-claude-folder-from-its-launch-record.patch
+# 0380 (parity round 28, item 288): a jailed project's in-tree hooks -- the core.hooksPath target
+# in a writable folder and the pre-commit, husky and lefthook configs present at the start -- are
+# mapped read-only, for the root and every writable folder that is a repository. Last of the group.
+0380-agent-sandbox-a-jailed-project-s-in-tree-hooks-and-hook-manager-configs-are-read-only.patch
 
 # @feature: kyomei
 # @platform: linux
