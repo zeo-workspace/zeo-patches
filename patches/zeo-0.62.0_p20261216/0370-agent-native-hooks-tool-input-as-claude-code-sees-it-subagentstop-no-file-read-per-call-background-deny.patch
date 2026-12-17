@@ -68,11 +68,11 @@ Ungrouped, after 0369.
 ---
 
 diff --git a/crates/agent/src/agent.rs b/crates/agent/src/agent.rs
-index be308a89..dc17d2a9 100644
+index 87dec3c3..a9d8b771 100644
 --- a/crates/agent/src/agent.rs
 +++ b/crates/agent/src/agent.rs
-@@ -15,6 +15,7 @@ mod tools;
- mod zeo_native_hooks;
+@@ -17,6 +17,7 @@ mod zeo_native_hooks;
+ mod zeo_native_hooks_host_isolation;
  mod zeo_native_hooks_run;
  mod zeo_native_hooks_tool;
 +mod zeo_native_hooks_view;

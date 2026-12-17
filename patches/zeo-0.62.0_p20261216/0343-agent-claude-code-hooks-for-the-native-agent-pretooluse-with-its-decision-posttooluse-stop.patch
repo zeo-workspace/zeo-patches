@@ -64,6 +64,17 @@ never the command or its output, which may carry a secret.
 Only with agent.zeo_extras on (0342); off, run_tool and the authorization loop
 behave exactly as upstream's. Ungrouped, like 0342: claude_home (0237) is
 ungrouped too, so the agent crate gains it without a USE flag.
+
+Rebased onto Zed 7de85334 (2026-12-16): the agent's unit tests read the
+host's Claude Code settings: native hooks are on by default (zeo_extras),
+and a thread with no worktree loads settings.json from CLAUDE_CONFIG_DIR or
+~/.claude with std::fs. Where the host config defines tool hooks, four
+upstream compaction tests ran real hook processes and failed.
+zeo_native_hooks_host_isolation.rs points CLAUDE_CONFIG_DIR and HOME at
+empty temporary directories from a ctor, before any test thread starts, and
+its test asserts it. Red: with the ctor disabled, that test and three
+compaction tests fail with a fake hooks file in a temporary HOME and with
+the operator's own config; green with it.
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
@@ -99,14 +110,16 @@ index 89b61be6..9bfad669 100644
  language_model = { workspace = true, "features" = ["test-support"] }
  language_models = { workspace = true, features = ["test-support"] }
 diff --git a/crates/agent/src/agent.rs b/crates/agent/src/agent.rs
-index 7f6578ef..be308a89 100644
+index 7f6578ef..87dec3c3 100644
 --- a/crates/agent/src/agent.rs
 +++ b/crates/agent/src/agent.rs
-@@ -12,6 +12,9 @@ mod thread;
+@@ -12,6 +12,11 @@ mod thread;
  mod thread_store;
  mod tool_permissions;
  mod tools;
 +mod zeo_native_hooks;
++#[cfg(test)]
++mod zeo_native_hooks_host_isolation;
 +mod zeo_native_hooks_run;
 +mod zeo_native_hooks_tool;
  
@@ -672,6 +685,59 @@ index 00000000..9c567f0d
 +#[cfg(test)]
 +#[path = "zeo_native_hooks_tests.rs"]
 +mod zeo_native_hooks_tests;
+diff --git a/crates/agent/src/zeo_native_hooks_host_isolation.rs b/crates/agent/src/zeo_native_hooks_host_isolation.rs
+new file mode 100644
+index 00000000..18366b61
+--- /dev/null
++++ b/crates/agent/src/zeo_native_hooks_host_isolation.rs
+@@ -0,0 +1,47 @@
++//! The agent's unit tests never read the operator's Claude Code settings (Zeo, patch 0343).
++//!
++//! Native hooks load `settings.json` from `CLAUDE_CONFIG_DIR`, else `~/.claude`, whenever
++//! `agent.zeo_extras` is on, and it is on by default. A test thread with no worktree reads
++//! that directory with `std::fs`, so on a machine whose own Claude Code config defines
++//! `PreToolUse`/`PostToolUse` hooks the test's tool calls ran real hook processes, which the
++//! deterministic executor never waits for: four compaction tests failed on 2026-12-16 only
++//! where the host had hooks. The test binary points both variables at empty temporary
++//! directories before any test starts.
++
++use std::path::Path;
++
++#[ctor::ctor(unsafe)]
++fn isolate_from_host_claude_settings() {
++    // One directory per test process, so parallel test binaries never share one.
++    let root = std::env::temp_dir()
++        .join("zeo-agent-tests")
++        .join(std::process::id().to_string());
++    let config = root.join("claude");
++    let home = root.join("home");
++    for dir in [&config, &home] {
++        if let Err(error) = std::fs::create_dir_all(dir) {
++            panic!("creating {} for the test binary: {error}", dir.display());
++        }
++    }
++    // SAFETY: a ctor runs before `main`, so before the test harness starts any thread that
++    // could read the environment concurrently.
++    unsafe {
++        std::env::set_var("CLAUDE_CONFIG_DIR", &config);
++        std::env::set_var("HOME", &home);
++    }
++}
++
++#[test]
++fn unit_tests_never_read_the_hosts_claude_settings() {
++    let config = claude_home::host_config_dir();
++    assert!(
++        config.starts_with(std::env::temp_dir()),
++        "the test binary reads Claude settings from {}, outside the temporary directory",
++        config.display()
++    );
++    assert!(
++        !Path::new(&config).join("settings.json").exists(),
++        "{} holds a settings.json, so its hooks would run in the tests",
++        config.display()
++    );
++}
 diff --git a/crates/agent/src/zeo_native_hooks_run.rs b/crates/agent/src/zeo_native_hooks_run.rs
 new file mode 100644
 index 00000000..33cbe26b

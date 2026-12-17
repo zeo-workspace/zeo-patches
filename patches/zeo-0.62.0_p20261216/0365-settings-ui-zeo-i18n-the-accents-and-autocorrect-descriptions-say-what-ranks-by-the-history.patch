@@ -19,7 +19,8 @@ Rebased onto Zed 7de85334 (2026-12-16): the catalog follows the new base in
 cs, ko, pl, pt-PT, tr, uk and zh-TW, as 0256 does for the other locales: the
 9 ids gone from en-US are dropped and the 17 new prose ids are drafted, NOT
 reviewed by a native speaker. This patch carries it because it is the last
-in the series to touch those files.
+in the series to touch those files. The three strings 0025 renames move to
+their new ids here too.
 ---
 
 diff --git a/crates/settings_ui/src/page_data.rs b/crates/settings_ui/src/page_data.rs
@@ -45,7 +46,7 @@ index 74743a1d..2df2d74c 100644
                      organization_override: None,
                      json_path: Some("agent.spell_check_autocorrect"),
 diff --git a/crates/zeo_i18n/locales/cs/zed-core.ftl b/crates/zeo_i18n/locales/cs/zed-core.ftl
-index bcd19e33..8384592e 100644
+index bcd19e33..486d9c40 100644
 --- a/crates/zeo_i18n/locales/cs/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/cs/zed-core.ftl
 @@ -49,12 +49,15 @@ zed-72574963ea06ad6d = Zastavení úloh agenta není podporováno
@@ -152,16 +153,27 @@ index bcd19e33..8384592e 100644
  zed-ffc0beb846f80e87 = Tuto přerušenou částečnou úpravu můžete zahodit a obnovit původní obsah souboru.
  zed-0eee1810f487c42d = V nastavení máte sandbox zakázaný.
  zed-4cd42be1dba3aeeb = Možná budete muset znovu nakonfigurovat ověřování pro tohoto poskytovatele
-@@ -1312,7 +1316,8 @@ zed-84161661da24aaac = Zeo byl nainstalován prostřednictvím správce balíčk
+@@ -1311,8 +1315,9 @@ zed-7939ffac273b4133 = Nainstalujte rsync pomocí svého správce balíčků
+ zed-84161661da24aaac = Zeo byl nainstalován prostřednictvím správce balíčků.
  zed-c52fa974c94ef520 = zavřít zprávu
  zed-3ac42a753621e534 = zobrazit poznámky k verzi
- zed-a637a9c83df192de = Chyba: Aktualizace Zedu se nezdařila.
+-zed-a637a9c83df192de = Chyba: Aktualizace Zedu se nezdařila.
 -zed-b81050606afbf2ca = Probíhá aktualizace Zedu…
++zed-8ed4f29ce9af8eb5 = Chyba: Aktualizace Zeo se nezdařila.
 +zed-c8ccf59ccab8b635 = Příkazy rozšíření Průzkumníka nepřijímají žádné argumenty
-+zed-265f1f5a37a325b8 = Žádná připravená aktualizace Zedu
++zed-4cf1a21c2fec6043 = Žádná připravená aktualizace Zeo
  zed-d6adfbed133f1bee = Postaveno na DeltaDB, takže vaše thready a kód zůstávají synchronizované napříč počítači a členy týmu.
  zed-8f40ae4d40441514 = Oznámení Delta – Zavřít
  zed-7bb5e4c177272519 = Hlavní kliknutí na oznámení Delta
+@@ -2515,7 +2520,7 @@ zed-b247b2c0e46aee9f = zaznamenat stopu ETW se sledováním heapu
+ zed-f9c68b695872f233 = uložit stopu ETW
+ zed-510b1392f61e6a61 = Spustit agenta Zed v režimu bez grafického rozhraní v prostředích pro evaluaci/benchmark
+ zed-00cc58ca7563c6cc = Vyhodnocení se nezdařilo
+-zed-569d47607f268080 = Otevřít pomocí Zed
++zed-569d52607f269331 = Otevřít pomocí Zeo
+ zed-fd9e968181c4817e = neplatná prázdná cesta ke schématu pro %1
+ zed-1d667e47517ce3ca = wasi-sdk není k dispozici pro platformu %1
+ zed-42d7812658114f34 = Nepodařilo se zpracovat konfiguraci: %1
 @@ -3675,6 +3680,7 @@ zed-0b2996a7159f9423 = Server vrátil 401 Unauthorized. Zkontrolujte nakonfiguro
  zed-e58b8a20e9acb27f = Spouštění relace na vzdálené straně
  zed-88e227cf305db6db = Přepnout záhlaví zdroje
@@ -332,7 +344,7 @@ index 2fd57c73..3a835c74 100644
  # (0360-0364); drafted by hand, NOT reviewed by a native speaker.
  zed-df695bb55cf14b9d = 候補バーの 1 番目の単語を採用
 diff --git a/crates/zeo_i18n/locales/ko/zed-core.ftl b/crates/zeo_i18n/locales/ko/zed-core.ftl
-index 6c7d3e96..218efa8b 100644
+index 6c7d3e96..297aed55 100644
 --- a/crates/zeo_i18n/locales/ko/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/ko/zed-core.ftl
 @@ -50,12 +50,15 @@ zed-72574963ea06ad6d = agent 태스크 중지는 지원되지 않습니다
@@ -439,16 +451,27 @@ index 6c7d3e96..218efa8b 100644
  zed-ffc0beb846f80e87 = 중단된 이 부분 편집을 취소하고 원래 파일 콘텐츠를 복원할 수 있습니다.
  zed-0eee1810f487c42d = 설정에서 sandbox가 비활성화되어 있습니다.
  zed-4cd42be1dba3aeeb = 이 제공자에 대한 인증을 다시 구성해야 할 수 있습니다.
-@@ -1310,7 +1314,8 @@ zed-84161661da24aaac = Zeo가 패키지 관리자를 통해 설치되었습니
+@@ -1309,8 +1313,9 @@ zed-7939ffac273b4133 = 패키지 관리자를 사용하여 rsync를 설치하세
+ zed-84161661da24aaac = Zeo가 패키지 관리자를 통해 설치되었습니다.
  zed-c52fa974c94ef520 = 메시지 닫기
  zed-3ac42a753621e534 = 릴리스 노트 보기
- zed-a637a9c83df192de = 오류: Zed 업데이트 실패.
+-zed-a637a9c83df192de = 오류: Zed 업데이트 실패.
 -zed-b81050606afbf2ca = Zed 업데이트 중...
++zed-8ed4f29ce9af8eb5 = 오류: Zeo 업데이트 실패.
 +zed-c8ccf59ccab8b635 = 탐색기 확장 명령은 인수를 받지 않습니다
-+zed-265f1f5a37a325b8 = 준비된 Zed 업데이트가 없습니다
++zed-4cf1a21c2fec6043 = 준비된 Zeo 업데이트가 없습니다
  zed-d6adfbed133f1bee = DeltaDB를 기반으로 구축되어 있어, 여러 대의 컴퓨터와 팀원 간에 thread와 코드가 항상 동기화됩니다.
  zed-8f40ae4d40441514 = Delta 공지 닫기
  zed-7bb5e4c177272519 = Delta 공지 사항 메인 클릭
+@@ -2516,7 +2521,7 @@ zed-b247b2c0e46aee9f = 힙 트레이싱을 포함한 ETW 트레이스 기록
+ zed-f9c68b695872f233 = ETW 트레이스 저장
+ zed-510b1392f61e6a61 = 평가/벤치마크 환경에서 Zed의 에이전트를 헤드리스 모드로 실행
+ zed-00cc58ca7563c6cc = 평가 실패
+-zed-569d47607f268080 = Zed로 열기
++zed-569d52607f269331 = Zed로 열기
+ zed-fd9e968181c4817e = %1에 대한 스키마 경로가 비어 있어 유효하지 않음
+ zed-1d667e47517ce3ca = wasi-sdk는 플랫폼 %1에서 사용할 수 없습니다.
+ zed-42d7812658114f34 = 설정 파일 구문 분석 실패: %1
 @@ -3682,6 +3687,7 @@ zed-0b2996a7159f9423 = 서버가 401 Unauthorized를 반환했습니다. 구성
  zed-e58b8a20e9acb27f = 원격 측에서 세션 시작 중
  zed-88e227cf305db6db = 소스 헤더 전환
@@ -507,7 +530,7 @@ index 6c7d3e96..218efa8b 100644
  # (0360-0364); drafted by hand, NOT reviewed by a native speaker.
  zed-df695bb55cf14b9d = 추천 막대의 1번째 단어 사용
 diff --git a/crates/zeo_i18n/locales/pl/zed-core.ftl b/crates/zeo_i18n/locales/pl/zed-core.ftl
-index 5a920c2f..136a75e1 100644
+index 5a920c2f..27a901d0 100644
 --- a/crates/zeo_i18n/locales/pl/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/pl/zed-core.ftl
 @@ -50,12 +50,15 @@ zed-72574963ea06ad6d = Zatrzymywanie zadań agenta nie jest obsługiwane
@@ -614,16 +637,27 @@ index 5a920c2f..136a75e1 100644
  zed-ffc0beb846f80e87 = Możesz odrzucić tę przerwaną częściową edycję i przywrócić oryginalną zawartość pliku.
  zed-0eee1810f487c42d = W ustawieniach masz wyłączoną piaskownicę (sandbox).
  zed-4cd42be1dba3aeeb = Może być konieczna ponowna konfiguracja uwierzytelniania dla tego dostawcy
-@@ -1310,7 +1314,8 @@ zed-84161661da24aaac = Zeo zostało zainstalowane za pomocą menedżera pakietó
+@@ -1309,8 +1313,9 @@ zed-7939ffac273b4133 = Zainstaluj rsync za pomocą menedżera pakietów
+ zed-84161661da24aaac = Zeo zostało zainstalowane za pomocą menedżera pakietów.
  zed-c52fa974c94ef520 = odrzuć komunikat
  zed-3ac42a753621e534 = wyświetl informacje o wersji
- zed-a637a9c83df192de = Błąd: Aktualizacja Zeda nie powiodła się.
+-zed-a637a9c83df192de = Błąd: Aktualizacja Zeda nie powiodła się.
 -zed-b81050606afbf2ca = Aktualizowanie Zeda…
++zed-8ed4f29ce9af8eb5 = Błąd: Aktualizacja Zeo nie powiodła się.
 +zed-c8ccf59ccab8b635 = Polecenia rozszerzenia Eksploratora nie przyjmują argumentów
-+zed-265f1f5a37a325b8 = Brak przygotowanej aktualizacji Zeda
++zed-4cf1a21c2fec6043 = Brak przygotowanej aktualizacji Zeo
  zed-d6adfbed133f1bee = Oparte na DeltaDB, dzięki czemu Twoje wątki i kod pozostają zsynchronizowane między komputerami i członkami zespołu.
  zed-8f40ae4d40441514 = Odrzuć powiadomienie Delta
  zed-7bb5e4c177272519 = Główne kliknięcie powiadomienia Delta
+@@ -2511,7 +2516,7 @@ zed-b247b2c0e46aee9f = zapisz ślad ETW ze śledzeniem sterty
+ zed-f9c68b695872f233 = zapisz ślad ETW
+ zed-510b1392f61e6a61 = Uruchom agenta Zeda w trybie bezinterfejsowym w środowiskach ewaluacji/benchmarkingu
+ zed-00cc58ca7563c6cc = Eval nie powiodło się
+-zed-569d47607f268080 = Otwórz za pomocą Zed
++zed-569d52607f269331 = Otwórz za pomocą Zeo
+ zed-fd9e968181c4817e = nieprawidłowa pusta ścieżka schematu dla %1
+ zed-1d667e47517ce3ca = wasi-sdk nie jest dostępne dla platformy %1
+ zed-42d7812658114f34 = Nie udało się sparsować konfiguracji: %1
 @@ -3675,6 +3680,7 @@ zed-0b2996a7159f9423 = Serwer zwrócił 401 Unauthorized. Sprawdź skonfigurowan
  zed-e58b8a20e9acb27f = Rozpoczynanie sesji po stronie zdalnej
  zed-88e227cf305db6db = Przełącz nagłówek źródłowy
@@ -700,7 +734,7 @@ index 5ff8e287..487b6242 100644
  # (0360-0364); drafted by hand, NOT reviewed by a native speaker.
  zed-df695bb55cf14b9d = aceitar a 1ª palavra da faixa de sugestões
 diff --git a/crates/zeo_i18n/locales/pt-PT/zed-core.ftl b/crates/zeo_i18n/locales/pt-PT/zed-core.ftl
-index 0d552abf..fa8c734f 100644
+index 0d552abf..0c772287 100644
 --- a/crates/zeo_i18n/locales/pt-PT/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/pt-PT/zed-core.ftl
 @@ -50,12 +50,15 @@ zed-72574963ea06ad6d = A interrupção de tarefas do agente não é suportada
@@ -815,16 +849,27 @@ index 0d552abf..fa8c734f 100644
  zed-34065c4e8a1dd933 = permitir sempre
  zed-47b77b3014e0b593 = permitir uma vez
  zed-e954680af2cb26ae = arquivar thread selecionado
-@@ -1318,7 +1321,8 @@ zed-84161661da24aaac = O Zeo foi instalado através de um gestor de pacotes.
+@@ -1317,8 +1320,9 @@ zed-7939ffac273b4133 = Instale o rsync utilizando o seu gestor de pacotes
+ zed-84161661da24aaac = O Zeo foi instalado através de um gestor de pacotes.
  zed-c52fa974c94ef520 = ignorar mensagem
  zed-3ac42a753621e534 = ver notas de lançamento
- zed-a637a9c83df192de = Erro: a atualização do Zed falhou.
+-zed-a637a9c83df192de = Erro: a atualização do Zed falhou.
 -zed-b81050606afbf2ca = A atualizar o Zed...
++zed-8ed4f29ce9af8eb5 = Erro: a atualização do Zeo falhou.
 +zed-c8ccf59ccab8b635 = Os comandos da extensão do Explorador não aceitam argumentos
-+zed-265f1f5a37a325b8 = Nenhuma atualização do Zed preparada
++zed-4cf1a21c2fec6043 = Nenhuma atualização do Zeo preparada
  zed-d6adfbed133f1bee = Desenvolvido com base no DeltaDB, para que os seus threads e o seu código se mantenham sincronizados entre máquinas e colegas de equipa.
  zed-8f40ae4d40441514 = Ignorar anúncio Delta
  zed-7bb5e4c177272519 = Clique principal do anúncio Delta
+@@ -2523,7 +2527,7 @@ zed-b247b2c0e46aee9f = gravar trace ETW com trace da heap
+ zed-f9c68b695872f233 = guardar trace ETW
+ zed-510b1392f61e6a61 = Executar o agente do Zed em modo headless em ambientes de avaliação/benchmark
+ zed-00cc58ca7563c6cc = Avaliação falhou
+-zed-569d47607f268080 = Abrir com o Zed
++zed-569d52607f269331 = Abrir com o Zeo
+ zed-fd9e968181c4817e = caminho de schema vazio inválido para %1
+ zed-1d667e47517ce3ca = O wasi-sdk não está disponível para a plataforma %1
+ zed-42d7812658114f34 = Falha ao analisar a configuração: %1
 @@ -3692,6 +3696,7 @@ zed-0b2996a7159f9423 = O servidor devolveu 401 Unauthorized. Verifique o cabeça
  zed-e58b8a20e9acb27f = A iniciar sessão no lado remoto
  zed-88e227cf305db6db = Mudar cabeçalho de origem
@@ -901,7 +946,7 @@ index 72e612d0..acea47c7 100644
  # (0360-0364); drafted by hand, NOT reviewed by a native speaker.
  zed-df695bb55cf14b9d = принять 1-е слово из панели подсказок
 diff --git a/crates/zeo_i18n/locales/tr/zed-core.ftl b/crates/zeo_i18n/locales/tr/zed-core.ftl
-index 0dcbf1aa..fb060bbb 100644
+index 0dcbf1aa..b50c3a74 100644
 --- a/crates/zeo_i18n/locales/tr/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/tr/zed-core.ftl
 @@ -49,12 +49,15 @@ zed-72574963ea06ad6d = Agent görevlerini durdurma desteklenmiyor
@@ -1008,16 +1053,27 @@ index 0dcbf1aa..fb060bbb 100644
  zed-ffc0beb846f80e87 = Bu yarıda kesilmiş kısmi düzenlemeyi iptal edebilir ve dosyanın orijinal içeriğini geri yükleyebilirsiniz.
  zed-0eee1810f487c42d = Ayarlarda sandbox devre dışı bırakılmış.
  zed-4cd42be1dba3aeeb = Bu sağlayıcı için kimlik doğrulamayı yeniden yapılandırmanız gerekebilir
-@@ -1309,7 +1313,8 @@ zed-84161661da24aaac = Zeo bir paket yöneticisi aracılığıyla yüklendi.
+@@ -1308,8 +1312,9 @@ zed-7939ffac273b4133 = Lütfen rsync'i paket yöneticinizle yükleyin
+ zed-84161661da24aaac = Zeo bir paket yöneticisi aracılığıyla yüklendi.
  zed-c52fa974c94ef520 = mesajı kapat
  zed-3ac42a753621e534 = sürüm notlarını görüntüle
- zed-a637a9c83df192de = Hata: Zed güncellemesi başarısız oldu.
+-zed-a637a9c83df192de = Hata: Zed güncellemesi başarısız oldu.
 -zed-b81050606afbf2ca = Zed güncelleniyor...
++zed-8ed4f29ce9af8eb5 = Hata: Zeo güncellemesi başarısız oldu.
 +zed-c8ccf59ccab8b635 = Gezgin uzantısı komutları bağımsız değişken almaz
-+zed-265f1f5a37a325b8 = Hazırlanmış Zed güncellemesi yok
++zed-4cf1a21c2fec6043 = Hazırlanmış Zeo güncellemesi yok
  zed-d6adfbed133f1bee = DeltaDB üzerine kurulmuştur; böylece thread'leriniz ve kodunuz farklı makineler ve ekip arkadaşları arasında senkronize kalır.
  zed-8f40ae4d40441514 = Delta Duyurusu Kapat
  zed-7bb5e4c177272519 = Delta Duyurusu Ana Tıklama
+@@ -2512,7 +2517,7 @@ zed-b247b2c0e46aee9f = yığın izlemeli etw izlemesi kaydet
+ zed-f9c68b695872f233 = etw izini kaydet
+ zed-510b1392f61e6a61 = Zed'in agent'ını değerlendirme/benchmark ortamlarında başsız (headless) olarak çalıştırın
+ zed-00cc58ca7563c6cc = Değerlendirme başarısız oldu
+-zed-569d47607f268080 = Zed ile aç
++zed-569d52607f269331 = Zeo ile aç
+ zed-fd9e968181c4817e = %1 için geçersiz boş şema yolu
+ zed-1d667e47517ce3ca = wasi-sdk, %1 platformu için kullanılamıyor
+ zed-42d7812658114f34 = Yapılandırma ayrıştırılamadı: %1
 @@ -3675,6 +3680,7 @@ zed-0b2996a7159f9423 = Sunucu 401 Unauthorized yanıtı verdi. Yapılandırılm
  zed-e58b8a20e9acb27f = Uzak tarafta oturum başlatılıyor
  zed-88e227cf305db6db = Kaynak başlığını değiştir
@@ -1076,7 +1132,7 @@ index 0dcbf1aa..fb060bbb 100644
  # (0360-0364); drafted by hand, NOT reviewed by a native speaker.
  zed-df695bb55cf14b9d = öneri şeridinin 1. kelimesini kabul et
 diff --git a/crates/zeo_i18n/locales/uk/zed-core.ftl b/crates/zeo_i18n/locales/uk/zed-core.ftl
-index 85364583..4547a815 100644
+index 85364583..a1dd73bf 100644
 --- a/crates/zeo_i18n/locales/uk/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/uk/zed-core.ftl
 @@ -50,12 +50,15 @@ zed-72574963ea06ad6d = Зупинення завдань агента не пі
@@ -1183,16 +1239,27 @@ index 85364583..4547a815 100644
  zed-ffc0beb846f80e87 = Ви можете відхилити це перерване часткове редагування та відновити початковий вміст файлу.
  zed-0eee1810f487c42d = У налаштуваннях вимкнено sandbox.
  zed-4cd42be1dba3aeeb = Можливо, потрібно повторно налаштувати автентифікацію для цього провайдера
-@@ -1324,7 +1328,8 @@ zed-84161661da24aaac = Zeo встановлено за допомогою мен
+@@ -1323,8 +1327,9 @@ zed-7939ffac273b4133 = Установіть rsync за допомогою мен
+ zed-84161661da24aaac = Zeo встановлено за допомогою менеджера пакетів.
  zed-c52fa974c94ef520 = закрити повідомлення
  zed-3ac42a753621e534 = переглянути примітки до випуску
- zed-a637a9c83df192de = Помилка: оновлення Zed не вдалося.
+-zed-a637a9c83df192de = Помилка: оновлення Zed не вдалося.
 -zed-b81050606afbf2ca = Оновлення Zed…
++zed-8ed4f29ce9af8eb5 = Помилка: оновлення Zeo не вдалося.
 +zed-c8ccf59ccab8b635 = Команди розширення Провідника не приймають аргументів
-+zed-265f1f5a37a325b8 = Немає підготовленого оновлення Zed
++zed-4cf1a21c2fec6043 = Немає підготовленого оновлення Zeo
  zed-d6adfbed133f1bee = Створено на основі DeltaDB, тому ваші thread і код залишаються синхронізованими між різними комп’ютерами та учасниками команди.
  zed-8f40ae4d40441514 = Закрити сповіщення Delta
  zed-7bb5e4c177272519 = Оголошення Delta – основне натискання
+@@ -2533,7 +2538,7 @@ zed-b247b2c0e46aee9f = записати трасування ETW із трасу
+ zed-f9c68b695872f233 = зберегти трасування ETW
+ zed-510b1392f61e6a61 = Запускати агент Zed у безголовному режимі в середовищах оцінювання/бенчмаркінгу
+ zed-00cc58ca7563c6cc = Оцінювання не вдалося
+-zed-569d47607f268080 = Відкрити за допомогою Zed
++zed-569d52607f269331 = Відкрити за допомогою Zeo
+ zed-fd9e968181c4817e = недійсний порожній шлях до схеми для %1
+ zed-1d667e47517ce3ca = wasi-sdk недоступний для платформи %1
+ zed-42d7812658114f34 = Не вдалося проаналізувати конфігурацію: %1
 @@ -3710,6 +3715,7 @@ zed-0b2996a7159f9423 = Сервер повернув 401 Unauthorized. Пере
  zed-e58b8a20e9acb27f = Запуск сеансу на віддаленій стороні
  zed-88e227cf305db6db = Перемкнути заголовок вихідного коду
@@ -1269,7 +1336,7 @@ index 4a8c6af0..6444fced 100644
  # (0360-0364); drafted by hand, NOT reviewed by a native speaker.
  zed-df695bb55cf14b9d = 采用建议栏的第 1 个词
 diff --git a/crates/zeo_i18n/locales/zh-TW/zed-core.ftl b/crates/zeo_i18n/locales/zh-TW/zed-core.ftl
-index 8e3e75bb..4c017f34 100644
+index 8e3e75bb..6b5b5826 100644
 --- a/crates/zeo_i18n/locales/zh-TW/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/zh-TW/zed-core.ftl
 @@ -50,12 +50,15 @@ zed-72574963ea06ad6d = 不支援停止 agent 任務
@@ -1376,16 +1443,27 @@ index 8e3e75bb..4c017f34 100644
  zed-ffc0beb846f80e87 = 您可以捨棄此中斷的局部編輯，並還原原始檔案內容。
  zed-0eee1810f487c42d = 您在設定中已停用 sandbox。
  zed-4cd42be1dba3aeeb = 您可能需要重新設定此提供者的驗證
-@@ -1319,7 +1323,8 @@ zed-84161661da24aaac = Zeo 已透過套件管理員安裝。
+@@ -1318,8 +1322,9 @@ zed-7939ffac273b4133 = 請使用您的套件管理員安裝 rsync
+ zed-84161661da24aaac = Zeo 已透過套件管理員安裝。
  zed-c52fa974c94ef520 = 關閉訊息
  zed-3ac42a753621e534 = 檢視版本資訊
- zed-a637a9c83df192de = 錯誤：Zed 更新失敗。
+-zed-a637a9c83df192de = 錯誤：Zed 更新失敗。
 -zed-b81050606afbf2ca = 正在更新 Zed…
++zed-8ed4f29ce9af8eb5 = 錯誤：Zeo 更新失敗。
 +zed-c8ccf59ccab8b635 = 檔案總管擴充功能命令不接受引數
-+zed-265f1f5a37a325b8 = 沒有已暫存的 Zed 更新
++zed-4cf1a21c2fec6043 = 沒有已暫存的 Zeo 更新
  zed-d6adfbed133f1bee = 基於 DeltaDB 建置，因此您的 thread 與程式碼可在不同電腦與團隊成員之間保持同步。
  zed-8f40ae4d40441514 = 關閉 Delta 公告
  zed-7bb5e4c177272519 = Delta 公告 主要點擊
+@@ -2530,7 +2535,7 @@ zed-b247b2c0e46aee9f = 使用 heap 追蹤記錄 ETW 追蹤
+ zed-f9c68b695872f233 = 儲存 ETW 追蹤
+ zed-510b1392f61e6a61 = 在評估／效能測試環境中以無介面模式執行 Zed 的 agent
+ zed-00cc58ca7563c6cc = 評估失敗
+-zed-569d47607f268080 = 使用 Zed 開啟
++zed-569d52607f269331 = 使用 Zeo 開啟
+ zed-fd9e968181c4817e = %1 的 schema 路徑為空，無效
+ zed-1d667e47517ce3ca = wasi-sdk 不適用於平台 %1
+ zed-42d7812658114f34 = 無法剖析設定：%1
 @@ -3720,6 +3725,7 @@ zed-0b2996a7159f9423 = 伺服器傳回 401 Unauthorized。請檢查您設定的
  zed-e58b8a20e9acb27f = 正在遠端啟動工作階段
  zed-88e227cf305db6db = 切換來源標頭

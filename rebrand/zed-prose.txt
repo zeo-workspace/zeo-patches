@@ -8,7 +8,6 @@ crates/extension/src/extension.rs	"extension {} has invalid zed:api-version sect
 crates/extension/src/extension_builder.rs	"compiled wasm did not contain a valid zed extension api version"
 crates/extension_host/src/wasm_host.rs	"extension {extension_id} has no zed:api-version section"
 crates/extension_host/src/wasm_host.rs	"extension {} has invalid zed:api-version section: {:?}"
-crates/gpui/src/app.rs	"C:\\zed data"
 crates/inspector_ui/src/inspector.rs	"locating the zed checkout to open sources from"
 crates/inspector_ui/src/inspector.rs	"running zed to open {path_arg} failed with stderr: {}"
 crates/inspector_ui/src/inspector.rs	"running zed to open {path_arg} failed"

@@ -143,10 +143,10 @@ index 47dc344a..a9a151e0 100644
              Task::ready(Ok(()))
          }
 diff --git a/crates/agent/src/agent.rs b/crates/agent/src/agent.rs
-index dc17d2a9..1bd997a4 100644
+index a9d8b771..e9a0ec65 100644
 --- a/crates/agent/src/agent.rs
 +++ b/crates/agent/src/agent.rs
-@@ -3075,7 +3075,12 @@ impl acp_thread::AgentModelSelector for NativeAgentModelSelector {
+@@ -3077,7 +3077,12 @@ impl acp_thread::AgentModelSelector for NativeAgentModelSelector {
          })
      }
  
@@ -160,7 +160,7 @@ index dc17d2a9..1bd997a4 100644
          log::debug!(
              "Setting model for session {}: {}",
              self.session_id,
-@@ -3119,7 +3124,11 @@ impl acp_thread::AgentModelSelector for NativeAgentModelSelector {
+@@ -3121,7 +3126,11 @@ impl acp_thread::AgentModelSelector for NativeAgentModelSelector {
              if let Some(speed) = speed {
                  thread.set_speed(Some(speed), cx);
              }
@@ -173,7 +173,7 @@ index dc17d2a9..1bd997a4 100644
          });
  
          Task::ready(Ok(()))
-@@ -3131,6 +3140,13 @@ impl acp_thread::AgentModelSelector for NativeAgentModelSelector {
+@@ -3133,6 +3142,13 @@ impl acp_thread::AgentModelSelector for NativeAgentModelSelector {
          }
      }
  
@@ -187,7 +187,7 @@ index dc17d2a9..1bd997a4 100644
      fn selected_model(&self, cx: &mut App) -> Task<Result<acp_thread::AgentModelInfo>> {
          let Some(thread) = self
              .connection
-@@ -3198,6 +3214,13 @@ fn subagent_model_id_to_selection(model_id: &AgentModelId, cx: &App) -> Language
+@@ -3200,6 +3216,13 @@ fn subagent_model_id_to_selection(model_id: &AgentModelId, cx: &App) -> Language
      model_id_to_selection(model_id, cx)
  }
  
@@ -201,7 +201,7 @@ index dc17d2a9..1bd997a4 100644
  fn model_id_to_selection(model_id: &AgentModelId, cx: &App) -> LanguageModelSelection {
      let id = model_id.as_ref();
      let (provider, model) = id.split_once('/').unwrap_or(("", id));
-@@ -6106,6 +6129,21 @@ mod internal_tests {
+@@ -6108,6 +6131,21 @@ mod internal_tests {
          });
      }
  
@@ -223,7 +223,7 @@ index dc17d2a9..1bd997a4 100644
      #[gpui::test]
      async fn test_compact_prompt_routes_to_manual_compaction(cx: &mut TestAppContext) {
          let fake = init_test(cx);
-@@ -8681,6 +8719,86 @@ mod internal_tests {
+@@ -8683,6 +8721,86 @@ mod internal_tests {
          );
      }
  
@@ -310,7 +310,7 @@ index dc17d2a9..1bd997a4 100644
      #[gpui::test]
      async fn test_model_selection_persists_to_settings(cx: &mut TestAppContext) {
          init_test(cx);
-@@ -8728,7 +8846,7 @@ mod internal_tests {
+@@ -8730,7 +8848,7 @@ mod internal_tests {
          // Select a model
          let selector = connection.model_selector(&session_id).unwrap();
          let model_id = AgentModelId::new("fake/fake");
@@ -319,7 +319,7 @@ index dc17d2a9..1bd997a4 100644
              .await
              .unwrap();
  
-@@ -8773,9 +8891,11 @@ mod internal_tests {
+@@ -8775,9 +8893,11 @@ mod internal_tests {
          agent.update(cx, |agent, cx| agent.models.refresh_list(cx));
  
          let selector = connection.model_selector(&session_id).unwrap();
@@ -334,7 +334,7 @@ index dc17d2a9..1bd997a4 100644
          cx.run_until_parked();
  
          // Verify enable_thinking was written to settings as true.
-@@ -8835,14 +8955,15 @@ mod internal_tests {
+@@ -8837,14 +8957,15 @@ mod internal_tests {
          // The settings write for the first selection only runs once the file
          // loads. Making the thread thread-only and switching away before then
          // must not save the second model or leak its options into the first.
@@ -352,7 +352,7 @@ index dc17d2a9..1bd997a4 100644
                  .detach_and_log_err(cx);
          });
          cx.run_until_parked();
-@@ -8920,9 +9041,11 @@ mod internal_tests {
+@@ -8922,9 +9043,11 @@ mod internal_tests {
  
          // Select the thinking model via select_model.
          let selector = connection.model_selector(&session_id).unwrap();
@@ -367,7 +367,7 @@ index dc17d2a9..1bd997a4 100644
  
          // select_model should have enabled thinking based on the model's supports_thinking().
          agent.read_with(cx, |agent, _| {
-@@ -8937,7 +9060,7 @@ mod internal_tests {
+@@ -8939,7 +9062,7 @@ mod internal_tests {
  
          // Switch back to the non-thinking model.
          let selector = connection.model_selector(&session_id).unwrap();
@@ -376,7 +376,7 @@ index dc17d2a9..1bd997a4 100644
              .await
              .unwrap();
  
-@@ -9049,9 +9172,11 @@ mod internal_tests {
+@@ -9051,9 +9174,11 @@ mod internal_tests {
          let session_id = acp_thread.read_with(cx, |thread, _| thread.session_id().clone());
  
          let selector = connection.model_selector(&session_id).unwrap();
@@ -391,7 +391,7 @@ index dc17d2a9..1bd997a4 100644
  
          // Verify thinking is enabled after selecting the thinking model.
          let thread = agent.read_with(cx, |agent, _| {
-@@ -9147,9 +9272,11 @@ mod internal_tests {
+@@ -9149,9 +9274,11 @@ mod internal_tests {
          let session_id = acp_thread.read_with(cx, |thread, _| thread.session_id().clone());
  
          let selector = connection.model_selector(&session_id).unwrap();
@@ -406,7 +406,7 @@ index dc17d2a9..1bd997a4 100644
  
          let thread = agent.read_with(cx, |agent, _| {
              agent.sessions.get(&session_id).unwrap().thread.clone()
-@@ -9249,9 +9376,11 @@ mod internal_tests {
+@@ -9251,9 +9378,11 @@ mod internal_tests {
          let session_id = acp_thread.read_with(cx, |thread, _| thread.session_id().clone());
  
          let selector = connection.model_selector(&session_id).unwrap();
@@ -421,7 +421,7 @@ index dc17d2a9..1bd997a4 100644
  
          let send = acp_thread.update(cx, |thread, cx| thread.send(vec!["Hello".into()], cx));
          let send = cx.foreground_executor().spawn(send);
-@@ -9370,9 +9499,11 @@ mod internal_tests {
+@@ -9372,9 +9501,11 @@ mod internal_tests {
          cx.run_until_parked();
  
          let selector = connection.model_selector(&session_id).unwrap();
@@ -436,7 +436,7 @@ index dc17d2a9..1bd997a4 100644
  
          thread.read_with(cx, |thread, _| {
              assert_eq!(thread.model().unwrap().id().0.as_ref(), "other-model-id");
-@@ -9446,7 +9577,7 @@ mod internal_tests {
+@@ -9448,7 +9579,7 @@ mod internal_tests {
                  .any(|model| model.id == removed_model_id)
          );
  
@@ -445,7 +445,7 @@ index dc17d2a9..1bd997a4 100644
              .await
              .unwrap();
          thread.read_with(cx, |thread, _| {
-@@ -9656,9 +9787,11 @@ mod internal_tests {
+@@ -9658,9 +9789,11 @@ mod internal_tests {
          let session_id = acp_thread.read_with(cx, |thread, _| thread.session_id().clone());
          let thread = cx.update(|cx| native_thread_for_session(&agent, &session_id, cx));
          let selector = connection.model_selector(&session_id).unwrap();
@@ -460,7 +460,7 @@ index dc17d2a9..1bd997a4 100644
          let profile_id = agent_settings::AgentProfileId("saved-claude".into());
          cx.update(|cx| {
              let mut settings = agent_settings::AgentSettings::get_global(cx).clone();
-@@ -9737,7 +9870,7 @@ mod internal_tests {
+@@ -9739,7 +9872,7 @@ mod internal_tests {
                  .flatten()
                  .any(|model| model.id.as_ref() == "zed.dev/claude-opus-4-6")
          );
@@ -469,7 +469,7 @@ index dc17d2a9..1bd997a4 100644
              .await
              .unwrap();
          thread.update(cx, |thread, cx| {
-@@ -9761,7 +9894,10 @@ mod internal_tests {
+@@ -9763,7 +9896,10 @@ mod internal_tests {
              assert!(history.contains("Response."));
              assert!(history.contains("Continue"));
              assert!(history.find("Hello").unwrap() < history.find("Response.").unwrap());
