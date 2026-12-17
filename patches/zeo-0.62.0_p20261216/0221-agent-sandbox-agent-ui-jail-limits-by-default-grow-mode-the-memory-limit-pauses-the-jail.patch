@@ -64,10 +64,10 @@ the fixtures that turned every limit off now turn the disk quota off too.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 82d0abe2..9f9c0336 100644
+index c1d71d2e..22db5c42 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3271,6 +3271,8 @@
+@@ -3277,6 +3277,8 @@
      "claude_config_dir": "~/.claude-jailed",
      // Writable folders every jailed project gets, before its own.
      "rw_maps": [],
@@ -76,7 +76,7 @@ index 82d0abe2..9f9c0336 100644
      // Hosts every jailed project may reach, before its own.
      "allow_hosts": ["anthropic.com", "platform.claude.com"],
      // Where each jailed project keeps its own home, /tmp and Claude config (its own
-@@ -3284,9 +3286,13 @@
+@@ -3290,9 +3292,13 @@
        "memory": "8G",
        "cpu_quota": 400,
        "max_tasks": 4096,
@@ -1444,10 +1444,10 @@ index a0666beb..e570f80c 100644
                  .children(shared_label)
                  .child(button)
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index f38722bd..58bdf9cf 100644
+index 9e027be9..e8ef9d4a 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
-@@ -576,6 +576,10 @@ pub struct AgentSandboxSettingsContent {
+@@ -592,6 +592,10 @@ pub struct AgentSandboxSettingsContent {
      ///
      /// Default: []
      pub rw_maps: Option<Vec<String>>,
@@ -1458,7 +1458,7 @@ index f38722bd..58bdf9cf 100644
      /// Hosts every jailed project may reach, before its own.
      ///
      /// Default: ["anthropic.com", "platform.claude.com"]
-@@ -649,7 +653,9 @@ pub struct AgentSandboxSettingsContent {
+@@ -665,7 +669,9 @@ pub struct AgentSandboxSettingsContent {
  #[with_fallible_options]
  #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, JsonSchema, MergeFrom)]
  pub struct AgentSandboxLimitsContent {
@@ -1469,7 +1469,7 @@ index f38722bd..58bdf9cf 100644
      ///
      /// Default: "8G"
      pub memory: Option<String>,
-@@ -661,11 +667,17 @@ pub struct AgentSandboxLimitsContent {
+@@ -677,11 +683,17 @@ pub struct AgentSandboxLimitsContent {
      ///
      /// Default: 4096
      pub max_tasks: Option<u64>,
@@ -1490,7 +1490,7 @@ index f38722bd..58bdf9cf 100644
      /// Whether the jail reserves the cores its CPU quota pays for: pinned to `ceil(cpu_quota /
      /// 100)` cores no other reserving jail holds, or told it shares them when too few are free.
      /// Off, the quota alone limits it, spread over every core.
-@@ -682,6 +694,8 @@ pub struct AgentSandboxProjectSettingsContent {
+@@ -698,6 +710,8 @@ pub struct AgentSandboxProjectSettingsContent {
      pub enabled: Option<bool>,
      /// Writable folders added after the defaults.
      pub rw_maps: Option<Vec<String>>,

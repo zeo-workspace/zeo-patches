@@ -66,10 +66,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 29654d25..82d0abe2 100644
+index a5588bb2..c1d71d2e 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3276,7 +3276,7 @@
+@@ -3282,7 +3282,7 @@
      // Where each jailed project keeps its own home, /tmp and Claude config (its own
      // login): a directory per project under this one. Needs an ai-jail with --state-root;
      // without one, the jail uses `claude_config_dir`.
@@ -1691,10 +1691,10 @@ index 5021d659..a0666beb 100644
              PromptLevel::Warning,
              "Stop the agent?",
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index 8a817515..f38722bd 100644
+index 35a3707f..9e027be9 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
-@@ -584,17 +584,23 @@ pub struct AgentSandboxSettingsContent {
+@@ -600,17 +600,23 @@ pub struct AgentSandboxSettingsContent {
      /// login): a directory per project under this one. Used when the installed ai-jail offers
      /// `--state-root`; otherwise the jail uses `claude_config_dir`.
      ///

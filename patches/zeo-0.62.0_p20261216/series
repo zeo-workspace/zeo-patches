@@ -1094,6 +1094,12 @@
 0364-agent-ui-the-composer-s-accents-and-autocorrection-rank-by-the-learned-history.patch
 # 0365: the two descriptions say so, in sixteen languages; last in the group for 0325's reason.
 0365-settings-ui-zeo-i18n-the-accents-and-autocorrect-descriptions-say-what-ranks-by-the-history.patch
+# 0381: the Zeo badge beside the settings search filters the window to Zeo's settings (settings_ui.zeo_only).
+0381-settings-ui-the-zeo-badge-beside-the-search-filters-the-window-to-zeo-s-settings.patch
+# 0382: the spell check languages get a sub-page: primary first, Make Primary/Remove, Add Language.
+0382-settings-ui-spell-check-the-spell-check-languages-get-a-page-of-their-own.patch
+# 0383: the catalog follows 0381 and 0382 in sixteen languages; last in the group for 0325's reason.
+0383-zeo-i18n-the-catalog-follows-0381-and-0382-in-sixteen-languages.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch

@@ -181,7 +181,7 @@ needed fuzz 2). Cargo does not need the members or dependencies sorted.
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 05f1af3b..2d8ee13f 100644
+index d2713074..f2c5f0c4 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -3093,6 +3093,35 @@ version = "0.7.6"
@@ -220,7 +220,7 @@ index 05f1af3b..2d8ee13f 100644
  [[package]]
  name = "claude_home"
  version = "0.1.0"
-@@ -23389,6 +23418,7 @@ dependencies = [
+@@ -23392,6 +23421,7 @@ dependencies = [
   "channel",
   "chrono",
   "clap",

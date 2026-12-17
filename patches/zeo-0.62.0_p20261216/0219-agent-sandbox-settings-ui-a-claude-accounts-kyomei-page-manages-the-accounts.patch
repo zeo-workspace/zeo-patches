@@ -70,7 +70,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 3cfad950..6fd36bee 100644
+index be09b516..e3a10add 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -17380,6 +17380,7 @@ dependencies = [
@@ -81,7 +81,7 @@ index 3cfad950..6fd36bee 100644
   "claude_home",
   "client",
   "cloud_api_types",
-@@ -17441,6 +17442,7 @@ dependencies = [
+@@ -17442,6 +17443,7 @@ dependencies = [
   "zed_actions",
   "zed_credentials_provider",
   "zeo_i18n",
@@ -90,7 +90,7 @@ index 3cfad950..6fd36bee 100644
  
  [[package]]
 diff --git a/crates/settings_ui/Cargo.toml b/crates/settings_ui/Cargo.toml
-index dfdcd27b..88557826 100644
+index fa1a304f..e34d816d 100644
 --- a/crates/settings_ui/Cargo.toml
 +++ b/crates/settings_ui/Cargo.toml
 @@ -24,6 +24,9 @@ agent_skills.workspace = true
@@ -104,7 +104,7 @@ index dfdcd27b..88557826 100644
  cloud_api_types.workspace = true
  component.workspace = true
 diff --git a/crates/settings_ui/src/page_data.rs b/crates/settings_ui/src/page_data.rs
-index 957837ec..0a9bbc97 100644
+index 66a8f381..78cb8ce3 100644
 --- a/crates/settings_ui/src/page_data.rs
 +++ b/crates/settings_ui/src/page_data.rs
 @@ -1,3 +1,4 @@
@@ -157,7 +157,7 @@ index 957837ec..0a9bbc97 100644
          items.extend([
              SettingsPageItem::SettingItem(SettingItem {
 diff --git a/crates/settings_ui/src/pages.rs b/crates/settings_ui/src/pages.rs
-index 6fdbf977..8e7eddca 100644
+index f25cb562..eca1b9dd 100644
 --- a/crates/settings_ui/src/pages.rs
 +++ b/crates/settings_ui/src/pages.rs
 @@ -4,6 +4,7 @@ mod audio_test_window;
@@ -168,7 +168,7 @@ index 6fdbf977..8e7eddca 100644
  mod llm_providers_page;
  mod mcp_servers_page;
  mod panel_button_order_page;
-@@ -27,6 +28,9 @@ pub(crate) use external_agents_page::{
+@@ -33,6 +34,9 @@ pub(crate) use external_agents_page::{
      CustomAgentForm, render_add_agent_popover, render_external_agents_page,
  };
  pub(crate) use feature_flags::render_feature_flags_page;
@@ -826,10 +826,10 @@ index 00000000..b2442fde
 +    ));
 +}
 diff --git a/crates/settings_ui/src/settings_ui.rs b/crates/settings_ui/src/settings_ui.rs
-index b2469bf7..e5e4faae 100644
+index 58fba283..459570c7 100644
 --- a/crates/settings_ui/src/settings_ui.rs
 +++ b/crates/settings_ui/src/settings_ui.rs
-@@ -4614,6 +4614,12 @@ impl SettingsWindow {
+@@ -4645,6 +4645,12 @@ impl SettingsWindow {
          }
      }
  
@@ -843,10 +843,10 @@ index b2469bf7..e5e4faae 100644
          let original_window = self.original_window.as_ref()?;
          let multi_workspace = original_window.read(cx).ok()?;
 diff --git a/crates/settings_ui/src/zeo_badge.rs b/crates/settings_ui/src/zeo_badge.rs
-index cec1fb9d..10609a8a 100644
+index 9a703882..a294a08d 100644
 --- a/crates/settings_ui/src/zeo_badge.rs
 +++ b/crates/settings_ui/src/zeo_badge.rs
-@@ -62,7 +62,9 @@ pub(crate) fn is_zeo_setting(json_path: Option<&str>) -> bool {
+@@ -64,7 +64,9 @@ pub(crate) fn is_zeo_setting(json_path: Option<&str>) -> bool {
  
  /// Whether the sub-page titled `title` is Zeo's alone.
  pub(crate) fn is_zeo_page(title: &str) -> bool {
@@ -856,7 +856,7 @@ index cec1fb9d..10609a8a 100644
 +    ZEO_PAGE_TITLES.contains(&title) || title == crate::pages::KYOMEI_ACCOUNTS_PAGE_TITLE
  }
  
- /// The badge beside a Zeo setting's title.
+ /// Whether `item` carries the badge: the one rule the "Zeo" filter (`zeo_only_filter`) keeps
 diff --git a/crates/zed_actions/src/lib.rs b/crates/zed_actions/src/lib.rs
 index e0c2c652..4e641f3d 100644
 --- a/crates/zed_actions/src/lib.rs

@@ -592,10 +592,10 @@ index 117f7541..5021d659 100644
          })
          .detach();
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index 9167e3f3..8a817515 100644
+index ae7c43e4..35a3707f 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
-@@ -586,6 +586,15 @@ pub struct AgentSandboxSettingsContent {
+@@ -602,6 +602,15 @@ pub struct AgentSandboxSettingsContent {
      ///
      /// Default: "/var/tmp/zeo-jail"
      pub state_root: Option<String>,

@@ -66,10 +66,10 @@ Tests:
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index c7bf1321..67d1395f 100644
+index 59894115..3abc007d 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3298,6 +3298,9 @@
+@@ -3304,6 +3304,9 @@
      // On by default (operator, 2026-11-22: hide the host from the jailed agent); it also
      // reserves the jail's cores, which its CPU files must match.
      "mask_host": true,
@@ -577,10 +577,10 @@ index 2fd078c5..8bf589ac 100644
                          reserve_cpus: project
                              .limits
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index 9dfc325c..1ac43be9 100644
+index 24485442..85eeb550 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
-@@ -596,6 +596,12 @@ pub struct AgentSandboxSettingsContent {
+@@ -612,6 +612,12 @@ pub struct AgentSandboxSettingsContent {
      ///
      /// Default: false
      pub mask_host: Option<bool>,
@@ -593,7 +593,7 @@ index 9dfc325c..1ac43be9 100644
      /// Whether jailed agents load the account's claude.ai connectors. They reach their vendors
      /// through anthropic.com, past `allow_hosts`.
      ///
-@@ -654,6 +660,8 @@ pub struct AgentSandboxProjectSettingsContent {
+@@ -670,6 +676,8 @@ pub struct AgentSandboxProjectSettingsContent {
      pub limits: Option<AgentSandboxLimitsContent>,
      /// This project's choice of `agent_sandbox.mask_host`. Unset follows the default.
      pub mask_host: Option<bool>,

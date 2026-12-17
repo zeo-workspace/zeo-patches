@@ -71,7 +71,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index d2b0b448..0c3732e5 100644
+index 2ec99789..8402eff9 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -413,6 +413,7 @@ dependencies = [
@@ -522,10 +522,10 @@ index 75029290..417ca966 100644
                      (root, project)
                  })
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index 9daba5a0..60cfc16e 100644
+index 13d141c7..81faaf40 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
-@@ -617,6 +617,20 @@ pub struct AgentSandboxSettingsContent {
+@@ -633,6 +633,20 @@ pub struct AgentSandboxSettingsContent {
      ///
      /// Default: false
      pub ssh_agent: Option<bool>,
@@ -546,7 +546,7 @@ index 9daba5a0..60cfc16e 100644
      /// Resource limits for every jailed project.
      pub limits: Option<AgentSandboxLimitsContent>,
      /// Whether jailed projects get kekkai's synthetic host view (`--mask-host`): the CPUs and
-@@ -761,6 +775,10 @@ pub struct AgentSandboxProjectSettingsContent {
+@@ -777,6 +791,10 @@ pub struct AgentSandboxProjectSettingsContent {
      /// What this project's jail may use, each field replacing the default it names. An empty
      /// `mcp_servers` here means none, whatever the default.
      pub capabilities: Option<AgentSandboxCapabilitiesContent>,

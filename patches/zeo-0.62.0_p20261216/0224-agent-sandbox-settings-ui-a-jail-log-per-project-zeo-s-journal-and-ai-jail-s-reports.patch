@@ -72,10 +72,10 @@ switch).
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 9f9c0336..7db4cd1c 100644
+index 22db5c42..35fcb436 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3327,6 +3327,25 @@
+@@ -3333,6 +3333,25 @@
        // Zeo's skills, as plugins mapped read-only.
        "skills": true
      },
@@ -1683,10 +1683,10 @@ index e570f80c..83ba8588 100644
  mod tests {
      mod elicitation_decline_harness;
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index 58bdf9cf..7d9ca235 100644
+index e8ef9d4a..3da65d28 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
-@@ -642,6 +642,11 @@ pub struct AgentSandboxSettingsContent {
+@@ -658,6 +658,11 @@ pub struct AgentSandboxSettingsContent {
      /// What every jailed project may use besides the project; a project's own replace these
      /// field by field.
      pub capabilities: Option<AgentSandboxCapabilitiesContent>,
@@ -1698,7 +1698,7 @@ index 58bdf9cf..7d9ca235 100644
      /// Per-project overrides, keyed by the project's absolute root path.
      ///
      /// Default: {}
-@@ -715,6 +720,47 @@ pub struct AgentSandboxProjectSettingsContent {
+@@ -731,6 +736,47 @@ pub struct AgentSandboxProjectSettingsContent {
      pub capabilities: Option<AgentSandboxCapabilitiesContent>,
  }
  

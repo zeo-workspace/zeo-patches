@@ -60,10 +60,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index d64ce26c..d2b0b448 100644
+index 9ee29f02..2ec99789 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -23898,6 +23898,7 @@ name = "zeo_kyomei"
+@@ -23899,6 +23899,7 @@ name = "zeo_kyomei"
  version = "0.1.0"
  dependencies = [
   "anyhow",

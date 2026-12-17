@@ -129,7 +129,7 @@ prettyplease edges are kept on top of it.
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 18b4235c..4cbbb4e5 100644
+index b417fa18..716377cb 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -569,6 +569,7 @@ dependencies = [
@@ -157,7 +157,7 @@ index 18b4235c..4cbbb4e5 100644
   "proc-macro2",
   "quote",
   "regex",
-@@ -20712,6 +20716,31 @@ dependencies = [
+@@ -20713,6 +20717,31 @@ dependencies = [
   "settings",
  ]
  
@@ -189,7 +189,7 @@ index 18b4235c..4cbbb4e5 100644
  [[package]]
  name = "vscode_theme"
  version = "0.2.0"
-@@ -21805,6 +21834,29 @@ dependencies = [
+@@ -21806,6 +21835,29 @@ dependencies = [
   "zed_actions",
  ]
  
@@ -219,7 +219,7 @@ index 18b4235c..4cbbb4e5 100644
  [[package]]
  name = "whoami"
  version = "1.6.1"
-@@ -23681,6 +23733,7 @@ dependencies = [
+@@ -23682,6 +23734,7 @@ dependencies = [
   "uuid",
   "vim",
   "vim_mode_setting",
@@ -228,7 +228,7 @@ index 18b4235c..4cbbb4e5 100644
   "web_search_providers",
   "which_key",
 diff --git a/Cargo.toml b/Cargo.toml
-index 480da828..438f926e 100644
+index eae6b65f..f1ee5791 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -232,6 +232,7 @@ members = [
@@ -464,10 +464,10 @@ index bf5bec64..6687f139 100644
    {
      "context": "SettingsWindow > NavigationMenu && !search",
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index bcf635b5..d66fdb91 100644
+index 6a14d886..08eb939e 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3263,6 +3263,25 @@
+@@ -3269,6 +3269,25 @@
    // Example: {"log": {"client": "warn"}}
    "log": {},
  
@@ -4778,10 +4778,10 @@ index 00000000..1399f659
 +    );
 +}
 diff --git a/crates/settings/src/vscode_import.rs b/crates/settings/src/vscode_import.rs
-index 2eec754f..e0c5db98 100644
+index ff571af4..0d8f7803 100644
 --- a/crates/settings/src/vscode_import.rs
 +++ b/crates/settings/src/vscode_import.rs
-@@ -247,6 +247,7 @@ impl VsCodeSettings {
+@@ -248,6 +248,7 @@ impl VsCodeSettings {
              ui_language: None,
              vim: None,
              vim_mode: None,
@@ -4790,10 +4790,10 @@ index 2eec754f..e0c5db98 100644
              which_key: None,
              modeline_lines: None,
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index 60cfc16e..3ba7aa2e 100644
+index 81faaf40..7ddd5849 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
-@@ -530,6 +530,10 @@ pub struct SettingsContent {
+@@ -546,6 +546,10 @@ pub struct SettingsContent {
      /// Settings related to Vim mode in Zed.
      pub vim: Option<VimSettingsContent>,
  
@@ -4804,7 +4804,7 @@ index 60cfc16e..3ba7aa2e 100644
      /// Number of lines to search for modelines at the beginning and end of files.
      /// Modelines contain editor directives (e.g., vim/emacs settings) that configure
      /// the editor behavior for specific files.
-@@ -943,6 +947,61 @@ impl std::ops::DerefMut for FeatureFlagsMap {
+@@ -959,6 +963,61 @@ impl std::ops::DerefMut for FeatureFlagsMap {
      }
  }
  
@@ -4866,7 +4866,7 @@ index 60cfc16e..3ba7aa2e 100644
  impl SettingsContent {
      pub fn languages_mut(&mut self) -> &mut HashMap<String, LanguageSettingsContent> {
          &mut self.project.all_languages.languages.0
-@@ -956,6 +1015,7 @@ fallible_options::flattened_deserialize!(SettingsContent {
+@@ -972,6 +1031,7 @@ fallible_options::flattened_deserialize!(SettingsContent {
          call_hierarchy, command_palette, file_finder, git_panel, git_graph, tabs, tab_bar, tab_switcher, status_bar, preview_tabs, agent,
          agent_servers, audio, auto_update, base_keymap, collaboration_panel, debugger, diagnostics,
          git,

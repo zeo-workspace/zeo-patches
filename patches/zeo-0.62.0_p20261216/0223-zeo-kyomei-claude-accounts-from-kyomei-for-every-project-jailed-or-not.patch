@@ -73,7 +73,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 843d29ab..3cfad950 100644
+index 0e20ccdb..be09b516 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -644,6 +644,7 @@ dependencies = [
@@ -84,7 +84,7 @@ index 843d29ab..3cfad950 100644
  ]
  
  [[package]]
-@@ -23659,6 +23660,7 @@ dependencies = [
+@@ -23660,6 +23661,7 @@ dependencies = [
   "zed_credentials_provider",
   "zed_env_vars",
   "zeo_i18n",
@@ -92,7 +92,7 @@ index 843d29ab..3cfad950 100644
   "zlog",
   "zlog_settings",
   "ztracing",
-@@ -23889,6 +23891,32 @@ dependencies = [
+@@ -23890,6 +23892,32 @@ dependencies = [
   "unic-langid",
  ]
  
@@ -126,7 +126,7 @@ index 843d29ab..3cfad950 100644
  name = "zerocopy"
  version = "0.8.27"
 diff --git a/Cargo.toml b/Cargo.toml
-index e3efd213..1bf65d56 100644
+index a2837959..6c890bf8 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -14,6 +14,7 @@ members = [
@@ -146,10 +146,10 @@ index e3efd213..1bf65d56 100644
  anthropic = { path = "crates/anthropic" }
  askpass = { path = "crates/askpass" }
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 34a79ad7..c5835959 100644
+index 74ffcafb..f545792a 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3195,6 +3195,21 @@
+@@ -3201,6 +3201,21 @@
      "claude-agent-acp-plus": { "type": "registry" },
      "claude-agent-tui": { "type": "registry" },
    },
@@ -252,7 +252,7 @@ index 09e2f97b..aa3c8b77 100644
                          if has_auth_methods {
                              menu = menu.action("Reauthenticate", Box::new(ReauthenticateAgent))
 diff --git a/crates/settings/src/vscode_import.rs b/crates/settings/src/vscode_import.rs
-index 9fd89ef9..fd587a0c 100644
+index 42aaf112..b4b50833 100644
 --- a/crates/settings/src/vscode_import.rs
 +++ b/crates/settings/src/vscode_import.rs
 @@ -183,6 +183,7 @@ impl VsCodeSettings {
@@ -298,7 +298,7 @@ index 00000000..aab2ca74
 +    pub projects: Option<BTreeMap<String, String>>,
 +}
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index 76192c1b..9daba5a0 100644
+index 28c4d686..13d141c7 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
 @@ -1,5 +1,6 @@
@@ -316,7 +316,7 @@ index 76192c1b..9daba5a0 100644
  pub use editor::*;
  pub use extension::*;
  pub use fallible_options::*;
-@@ -397,6 +399,8 @@ pub struct SettingsContent {
+@@ -410,6 +412,8 @@ pub struct SettingsContent {
  
      pub agent: Option<AgentSettingsContent>,
      pub agent_servers: Option<AllAgentServersSettings>,
@@ -325,7 +325,7 @@ index 76192c1b..9daba5a0 100644
  
      /// Configuration of audio in Zed.
      pub audio: Option<AudioSettingsContent>,
-@@ -930,6 +934,7 @@ impl SettingsContent {
+@@ -946,6 +950,7 @@ impl SettingsContent {
  fallible_options::flattened_deserialize!(SettingsContent {
      sections: { project, theme, extension, workspace, editor, remote },
      options: {

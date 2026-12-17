@@ -61,7 +61,7 @@ index d1f6821b..2a102b6b 100644
  //! the jail page (0218) and the usage-limit switch (0249) could, and an unjailed project needed
  //! settings.json by hand.
 diff --git a/crates/settings_ui/src/page_data.rs b/crates/settings_ui/src/page_data.rs
-index 0a9bbc97..63093eaf 100644
+index 78cb8ce3..0b9a1fc5 100644
 --- a/crates/settings_ui/src/page_data.rs
 +++ b/crates/settings_ui/src/page_data.rs
 @@ -9560,14 +9560,17 @@ fn ai_page(cx: &App) -> SettingsPage {
@@ -204,7 +204,7 @@ index 4c33a490..0e301ed4 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/de/zed-core.ftl b/crates/zeo_i18n/locales/de/zed-core.ftl
-index 855fac4e..c7c4dd70 100644
+index 6edbdced..7cdb8945 100644
 --- a/crates/zeo_i18n/locales/de/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/de/zed-core.ftl
 @@ -48,12 +48,15 @@ zed-72574963ea06ad6d = Beenden von Agent-Aufgaben wird nicht unterstützt
@@ -1019,7 +1019,7 @@ index 3f4d695c..aea4b6b1 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/en-US/zed-core.ftl b/crates/zeo_i18n/locales/en-US/zed-core.ftl
-index 888f7cda..b0c4d356 100644
+index aedf6348..207e3f50 100644
 --- a/crates/zeo_i18n/locales/en-US/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/en-US/zed-core.ftl
 @@ -103,8 +103,12 @@ zed-901f53d2e4ff9a3f = Terminal (%1 lines)
@@ -2950,7 +2950,7 @@ index 888f7cda..b0c4d356 100644
  zed-8f7866e9b08950d8 = Detect Virtual Environment
  # settings_ui
  zed-6af86c346b8bdc82 = Determines how indent guide backgrounds are colored.
-@@ -11047,8 +10349,6 @@ zed-361b58b44ad23e66 = Enter to Confirm
+@@ -11067,8 +10369,6 @@ zed-361b58b44ad23e66 = Enter to Confirm
  # settings_ui
  zed-1b38aa449388ebaa = Entry Spacing
  # settings_ui
@@ -2959,7 +2959,7 @@ index 888f7cda..b0c4d356 100644
  zed-5d8ba8830dcd836b = Environment Variables
  # settings_ui
  zed-066117ed48ddfb7a = Environment variables provided to the agent process.
-@@ -11371,6 +10671,8 @@ zed-011fe5b7956b2d9d = If any of these regexes match, the tool action will be de
+@@ -11405,6 +10705,8 @@ zed-011fe5b7956b2d9d = If any of these regexes match, the tool action will be de
  # settings_ui
  zed-250247c40cc85624 = Image Viewer
  # settings_ui
@@ -2968,7 +2968,7 @@ index 888f7cda..b0c4d356 100644
  zed-deb6cbedb72e2345 = Import from URL
  # settings_ui
  zed-17a6de587f0c2d5d = Inactive Opacity
-@@ -11577,6 +10879,8 @@ zed-2a75c946ef4dcab7 = Miscellaneous
+@@ -11611,6 +10913,8 @@ zed-2a75c946ef4dcab7 = Miscellaneous
  # settings_ui
  zed-1fe06a858a7c07da = Modal Editing
  # settings_ui
@@ -2977,7 +2977,7 @@ index 888f7cda..b0c4d356 100644
  zed-5da52af9b083c29a = Model
  # settings_ui
  zed-da796c87fa97ed4d = Model Name
-@@ -11745,8 +11049,6 @@ zed-9ca950a64841689b = Prefill Query From Selection
+@@ -11787,8 +11091,6 @@ zed-9ca950a64841689b = Prefill Query From Selection
  # settings_ui
  zed-c6ed7fb2314a1119 = Preserves thinking in chat history
  # settings_ui
@@ -2986,7 +2986,7 @@ index 888f7cda..b0c4d356 100644
  zed-8ddae15807ec249a = Prevent Idle Sleep
  # settings_ui
  zed-aaf6b3226ee7e134 = Preview Channel
-@@ -11759,6 +11061,8 @@ zed-9aa74fd8586dc781 = Primary Click Behavior
+@@ -11801,6 +11103,8 @@ zed-9aa74fd8586dc781 = Primary Click Behavior
  # settings_ui
  zed-b87fc2c588ca7c33 = Private Files
  # settings_ui
@@ -2995,7 +2995,7 @@ index 888f7cda..b0c4d356 100644
  zed-d562ca4f8de7270c = Project Panel Button
  # settings_ui
  zed-a6e01948e9a285a1 = Project Panel Default Width
-@@ -12489,6 +11793,8 @@ zed-916d005c967fec43 = Tool Permissions
+@@ -12547,6 +11851,8 @@ zed-916d005c967fec43 = Tool Permissions
  # settings_ui
  zed-24c4a77adbded558 = Toolbar
  # settings_ui
@@ -3004,7 +3004,7 @@ index 888f7cda..b0c4d356 100644
  zed-4b2eb5f0de44ec5a = Tree View
  # settings_ui
  zed-770870a369dccfac = UI Font
-@@ -13045,6 +12351,8 @@ zed-f6097b54daebbd71 = panel-button-order-down-%1
+@@ -13103,6 +12409,8 @@ zed-f6097b54daebbd71 = panel-button-order-down-%1
  # settings_ui
  zed-5fe6adcb53253ad2 = panel-button-order-up-%1
  # settings_ui
@@ -3013,7 +3013,7 @@ index 888f7cda..b0c4d356 100644
  zed-480255cd54bd55fb = reasoning-effort-selector-%1
  # settings_ui
  zed-3398b362c9721d68 = reset-api-key-%1
-@@ -13059,6 +12367,10 @@ zed-70b068481e8a32c5 = sandbox-path-delete-%1
+@@ -13117,6 +12425,10 @@ zed-70b068481e8a32c5 = sandbox-path-delete-%1
  # settings_ui
  zed-b6b3bab9a5e1f665 = save skill
  # settings_ui
@@ -3024,7 +3024,7 @@ index 888f7cda..b0c4d356 100644
  zed-fb009a86a2190bd1 = to generate an API key.
  # settings_ui
  zed-bf17e41ecb41b72c = toggle focus nav
-@@ -13209,8 +12521,6 @@ zed-3886fc8f835b6825 = Rename Title
+@@ -13267,8 +12579,6 @@ zed-3886fc8f835b6825 = Rename Title
  # sidebar
  zed-b3bf1bf7674d8cc6 = Rename Title renames the Lists row's own thread
  # sidebar
@@ -3033,7 +3033,7 @@ index 888f7cda..b0c4d356 100644
  zed-4833e2abd1c6efac = Search threads…
  # sidebar
  zed-0924c78f2b0f81a6 = Ship release
-@@ -13223,8 +12533,6 @@ zed-28d83ca0c81bcc3c = Sidebar Add Project Clicked
+@@ -13281,8 +12591,6 @@ zed-28d83ca0c81bcc3c = Sidebar Add Project Clicked
  # sidebar
  zed-ee17e8f4918eea91 = Sort by Recent
  # sidebar
@@ -3042,7 +3042,7 @@ index 888f7cda..b0c4d356 100644
  zed-3da363378cc96141 = Sub-thread of %1
  # sidebar
  zed-b80b5cbfd856d972 = Switch Worktree…
-@@ -14429,8 +13737,6 @@ zed-0f34fd41e1bfe94a = This uses the default switch color.
+@@ -14487,8 +13795,6 @@ zed-0f34fd41e1bfe94a = This uses the default switch color.
  # ui
  zed-206aaaf0ebb39ba6 = Thread has an Error
  # ui
@@ -3051,7 +3051,7 @@ index 888f7cda..b0c4d356 100644
  zed-429b893fb61afb45 = Thread spanning multiple worktrees
  # ui
  zed-2e173eb5c8b2a2de = Thread with a very long worktree name
-@@ -14693,6 +13999,8 @@ zed-890547c3296d56fb = curly brackets
+@@ -14751,6 +14057,8 @@ zed-890547c3296d56fb = curly brackets
  # vim
  zed-593f8aeaec8fd964 = current line
  # vim
@@ -3060,7 +3060,7 @@ index 888f7cda..b0c4d356 100644
  zed-562ad2cce1bb83ab = delete left
  # vim
  zed-c32a4f89743a7e34 = delete marks
-@@ -14717,6 +14025,8 @@ zed-0319f2a557ea2da1 = end of paragraph
+@@ -14775,6 +14083,8 @@ zed-0319f2a557ea2da1 = end of paragraph
  # vim
  zed-0726f6004cbbb981 = end repeat
  # vim
@@ -3069,7 +3069,7 @@ index 888f7cda..b0c4d356 100644
  zed-e25deba236d7f1f2 = entire file
  # vim
  zed-8cb31206e3250360 = exchange
-@@ -14783,6 +14093,8 @@ zed-32b8fcfd1b664464 = helix trim selections
+@@ -14841,6 +14151,8 @@ zed-32b8fcfd1b664464 = helix trim selections
  # vim
  zed-187ad33b17d09248 = helix yank
  # vim
@@ -3078,7 +3078,7 @@ index 888f7cda..b0c4d356 100644
  zed-22a3dce478f0bd56 = indent obj
  # vim
  zed-7bd408e0f3ef1f42 = insert after
-@@ -14809,6 +14121,8 @@ zed-71f3fe7b9cb3046b = insert line below
+@@ -14867,6 +14179,8 @@ zed-71f3fe7b9cb3046b = insert line below
  # vim
  zed-0c9ab7e885f601a2 = join lines no whitespace
  # vim
@@ -3087,7 +3087,7 @@ index 888f7cda..b0c4d356 100644
  zed-8429a5b7e774ac24 = literal
  # vim
  zed-9c947879890134da = matching
-@@ -15003,6 +14317,8 @@ zed-1b6e51a41eab6b9a = resize pane up
+@@ -15061,6 +14375,8 @@ zed-1b6e51a41eab6b9a = resize pane up
  # vim
  zed-e31b59ff61c3f50d = restore visual selection
  # vim
@@ -3096,7 +3096,7 @@ index 888f7cda..b0c4d356 100644
  zed-220bcce27242e1e9 = search
  # vim
  zed-7b6fcd7d96e08cbb = search submit
-@@ -15189,6 +14505,8 @@ zed-777dffed5b580889 = Cannot drop files on a remote project
+@@ -15247,6 +14563,8 @@ zed-777dffed5b580889 = Cannot drop files on a remote project
  # workspace
  zed-db6e3440b8298b07 = Cannot drop local files on a remote SSH/Docker project
  # workspace
@@ -3105,7 +3105,7 @@ index 888f7cda..b0c4d356 100644
  zed-9bc76cb24f3843de = Check your network connection and try again.
  # workspace
  zed-2f07edbd66a4c7b8 = Click to Close
-@@ -15223,8 +14541,6 @@ zed-b0de4cdff99b1f46 = Conflict Text
+@@ -15281,8 +14599,6 @@ zed-b0de4cdff99b1f46 = Conflict Text
  # workspace
  zed-0210b7d2f0bea526 = Copy Description
  # workspace
@@ -3114,7 +3114,7 @@ index 888f7cda..b0c4d356 100644
  zed-4e7d600ecbe47a45 = Could not open file
  # workspace
  zed-2540f3cc9aa36464 = Could not translate the dropped paths into WSL paths
-@@ -15241,6 +14557,8 @@ zed-3a3095ef8b113f3d = Deleted Text
+@@ -15299,6 +14615,8 @@ zed-3a3095ef8b113f3d = Deleted Text
  # workspace
  zed-5e61e573e6d6df43 = Deny all pending requests
  # workspace
@@ -3123,7 +3123,7 @@ index 888f7cda..b0c4d356 100644
  zed-4c25809a99bd7ce8 = Disabled Text
  # workspace
  zed-9b7a0d122f57f374 = Discard Edits
-@@ -15359,8 +14677,6 @@ zed-0269da77407ef5c1 = Open in Restricted
+@@ -15417,8 +14735,6 @@ zed-0269da77407ef5c1 = Open in Restricted
  # workspace
  zed-f26d981c5e7ee8a8 = Open in This Window
  # workspace
@@ -3132,7 +3132,7 @@ index 888f7cda..b0c4d356 100644
  zed-b63fd814bfc2f894 = Open threads sidebar
  # workspace
  zed-b4316c78d606f4c6 = Panel Button Clicked
-@@ -15395,7 +14711,7 @@ zed-21d4479c5e911c88 = Restricted Mode prevents:
+@@ -15453,7 +14769,7 @@ zed-21d4479c5e911c88 = Restricted Mode prevents:
  # workspace
  zed-a966235da92c39f5 = Return to Onboarding
  # workspace
@@ -3141,7 +3141,7 @@ index 888f7cda..b0c4d356 100644
  # workspace
  zed-a67bbd19570dac00 = Right dock
  # workspace
-@@ -15577,6 +14893,8 @@ zed-91cca1f1e7c2c7fc = close multibuffer items
+@@ -15635,6 +14951,8 @@ zed-91cca1f1e7c2c7fc = close multibuffer items
  # workspace
  zed-95192911a848b712 = close project
  # workspace
@@ -3150,7 +3150,7 @@ index 888f7cda..b0c4d356 100644
  zed-9392b27c41582332 = close workspace sidebar
  # workspace
  zed-0e169899f4679850 = copy room id
-@@ -15713,6 +15031,8 @@ zed-bd21a9e522dff1ba = screen share
+@@ -15771,6 +15089,8 @@ zed-bd21a9e522dff1ba = screen share
  # workspace
  zed-96ceb9da2cf02261 = send keystrokes
  # workspace
@@ -3159,7 +3159,7 @@ index 888f7cda..b0c4d356 100644
  zed-b51544eb3cef76dd = share project
  # workspace
  zed-c873a17dc49671d0 = show welcome
-@@ -15803,8 +15123,6 @@ zed-1e4339b82cc2fe14 = %1 state unknown
+@@ -15861,8 +15181,6 @@ zed-1e4339b82cc2fe14 = %1 state unknown
  # zed
  zed-d4d553fa9d4a595b = %1 telemetry log entries failed to parse
  # zed
@@ -3168,7 +3168,7 @@ index 888f7cda..b0c4d356 100644
  zed-816d5be871c58bed = %1[Description]
  # zed
  zed-b557a524cc66c937 = %1[driver_name]
-@@ -15837,8 +15155,6 @@ zed-82af2276ae21b903 = Backup and Update
+@@ -15895,8 +15213,6 @@ zed-82af2276ae21b903 = Backup and Update
  # zed
  zed-6aa60d46c2713e57 = Build Timing: Cargo Build
  # zed
@@ -3177,7 +3177,7 @@ index 888f7cda..b0c4d356 100644
  zed-fdc10f12958c37f5 = Clear All Breakpoints
  # zed
  zed-71f969c1902117b3 = Clear Events
-@@ -15871,8 +15187,6 @@ zed-74cb3d66f6a668e1 = Documentation
+@@ -15929,8 +15245,6 @@ zed-74cb3d66f6a668e1 = Documentation
  # zed
  zed-d0d7458a86285914 = Duplicate Selection
  # zed
@@ -3186,7 +3186,7 @@ index 888f7cda..b0c4d356 100644
  zed-55ae0bfaf3420828 = Edit Breakpoint
  # zed
  zed-1601604b3c7fb55f = Edit Prediction Provider Changed
-@@ -16017,8 +15331,6 @@ zed-eee66523d9737bc6 = Raw Events
+@@ -16075,8 +15389,6 @@ zed-eee66523d9737bc6 = Raw Events
  # zed
  zed-a6bceee0df697a0b = Raw watcher notifications, oldest first. Times are shown in your local time zone.
  # zed
@@ -3195,7 +3195,7 @@ index 888f7cda..b0c4d356 100644
  zed-066bfe421de2166e = Request Feature...
  # zed
  zed-d75f029ad30d6fde = Reset All Zoom
-@@ -16193,8 +15505,6 @@ zed-96aa3bd82dac9fc2 = toggle full screen
+@@ -16251,8 +15563,6 @@ zed-96aa3bd82dac9fc2 = toggle full screen
  # zed
  zed-33c015e1dd84927d = zed-%1.sock
  # zed
@@ -3204,7 +3204,7 @@ index 888f7cda..b0c4d356 100644
  zed-d0aa26dadab98bc0 = zed-crash-handler-%1
  # zed
  zed-b552e1f47d68761d = zed-dock-action://%1
-@@ -16221,6 +15531,8 @@ zed-418fbf9dfa0ed6c3 = change keybinding
+@@ -16279,6 +15589,8 @@ zed-418fbf9dfa0ed6c3 = change keybinding
  # zed_actions
  zed-f2a38d910b5b348b = chat
  # zed_actions
@@ -3213,7 +3213,7 @@ index 888f7cda..b0c4d356 100644
  zed-645bc769de266c53 = checkout branch
  # zed_actions
  zed-53288517a438b24b = copy path
-@@ -16271,8 +15583,6 @@ zed-f6864b1452c5e5b3 = increase ui font size
+@@ -16329,8 +15641,6 @@ zed-f6864b1452c5e5b3 = increase ui font size
  # zed_actions
  zed-1f8021bd1d43cd6a = inject fling
  # zed_actions
@@ -3222,7 +3222,7 @@ index 888f7cda..b0c4d356 100644
  zed-0a2f6be394012fd5 = interrupt kernel
  # zed_actions
  zed-5ddfc752679fdf8a = logout agent
-@@ -16285,6 +15595,10 @@ zed-cf17eaeb7e114bfc = move cell down
+@@ -16343,6 +15653,10 @@ zed-cf17eaeb7e114bfc = move cell down
  # zed_actions
  zed-218338006d3efb9d = move cell up
  # zed_actions
@@ -3281,7 +3281,7 @@ index 707f9064..4fec3506 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/es/zed-core.ftl b/crates/zeo_i18n/locales/es/zed-core.ftl
-index 1b011c05..8c548329 100644
+index b403a0bd..e80d9080 100644
 --- a/crates/zeo_i18n/locales/es/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/es/zed-core.ftl
 @@ -50,12 +50,15 @@ zed-72574963ea06ad6d = No se admite detener las tareas del agente
@@ -4097,7 +4097,7 @@ index 3d971ea6..39c954c2 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/fr/zed-core.ftl b/crates/zeo_i18n/locales/fr/zed-core.ftl
-index 29c8215e..e519ce2d 100644
+index 143aec52..7c39805f 100644
 --- a/crates/zeo_i18n/locales/fr/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/fr/zed-core.ftl
 @@ -48,12 +48,15 @@ zed-72574963ea06ad6d = L'arrêt des tâches de l'agent n'est pas pris en charge
@@ -4911,7 +4911,7 @@ index 1277a1ef..d5c8cc3e 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/it/zed-core.ftl b/crates/zeo_i18n/locales/it/zed-core.ftl
-index e2aec20e..d6116fb8 100644
+index 878a236d..f61ab767 100644
 --- a/crates/zeo_i18n/locales/it/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/it/zed-core.ftl
 @@ -50,12 +50,15 @@ zed-72574963ea06ad6d = L'arresto delle attività dell'agente non è supportato
@@ -5722,7 +5722,7 @@ index 5c611cd3..950f5087 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/ja/zed-core.ftl b/crates/zeo_i18n/locales/ja/zed-core.ftl
-index 4a82587c..538e0a41 100644
+index 4e4febca..4de7854a 100644
 --- a/crates/zeo_i18n/locales/ja/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/ja/zed-core.ftl
 @@ -50,12 +50,15 @@ zed-72574963ea06ad6d = エージェントタスクの停止はサポートされ
@@ -6534,7 +6534,7 @@ index c27f49a1..a48d3a09 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/pt-BR/zed-core.ftl b/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
-index ded4baeb..4d701cd6 100644
+index 88c885e9..842da851 100644
 --- a/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
 @@ -50,12 +50,15 @@ zed-72574963ea06ad6d = Parar tarefas do agente não é suportado
@@ -7342,7 +7342,7 @@ index 1afeaec4..0cef2b41 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/ru/zed-core.ftl b/crates/zeo_i18n/locales/ru/zed-core.ftl
-index 0dd1d1a3..2135d3bc 100644
+index 21b8c6cc..c5f9a415 100644
 --- a/crates/zeo_i18n/locales/ru/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/ru/zed-core.ftl
 @@ -50,12 +50,15 @@ zed-72574963ea06ad6d = Остановка задач агента не подд
@@ -8158,7 +8158,7 @@ index a6515a15..f85fee52 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/zh-CN/zed-core.ftl b/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
-index 5b1ab14d..bcb8b98c 100644
+index de030799..d6179305 100644
 --- a/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
 @@ -52,12 +52,15 @@ zed-72574963ea06ad6d = 不支持停止智能体任务

@@ -148,10 +148,10 @@ thread without the notices; Plus loads, so it does not reach that path.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index ad36c8c9..e74c9586 100644
+index 5969a3b9..3def5f7b 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3286,8 +3286,19 @@
+@@ -3292,8 +3292,19 @@
        "max_tasks": 4096,
        // Disk the jail's state and the project may grow by, such as "20G"; past it the
        // agent is paused. `null` measures nothing.
@@ -2395,10 +2395,10 @@ index 69ddba95..2d6be9e9 100644
                  .into_any_element(),
          )
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index 5989c9f3..e9d3c519 100644
+index 42d321d3..f7a511aa 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
-@@ -588,6 +588,19 @@ pub struct AgentSandboxSettingsContent {
+@@ -604,6 +604,19 @@ pub struct AgentSandboxSettingsContent {
      pub state_root: Option<String>,
      /// Resource limits for every jailed project.
      pub limits: Option<AgentSandboxLimitsContent>,
@@ -2418,7 +2418,7 @@ index 5989c9f3..e9d3c519 100644
      /// Per-project overrides, keyed by the project's absolute root path.
      ///
      /// Default: {}
-@@ -616,6 +629,12 @@ pub struct AgentSandboxLimitsContent {
+@@ -632,6 +645,12 @@ pub struct AgentSandboxLimitsContent {
      ///
      /// Default: null
      pub disk_quota: Option<String>,
@@ -2431,7 +2431,7 @@ index 5989c9f3..e9d3c519 100644
  }
  
  /// The sandbox settings of one project, keyed by its absolute root path.
-@@ -630,6 +649,10 @@ pub struct AgentSandboxProjectSettingsContent {
+@@ -646,6 +665,10 @@ pub struct AgentSandboxProjectSettingsContent {
      pub allow_hosts: Option<Vec<String>>,
      /// Limits for this project, each replacing the default it names.
      pub limits: Option<AgentSandboxLimitsContent>,

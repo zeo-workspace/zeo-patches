@@ -172,10 +172,10 @@ extension from the flag. Linux and Windows are unchanged; a test covers the cand
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 65c7c4f9..bcf635b5 100644
+index cf2eb2e1..6a14d886 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3274,6 +3274,24 @@
+@@ -3280,6 +3280,24 @@
        "enabled": false,
      },
    },
@@ -11959,10 +11959,10 @@ index 2e2e088f..e7ac1f0d 100644
      let mut fifth = Client::hello(&bridge.dir);
      let busy = fifth.line().expect("an answer");
 diff --git a/crates/settings/src/vscode_import.rs b/crates/settings/src/vscode_import.rs
-index fd587a0c..2eec754f 100644
+index b4b50833..ff571af4 100644
 --- a/crates/settings/src/vscode_import.rs
 +++ b/crates/settings/src/vscode_import.rs
-@@ -557,6 +557,7 @@ impl VsCodeSettings {
+@@ -558,6 +558,7 @@ impl VsCodeSettings {
              load_direnv: None,
              git_hosting_providers: None,
              disable_ai: None,

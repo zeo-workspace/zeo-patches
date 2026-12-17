@@ -321,10 +321,10 @@ index 00000000..667f447d
 +    assert_eq!(options_out, options("acceptEdits"));
 +}
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index c6441eb1..76192c1b 100644
+index 4109419f..28c4d686 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
-@@ -747,6 +747,13 @@ pub struct AgentSandboxProjectSettingsContent {
+@@ -763,6 +763,13 @@ pub struct AgentSandboxProjectSettingsContent {
      ///
      /// Default: false
      pub gpu: Option<bool>,

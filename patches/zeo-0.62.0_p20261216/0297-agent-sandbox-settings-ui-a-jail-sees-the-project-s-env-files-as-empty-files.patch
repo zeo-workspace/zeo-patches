@@ -37,10 +37,10 @@ the switch.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 5d78a1dc..34a79ad7 100644
+index 65757d44..74ffcafb 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3319,6 +3319,10 @@
+@@ -3325,6 +3325,10 @@
      // (kekkai --minimal-etc). On by default since 0.40.0 (operator, 2026-12-01); skipped on a
      // kekkai without the option.
      "minimal_etc": true,
@@ -407,10 +407,10 @@ index 5f9c545f..3c5c4f1e 100644
                          kernel_release: project.kernel_release,
                          claude_ai_connectors: project.claude_ai_connectors,
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index 7b7fb9eb..c6441eb1 100644
+index 46568e38..4109419f 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
-@@ -644,6 +644,12 @@ pub struct AgentSandboxSettingsContent {
+@@ -660,6 +660,12 @@ pub struct AgentSandboxSettingsContent {
      ///
      /// Default: true
      pub minimal_etc: Option<bool>,
@@ -423,7 +423,7 @@ index 7b7fb9eb..c6441eb1 100644
      /// The kernel release `uname(2)` reports inside jails that hide the kernel
      /// (`syscall_view`), such as "6.12.0" -- kekkai's `--kernel-release`. Unset leaves kekkai's
      /// own choice; an ai-jail or a kekkai without the option ignores it.
-@@ -729,6 +735,8 @@ pub struct AgentSandboxProjectSettingsContent {
+@@ -745,6 +751,8 @@ pub struct AgentSandboxProjectSettingsContent {
      pub syscall_view: Option<bool>,
      /// This project's choice of `agent_sandbox.minimal_etc`. Unset follows the default.
      pub minimal_etc: Option<bool>,

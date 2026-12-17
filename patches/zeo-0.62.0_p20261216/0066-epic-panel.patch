@@ -104,7 +104,7 @@ the dev-dependencies, with its Cargo.lock edge).
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index a6a12c83..fc6061a6 100644
+index 5523c5e8..8cfce1f7 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -5952,6 +5952,31 @@ dependencies = [
@@ -139,7 +139,7 @@ index a6a12c83..fc6061a6 100644
  [[package]]
  name = "equator"
  version = "0.4.2"
-@@ -23542,6 +23567,7 @@ dependencies = [
+@@ -23543,6 +23568,7 @@ dependencies = [
   "editor",
   "encoding_selector",
   "env_logger 0.11.8",
@@ -148,7 +148,7 @@ index a6a12c83..fc6061a6 100644
   "extension",
   "extension_host",
 diff --git a/Cargo.toml b/Cargo.toml
-index 4e1c5f21..480da828 100644
+index 11278b40..eae6b65f 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -74,6 +74,7 @@ members = [

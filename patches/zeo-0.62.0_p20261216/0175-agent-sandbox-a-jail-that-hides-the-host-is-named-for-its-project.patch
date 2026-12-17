@@ -42,7 +42,7 @@ no secret.
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 948b9a06..8df13943 100644
+index cceb5ffd..02ce3494 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -400,6 +400,7 @@ dependencies = [
