@@ -123,10 +123,10 @@ index 00000000..1877cb2e
 +        .is_some_and(|source| source.0)
 +}
 diff --git a/crates/agent_ui/src/agent_ui.rs b/crates/agent_ui/src/agent_ui.rs
-index eea19ce2..792d8252 100644
+index df45d3e0..ee78957f 100644
 --- a/crates/agent_ui/src/agent_ui.rs
 +++ b/crates/agent_ui/src/agent_ui.rs
-@@ -740,6 +740,8 @@ pub fn init(
+@@ -739,6 +739,8 @@ pub fn init(
      cx: &mut App,
  ) {
      agent::ThreadStore::init_global(cx);

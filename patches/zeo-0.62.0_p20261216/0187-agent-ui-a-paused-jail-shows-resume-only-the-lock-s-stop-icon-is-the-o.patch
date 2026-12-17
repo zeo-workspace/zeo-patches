@@ -51,10 +51,10 @@ index 8238756c..cbd0fa33 100644
  }
  
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index 6ae87c46..7fbd2378 100644
+index 5e6d1bdd..eeea9d88 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7582,7 +7582,6 @@ impl ThreadView {
+@@ -7437,7 +7437,6 @@ impl ThreadView {
                              .log_err();
                          agent_sandbox::LaunchRegistry::set_paused(launch_id, false, cx);
                      }),

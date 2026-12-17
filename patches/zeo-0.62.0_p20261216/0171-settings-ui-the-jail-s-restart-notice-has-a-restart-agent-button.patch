@@ -164,7 +164,7 @@ index 00000000..305c8730
 +    assert_eq!(seen.get(), second);
 +}
 diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
-index 140ccf92..c99fa8b6 100644
+index aab5216c..43d5ef75 100644
 --- a/crates/agent_ui/src/conversation_view.rs
 +++ b/crates/agent_ui/src/conversation_view.rs
 @@ -1244,6 +1244,7 @@ impl ConversationView {
@@ -351,10 +351,10 @@ index 00000000..9aac50a2
 +    );
 +}
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index 87eeea85..e5ccea92 100644
+index 9954112d..daeaaa0a 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7604,7 +7604,7 @@ impl ThreadView {
+@@ -7459,7 +7459,7 @@ impl ThreadView {
  
      /// Restarts the agent so a changed sandbox setting applies (§6.50). The thread is resumed
      /// on the new process; a turn in progress would be cut, so that case asks first.

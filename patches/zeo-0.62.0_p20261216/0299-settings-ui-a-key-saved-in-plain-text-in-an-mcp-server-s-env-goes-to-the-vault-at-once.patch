@@ -36,10 +36,10 @@ covered there; its keyring half needs a Secret Service and is the operator's liv
 ---
 
 diff --git a/crates/settings_ui/src/pages.rs b/crates/settings_ui/src/pages.rs
-index 19efc9a4..a046e676 100644
+index f20173ca..c8a00b71 100644
 --- a/crates/settings_ui/src/pages.rs
 +++ b/crates/settings_ui/src/pages.rs
-@@ -72,3 +72,6 @@ pub use tool_permissions_setup::{
+@@ -71,3 +71,6 @@ pub use tool_permissions_setup::{
      render_move_path_tool_config, render_skill_tool_config, render_terminal_tool_config,
      render_web_search_tool_config, render_write_file_tool_config,
  };

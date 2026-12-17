@@ -90,6 +90,11 @@ it.
 
 Rebased onto Zed 7de85334 (2026-12-16): test only: the reopened-thread
 helper passes its session as ExistingSession::ById (upstream #68302).
+
+Superseded in part by 0384 (round 28, 2026-12-17): Up now opens a Message
+History card above the composer instead of overwriting the draft, and
+RecallNewerMessage (Down) is gone. What this patch defines as a sent message
+and its caret rules stay; 0384 rewrites the browsing and its tests.
 ---
 
 diff --git a/assets/keymaps/default-linux.json b/assets/keymaps/default-linux.json

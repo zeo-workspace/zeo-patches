@@ -2425,10 +2425,10 @@ index f7a511aa..24485442 100644
  
  /// Configuration for the ai-memory server the agents talk to.
 diff --git a/crates/settings_ui/src/pages.rs b/crates/settings_ui/src/pages.rs
-index b2a333c8..2f4bb665 100644
+index 377f20bd..b6bea7cf 100644
 --- a/crates/settings_ui/src/pages.rs
 +++ b/crates/settings_ui/src/pages.rs
-@@ -19,7 +19,9 @@ mod spell_languages_tests;
+@@ -18,7 +18,9 @@ mod spell_languages_tests;
  mod tool_permissions_setup;
  mod ui_language_picker;
  

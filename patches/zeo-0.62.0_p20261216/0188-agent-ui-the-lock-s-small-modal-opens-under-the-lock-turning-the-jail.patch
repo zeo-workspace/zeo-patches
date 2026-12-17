@@ -570,10 +570,10 @@ index cbd0fa33..b07ab038 100644
          // so Resume goes on with nothing lost. The kill switch beside it ends the jail.
          .when_some(on_pause, |this, on_pause| {
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index 7fbd2378..0cde9e7d 100644
+index eeea9d88..d3c14827 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -828,6 +828,11 @@ pub struct ThreadView {
+@@ -827,6 +827,11 @@ pub struct ThreadView {
      /// An interruption prompt (Stop Generation, Stop Subagent) is on screen, so a second click,
      /// Escape or Cancel opens no second one (operator ask of 2026-11-23).
      interrupt_confirmation_open: bool,
@@ -585,7 +585,7 @@ index 7fbd2378..0cde9e7d 100644
      question_queue: QuestionQueue,
      /// The pending question card is minimized to its bar (Zeo next proposal §5.5). Per
      /// thread, and back to open once no question is pending, so the next one shows.
-@@ -1480,6 +1485,8 @@ impl ThreadView {
+@@ -1484,6 +1489,8 @@ impl ThreadView {
              elicitation_form_states: HashMap::default(),
              open_decline_confirmations: HashSet::default(),
              interrupt_confirmation_open: false,
@@ -594,7 +594,7 @@ index 7fbd2378..0cde9e7d 100644
              question_queue: QuestionQueue::default(),
              question_card_minimized: false,
              auto_scroll_paused_at: None,
-@@ -7556,12 +7563,12 @@ impl ThreadView {
+@@ -7411,12 +7418,12 @@ impl ThreadView {
          };
          // Ask 15 of 2026-11-23: an agent started outside the jail opens the small modal -- this
          // project's switch and Advanced -- instead of the whole page.
@@ -610,7 +610,7 @@ index 7fbd2378..0cde9e7d 100644
              on_pause,
              on_stop,
          );
-@@ -7606,20 +7613,42 @@ impl ThreadView {
+@@ -7461,20 +7468,42 @@ impl ThreadView {
          )
      }
  

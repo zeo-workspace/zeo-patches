@@ -204,7 +204,7 @@ index 4c33a490..0e301ed4 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/de/zed-core.ftl b/crates/zeo_i18n/locales/de/zed-core.ftl
-index 6edbdced..7cdb8945 100644
+index 870c7879..1e8da2b8 100644
 --- a/crates/zeo_i18n/locales/de/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/de/zed-core.ftl
 @@ -48,12 +48,15 @@ zed-72574963ea06ad6d = Beenden von Agent-Aufgaben wird nicht unterstützt
@@ -1019,7 +1019,7 @@ index 3f4d695c..aea4b6b1 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/en-US/zed-core.ftl b/crates/zeo_i18n/locales/en-US/zed-core.ftl
-index aedf6348..207e3f50 100644
+index 287e8466..e8e326a8 100644
 --- a/crates/zeo_i18n/locales/en-US/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/en-US/zed-core.ftl
 @@ -103,8 +103,12 @@ zed-901f53d2e4ff9a3f = Terminal (%1 lines)
@@ -1651,7 +1651,7 @@ index aedf6348..207e3f50 100644
  # agent_ui
  zed-ffc0beb846f80e87 = You can discard this interrupted partial edit and restore the original file content.
  # agent_ui
-@@ -2591,12 +2591,6 @@ zed-df6958b55cf14684 = accept strip candidate2
+@@ -2593,12 +2593,6 @@ zed-df6958b55cf14684 = accept strip candidate2
  # agent_ui
  zed-df6959b55cf14837 = accept strip candidate3
  # agent_ui
@@ -1664,7 +1664,7 @@ index aedf6348..207e3f50 100644
  zed-6820ce531af6449d = agent_context_menu-%1
  # agent_ui
  zed-34065c4e8a1dd933 = allow always
-@@ -2633,10 +2627,6 @@ zed-78aa9339b805b3dd = copy-read-file-output-%1-%2
+@@ -2635,10 +2629,6 @@ zed-78aa9339b805b3dd = copy-read-file-output-%1-%2
  # agent_ui
  zed-a2088bcf2e3efd81 = cycle mode selector
  # agent_ui
@@ -2950,7 +2950,7 @@ index aedf6348..207e3f50 100644
  zed-8f7866e9b08950d8 = Detect Virtual Environment
  # settings_ui
  zed-6af86c346b8bdc82 = Determines how indent guide backgrounds are colored.
-@@ -11067,8 +10369,6 @@ zed-361b58b44ad23e66 = Enter to Confirm
+@@ -11047,8 +10349,6 @@ zed-361b58b44ad23e66 = Enter to Confirm
  # settings_ui
  zed-1b38aa449388ebaa = Entry Spacing
  # settings_ui
@@ -2959,7 +2959,7 @@ index aedf6348..207e3f50 100644
  zed-5d8ba8830dcd836b = Environment Variables
  # settings_ui
  zed-066117ed48ddfb7a = Environment variables provided to the agent process.
-@@ -11405,6 +10705,8 @@ zed-011fe5b7956b2d9d = If any of these regexes match, the tool action will be de
+@@ -11371,6 +10671,8 @@ zed-011fe5b7956b2d9d = If any of these regexes match, the tool action will be de
  # settings_ui
  zed-250247c40cc85624 = Image Viewer
  # settings_ui
@@ -2968,7 +2968,7 @@ index aedf6348..207e3f50 100644
  zed-deb6cbedb72e2345 = Import from URL
  # settings_ui
  zed-17a6de587f0c2d5d = Inactive Opacity
-@@ -11611,6 +10913,8 @@ zed-2a75c946ef4dcab7 = Miscellaneous
+@@ -11577,6 +10879,8 @@ zed-2a75c946ef4dcab7 = Miscellaneous
  # settings_ui
  zed-1fe06a858a7c07da = Modal Editing
  # settings_ui
@@ -2977,7 +2977,7 @@ index aedf6348..207e3f50 100644
  zed-5da52af9b083c29a = Model
  # settings_ui
  zed-da796c87fa97ed4d = Model Name
-@@ -11787,8 +11091,6 @@ zed-9ca950a64841689b = Prefill Query From Selection
+@@ -11745,8 +11049,6 @@ zed-9ca950a64841689b = Prefill Query From Selection
  # settings_ui
  zed-c6ed7fb2314a1119 = Preserves thinking in chat history
  # settings_ui
@@ -2986,7 +2986,7 @@ index aedf6348..207e3f50 100644
  zed-8ddae15807ec249a = Prevent Idle Sleep
  # settings_ui
  zed-aaf6b3226ee7e134 = Preview Channel
-@@ -11801,6 +11103,8 @@ zed-9aa74fd8586dc781 = Primary Click Behavior
+@@ -11759,6 +11061,8 @@ zed-9aa74fd8586dc781 = Primary Click Behavior
  # settings_ui
  zed-b87fc2c588ca7c33 = Private Files
  # settings_ui
@@ -2995,7 +2995,7 @@ index aedf6348..207e3f50 100644
  zed-d562ca4f8de7270c = Project Panel Button
  # settings_ui
  zed-a6e01948e9a285a1 = Project Panel Default Width
-@@ -12547,6 +11851,8 @@ zed-916d005c967fec43 = Tool Permissions
+@@ -12493,6 +11797,8 @@ zed-916d005c967fec43 = Tool Permissions
  # settings_ui
  zed-24c4a77adbded558 = Toolbar
  # settings_ui
@@ -3004,7 +3004,7 @@ index aedf6348..207e3f50 100644
  zed-4b2eb5f0de44ec5a = Tree View
  # settings_ui
  zed-770870a369dccfac = UI Font
-@@ -13103,6 +12409,8 @@ zed-f6097b54daebbd71 = panel-button-order-down-%1
+@@ -13049,6 +12355,8 @@ zed-f6097b54daebbd71 = panel-button-order-down-%1
  # settings_ui
  zed-5fe6adcb53253ad2 = panel-button-order-up-%1
  # settings_ui
@@ -3013,7 +3013,7 @@ index aedf6348..207e3f50 100644
  zed-480255cd54bd55fb = reasoning-effort-selector-%1
  # settings_ui
  zed-3398b362c9721d68 = reset-api-key-%1
-@@ -13117,6 +12425,10 @@ zed-70b068481e8a32c5 = sandbox-path-delete-%1
+@@ -13063,6 +12371,10 @@ zed-70b068481e8a32c5 = sandbox-path-delete-%1
  # settings_ui
  zed-b6b3bab9a5e1f665 = save skill
  # settings_ui
@@ -3024,7 +3024,7 @@ index aedf6348..207e3f50 100644
  zed-fb009a86a2190bd1 = to generate an API key.
  # settings_ui
  zed-bf17e41ecb41b72c = toggle focus nav
-@@ -13267,8 +12579,6 @@ zed-3886fc8f835b6825 = Rename Title
+@@ -13213,8 +12525,6 @@ zed-3886fc8f835b6825 = Rename Title
  # sidebar
  zed-b3bf1bf7674d8cc6 = Rename Title renames the Lists row's own thread
  # sidebar
@@ -3033,7 +3033,7 @@ index aedf6348..207e3f50 100644
  zed-4833e2abd1c6efac = Search threads…
  # sidebar
  zed-0924c78f2b0f81a6 = Ship release
-@@ -13281,8 +12591,6 @@ zed-28d83ca0c81bcc3c = Sidebar Add Project Clicked
+@@ -13227,8 +12537,6 @@ zed-28d83ca0c81bcc3c = Sidebar Add Project Clicked
  # sidebar
  zed-ee17e8f4918eea91 = Sort by Recent
  # sidebar
@@ -3281,7 +3281,7 @@ index 707f9064..4fec3506 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/es/zed-core.ftl b/crates/zeo_i18n/locales/es/zed-core.ftl
-index b403a0bd..e80d9080 100644
+index 76906435..376eca32 100644
 --- a/crates/zeo_i18n/locales/es/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/es/zed-core.ftl
 @@ -50,12 +50,15 @@ zed-72574963ea06ad6d = No se admite detener las tareas del agente
@@ -4097,7 +4097,7 @@ index 3d971ea6..39c954c2 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/fr/zed-core.ftl b/crates/zeo_i18n/locales/fr/zed-core.ftl
-index 143aec52..7c39805f 100644
+index c13d2513..4ec679c8 100644
 --- a/crates/zeo_i18n/locales/fr/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/fr/zed-core.ftl
 @@ -48,12 +48,15 @@ zed-72574963ea06ad6d = L'arrêt des tâches de l'agent n'est pas pris en charge
@@ -4911,7 +4911,7 @@ index 1277a1ef..d5c8cc3e 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/it/zed-core.ftl b/crates/zeo_i18n/locales/it/zed-core.ftl
-index 878a236d..f61ab767 100644
+index 0e85c10a..0251f79a 100644
 --- a/crates/zeo_i18n/locales/it/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/it/zed-core.ftl
 @@ -50,12 +50,15 @@ zed-72574963ea06ad6d = L'arresto delle attività dell'agente non è supportato
@@ -5722,7 +5722,7 @@ index 5c611cd3..950f5087 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/ja/zed-core.ftl b/crates/zeo_i18n/locales/ja/zed-core.ftl
-index 4e4febca..4de7854a 100644
+index 4248aaa8..baeb3829 100644
 --- a/crates/zeo_i18n/locales/ja/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/ja/zed-core.ftl
 @@ -50,12 +50,15 @@ zed-72574963ea06ad6d = エージェントタスクの停止はサポートされ
@@ -6534,7 +6534,7 @@ index c27f49a1..a48d3a09 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/pt-BR/zed-core.ftl b/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
-index 88c885e9..842da851 100644
+index b4bec16f..dd0df9a0 100644
 --- a/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
 @@ -50,12 +50,15 @@ zed-72574963ea06ad6d = Parar tarefas do agente não é suportado
@@ -7342,7 +7342,7 @@ index 1afeaec4..0cef2b41 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/ru/zed-core.ftl b/crates/zeo_i18n/locales/ru/zed-core.ftl
-index 21b8c6cc..c5f9a415 100644
+index 79542fa2..8728867e 100644
 --- a/crates/zeo_i18n/locales/ru/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/ru/zed-core.ftl
 @@ -50,12 +50,15 @@ zed-72574963ea06ad6d = Остановка задач агента не подд
@@ -8158,7 +8158,7 @@ index a6515a15..f85fee52 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/zh-CN/zed-core.ftl b/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
-index de030799..d6179305 100644
+index 1e9cd8e6..38de0e8e 100644
 --- a/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
 @@ -52,12 +52,15 @@ zed-72574963ea06ad6d = 不支持停止智能体任务

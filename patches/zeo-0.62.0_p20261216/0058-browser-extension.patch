@@ -652,7 +652,7 @@ index 7c5c57cf..c2048dde 100644
  [dev-dependencies]
  acp_thread = { workspace = true, features = ["test-support"] }
 diff --git a/crates/agent_ui/src/agent_ui.rs b/crates/agent_ui/src/agent_ui.rs
-index 1db42c15..a81031a5 100644
+index 064cc4ef..a58c54e0 100644
 --- a/crates/agent_ui/src/agent_ui.rs
 +++ b/crates/agent_ui/src/agent_ui.rs
 @@ -13,6 +13,8 @@ mod agent_panel;
@@ -664,7 +664,7 @@ index 1db42c15..a81031a5 100644
  mod card_fade;
  mod claude_home_modals;
  pub mod claude_home_ui;
-@@ -122,7 +124,10 @@ pub use crate::agent_session_router::{
+@@ -125,7 +127,10 @@ pub use crate::agent_session_router::{
      OpenAgentSessionOptions, OpenedAgentSession, OpenedAgentSubagent, open_agent_session,
      open_agent_subagent,
  };
@@ -676,7 +676,7 @@ index 1db42c15..a81031a5 100644
  pub use crate::message_editor::MessageEditorEvent;
  pub use crate::sub_thread_reporter::{SubThreadActivity, SubThreadRecord};
  pub use crate::task_label::{
-@@ -1116,6 +1121,8 @@ pub(crate) fn slash_command_in_code_block(code: &str) -> Option<&str> {
+@@ -1115,6 +1120,8 @@ pub(crate) fn slash_command_in_code_block(code: &str) -> Option<&str> {
  #[cfg(test)]
  mod slash_command_in_code_block_tests;
  
@@ -7188,7 +7188,7 @@ index 00000000..fb36f808
 +    assert_eq!(decoded, msg);
 +}
 diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
-index afe39d9d..153aa99b 100644
+index 3b0519b4..05fd305c 100644
 --- a/crates/agent_ui/src/conversation_view.rs
 +++ b/crates/agent_ui/src/conversation_view.rs
 @@ -763,7 +763,7 @@ pub struct StateChange;
@@ -7201,10 +7201,10 @@ index afe39d9d..153aa99b 100644
      selection: Option<&thread_view::PermissionSelection>,
      is_allow: bool,
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index 73875eb6..e18dd2f8 100644
+index 12045986..727d4f1a 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -1698,7 +1698,7 @@ impl ThreadView {
+@@ -1696,7 +1696,7 @@ impl ThreadView {
      /// Resolves the message editor's contents into content blocks. For profiles
      /// that do not enable any tools, directory mentions are expanded to inline
      /// file contents since the agent can't read files on its own.
@@ -7213,7 +7213,7 @@ index 73875eb6..e18dd2f8 100644
          &self,
          message_editor: &Entity<MessageEditor>,
          cx: &mut App,
-@@ -2672,6 +2672,89 @@ impl ThreadView {
+@@ -2669,6 +2669,89 @@ impl ThreadView {
          self.send_content(contents_task, false, window, cx);
      }
  
@@ -7303,7 +7303,7 @@ index 73875eb6..e18dd2f8 100644
      pub fn send_content(
          &mut self,
          contents_task: Task<
-@@ -2681,6 +2764,23 @@ impl ThreadView {
+@@ -2678,6 +2761,23 @@ impl ThreadView {
          window: &mut Window,
          cx: &mut Context<Self>,
      ) {
@@ -7327,7 +7327,7 @@ index 73875eb6..e18dd2f8 100644
          let session_id = self.thread.read(cx).session_id().clone();
          let parent_session_id = self.thread.read(cx).parent_session_id().cloned();
          let agent_telemetry_id = self.thread.read(cx).connection().telemetry_id();
-@@ -2723,9 +2823,11 @@ impl ThreadView {
+@@ -2720,9 +2820,11 @@ impl ThreadView {
                  (!uses_reported_activity).then(|| this.start_turn(cx))
              })?;
  
@@ -7342,7 +7342,7 @@ index 73875eb6..e18dd2f8 100644
  
              let _ = this.update(cx, |this, cx| {
                  this.list_state.scroll_to_end();
-@@ -2803,6 +2905,9 @@ impl ThreadView {
+@@ -2800,6 +2902,9 @@ impl ThreadView {
                  }
              })?;
              let submission_id = send.id;
@@ -7352,7 +7352,7 @@ index 73875eb6..e18dd2f8 100644
  
              let _ = this.update(cx, |this, cx| {
                  this.current_submission = Some(submission_id);
-@@ -2933,94 +3038,14 @@ impl ThreadView {
+@@ -2930,94 +3035,14 @@ impl ThreadView {
          cx.notify();
      }
  
@@ -7454,7 +7454,7 @@ index 73875eb6..e18dd2f8 100644
  
          let agent_telemetry_id = self.thread.read(cx).connection().telemetry_id();
          let session_id = self.thread.read(cx).session_id().clone();
-@@ -3125,6 +3150,99 @@ impl ThreadView {
+@@ -3122,6 +3147,99 @@ impl ThreadView {
          );
      }
  
@@ -7554,7 +7554,7 @@ index 73875eb6..e18dd2f8 100644
      pub fn cancel_generation(&mut self, cx: &mut Context<Self>) {
          self.thread_retry_status.take();
          self.thread_error.take();
-@@ -17442,6 +17560,7 @@ pub(crate) fn open_link(
+@@ -17299,6 +17417,7 @@ pub(crate) fn open_link(
              MentionUri::TerminalSelection { .. } => {}
              MentionUri::GitDiff { .. } => {}
              MentionUri::MergeConflict { .. } => {}
@@ -8435,7 +8435,7 @@ index 912159bd..433fc73e 100644
      fn test_is_raster_image_path_is_case_insensitive(cx: &App) {
          // Regression test for #54308: drag-and-dropping a file whose extension
 diff --git a/crates/agent_ui/src/message_editor.rs b/crates/agent_ui/src/message_editor.rs
-index baa85854..552fbac1 100644
+index 2a64b138..8c653e75 100644
 --- a/crates/agent_ui/src/message_editor.rs
 +++ b/crates/agent_ui/src/message_editor.rs
 @@ -6,7 +6,10 @@ use crate::{
@@ -8450,7 +8450,7 @@ index baa85854..552fbac1 100644
  };
  use acp_thread::{AgentDescriptionFormat, MentionUri};
  use agent::ThreadStore;
-@@ -1948,13 +1951,42 @@ impl MessageEditor {
+@@ -1955,13 +1958,42 @@ impl MessageEditor {
          elements: Vec<(MentionUri, DomSummary)>,
          window: &mut Window,
          cx: &mut Context<Self>,
@@ -8495,7 +8495,7 @@ index baa85854..552fbac1 100644
              let link_text = mention_uri.as_link().to_string();
              let content_len = link_text.len();
              let crease_text: SharedString = mention_uri.name().into();
-@@ -1973,8 +2005,8 @@ impl MessageEditor {
+@@ -1980,8 +2012,8 @@ impl MessageEditor {
                  })
                  .context("the composer has no single buffer to insert into")?;
              let editor = self.editor.clone();
@@ -8506,7 +8506,7 @@ index baa85854..552fbac1 100644
                      crease_text,
                      start_anchor,
                      content_len,
-@@ -1984,7 +2016,18 @@ impl MessageEditor {
+@@ -1991,7 +2023,18 @@ impl MessageEditor {
                      &workspace,
                      window,
                      cx,

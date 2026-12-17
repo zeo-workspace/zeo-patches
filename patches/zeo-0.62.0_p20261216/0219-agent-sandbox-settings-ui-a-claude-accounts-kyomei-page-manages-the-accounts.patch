@@ -157,7 +157,7 @@ index 66a8f381..78cb8ce3 100644
          items.extend([
              SettingsPageItem::SettingItem(SettingItem {
 diff --git a/crates/settings_ui/src/pages.rs b/crates/settings_ui/src/pages.rs
-index f25cb562..eca1b9dd 100644
+index 6c00244d..a51f2e73 100644
 --- a/crates/settings_ui/src/pages.rs
 +++ b/crates/settings_ui/src/pages.rs
 @@ -4,6 +4,7 @@ mod audio_test_window;
@@ -168,7 +168,7 @@ index f25cb562..eca1b9dd 100644
  mod llm_providers_page;
  mod mcp_servers_page;
  mod panel_button_order_page;
-@@ -33,6 +34,9 @@ pub(crate) use external_agents_page::{
+@@ -32,6 +33,9 @@ pub(crate) use external_agents_page::{
      CustomAgentForm, render_add_agent_popover, render_external_agents_page,
  };
  pub(crate) use feature_flags::render_feature_flags_page;

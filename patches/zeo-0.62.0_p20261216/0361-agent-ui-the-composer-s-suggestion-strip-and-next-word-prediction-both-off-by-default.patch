@@ -30,6 +30,12 @@ operator who did not turn them on; the history is in
 <data dir>/spelling/history.tsv. Lookups run off the UI thread, and the
 newest replaces a pending one: an older answer no longer matches the cursor.
 Logs carry events and counts only, never a word.
+
+Superseded in part by 0385 (round 28, 2026-12-17): in the thread composer
+the offer is drawn in a card above it and the predicted next word as ghost
+text after the cursor (Tab or Right takes it), so the composer's height no
+longer changes. What is offered, the settings and their defaults stay as
+here; the inline-edit and queued-message composers keep this strip.
 ---
 
 diff --git a/assets/keymaps/default-linux.json b/assets/keymaps/default-linux.json

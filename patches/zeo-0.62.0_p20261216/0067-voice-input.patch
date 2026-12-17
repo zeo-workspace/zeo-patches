@@ -256,10 +256,10 @@ index eae6b65f..f1ee5791 100644
  windows-registry = "0.6.0"
  yaml-rust2 = { version = "0.8", default-features = false }
 diff --git a/assets/keymaps/default-linux.json b/assets/keymaps/default-linux.json
-index b4ffa703..57280a3a 100644
+index d0c70153..a4470b6a 100644
 --- a/assets/keymaps/default-linux.json
 +++ b/assets/keymaps/default-linux.json
-@@ -412,6 +412,46 @@
+@@ -411,6 +411,46 @@
        "ctrl-alt-3": "agent::AcceptStripCandidate3",
      },
    },
@@ -307,10 +307,10 @@ index b4ffa703..57280a3a 100644
      "context": "Elicitation || (Elicitation > Editor)",
      "use_key_equivalents": true,
 diff --git a/assets/keymaps/default-macos.json b/assets/keymaps/default-macos.json
-index c7871fc5..88c86b26 100644
+index 7fde95c5..a11648d5 100644
 --- a/assets/keymaps/default-macos.json
 +++ b/assets/keymaps/default-macos.json
-@@ -446,6 +446,46 @@
+@@ -445,6 +445,46 @@
        "ctrl-alt-3": "agent::AcceptStripCandidate3",
      },
    },
@@ -358,10 +358,10 @@ index c7871fc5..88c86b26 100644
      "context": "Elicitation || (Elicitation > Editor)",
      "use_key_equivalents": true,
 diff --git a/assets/keymaps/default-windows.json b/assets/keymaps/default-windows.json
-index 5f71020a..dd9b6459 100644
+index 1200b6f1..fffc6244 100644
 --- a/assets/keymaps/default-windows.json
 +++ b/assets/keymaps/default-windows.json
-@@ -415,6 +415,46 @@
+@@ -414,6 +414,46 @@
        "ctrl-alt-3": "agent::AcceptStripCandidate3",
      },
    },
@@ -409,10 +409,10 @@ index 5f71020a..dd9b6459 100644
      "context": "Elicitation || (Elicitation > Editor)",
      "use_key_equivalents": true,
 diff --git a/assets/keymaps/vim.json b/assets/keymaps/vim.json
-index bf5bec64..6687f139 100644
+index e490d984..d8bfbc89 100644
 --- a/assets/keymaps/vim.json
 +++ b/assets/keymaps/vim.json
-@@ -1233,6 +1233,50 @@
+@@ -1232,6 +1232,50 @@
        "enter": "agent::IgnoreSendWhileQuestionPending",
      },
    },
@@ -514,10 +514,10 @@ index c2048dde..e9ff8bcc 100644
  db = { workspace = true, features = ["test-support"] }
  editor = { workspace = true, features = ["test-support"] }
 diff --git a/crates/agent_ui/src/agent_ui.rs b/crates/agent_ui/src/agent_ui.rs
-index ac4e83ec..801372f1 100644
+index 379c4263..12c8dff2 100644
 --- a/crates/agent_ui/src/agent_ui.rs
 +++ b/crates/agent_ui/src/agent_ui.rs
-@@ -83,6 +83,8 @@ mod hooks_modal_write;
+@@ -86,6 +86,8 @@ mod hooks_modal_write;
  pub mod threads_archive_view;
  mod ui;
  mod unicode_confusables;
@@ -526,7 +526,7 @@ index ac4e83ec..801372f1 100644
  
  use std::rc::Rc;
  use std::sync::Arc;
-@@ -791,6 +793,7 @@ pub fn init(
+@@ -790,6 +792,7 @@ pub fn init(
      claude_home_ui::init(cx);
      // Zeo (operator, 2026-11-22): the composer's Markdown look in the editor's Markdown files.
      markdown_file_look::init(cx);
@@ -534,7 +534,7 @@ index ac4e83ec..801372f1 100644
      context_server_configuration::init(language_registry, fs.clone(), cx);
      thread_metadata_store::init(cx);
      thread_organization::init(cx);
-@@ -1130,6 +1133,43 @@ pub(crate) fn slash_command_in_code_block(code: &str) -> Option<&str> {
+@@ -1129,6 +1132,43 @@ pub(crate) fn slash_command_in_code_block(code: &str) -> Option<&str> {
      Some(command)
  }
  
@@ -579,7 +579,7 @@ index ac4e83ec..801372f1 100644
  mod slash_command_in_code_block_tests;
  
 diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
-index 153aa99b..07994d30 100644
+index 05fd305c..7f579f6e 100644
 --- a/crates/agent_ui/src/conversation_view.rs
 +++ b/crates/agent_ui/src/conversation_view.rs
 @@ -113,7 +113,7 @@ mod session_stats;
@@ -592,10 +592,10 @@ index 153aa99b..07994d30 100644
  pub use thread_view::*;
  
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index e49571f4..200d5068 100644
+index 395f5648..5438f043 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -29,12 +29,22 @@ use sandbox::{SandboxFsPolicy, SandboxNetPolicy, SandboxPolicy};
+@@ -27,12 +27,22 @@ use sandbox::{SandboxFsPolicy, SandboxNetPolicy, SandboxPolicy};
  
  use crate::completion_provider::{AvailableSkill, PromptLocalCommand, pluralize};
  use crate::message_editor::SharedSessionCapabilities;
@@ -618,7 +618,7 @@ index e49571f4..200d5068 100644
  
  use db::kvp::KeyValueStore;
  use gpui::List;
-@@ -908,7 +918,27 @@ pub struct ThreadView {
+@@ -907,7 +917,27 @@ pub struct ThreadView {
      dismissed_skill_loading_issues: HashSet<SkillLoadingIssue>,
      pub(crate) thread_search_bar: Option<Entity<super::thread_search_bar::ThreadSearchBar>>,
      pub(crate) thread_search_visible: bool,
@@ -646,7 +646,7 @@ index e49571f4..200d5068 100644
  impl Focusable for ThreadView {
      fn focus_handle(&self, _cx: &App) -> FocusHandle {
          self.focus_handle.clone()
-@@ -1530,12 +1560,14 @@ impl ThreadView {
+@@ -1534,12 +1564,14 @@ impl ThreadView {
              dismissed_skill_loading_issues: HashSet::default(),
              thread_search_bar: None,
              thread_search_visible: false,
@@ -661,7 +661,7 @@ index e49571f4..200d5068 100644
          let list_state_for_scroll = this.list_state.clone();
          let thread_view = cx.entity().downgrade();
  
-@@ -6713,6 +6745,25 @@ impl ThreadView {
+@@ -6568,6 +6600,25 @@ impl ThreadView {
          let has_messages = self.has_visible_conversation(cx);
          let fills_container = !has_messages || editor_expanded;
          let composer_is_read_only = self.message_editor.read(cx).editor().read(cx).read_only(cx);
@@ -687,7 +687,7 @@ index e49571f4..200d5068 100644
          let send_to_parent = self.render_send_to_parent(window, cx);
          let discard_draft_button = composer_is_read_only.then(|| {
              div()
-@@ -6726,6 +6777,7 @@ impl ThreadView {
+@@ -6581,6 +6632,7 @@ impl ThreadView {
                                  editor.set_read_only(false, cx);
                                  editor.set_message(Vec::new(), window, cx);
                              });
@@ -695,7 +695,7 @@ index e49571f4..200d5068 100644
                              this.clear_thread_error(cx);
                          })),
                  )
-@@ -6759,6 +6811,7 @@ impl ThreadView {
+@@ -6614,6 +6666,7 @@ impl ThreadView {
                      .flex_grow_0()
                      .justify_between()
                      .gap_2()
@@ -703,7 +703,7 @@ index e49571f4..200d5068 100644
                      .children(send_to_parent)
                      .child(
                          v_flex()
-@@ -6850,6 +6903,7 @@ impl ThreadView {
+@@ -6705,6 +6758,7 @@ impl ThreadView {
                                              .children(self.mode_selector.clone())
                                              .children(self.model_selector.clone()),
                                      })
@@ -711,7 +711,7 @@ index e49571f4..200d5068 100644
                                      .child(self.render_send_button(cx)),
                              ),
                      ),
-@@ -10748,6 +10802,259 @@ impl ThreadView {
+@@ -10603,6 +10657,259 @@ impl ThreadView {
          self.message_editor.read(cx).set_local_commands(commands);
      }
  
@@ -971,7 +971,7 @@ index e49571f4..200d5068 100644
      /// Mirrors the conversation's pending question into the composer's key
      /// context. Read on every render rather than on the elicitation events, so
      /// every way a question ends -- answered, declined, cancelled, the turn
-@@ -16928,6 +17235,8 @@ impl Render for ThreadView {
+@@ -16783,6 +17090,8 @@ impl Render for ThreadView {
          // renders (settings, connection state, feature flags).
          self.sync_local_commands(cx);
          self.sync_question_pending(cx);
@@ -980,7 +980,7 @@ index e49571f4..200d5068 100644
  
          // Prompts that fit on screen, or come to fit after a resize, never emit
          // a scroll event, so check again once this frame has laid out the
-@@ -16971,8 +17280,19 @@ impl Render for ThreadView {
+@@ -16826,8 +17135,19 @@ impl Render for ThreadView {
              });
  
          v_flex()
@@ -1002,7 +1002,7 @@ index e49571f4..200d5068 100644
                  if this.parent_session_id.is_none() {
                      this.confirm_cancel_generation(window, cx);
 diff --git a/crates/agent_ui/src/message_editor.rs b/crates/agent_ui/src/message_editor.rs
-index 552fbac1..a90f5b97 100644
+index 8c653e75..b19a3a4b 100644
 --- a/crates/agent_ui/src/message_editor.rs
 +++ b/crates/agent_ui/src/message_editor.rs
 @@ -169,6 +169,9 @@ pub struct MessageEditor {
@@ -1015,7 +1015,7 @@ index 552fbac1..a90f5b97 100644
      /// Set when Enter (or a send chord) was swallowed because a question is
      /// pending; the composer then says why until the question ends.
      swallowed_send: bool,
-@@ -596,6 +599,7 @@ impl MessageEditor {
+@@ -598,6 +601,7 @@ impl MessageEditor {
              .map(|project| project.read(cx).languages().clone());
  
          let question_pending = Rc::new(Cell::new(false));
@@ -1023,7 +1023,7 @@ index 552fbac1..a90f5b97 100644
          let editor = cx.new(|cx| {
              let buffer = cx.new(|cx| {
                  let buffer = Buffer::local("", cx);
-@@ -619,7 +623,10 @@ impl MessageEditor {
+@@ -621,7 +625,10 @@ impl MessageEditor {
              editor.disable_mouse_wheel_zoom();
              editor.set_use_modal_editing(true);
              editor.set_context_menu_entry_range(12..=12);
@@ -1035,7 +1035,7 @@ index 552fbac1..a90f5b97 100644
  
              let menu_spelling = spelling.clone();
              editor.set_custom_context_menu(move |editor, point, window, cx| {
-@@ -807,6 +814,7 @@ impl MessageEditor {
+@@ -813,6 +820,7 @@ impl MessageEditor {
              session_capabilities,
              completion_provider,
              question_pending,
@@ -1043,7 +1043,7 @@ index 552fbac1..a90f5b97 100644
              swallowed_send: false,
              skip_slash_command_check: false,
              agent_id,
-@@ -830,6 +838,12 @@ impl MessageEditor {
+@@ -837,6 +845,12 @@ impl MessageEditor {
          self.question_pending.set(question_pending);
      }
  
@@ -1056,7 +1056,7 @@ index 552fbac1..a90f5b97 100644
      /// Whether the composer is explaining a swallowed Enter: one was pressed
      /// while a question was pending, and the question is still pending.
      pub fn shows_swallowed_send_hint(&self) -> bool {
-@@ -2409,6 +2423,53 @@ impl MessageEditor {
+@@ -2416,6 +2430,53 @@ impl MessageEditor {
          });
      }
  
@@ -1110,7 +1110,7 @@ index 552fbac1..a90f5b97 100644
      pub fn set_placeholder_text(
          &mut self,
          placeholder: &str,
-@@ -2684,13 +2745,32 @@ impl Render for MessageEditor {
+@@ -2695,13 +2756,32 @@ impl Render for MessageEditor {
      }
  }
  
@@ -1145,7 +1145,7 @@ index 552fbac1..a90f5b97 100644
      }
  }
  
-@@ -2711,6 +2791,11 @@ impl Addon for MessageEditorAddon {
+@@ -2722,6 +2802,11 @@ impl Addon for MessageEditorAddon {
          if self.question_pending.get() {
              key_context.add("question_pending");
          }

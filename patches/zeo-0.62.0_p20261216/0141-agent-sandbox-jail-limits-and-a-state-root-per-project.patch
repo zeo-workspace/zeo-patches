@@ -2578,7 +2578,7 @@ index 0c6c92d4..22b18aa6 100644
 +    assert!(!has(&installed.lines, "needs ai-jail"));
 +}
 diff --git a/crates/agent_ui/src/agent_ui.rs b/crates/agent_ui/src/agent_ui.rs
-index cb2ac22d..731313d7 100644
+index dd86664a..70f7f718 100644
 --- a/crates/agent_ui/src/agent_ui.rs
 +++ b/crates/agent_ui/src/agent_ui.rs
 @@ -1,6 +1,8 @@
@@ -2591,7 +2591,7 @@ index cb2ac22d..731313d7 100644
  mod agent_panel;
  mod agent_registry_ui;
 diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
-index e6881883..140ccf92 100644
+index a5195656..aab5216c 100644
 --- a/crates/agent_ui/src/conversation_view.rs
 +++ b/crates/agent_ui/src/conversation_view.rs
 @@ -1396,7 +1396,44 @@ impl ConversationView {
@@ -2673,10 +2673,10 @@ index e6881883..140ccf92 100644
                                  login,
                                  workspace,
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index 31e4972e..69ddba95 100644
+index bcb6551a..638e546d 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7502,10 +7502,55 @@ impl ThreadView {
+@@ -7357,10 +7357,55 @@ impl ThreadView {
          );
          let summary =
              crate::agent_jail_status::jail_status_summary(&record, drifted).with_pending(pending);
@@ -2734,7 +2734,7 @@ index 31e4972e..69ddba95 100644
      }
  
      /// Restarts the agent so a changed sandbox setting applies (§6.50). The thread is resumed
-@@ -7518,7 +7563,7 @@ impl ThreadView {
+@@ -7373,7 +7418,7 @@ impl ThreadView {
              log::info!("agent_sandbox event=restart_for_jail generating={generating}");
              if !generating {
                  server_view
@@ -2743,7 +2743,7 @@ index 31e4972e..69ddba95 100644
                      .log_err();
                  return;
              }
-@@ -7534,7 +7579,7 @@ impl ThreadView {
+@@ -7389,7 +7434,7 @@ impl ThreadView {
                  .spawn(cx, async move |cx| {
                      if answer.await == Ok(0) {
                          server_view

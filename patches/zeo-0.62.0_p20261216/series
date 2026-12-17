@@ -1100,6 +1100,12 @@
 0382-settings-ui-spell-check-the-spell-check-languages-get-a-page-of-their-own.patch
 # 0383: the catalog follows 0381 and 0382 in sixteen languages; last in the group for 0325's reason.
 0383-zeo-i18n-the-catalog-follows-0381-and-0382-in-sixteen-languages.patch
+# 0384: Up opens a Message History card above the composer (search, Enter replaces the draft, Ctrl+Z restores it); supersedes 0044's overwrite.
+0384-agent-ui-up-opens-a-message-history-card-above-the-composer.patch
+# 0385: the composer's suggestions move to a card above it and the predicted word to ghost text (Tab/Right); supersedes 0361's strip in the thread composer.
+0385-agent-ui-the-composer-s-suggestions-move-to-a-card-the-predicted-word-to-ghost-text.patch
+# 0386: the catalog follows 0384 and 0385 in sixteen languages; last in the group for 0325's reason.
+0386-zeo-i18n-the-catalog-follows-0384-and-0385-in-sixteen-languages.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch
