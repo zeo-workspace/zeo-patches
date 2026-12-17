@@ -54,6 +54,12 @@ other keys dismissing it; and Tab/Right keeping their meaning without a
 ghost. Red probes: no precedence, the strip drawn inside the composer, no
 ghost, no dismissal, no sources, the ghost keys always bound -- each
 turns its test red.
+
+The Xvfb proof found one more: the strip's anchor sits before the cursor,
+and an inlay there was drawn before the caret, so the caret showed right
+of the predicted word. The ghost is anchored after the cursor, as edit
+predictions are; the ghost test now checks the caret's column (Red
+before the fix: 7, green: 6).
 ---
 
 diff --git a/assets/keymaps/default-linux.json b/assets/keymaps/default-linux.json
@@ -130,10 +136,10 @@ index 5a74e275..c875dc03 100644
  mod config_options;
 diff --git a/crates/agent_ui/src/composer_ghost.rs b/crates/agent_ui/src/composer_ghost.rs
 new file mode 100644
-index 00000000..f4d38631
+index 00000000..472ac67e
 --- /dev/null
 +++ b/crates/agent_ui/src/composer_ghost.rs
-@@ -0,0 +1,117 @@
+@@ -0,0 +1,123 @@
 +//! Next-word prediction as ghost text (0385; operator, 2026-12-17): the word 0361 predicts
 +//! after a space is drawn dimmed right after the caret, in the look the editor gives an inline
 +//! edit prediction, instead of in a strip or a card. Tab or Right takes it, and only while it
@@ -145,7 +151,7 @@ index 00000000..f4d38631
 +use std::cell::{Cell, RefCell};
 +use std::rc::Rc;
 +
-+use editor::{Anchor, Editor, Inlay};
++use editor::{Anchor, Editor, Inlay, ToOffset as _};
 +use gpui::{App, Context, Entity, Focusable as _, Keystroke, Window, actions};
 +use project::InlayId;
 +
@@ -197,9 +203,15 @@ index 00000000..f4d38631
 +        } else {
 +            Vec::new()
 +        };
++        // The strip's anchor sits before the cursor; an inlay there would be drawn before the
++        // caret. Anchored after it, the caret stays left of the word, as edit predictions draw.
++        let snapshot = editor.buffer().read(cx).snapshot(cx);
 +        let to_insert = wanted
 +            .into_iter()
-+            .map(|(at, word)| Inlay::edit_prediction(usize::MAX - 0x385, at, word))
++            .map(|(at, word)| {
++                let at = snapshot.anchor_after(at.to_offset(&snapshot));
++                Inlay::edit_prediction(usize::MAX - 0x385, at, word)
++            })
 +            .collect();
 +        editor.splice_inlays(&to_remove, to_insert, cx);
 +    });
@@ -699,10 +711,10 @@ index d6e527f4..a5195656 100644
  
 diff --git a/crates/agent_ui/src/conversation_view/tests/suggestion_card_tests.rs b/crates/agent_ui/src/conversation_view/tests/suggestion_card_tests.rs
 new file mode 100644
-index 00000000..78f3ac9a
+index 00000000..c55bdbea
 --- /dev/null
 +++ b/crates/agent_ui/src/conversation_view/tests/suggestion_card_tests.rs
-@@ -0,0 +1,308 @@
+@@ -0,0 +1,323 @@
 +//! The suggestion card and the predicted word's ghost text (0385), in a real thread view.
 +//!
 +//! Wiring: inside `crates/agent_ui/src/conversation_view.rs`'s `mod tests { .. }`, declare
@@ -812,6 +824,16 @@ index 00000000..78f3ac9a
 +fn displayed(view: &Entity<ConversationView>, cx: &mut VisualTestContext) -> String {
 +    let editor = message_editor(view, cx).read_with(cx, |editor, _| editor.editor().clone());
 +    editor.update(cx, |editor, cx| editor.display_text(cx))
++}
++
++/// The caret's column on screen, ghost text counted: a ghost drawn before the caret would
++/// push it right of the word it predicts (seen in the Xvfb proof, 2026-12-17).
++fn caret_display_column(view: &Entity<ConversationView>, cx: &mut VisualTestContext) -> u32 {
++    let editor = message_editor(view, cx).read_with(cx, |editor, _| editor.editor().clone());
++    editor.update(cx, |editor, cx| {
++        let snapshot = editor.display_snapshot(cx);
++        editor.selections.newest_display(&snapshot).head().column()
++    })
 +}
 +
 +fn composer_height(cx: &mut VisualTestContext) -> gpui::Pixels {
@@ -945,6 +967,11 @@ index 00000000..78f3ac9a
 +    type_keys("rodar ", cx);
 +    assert_eq!(ghost(&view, cx), Some("o".into()));
 +    assert_eq!(displayed(&view, cx), "rodar o", "drawn after the caret");
++    assert_eq!(
++        caret_display_column(&view, cx),
++        6,
++        "the caret stays before the ghost word"
++    );
 +    assert_eq!(composer_text(&view, cx), "rodar ", "never in the buffer");
 +    assert_eq!(
 +        card_offer(&view, cx),
