@@ -375,6 +375,11 @@
 # jail's config dir, mapped read-write -- are read only through the link to the host's
 # settings.json; a file of the folder's own is refused. On 0370. The project half is 0403 (kekkai).
 0402-agent-the-native-agent-s-user-hooks-in-a-project-s-claude-folder-come-only-through-the-host-s-link.patch
+# 0409 (operator, 2026-12-17): a sub-page's breadcrumb truncates with an ellipsis, earlier
+# segments first, so the page's name stays clear of "Edit in settings.json" (pt-BR ran it under
+# it). The header and its overflow are upstream's, in every build, so UNGROUPED. 0410 keeps
+# 0172's badge in the part that does not shrink.
+0409-settings-ui-a-long-breadcrumb-gives-way-before-the-header-s-buttons.patch
 
 # @feature: claude-agent-acp-plus
 0001-force-enable-claude-agent-acp-plus.patch
@@ -1139,6 +1144,11 @@
 0392-agent-ui-a-project-renamed-while-zeo-watches-it-asks-to-bring-its-threads-and-settings-along.patch
 # 0396: the catalog follows 0392 in sixteen languages; last in the group for 0325's reason.
 0396-zeo-i18n-the-catalog-follows-0392-in-sixteen-languages.patch
+# 0410: 0172's Zeo badge is the last child of 0409's tail, beside the page's name, instead of
+# after it on the row, where the tail's cap pushed it under "Edit in settings.json". The badge
+# half of the operator's breadcrumb fix (2026-12-17), split from 0409 on 2026-12-18. On 0172,
+# and 0382 for its test's page.
+0410-settings-ui-0172-s-zeo-badge-stays-beside-the-page-s-name-in-a-long-breadcrumb.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch
