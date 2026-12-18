@@ -364,6 +364,14 @@
 # older than it fails to start as upstream's upgrade panel. Ungrouped: the adapters need no flag,
 # and the kekkai and kyomei hooks (0399, 0400) build on it.
 0398-project-agent-ui-the-companions-version-floors-are-compiled-in-and-an-old-plus-or-tui-is-the-upgrade-panel.patch
+# 0401 (security audit §6.61, finding 2): a notebook's kernel, and the probe of the project's
+# interpreters, wait for worktree trust; a `python -m` kernel never runs a module from the project
+# (its working directory). On 0331, which turned the notebook editor on for everyone.
+0401-repl-a-notebook-s-kernel-waits-for-worktree-trust-and-never-runs-a-module-from-the-project.patch
+# 0402 (§6.61, finding 1): the native agent's user hooks in a project's own Claude folder -- the
+# jail's config dir, mapped read-write -- are read only through the link to the host's
+# settings.json; a file of the folder's own is refused. On 0370. The project half is 0403 (kekkai).
+0402-agent-the-native-agent-s-user-hooks-in-a-project-s-claude-folder-come-only-through-the-host-s-link.patch
 
 # @feature: claude-agent-acp-plus
 0001-force-enable-claude-agent-acp-plus.patch
@@ -1348,6 +1356,15 @@
 # 0399 (§6.83 step 4): a kekkai older than the companions floor is named in the lock's tooltip and
 # on the Agent Sandbox page, beside the security floor's warning. On 0398.
 0399-agent-sandbox-a-kekkai-older-than-the-series-needs-is-named-with-both-versions.patch
+# 0403 (§6.61, finding 1): a jailed project's own `.claude/settings*.json` hooks are held back from
+# the native agent where 0277's reach says the jail writes them. On 0402 and 0277.
+0403-agent-a-jailed-project-s-own-claude-hooks-are-held-back-from-the-native-agent.patch
+# 0404 (§6.61, finding 3): in a repository 0190 screens, status and the diff family get
+# --ignore-submodules=dirty, so no submodule's own driver runs. On 0190.
+0404-git-a-screened-repository-s-status-and-diff-leave-its-submodules-working-trees-alone.patch
+# 0405 (§6.61, finding 4): a root .git born in a jail that started without one is screened as
+# writable, from a record beside the project's Claude folder. On 0190 and 0380. Last of the group.
+0405-agent-sandbox-a-root-git-the-jailed-agent-created-is-screened-as-writable-not-trusted.patch
 
 # @feature: kyomei
 # @platform: linux
