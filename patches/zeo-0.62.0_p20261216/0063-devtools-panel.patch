@@ -169,6 +169,9 @@ macOS (amended 2026-12-11, hub docs/ZEO-PLATFORMS-PROPOSAL.md P1): Chromium is a
 for in Chromium.app under /Applications and ~/Applications, where its installer puts it, off
 PATH. Edge is not looked for on macOS: only its Windows build was measured loading an unpacked
 extension from the flag. Linux and Windows are unchanged; a test covers the candidate paths.
+
+2026-12-18: AgentPanel::conversation_view_for moved to 0389, which needs it
+in every selection.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
@@ -201,7 +204,7 @@ index 68754edf..3f1c18b7 100644
    // that receives element selections from a dev-server page and hands them to
    // the agent panel. Turning it off stops listening and removes the socket.
 diff --git a/crates/agent_ui/src/agent_panel.rs b/crates/agent_ui/src/agent_panel.rs
-index 826ed130..53104cdf 100644
+index 26058931..53104cdf 100644
 --- a/crates/agent_ui/src/agent_panel.rs
 +++ b/crates/agent_ui/src/agent_panel.rs
 @@ -4082,6 +4082,58 @@ impl AgentPanel {
@@ -263,27 +266,7 @@ index 826ed130..53104cdf 100644
      pub fn active_thread_id(&self, cx: &App) -> Option<ThreadId> {
          match &self.base_view {
              BaseView::AgentThread { conversation_view } => {
-@@ -4937,6 +4989,19 @@ impl AgentPanel {
-             .collect()
-     }
- 
-+    /// The view this panel holds for `thread_id`, loaded or still connecting: the active one, a
-+    /// retained one, or the parked draft, which [`Self::conversation_views`] leaves out.
-+    pub(crate) fn conversation_view_for(
-+        &self,
-+        thread_id: ThreadId,
-+        cx: &App,
-+    ) -> Option<Entity<ConversationView>> {
-+        self.conversation_views()
-+            .into_iter()
-+            .chain(self.draft_thread.clone())
-+            .find(|view| view.read(cx).thread_id == thread_id)
-+    }
-+
-     pub fn active_thread_view(&self, cx: &App) -> Option<Entity<ThreadView>> {
-         let server_view = self.active_conversation_view()?;
-         server_view.read(cx).root_thread_view()
-@@ -5314,13 +5379,17 @@ impl AgentPanel {
+@@ -5327,13 +5379,17 @@ impl AgentPanel {
          let mut potential_removals = self
              .retained_threads
              .iter()
@@ -303,7 +286,7 @@ index 826ed130..53104cdf 100644
                  };
                  let thread = thread_view.read(cx).thread.read(cx);
                  thread.connection().supports_load_session() && thread.is_idle_for_retention()
-@@ -5337,7 +5406,11 @@ impl AgentPanel {
+@@ -5350,7 +5406,11 @@ impl AgentPanel {
              .take(n)
              .collect::<Vec<_>>();
          for id in to_remove {

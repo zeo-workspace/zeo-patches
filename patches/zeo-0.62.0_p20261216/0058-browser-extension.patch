@@ -127,10 +127,13 @@ test_is_raster_image_path_is_case_insensitive became a gpui::test taking
 &App; this patch's tests sit before it. ImageFormat::Png and ::Jpeg are
 deprecated in GPUI ae352876; the attachments decode as ImageFormat::PNG and
 ::JPEG.
+
+2026-12-18: agent_ui's smol dependency and its Cargo.lock edge moved to 0337,
+which needs them in every selection.
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 3cf6ce4e..3a500363 100644
+index 071d6397..5836d7bc 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -588,6 +588,7 @@ dependencies = [
@@ -141,15 +144,7 @@ index 3cf6ce4e..3a500363 100644
   "indoc",
   "itertools 0.14.0",
   "jsonschema",
-@@ -624,6 +625,7 @@ dependencies = [
-  "serde_json_lenient",
-  "settings",
-  "shlex 2.0.1",
-+ "smol",
-  "spell_check",
-  "task",
-  "telemetry",
-@@ -23867,6 +23869,18 @@ version = "0.3.3"
+@@ -23869,6 +23870,18 @@ version = "0.3.3"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "6df3dc4292935e51816d896edcd52aa30bc297907c26167fec31e2b0c6a32524"
  
@@ -632,18 +627,10 @@ index a678133c..5cf96453 100644
  
                      language_model::MessageContent::Text(uri.as_link().to_string())
 diff --git a/crates/agent_ui/Cargo.toml b/crates/agent_ui/Cargo.toml
-index 480d0562..f363ab25 100644
+index 973f0c1d..f363ab25 100644
 --- a/crates/agent_ui/Cargo.toml
 +++ b/crates/agent_ui/Cargo.toml
-@@ -96,6 +96,7 @@ serde.workspace = true
- serde_json.workspace = true
- serde_json_lenient.workspace = true
- settings.workspace = true
-+smol.workspace = true
- spell_check.workspace = true
- task.workspace = true
- telemetry.workspace = true
-@@ -118,6 +119,7 @@ zeo_i18n.workspace = true
+@@ -119,6 +119,7 @@ zeo_i18n.workspace = true
  git_ui_core.workspace = true
  zed_actions.workspace = true
  image.workspace = true
@@ -7188,7 +7175,7 @@ index 00000000..fb36f808
 +    assert_eq!(decoded, msg);
 +}
 diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
-index 4a14e061..c3eab1e2 100644
+index d3c44706..d56b4efe 100644
 --- a/crates/agent_ui/src/conversation_view.rs
 +++ b/crates/agent_ui/src/conversation_view.rs
 @@ -763,7 +763,7 @@ pub struct StateChange;
