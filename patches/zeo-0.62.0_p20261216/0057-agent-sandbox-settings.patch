@@ -178,6 +178,11 @@ capture installed lazily from the test now always fails. agent_sandbox's log
 capture is installed from a ctor at binary start (ctor joins the
 dev-dependencies, with its Cargo.lock edge).
 
+Turned off in 0414 (operator, 2026-12-18, overriding 2026-12-16): ai-memory's port
+is no longer forwarded into a jail, because its service answers without
+authentication. The forward and the no_proxy wrapper described above are kept
+in this patch as written; 0414 stops producing them.
+
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 

@@ -380,6 +380,12 @@
 # it). The header and its overflow are upstream's, in every build, so UNGROUPED. 0410 keeps
 # 0172's badge in the part that does not shrink.
 0409-settings-ui-a-long-breadcrumb-gives-way-before-the-header-s-buttons.patch
+# 0411 (§6.61, finding 2, operator 2026-12-18): the SSH and WSL kernels start through 0401's
+# safe module path too, so a module planted in the (remote) project never runs. On 0401.
+0411-repl-a-remote-kernel-never-runs-a-module-from-the-project-either.patch
+# 0412 (§6.61, finding 2, operator 2026-12-18): a REPL session's kernel waits for worktree trust,
+# as 0401's notebook kernel does. On 0401.
+0412-repl-a-repl-session-s-kernel-waits-for-worktree-trust.patch
 
 # @feature: claude-agent-acp-plus
 0001-force-enable-claude-agent-acp-plus.patch
@@ -1384,8 +1390,18 @@
 # Initialize Repository pins without asking. On 0405 and 0190.
 0407-agent-sandbox-git-ui-settings-ui-trust-this-git-pins-a-root-git-the-jail-started-without.patch
 # 0408: the catalog follows 0407 in sixteen languages. New files and a test appended to 0407's;
-# no English for its ids without 0407, so in this group, right after it. Last of the group.
+# no English for its ids without 0407, so in this group, right after it.
 0408-zeo-i18n-the-catalog-follows-0407-in-sixteen-languages.patch
+# 0413 (§6.61, finding 1, operator 2026-12-18): every start puts the Claude folder's settings.json
+# link back when a jail replaced it -- the file moved aside to settings.json.jail-<stamp>, one
+# toast. In kekkai: only a jail writes the folder, and 0298 last shaped these files. On 0402.
+0413-claude-home-a-start-puts-the-folder-s-settings-json-link-back-and-says-so.patch
+# 0414 (operator 2026-12-18, overriding 2026-12-16): ai-memory's unauthenticated port is no
+# longer forwarded into a jail; the Agent Sandbox page says why. On 0057.
+0414-agent-sandbox-ai-memory-s-port-is-no-longer-forwarded-into-a-jail.patch
+# 0415 (§6.61, finding 2, operator 2026-12-18): a jailed project's notebook and REPL kernels and
+# its interpreter probe run inside kekkai, over IPC sockets in a private folder. On 0401, 0412.
+0415-repl-agent-sandbox-a-jailed-project-s-kernels-and-interpreter-probe-run-inside-its-jail.patch
 
 # @feature: kyomei
 # @platform: linux
@@ -1530,6 +1546,9 @@
 # 0379 (0.61.0): the jail's side of 0378 -- its account picker reads and writes through kyomei.
 # On 0376.
 0379-settings-ui-the-jail-s-account-picker-chooses-through-kyomei.patch
+# 0416: a jailed kernel (0415) is handed no kyomei account and records no refusal -- the code
+# it guards exists only in this group. Last of the group. Refreshed 0376 onto 0415's plan_with.
+0416-agent-sandbox-a-jailed-kernel-is-handed-no-kyomei-account-and-records-no-refusal.patch
 
 # @feature: browser-extension
 # 0058: the browser sidebar (story 045) -- zeo-browser, a local Chrome/Firefox
