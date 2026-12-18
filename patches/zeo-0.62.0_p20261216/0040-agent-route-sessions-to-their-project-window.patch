@@ -2469,7 +2469,7 @@ index 30442d55..bcdfefec 100644
          &mut self,
          thread: &Entity<AcpThread>,
 diff --git a/crates/zed/src/main.rs b/crates/zed/src/main.rs
-index a77c497e..cb248431 100644
+index e607cf70..cb248431 100644
 --- a/crates/zed/src/main.rs
 +++ b/crates/zed/src/main.rs
 @@ -1535,47 +1535,42 @@ fn handle_open_request(request: OpenRequest, app_state: Arc<AppState>, cx: &mut
@@ -2589,7 +2589,7 @@ index a77c497e..cb248431 100644
 -/// window, which is also what a thread on a remote host gets: its folders name
 -/// paths on that host, not on this one.
 -async fn agent_session_folders(
--    session_id: &agent_client_protocol::v1::schema::SessionId,
+-    session_id: &agent_client_protocol::v2::schema::SessionId,
 -    cwd: Option<PathBuf>,
 -    cx: &mut AsyncApp,
 -) -> Option<Vec<PathBuf>> {
