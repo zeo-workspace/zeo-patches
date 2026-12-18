@@ -359,6 +359,11 @@
 0370-agent-native-hooks-tool-input-as-claude-code-sees-it-subagentstop-no-file-read-per-call-background-deny.patch
 # 0371: the en-US catalog follows 0369 (the hook ask prompt), which left it 3 strings behind.
 0371-zeo-i18n-the-catalog-follows-0369-the-hook-ask-prompt-and-its-cancel-message.patch
+# 0398 (§6.83 step 4): the companions table compiled in (crates/project/companions, held to
+# zeo-patches' `companions` by check-sync.sh) and read against what Zeo finds; Plus or the TUI
+# older than it fails to start as upstream's upgrade panel. Ungrouped: the adapters need no flag,
+# and the kekkai and kyomei hooks (0399, 0400) build on it.
+0398-project-agent-ui-the-companions-version-floors-are-compiled-in-and-an-old-plus-or-tui-is-the-upgrade-panel.patch
 
 # @feature: claude-agent-acp-plus
 0001-force-enable-claude-agent-acp-plus.patch
@@ -1340,6 +1345,9 @@
 # 0393 (§6.82): a moved jailed project keeps its jail settings, state folder and kekkai policy.
 # A relink feature of 0391; after 0380, the group's last before it.
 0393-agent-sandbox-a-moved-project-keeps-its-jail-settings-state-folder-and-kekkai-policy.patch
+# 0399 (§6.83 step 4): a kekkai older than the companions floor is named in the lock's tooltip and
+# on the Agent Sandbox page, beside the security floor's warning. On 0398.
+0399-agent-sandbox-a-kekkai-older-than-the-series-needs-is-named-with-both-versions.patch
 
 # @feature: kyomei
 # @platform: linux
@@ -1445,6 +1453,9 @@
 0395-agent-ui-the-usage-limit-card-switches-the-host-s-kyomei-account-for-a-project-on-claude.patch
 # 0397: the catalog follows 0395 in sixteen languages; last in the group for 0325's reason.
 0397-zeo-i18n-the-catalog-follows-0395-in-sixteen-languages.patch
+# 0400 (§6.83 step 4): a kyomei command that fails from a kyomei older than the companions
+# floor says "kyomei 0.6.0 found, 0.9.0 needed" in the message it already reaches. On 0398.
+0400-zeo-kyomei-a-kyomei-older-than-the-series-needs-says-so-when-a-command-fails.patch
 
 # @feature: kyomei-kekkai
 # @platform: linux

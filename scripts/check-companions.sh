@@ -5,6 +5,7 @@
 #
 #     check-companions.sh --table <file> --ebuild <file> --kind source|binary
 #     check-companions.sh --table <file> --breaks <file> --overlay <dir>
+#     check-companions.sh --table <file> --carried <patch>
 #
 # The table (`companions` at the repository root) names, per package, the lowest
 # version a patch of the series works with. An ebuild that asks for less lets
@@ -20,6 +21,12 @@
 # `!<app-editors/zeo-<v>` and `!<app-editors/zeo-bin-<v>` with <v> at least the
 # table's. An ebuild of a package listed in either table that blocks zeo or
 # zeo-bin with no row is named too. One line per finding, on stdout.
+#
+# --carried reads the Zed patch that compiles the table into Zeo (0398, §6.83
+# step 4: crates/project/companions, read with include_str!) and fails unless the
+# file it adds is the table byte for byte. Zeo outside Portage checks what it
+# finds against that copy, so a floor raised here and not there would be a
+# floor Portage enforces and Zeo never mentions.
 #
 # Exit: 0 every floor is met · 1 at least one is not · 2 environment problem.
 
@@ -41,6 +48,7 @@ readonly ZEO_TARGETS=("app-editors/zeo" "app-editors/zeo-bin")
 usage() {
 	printf 'usage: %s --table <file> --ebuild <file> --kind source|binary\n' "${0##*/}" >&2
 	printf '       %s --table <file> --breaks <file> --overlay <dir>\n' "${0##*/}" >&2
+	printf '       %s --table <file> --carried <patch>\n' "${0##*/}" >&2
 	exit 2
 }
 
@@ -180,8 +188,43 @@ check_breaks() {
 	return "${short}"
 }
 
+# The path the Zed patch gives the carried table (0398).
+readonly CARRIED_PATH="crates/project/companions"
+
+# carried_copy <patch> — the content the patch gives ${CARRIED_PATH}, when it
+# creates that file in one hunk; nothing, and status 1, when it does not.
+carried_copy() {
+	awk -v path="${CARRIED_PATH}" '
+		/^diff --git / { inside = ($4 == "b/" path); created = 0; next }
+		!inside { next }
+		/^new file mode / { created = 1; next }
+		/^@@ / { if (!created || hunks++) bad = 1; body = 1; next }
+		body && /^\+/ { print substr($0, 2); next }
+		body && /^\\ No newline/ { next }
+		body { bad = 1 }
+		END { exit (hunks == 1 && !bad) ? 0 : 1 }
+	' "$1"
+}
+
+# check_carried <table> <patch> — the --carried mode.
+check_carried() {
+	local table="$1" patch="$2" copy
+	[[ -f "${table}" ]] || die 2 "no companions table: ${table}"
+	[[ -f "${patch}" ]] || die 2 "no patch: ${patch}"
+	if ! copy="$(carried_copy "${patch}")"; then
+		printf '%s: does not create %s in one hunk\n' "${patch##*/}" "${CARRIED_PATH}"
+		return 1
+	fi
+	if [[ "${copy}" != "$(<"${table}")" ]]; then
+		printf '%s: its %s is not the companions table -- refresh it from the table\n' \
+			"${patch##*/}" "${CARRIED_PATH}"
+		return 1
+	fi
+	return 0
+}
+
 main() {
-	local table="" ebuild="" kind="" breaks="" overlay=""
+	local table="" ebuild="" kind="" breaks="" overlay="" carried=""
 	while (($# > 0)); do
 		(($# >= 2)) || usage
 		case "$1" in
@@ -190,10 +233,16 @@ main() {
 		--kind) kind="$2" ;;
 		--breaks) breaks="$2" ;;
 		--overlay) overlay="$2" ;;
+		--carried) carried="$2" ;;
 		*) usage ;;
 		esac
 		shift 2
 	done
+	if [[ -n "${carried}" ]]; then
+		[[ -n "${table}" && -z "${ebuild}${kind}${breaks}${overlay}" ]] || usage
+		check_carried "${table}" "${carried}"
+		return
+	fi
 	if [[ -n "${breaks}" || -n "${overlay}" ]]; then
 		[[ -n "${table}" && -n "${breaks}" && -n "${overlay}" && -z "${ebuild}" && -z "${kind}" ]] || usage
 		check_breaks "${table}" "${breaks}" "${overlay}"

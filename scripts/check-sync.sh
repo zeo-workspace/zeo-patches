@@ -15,7 +15,9 @@
 #                            packages at the versions the series needs
 #                            (check-companions.sh, the `companions` table)
 #                            -- and the companions' own ebuilds block the Zeo
-#                            they break (the `companions-breaks` table)
+#                            they break (the `companions-breaks` table), and
+#                            the patch compiling the table into Zeo carries it
+#                            unchanged
 #
 # 1 is the one no other script checks: sync-overlay.sh copies what the series
 # names and reports what the overlay has spare, but neither side reads the
@@ -250,6 +252,41 @@ check_companions() {
 		fi
 	fi
 	check_companion_breaks "${table}"
+	check_companion_copy "${table}" "${ZP_REPO}/patches/${pv}"
+}
+
+# check_companion_copy <companions> <patch dir> — relation 6, step 4 of §6.83: the
+# patch that compiles the table into Zeo carries it unchanged. Found by the path
+# it creates, so its number is not written here; none is said and is not drift.
+check_companion_copy() {
+	local table="$1" dir="$2" here out status=0
+	here="$(dirname "${BASH_SOURCE[0]}")"
+	local -a carriers=()
+	mapfile -t carriers < <(grep -lxF '+++ b/crates/project/companions' "${dir}"/*.patch 2>/dev/null || true)
+	case "${#carriers[@]}" in
+	0)
+		report "ok" "companions -> Zeo: no patch compiles the table in"
+		return 0
+		;;
+	1) ;;
+	*)
+		report "DRIFT" "companions -> Zeo (carried copy)"
+		printf '           more than one patch writes crates/project/companions: %s\n' "${carriers[*]##*/}"
+		return 0
+		;;
+	esac
+	out="$("${here}/check-companions.sh" --table "${table}" --carried "${carriers[0]}" 2>&1)" || status=$?
+	case "${status}" in
+	0) report "ok" "companions -> Zeo: ${carriers[0]##*/} carries the table unchanged" ;;
+	1)
+		report "DRIFT" "companions -> Zeo (carried copy)"
+		printf '%s\n' "${out}" | sed 's/^/           /'
+		;;
+	*)
+		printf '%s\n' "${out}" >&2
+		exit 2
+		;;
+	esac
 }
 
 # check_companion_breaks <companions> — relation 6, the other direction: the

@@ -200,6 +200,53 @@ if [[ -f "${real_breaks}" ]]; then
 	[[ "${STATUS}" == 0 ]] || fail "the real breaks table does not parse: [${STATUS}] ${OUT}"
 fi
 
+# --- --carried: the Zed patch compiling the table in carries it unchanged (§6.83 step 4).
+
+# carrier <file> <table> — a format-patch that creates crates/project/companions
+# with <table>'s lines, after an unrelated file.
+carrier() {
+	local out="$1" source="$2" count
+	count="$(wc -l <"${source}")"
+	{
+		printf 'From 0 Mon Sep 17 00:00:00 2001\nSubject: [PATCH] x\n---\n\n'
+		printf 'diff --git a/x.rs b/x.rs\nindex 1..2 100644\n--- a/x.rs\n+++ b/x.rs\n@@ -1 +1 @@\n-a\n+b\n'
+		printf 'diff --git a/crates/project/companions b/crates/project/companions\nnew file mode 100644\n'
+		printf 'index 0000000..1111111\n--- /dev/null\n+++ b/crates/project/companions\n@@ -0,0 +1,%s @@\n' "${count}"
+		sed 's/^/+/' "${source}"
+	} >"${out}"
+}
+
+# carried <patch> — the --carried check against ${tmp}/table: OUT and STATUS.
+carried() {
+	STATUS=0
+	OUT="$(bash "${check}" --table "${tmp}/table" --carried "$1" 2>&1)" || STATUS=$?
+}
+
+carrier "${tmp}/same.patch" "${tmp}/table"
+carried "${tmp}/same.patch"
+[[ "${STATUS}" == 0 && -z "${OUT}" ]] || fail "an identical copy: [${STATUS}] ${OUT}"
+
+sed 's/0\.7\.0/0.6.0/' "${tmp}/table" >"${tmp}/table.stale"
+carrier "${tmp}/stale.patch" "${tmp}/table.stale"
+carried "${tmp}/stale.patch"
+[[ "${STATUS}" == 1 && "${OUT}" == "stale.patch: its crates/project/companions is not the companions table"* ]] ||
+	fail "a stale copy: [${STATUS}] ${OUT}"
+
+# A copy edited in place (a second hunk) is not a copy this check can read whole.
+{
+	cat "${tmp}/same.patch"
+	printf '@@ -3,0 +4 @@\n+y\n'
+} >"${tmp}/edited.patch"
+carried "${tmp}/edited.patch"
+[[ "${STATUS}" == 1 && "${OUT}" == *"does not create crates/project/companions in one hunk" ]] ||
+	fail "an edited copy: [${STATUS}] ${OUT}"
+
+# A patch that edits the file instead of creating it carries no whole copy.
+grep -v '^new file mode' "${tmp}/same.patch" >"${tmp}/modified.patch"
+carried "${tmp}/modified.patch"
+[[ "${STATUS}" == 1 && "${OUT}" == *"does not create crates/project/companions in one hunk" ]] ||
+	fail "a modified, not created, copy: [${STATUS}] ${OUT}"
+
 # The real table: every row parses, and every patch it names is a patch number.
 real="${repo}/companions"
 [[ -f "${real}" ]] || fail "${real} not found"
