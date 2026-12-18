@@ -41,9 +41,12 @@ USE `claude-agent-acp-plus` required (operator, 2026-12-18).
 
 - `0391`-`0397` -- new (§6.79, §6.82): `0391` claude_home relink (plus group), `0392` the rename
   prompt (plus), `0393` the jail's records (kekkai), `0394` kyomei `restore --host`, `switch
-  --json`, `move-dir` (kyomei; the two commands are on kyomei's unreleased
-  `feat/restore-move-dir`, and an older kyomei degrades to a named failure), `0395` Switch
-  Account on a `~/.claude` project (kyomei), `0396`/`0397` their catalogs.
+  --json`, `move-dir` (kyomei; the two commands are new in kyomei 0.10.0, and an older kyomei
+  degrades to a named failure), `0395` Switch Account on a `~/.claude` project (kyomei),
+  `0396`/`0397` their catalogs.
+- `companions`: `app-crypt/kyomei` rises from 0.9.0 (`0375`) to 0.10.0 (`0394`), for `restore
+  --host` and `move-dir` (operator, 2026-12-18); `0398` carries the new table, and the ebuild
+  requires `>=app-crypt/kyomei-0.10.0` under USE `kyomei`. Lab, full suite: 10349/10349.
 - `0398` (ungrouped), `0399` (kekkai), `0400` (kyomei), `0406` (ungrouped) -- new (§6.83 step
   4): the companions table compiled into `project::zeo_companions`, the upgrade panel for an old
   Plus/TUI, kekkai's and kyomei's below-floor sentences, their catalog.

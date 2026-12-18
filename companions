@@ -20,9 +20,11 @@
 # carries every flag 0270 and 0307 pass) and zeo-systray (optional at run time:
 # an absent daemon is a silent no-op, so it is not a dependency).
 
-# 0375: kyomei 0.9.0 keeps which account each folder uses (`list --json` folders,
-# `bind`, `deliver` with no REF); before it, 0292 needed 0.7.0 for --setup-token.
-app-crypt/kyomei                 0.9.0     0375  both
+# 0394: kyomei 0.10.0 restores the host's login (`restore --host`) and moves a
+# folder's records (`move-dir`), which 0394 and 0395 call; before it, 0375 needed
+# 0.9.0 for which account each folder uses (`list --json` folders, `bind`,
+# `deliver` with no REF), and 0292 0.7.0 for --setup-token.
+app-crypt/kyomei                 0.10.0    0394  both
 
 # 0222: one purpose tag that follows the execution is resolved inside the adapter.
 dev-util/claude-agent-acp-plus   0.41.0    0222  both
