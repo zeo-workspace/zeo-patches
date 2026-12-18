@@ -1366,8 +1366,16 @@
 # --ignore-submodules=dirty, so no submodule's own driver runs. On 0190.
 0404-git-a-screened-repository-s-status-and-diff-leave-its-submodules-working-trees-alone.patch
 # 0405 (§6.61, finding 4): a root .git born in a jail that started without one is screened as
-# writable, from a record beside the project's Claude folder. On 0190 and 0380. Last of the group.
+# writable, from a record beside the project's Claude folder. On 0190 and 0380.
 0405-agent-sandbox-a-root-git-the-jailed-agent-created-is-screened-as-writable-not-trusted.patch
+# 0407 (r8, operator 2026-12-17): Trust This .git -- the git panel's callout and the settings
+# page's Project Repository block ask one confirmation (Cancel first, so Enter cancels) and pin
+# the root .git 0405 screens to a hash of its config, hooks, attributes and includes; Zeo's own
+# Initialize Repository pins without asking. On 0405 and 0190.
+0407-agent-sandbox-git-ui-settings-ui-trust-this-git-pins-a-root-git-the-jail-started-without.patch
+# 0408: the catalog follows 0407 in sixteen languages. New files and a test appended to 0407's;
+# no English for its ids without 0407, so in this group, right after it. Last of the group.
+0408-zeo-i18n-the-catalog-follows-0407-in-sixteen-languages.patch
 
 # @feature: kyomei
 # @platform: linux
