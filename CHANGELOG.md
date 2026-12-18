@@ -31,6 +31,47 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.63.0_p20261216] — 2026-12-18
+
+Zeo `0.63.0` on the same Zed snapshot `7de85334` (GPUI `ae352876`): series
+`zeo-0.63.0_p20261216`, 398 patches -- the 0.62.0 series plus `0391`-`0417`. The ebuild makes
+USE `claude-agent-acp-plus` required (operator, 2026-12-18).
+
+### Series
+
+- `0391`-`0397` -- new (§6.79, §6.82): `0391` claude_home relink (plus group), `0392` the rename
+  prompt (plus), `0393` the jail's records (kekkai), `0394` kyomei `restore --host`, `switch
+  --json`, `move-dir` (kyomei; the two commands are on kyomei's unreleased
+  `feat/restore-move-dir`, and an older kyomei degrades to a named failure), `0395` Switch
+  Account on a `~/.claude` project (kyomei), `0396`/`0397` their catalogs.
+- `0398` (ungrouped), `0399` (kekkai), `0400` (kyomei), `0406` (ungrouped) -- new (§6.83 step
+  4): the companions table compiled into `project::zeo_companions`, the upgrade panel for an old
+  Plus/TUI, kekkai's and kyomei's below-floor sentences, their catalog.
+- `0401`, `0402` (ungrouped), `0403`-`0405` (kekkai) -- new: security audit §6.61, area 3,
+  findings 1-4.
+- `0407`, `0408` -- new (kekkai): Trust This .git, Cancel first; its catalog.
+- `0409` (ungrouped), `0410` (plus) -- new: the long settings breadcrumb; 0172 refreshed onto
+  0409.
+- `0411`, `0412` (ungrouped), `0413`-`0415` (kekkai), `0416` (kyomei-kekkai, the group's last),
+  `0417` (kekkai, right after `0414`) -- new: the §6.61 gaps the operator closed on 2026-12-18.
+- USE-selection fixes, each with a byte-identical end tree for the full series: `0049`'s
+  `#[cfg(test)]` on `set_pinned_collapsed` moved into `0103`; `0024` takes ACP v2's `SessionId`
+  (`0040` follows); `0337` takes smol and `thread_view`'s visibility from `0058`/`0067`, `0389`
+  takes `conversation_view_for` from `0063`; `0040` takes `before()`'s generic deadline from
+  `0052`. `0068` stays ungrouped (moving it cascades into six patches). `0218` refreshed onto
+  `0415` (fuzz 0); `0376` onto `0415`.
+- Gates (bentoo-lab): every USE selection green -- 244/244 USE combinations at fuzz 0; full
+  suite 10348 passed; `--without=kekkai` 9733; `--without=kyomei` 10187;
+  `--without=claude-agent-acp-plus` and every flag that needs it (94 patches) 7114/7114;
+  `-epic -voice -browser-extension -devtools-panel` 9598/9598; `-devtools-bridge` 9338/9339
+  (upstream's timing test, passed alone).
+
+### Tooling
+
+- `companions-breaks` and `check-companions.sh --breaks`: a companion version that breaks an
+  older Zeo must block it in its ebuild (§6.83 step 3); `check-sync.sh` runs it as relation 6's
+  second half. The table has no rows.
+
 ## [0.62.0_p20261216] — 2026-12-17
 
 Zeo `0.62.0` on Zed `7de85334` and GPUI `ae352876` (from `3eac46f5` + `66c3bc71`): series
