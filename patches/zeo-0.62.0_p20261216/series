@@ -1399,6 +1399,10 @@
 # 0414 (operator 2026-12-18, overriding 2026-12-16): ai-memory's unauthenticated port is no
 # longer forwarded into a jail; the Agent Sandbox page says why. On 0057.
 0414-agent-sandbox-ai-memory-s-port-is-no-longer-forwarded-into-a-jail.patch
+# 0417: the catalog follows 0413 and 0414 in sixteen languages (the settings.json link toast and
+# the ai-memory note). Translations only, plus a test appended to 0414's; no English for its ids
+# without 0413 and 0414, so in this group, right after them.
+0417-zeo-i18n-the-catalog-follows-0413-and-0414-in-sixteen-languages.patch
 # 0415 (§6.61, finding 2, operator 2026-12-18): a jailed project's notebook and REPL kernels and
 # its interpreter probe run inside kekkai, over IPC sockets in a private folder. On 0401, 0412.
 0415-repl-agent-sandbox-a-jailed-project-s-kernels-and-interpreter-probe-run-inside-its-jail.patch
