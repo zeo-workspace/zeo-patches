@@ -1,4 +1,4 @@
-From 46866029289353f7cdbdf9c0df9abb9400fe5218 Mon Sep 17 00:00:00 2001
+From 90f48f31448ec2bb504948b7881a038ba3160572 Mon Sep 17 00:00:00 2001
 From: lucascouts <lucascs@protonmail.com>
 Date: Thu, 17 Dec 2026 20:18:21 -0300
 Subject: [PATCH] project, agent_ui: the companions' version floors are
@@ -41,6 +41,18 @@ below its floor, the failure becomes upstream's LoadError::Unsupported --
 0.41.0)". Upstream has that panel and nothing in this tree built one, so no
 new UI. The kekkai and kyomei hooks live in their groups (0399, 0400).
 
+The sentence itself -- "kekkai 3.6.0 found, 3.7.1 needed" -- is
+CompanionShortfall's Display, and it goes through Zeo's catalog
+(`companion-below-floor`, en-US in a new companions.ftl; operator,
+2026-12-17). It is here and not in the hooks because the hooks are in two
+USE groups (kekkai, kyomei) and say the same sentence: one message, defined
+where both find it under any USE selection. That costs project a zeo_i18n
+dependency -- with its Cargo.lock edge, since test.sh is not --locked --
+and nothing more, as project already reaches ui, settings and paths. Log
+lines name the fields (found= needed=), so they stay English; tests never
+init the catalog, so the English assertions below hold. The fifteen
+translations are 0406.
+
 Tests (filters `zeo_companions`, `zeo_companion`): the carried table parses
 row for row and every `both` row has a binary; -rN is dropped; the five real
 --version outputs; a shortfall names both versions, the floor itself and
@@ -50,6 +62,18 @@ hook gives the panel for old Plus and TUI and leaves a current adapter, an
 agent not Zeo's and an adapter not found with their own error.
 ---
 
+diff --git a/Cargo.lock b/Cargo.lock
+index d1f99933..4f18c9e7 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -14721,6 +14721,7 @@ dependencies = [
+  "which",
+  "worktree",
+  "zed_credentials_provider",
++ "zeo_i18n",
+  "zeroize",
+  "zlog",
+  "ztracing",
 diff --git a/crates/agent_ui/src/agent_connection_store.rs b/crates/agent_ui/src/agent_connection_store.rs
 index 320f6f8c..0e7962c6 100644
 --- a/crates/agent_ui/src/agent_connection_store.rs
@@ -274,6 +298,18 @@ index 00000000..7c76b90c
 +        );
 +    }
 +}
+diff --git a/crates/project/Cargo.toml b/crates/project/Cargo.toml
+index ca038a8c..102f53f3 100644
+--- a/crates/project/Cargo.toml
++++ b/crates/project/Cargo.toml
+@@ -108,6 +108,7 @@ wax.workspace = true
+ which.workspace = true
+ worktree.workspace = true
+ zed_credentials_provider.workspace = true
++zeo_i18n.workspace = true
+ zeroize.workspace = true
+ zlog.workspace = true
+ ztracing.workspace = true
 diff --git a/crates/project/companions b/crates/project/companions
 new file mode 100644
 index 00000000..5535a821
@@ -334,10 +370,10 @@ index 933bc884..4ddded23 100644
  use dap::inline_value::{InlineValueLocation, VariableLookupKind, VariableScope};
 diff --git a/crates/project/src/zeo_companions.rs b/crates/project/src/zeo_companions.rs
 new file mode 100644
-index 00000000..f34bd656
+index 00000000..9dc46470
 --- /dev/null
 +++ b/crates/project/src/zeo_companions.rs
-@@ -0,0 +1,286 @@
+@@ -0,0 +1,290 @@
 +//! The versions of the workspace's own packages Zeo needs (hub proposal §6.83, step 4).
 +//!
 +//! Under Portage, `app-editors/zeo` and `zeo-bin` require each package at the version the series
@@ -404,13 +440,17 @@ index 00000000..f34bd656
 +    pub patch: String,
 +}
 +
++/// The sentence the UI shows -- "kekkai 3.6.0 found, 3.7.1 needed" in English -- in the UI's
++/// language (`companions.ftl`); the binary and both versions are passed through as written. Log
++/// lines name the fields instead, so they stay English.
 +impl fmt::Display for CompanionShortfall {
 +    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-+        write!(
-+            f,
-+            "{} {} found, {} needed",
-+            self.binary, self.found, self.needed
-+        )
++        f.write_str(&zeo_i18n::t!(
++            "companion-below-floor",
++            binary = self.binary.as_str(),
++            found = self.found.to_string(),
++            needed = self.needed.to_string()
++        ))
 +    }
 +}
 +
@@ -786,3 +826,15 @@ index 00000000..8f6ff8f9
 +    script(&old, &format!("echo {needed}; : padding so the size moves"));
 +    assert_eq!(companion_shortfall(&old, &cx.executor()).await, None);
 +}
+diff --git a/crates/zeo_i18n/locales/en-US/companions.ftl b/crates/zeo_i18n/locales/en-US/companions.ftl
+new file mode 100644
+index 00000000..8a7d2a95
+--- /dev/null
++++ b/crates/zeo_i18n/locales/en-US/companions.ftl
+@@ -0,0 +1,6 @@
++### A companion older than the series needs (project, zeo_companions.rs; Zeo next §6.83 step 4):
++### the binary Zeo found, its version and the version the series needs. Shown in kekkai's lock
++### tooltip and on the Agent Sandbox page, and as the reason inside kyomei's failure messages.
++### $binary is a program name (kekkai, kyomei, claude-agent-acp-plus): keep it as written.
++
++companion-below-floor = { $binary } { $found } found, { $needed } needed

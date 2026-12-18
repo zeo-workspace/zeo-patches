@@ -364,6 +364,9 @@
 # older than it fails to start as upstream's upgrade panel. Ungrouped: the adapters need no flag,
 # and the kekkai and kyomei hooks (0399, 0400) build on it.
 0398-project-agent-ui-the-companions-version-floors-are-compiled-in-and-an-old-plus-or-tui-is-the-upgrade-panel.patch
+# 0406: the catalog follows 0398 in sixteen languages -- the shortfall sentence both hooks say.
+# New files only, ungrouped like 0398, so any USE selection has it.
+0406-zeo-i18n-the-catalog-follows-0398-in-sixteen-languages.patch
 # 0401 (security audit §6.61, finding 2): a notebook's kernel, and the probe of the project's
 # interpreters, wait for worktree trust; a `python -m` kernel never runs a module from the project
 # (its working directory). On 0331, which turned the notebook editor on for everyone.

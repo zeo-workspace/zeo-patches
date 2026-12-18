@@ -26,8 +26,8 @@ say so. Two lock tests used kekkai 2.8.1 and 3.5.0 as an ordinary jail with
 the default colour; their fixture is now 3.8.0, and
 agent_jail_status_below_the_series_floor_warns pins the warning for 2.8.1.
 
-The sentence is English inside a translated UI, as kyomei's reason tokens
-are; translating it is a catalog patch of its own.
+The sentence is 0398's CompanionShortfall Display, which goes through the
+catalog (`companion-below-floor`); 0406 carries it in fifteen languages.
 
 Tests: kekkai_below_the_series_floor_is_named_with_both_versions,
 agent_jail_status_below_the_series_floor_warns;
