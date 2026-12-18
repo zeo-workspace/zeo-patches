@@ -72,6 +72,12 @@ real click in a shared left dock does not panic) and route_agreement
 
 Test added (0.2.3_p20261009): the 60 s bound gives up on an open that never completes and
 never cuts short one that finishes in time.
+
+2026-12-18: `before` takes any `impl Future<Output = ()>` as its deadline, as
+0052 (devtools-bridge) had made it: GPUI's timer() returns a Timer, not a
+Task<()>, so without that flag agent_ui did not compile (two E0308, found by
+test.sh --without=devtools-bridge,kekkai,browser-extension,devtools-panel on
+bentoo-lab).
 ---
 
 diff --git a/crates/agent_tasks_panel/src/panel.rs b/crates/agent_tasks_panel/src/panel.rs
@@ -1054,10 +1060,10 @@ index ead74b1a..36c679e5 100644
 +}
 diff --git a/crates/agent_ui/src/agent_session_router.rs b/crates/agent_ui/src/agent_session_router.rs
 new file mode 100644
-index 00000000..e42c7278
+index 00000000..9937754c
 --- /dev/null
 +++ b/crates/agent_ui/src/agent_session_router.rs
-@@ -0,0 +1,477 @@
+@@ -0,0 +1,480 @@
 +//! Opens an agent session in the window that holds its thread's project.
 +//!
 +//! One routine for every entry point that names a session — the tray link
@@ -1379,8 +1385,11 @@ index 00000000..e42c7278
 +}
 +
 +/// Resolves to `Some` with `future`'s output, or `None` once `deadline` fires.
-+async fn before<T>(deadline: Task<()>, future: impl Future<Output = T>) -> Option<T> {
-+    match select(pin!(future), deadline).await {
++async fn before<T>(
++    deadline: impl Future<Output = ()>,
++    future: impl Future<Output = T>,
++) -> Option<T> {
++    match select(pin!(future), pin!(deadline)).await {
 +        Either::Left((output, _)) => Some(output),
 +        Either::Right(((), _)) => None,
 +    }
