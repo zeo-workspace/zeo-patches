@@ -1736,6 +1736,19 @@
 # zeo_voice_rows.rs; the strings' catalog is in 0445.
 0447-settings-ui-the-voice-input-settings-get-their-rows.patch
 
+# @feature: kekkai
+# @platform: linux,macos
+# 0449 (0.64.0): kekkai's path, the jails' ssh-agent, the older jails' Claude folder and the
+# ai-memory address get controls. Last of kekkai's group, after voice so that nothing before it
+# is restacked; it needs none of the groups between.
+0449-agent-sandbox-settings-ui-the-kekkai-path-the-jails-ssh-agent-and-the-ai-memory-address-get-controls.patch
+
+# @feature: kyomei
+# @platform: linux
+# 0454 (0.64.0): the kyomei program's path gets a row: on AI until kyomei is found, on the AI
+# Accounts page from then on. It needs neither 0449 nor the jail.
+0454-settings-ui-zeo-kyomei-the-kyomei-program-s-path-gets-a-row-reachable-before-kyomei-is-found.patch
+
 # @feature: test
 # 0050, 0051: tests only -- nothing in them is compiled into the editor -- so the
 # ebuild applies them under USE=test alone. They are generated on top of every
