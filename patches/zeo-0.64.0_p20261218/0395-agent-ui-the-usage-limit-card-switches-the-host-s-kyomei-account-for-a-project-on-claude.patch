@@ -1538,7 +1538,7 @@ index 105b5606..3ad60c17 100644
 +    drop(held);
 +}
 diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
-index b30e2d5f..5c3fb3e2 100644
+index 71aa6d34..67d7ef12 100644
 --- a/crates/agent_ui/src/conversation_view.rs
 +++ b/crates/agent_ui/src/conversation_view.rs
 @@ -4823,6 +4823,8 @@ fn plan_label_markdown_style(

@@ -1160,7 +1160,7 @@ index 083f1b25..1a8f1af0 100644
  pub mod agent_jail_quick_modal;
  mod agent_jail_restart;
 diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
-index fbad08e9..82bea144 100644
+index c950b120..f80ac1fc 100644
 --- a/crates/agent_ui/src/conversation_view.rs
 +++ b/crates/agent_ui/src/conversation_view.rs
 @@ -1245,6 +1245,8 @@ impl ConversationView {

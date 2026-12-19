@@ -3449,7 +3449,7 @@ index 226dd7e8..912159bd 100644
  mod tests {
      use super::*;
 diff --git a/crates/agent_ui/src/message_editor.rs b/crates/agent_ui/src/message_editor.rs
-index 1f67738f..a6bea514 100644
+index 92c2bb9f..00d9e64b 100644
 --- a/crates/agent_ui/src/message_editor.rs
 +++ b/crates/agent_ui/src/message_editor.rs
 @@ -6,12 +6,12 @@ use crate::{
@@ -3467,7 +3467,7 @@ index 1f67738f..a6bea514 100644
  use base64::Engine as _;
  use editor::{
      Addon, AnchorRangeExt, Editor, EditorElement, EditorEvent, EditorMode, EditorStyle, Inlay,
-@@ -1904,6 +1904,94 @@ impl MessageEditor {
+@@ -1901,6 +1901,94 @@ impl MessageEditor {
          }
      }
  

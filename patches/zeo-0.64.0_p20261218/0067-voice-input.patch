@@ -992,7 +992,7 @@ index 0bbf1aba..ae70e451 100644
                  if this.parent_session_id.is_none() {
                      this.confirm_cancel_generation(window, cx);
 diff --git a/crates/agent_ui/src/message_editor.rs b/crates/agent_ui/src/message_editor.rs
-index 9af4d9d8..a065955a 100644
+index f06d4767..7ea1d143 100644
 --- a/crates/agent_ui/src/message_editor.rs
 +++ b/crates/agent_ui/src/message_editor.rs
 @@ -169,6 +169,9 @@ pub struct MessageEditor {
@@ -1005,7 +1005,7 @@ index 9af4d9d8..a065955a 100644
      /// Set when Enter (or a send chord) was swallowed because a question is
      /// pending; the composer then says why until the question ends.
      swallowed_send: bool,
-@@ -596,6 +599,7 @@ impl MessageEditor {
+@@ -594,6 +597,7 @@ impl MessageEditor {
              .map(|project| project.read(cx).languages().clone());
  
          let question_pending = Rc::new(Cell::new(false));
@@ -1013,7 +1013,7 @@ index 9af4d9d8..a065955a 100644
          let editor = cx.new(|cx| {
              let buffer = cx.new(|cx| {
                  let buffer = Buffer::local("", cx);
-@@ -619,7 +623,10 @@ impl MessageEditor {
+@@ -617,7 +621,10 @@ impl MessageEditor {
              editor.disable_mouse_wheel_zoom();
              editor.set_use_modal_editing(true);
              editor.set_context_menu_entry_range(12..=12);
@@ -1025,7 +1025,7 @@ index 9af4d9d8..a065955a 100644
  
              editor.set_custom_context_menu(move |editor, point, window, cx| {
                  let has_selection = editor.has_non_empty_selection(&editor.display_snapshot(cx));
-@@ -777,6 +784,7 @@ impl MessageEditor {
+@@ -775,6 +782,7 @@ impl MessageEditor {
              session_capabilities,
              completion_provider,
              question_pending,
@@ -1033,7 +1033,7 @@ index 9af4d9d8..a065955a 100644
              swallowed_send: false,
              skip_slash_command_check: false,
              agent_id,
-@@ -801,6 +809,12 @@ impl MessageEditor {
+@@ -798,6 +806,12 @@ impl MessageEditor {
          self.question_pending.set(question_pending);
      }
  
@@ -1046,7 +1046,7 @@ index 9af4d9d8..a065955a 100644
      /// Whether the composer is explaining a swallowed Enter: one was pressed
      /// while a question was pending, and the question is still pending.
      pub fn shows_swallowed_send_hint(&self) -> bool {
-@@ -2380,6 +2394,53 @@ impl MessageEditor {
+@@ -2393,6 +2407,53 @@ impl MessageEditor {
          });
      }
  
@@ -1100,7 +1100,7 @@ index 9af4d9d8..a065955a 100644
      pub fn set_placeholder_text(
          &mut self,
          placeholder: &str,
-@@ -2642,13 +2703,32 @@ impl Render for MessageEditor {
+@@ -2655,13 +2716,32 @@ impl Render for MessageEditor {
      }
  }
  
@@ -1135,7 +1135,7 @@ index 9af4d9d8..a065955a 100644
      }
  }
  
-@@ -2669,6 +2749,11 @@ impl Addon for MessageEditorAddon {
+@@ -2682,6 +2762,11 @@ impl Addon for MessageEditorAddon {
          if self.question_pending.get() {
              key_context.add("question_pending");
          }

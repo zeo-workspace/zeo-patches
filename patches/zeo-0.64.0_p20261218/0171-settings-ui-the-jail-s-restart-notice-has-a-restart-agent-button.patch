@@ -164,7 +164,7 @@ index 00000000..305c8730
 +    assert_eq!(seen.get(), second);
 +}
 diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
-index f2e3aa32..90459dd9 100644
+index 63507d11..7f47cdd3 100644
 --- a/crates/agent_ui/src/conversation_view.rs
 +++ b/crates/agent_ui/src/conversation_view.rs
 @@ -1244,6 +1244,7 @@ impl ConversationView {
@@ -216,7 +216,7 @@ index f2e3aa32..90459dd9 100644
      /// Restarts the agent so a jail turned on or off applies (Zeo next §6.50, §6.54). The
      /// thread's session is carried into the config directory the restarted agent will use; a
      /// session with no transcript there has nothing to resume and is replaced by a new one.
-@@ -4714,6 +4749,8 @@ pub(crate) mod tests {
+@@ -4716,6 +4751,8 @@ pub(crate) mod tests {
  
      mod tool_card_display_tests;
  

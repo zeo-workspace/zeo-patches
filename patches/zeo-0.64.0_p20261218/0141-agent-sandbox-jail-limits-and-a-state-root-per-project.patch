@@ -2591,7 +2591,7 @@ index bee08563..c72b49aa 100644
  mod agent_panel;
  mod agent_registry_ui;
 diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
-index 0bfb30ef..f2e3aa32 100644
+index cfdb9f60..63507d11 100644
 --- a/crates/agent_ui/src/conversation_view.rs
 +++ b/crates/agent_ui/src/conversation_view.rs
 @@ -1396,7 +1396,44 @@ impl ConversationView {

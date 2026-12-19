@@ -1249,6 +1249,9 @@
 # 0456 (0.64.0): 0452's sub-thread also for a message that an agent which rewinds cannot rewind to,
 # where it has a fork cursor right before it. With its catalog. On 0452 and 0455.
 0456-acp-thread-agent-ui-a-message-the-agent-only-forks-before-is-edited-into-a-sub-thread.patch
+# 0458 (0.64.0): a sent message that can be edited in place has the underline and the grey text only
+# while it has the focus; being read-only no longer keeps them away. On 0425, 0431 and 0450.
+0458-agent-ui-a-sent-message-has-the-composer-s-spelling-only-while-it-is-being-edited.patch
 # 0444 (0.64.0): the "Zeo edit" badge (dashed) on what is Zed's but changed by Zeo, the "Zeo" badge
 # on wholly-Zeo pages and sections of the navbar, the three rows that had none, and a test that
 # fails on a row of Zeo's without one. Ten strings. On 0172 and 0381.

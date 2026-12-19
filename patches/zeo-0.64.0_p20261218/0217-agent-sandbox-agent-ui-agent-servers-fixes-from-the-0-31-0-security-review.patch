@@ -1592,7 +1592,7 @@ index 66d522de..f067cfb3 100644
      }
  }
 diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
-index 90459dd9..580f595d 100644
+index 7f47cdd3..90750ca4 100644
 --- a/crates/agent_ui/src/conversation_view.rs
 +++ b/crates/agent_ui/src/conversation_view.rs
 @@ -2776,21 +2776,34 @@ impl ConversationView {

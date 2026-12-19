@@ -7175,7 +7175,7 @@ index 00000000..fb36f808
 +    assert_eq!(decoded, msg);
 +}
 diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
-index 5c3fb3e2..4c220e1a 100644
+index 67d7ef12..06382764 100644
 --- a/crates/agent_ui/src/conversation_view.rs
 +++ b/crates/agent_ui/src/conversation_view.rs
 @@ -763,7 +763,7 @@ pub struct StateChange;
@@ -8422,7 +8422,7 @@ index 912159bd..433fc73e 100644
      fn test_is_raster_image_path_is_case_insensitive(cx: &App) {
          // Regression test for #54308: drag-and-dropping a file whose extension
 diff --git a/crates/agent_ui/src/message_editor.rs b/crates/agent_ui/src/message_editor.rs
-index a6bea514..9af4d9d8 100644
+index 00d9e64b..f06d4767 100644
 --- a/crates/agent_ui/src/message_editor.rs
 +++ b/crates/agent_ui/src/message_editor.rs
 @@ -6,7 +6,10 @@ use crate::{
@@ -8437,7 +8437,7 @@ index a6bea514..9af4d9d8 100644
  };
  use acp_thread::{AgentDescriptionFormat, MentionUri};
  use agent::ThreadStore;
-@@ -1919,13 +1922,42 @@ impl MessageEditor {
+@@ -1916,13 +1919,42 @@ impl MessageEditor {
          elements: Vec<(MentionUri, DomSummary)>,
          window: &mut Window,
          cx: &mut Context<Self>,
@@ -8482,7 +8482,7 @@ index a6bea514..9af4d9d8 100644
              let link_text = mention_uri.as_link().to_string();
              let content_len = link_text.len();
              let crease_text: SharedString = mention_uri.name().into();
-@@ -1944,8 +1976,8 @@ impl MessageEditor {
+@@ -1941,8 +1973,8 @@ impl MessageEditor {
                  })
                  .context("the composer has no single buffer to insert into")?;
              let editor = self.editor.clone();
@@ -8493,7 +8493,7 @@ index a6bea514..9af4d9d8 100644
                      crease_text,
                      start_anchor,
                      content_len,
-@@ -1955,7 +1987,18 @@ impl MessageEditor {
+@@ -1952,7 +1984,18 @@ impl MessageEditor {
                      &workspace,
                      window,
                      cx,

@@ -1616,7 +1616,7 @@ index e814c24d..01c15251 100644
              });
              // Zeo next §6.54: the process the connection spawns, for the kill switch and the
 diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
-index 580f595d..fbad08e9 100644
+index 90750ca4..c950b120 100644
 --- a/crates/agent_ui/src/conversation_view.rs
 +++ b/crates/agent_ui/src/conversation_view.rs
 @@ -1435,6 +1435,16 @@ impl ConversationView {
