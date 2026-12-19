@@ -316,10 +316,10 @@ index d5f643f0..4e902018 100644
  agent_settings = { path = "crates/agent_settings" }
  agent_skills = { path = "crates/agent_skills" }
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index f7571e24..cf42c6e8 100644
+index f7d3a232..eb3d83d1 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3271,4 +3271,26 @@
+@@ -3272,4 +3272,26 @@
    "devtools_bridge": {
      "enabled": true,
    },
@@ -13866,7 +13866,7 @@ index 00000000..51b1d6bf
 +    }
 +}
 diff --git a/crates/agent_ui/src/agent_ui.rs b/crates/agent_ui/src/agent_ui.rs
-index ada690b0..45104ab9 100644
+index 7a7c2a11..6cac775d 100644
 --- a/crates/agent_ui/src/agent_ui.rs
 +++ b/crates/agent_ui/src/agent_ui.rs
 @@ -1,8 +1,10 @@
@@ -13880,7 +13880,7 @@ index ada690b0..45104ab9 100644
  mod agent_session_router;
  mod card_fade;
  mod claude_home_modals;
-@@ -1108,6 +1110,9 @@ mod slash_command_in_code_block_tests;
+@@ -1109,6 +1111,9 @@ mod slash_command_in_code_block_tests;
  #[cfg(test)]
  mod devtools_mention_tests;
  
@@ -13891,10 +13891,10 @@ index ada690b0..45104ab9 100644
  mod devtools_delivery_tests;
  
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index 2ec1115f..f2afe2d7 100644
+index b19f78ba..b856438e 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7340,6 +7340,68 @@ impl ThreadView {
+@@ -7346,6 +7346,68 @@ impl ThreadView {
          )
      }
  
@@ -14299,7 +14299,7 @@ index 803e3d6c..9e6dc821 100644
  pretty_assertions.workspace = true
  project = { workspace = true, features = ["test-support"] }
 diff --git a/crates/settings_ui/src/page_data.rs b/crates/settings_ui/src/page_data.rs
-index 804a2db9..98934919 100644
+index f68eec9b..9b914681 100644
 --- a/crates/settings_ui/src/page_data.rs
 +++ b/crates/settings_ui/src/page_data.rs
 @@ -13,9 +13,10 @@ use crate::{

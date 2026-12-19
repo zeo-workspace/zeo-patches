@@ -1148,7 +1148,7 @@ index 00000000..ce7ddb7e
 +    );
 +}
 diff --git a/crates/agent_ui/src/agent_ui.rs b/crates/agent_ui/src/agent_ui.rs
-index ee6ed87c..c300c6d2 100644
+index 3009b03e..5c045005 100644
 --- a/crates/agent_ui/src/agent_ui.rs
 +++ b/crates/agent_ui/src/agent_ui.rs
 @@ -1,6 +1,7 @@
@@ -1160,7 +1160,7 @@ index ee6ed87c..c300c6d2 100644
  pub mod agent_jail_quick_modal;
  mod agent_jail_restart;
 diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
-index 5141ec05..188de3ac 100644
+index d5d430b2..73b99113 100644
 --- a/crates/agent_ui/src/conversation_view.rs
 +++ b/crates/agent_ui/src/conversation_view.rs
 @@ -1245,6 +1245,8 @@ impl ConversationView {
@@ -1232,10 +1232,10 @@ index 5141ec05..188de3ac 100644
      /// 2026-11-23) and the agent runs on settings older than now. It goes the lock click's way, so
      /// a turn in progress asks first. Only requests made after this view exists count.
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index 438a5c05..033d6ce1 100644
+index b1d6c05a..5c2285de 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7499,9 +7499,46 @@ impl ThreadView {
+@@ -7505,9 +7505,46 @@ impl ThreadView {
                      )
                  })
          });

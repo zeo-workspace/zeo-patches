@@ -30,10 +30,10 @@ expects --overlay-system beside --syscall-view.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 9744e346..75beae67 100644
+index 5bddf848..bdf3bfbb 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3310,8 +3310,9 @@
+@@ -3311,8 +3311,9 @@
      // reserves the jail's cores, which its CPU files must match.
      "mask_host": true,
      // Also serve /usr, /etc and /opt through read-only overlays under the host view, so the

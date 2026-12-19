@@ -72,10 +72,10 @@ switch).
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 43e4adf9..7629ccb6 100644
+index f455c157..b5952a92 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3338,6 +3338,25 @@
+@@ -3339,6 +3339,25 @@
        // Zeo's skills, as plugins mapped read-only.
        "skills": true
      },
@@ -1616,7 +1616,7 @@ index e814c24d..01c15251 100644
              });
              // Zeo next §6.54: the process the connection spawns, for the kill switch and the
 diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
-index bf56d9fd..5141ec05 100644
+index 71fd11dd..d5d430b2 100644
 --- a/crates/agent_ui/src/conversation_view.rs
 +++ b/crates/agent_ui/src/conversation_view.rs
 @@ -1435,6 +1435,16 @@ impl ConversationView {
@@ -1637,10 +1637,10 @@ index bf56d9fd..5141ec05 100644
              .root_thread_view()
              .map(|view| view.read(cx).thread.read(cx).session_id().clone());
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index 8627d156..438a5c05 100644
+index 2250b8f3..b1d6c05a 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7401,8 +7401,10 @@ impl ThreadView {
+@@ -7407,8 +7407,10 @@ impl ThreadView {
                  cx,
              );
              let stop = stop.clone();
@@ -1652,7 +1652,7 @@ index 8627d156..438a5c05 100644
                      stop(pid, paused);
                  }
              })
-@@ -7580,8 +7582,9 @@ impl ThreadView {
+@@ -7586,8 +7588,9 @@ impl ThreadView {
              &["Stop", "Cancel"],
              cx,
          );
@@ -1663,7 +1663,7 @@ index 8627d156..438a5c05 100644
                  agent_sandbox::control::kill_switch(pid, paused, "palette", ssh_agent.as_deref())
                      .log_err();
              }
-@@ -17394,6 +17397,18 @@ fn strip_leading_command(text: &str, command_name: &str) -> String {
+@@ -17399,6 +17402,18 @@ fn strip_leading_command(text: &str, command_name: &str) -> String {
          .unwrap_or_else(|| trimmed.to_string())
  }
  

@@ -1168,6 +1168,15 @@
 # suggestion card and 0361's strip are removed with their actions and Ctrl-Alt-1/2/3;
 # agent.spell_check_suggestion_strip is still accepted and ignored (operator, 2026-12-18).
 0421-agent-ui-settings-ui-spelling-corrections-are-the-composer-menu-s-last-section-the-suggestion-card-and-strip-are-removed.patch
+# 0422: spell_check completes a prefix: the word history first, then the dictionaries (a sorted
+# stem index per dictionary; shortest, then alphabetical; only words that pass check).
+0422-spell-check-the-word-being-typed-is-completed-from-the-history-then-from-the-dictionaries-by-prefix.patch
+# 0423: the grey text also completes the word being typed (Tab/Right); two switches, each with
+# a row and the Zeo badge: agent.spell_check_word_completion (new, on) and
+# agent.spell_check_prediction (next word, off). On 0421 and 0422.
+0423-agent-ui-settings-ui-the-grey-text-completes-the-word-being-typed-with-a-setting-of-its-own.patch
+# 0424: the catalog follows 0421 and 0423 in sixteen languages (agent-suggestion-card.ftl goes); last in the group for 0325's reason.
+0424-zeo-i18n-the-catalog-follows-0421-and-0423-in-sixteen-languages.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch

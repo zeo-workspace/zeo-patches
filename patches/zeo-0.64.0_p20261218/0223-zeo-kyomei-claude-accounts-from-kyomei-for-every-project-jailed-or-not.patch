@@ -146,10 +146,10 @@ index d1a23be4..bde6cb60 100644
  anthropic = { path = "crates/anthropic" }
  askpass = { path = "crates/askpass" }
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 39051584..42187fb3 100644
+index 7b807628..dd50cf1a 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3206,6 +3206,21 @@
+@@ -3207,6 +3207,21 @@
      "claude-agent-acp-plus": { "type": "registry" },
      "claude-agent-tui": { "type": "registry" },
    },

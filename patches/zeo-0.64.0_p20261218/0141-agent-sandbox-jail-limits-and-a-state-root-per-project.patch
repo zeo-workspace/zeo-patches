@@ -78,10 +78,10 @@ index b07fe394..712855c3 100644
   "parking_lot",
   "paths",
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index cf42c6e8..d7e34d4c 100644
+index eb3d83d1..aabe2756 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3284,6 +3284,21 @@
+@@ -3285,6 +3285,21 @@
      "rw_maps": [],
      // Hosts every jailed project may reach, before its own.
      "allow_hosts": ["anthropic.com", "platform.claude.com"],
@@ -2578,7 +2578,7 @@ index 0c6c92d4..22b18aa6 100644
 +    assert!(!has(&installed.lines, "needs ai-jail"));
 +}
 diff --git a/crates/agent_ui/src/agent_ui.rs b/crates/agent_ui/src/agent_ui.rs
-index 45104ab9..834f5674 100644
+index 6cac775d..0b57b7b7 100644
 --- a/crates/agent_ui/src/agent_ui.rs
 +++ b/crates/agent_ui/src/agent_ui.rs
 @@ -1,6 +1,8 @@
@@ -2591,7 +2591,7 @@ index 45104ab9..834f5674 100644
  mod agent_panel;
  mod agent_registry_ui;
 diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
-index e08f30c7..4980aa3f 100644
+index da09f3c8..4e608e30 100644
 --- a/crates/agent_ui/src/conversation_view.rs
 +++ b/crates/agent_ui/src/conversation_view.rs
 @@ -1396,7 +1396,44 @@ impl ConversationView {
@@ -2673,10 +2673,10 @@ index e08f30c7..4980aa3f 100644
                                  login,
                                  workspace,
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index f2afe2d7..11b30a4e 100644
+index b856438e..fea0c81b 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7362,10 +7362,55 @@ impl ThreadView {
+@@ -7368,10 +7368,55 @@ impl ThreadView {
          );
          let summary =
              crate::agent_jail_status::jail_status_summary(&record, drifted).with_pending(pending);
@@ -2734,7 +2734,7 @@ index f2afe2d7..11b30a4e 100644
      }
  
      /// Restarts the agent so a changed sandbox setting applies (§6.50). The thread is resumed
-@@ -7378,7 +7423,7 @@ impl ThreadView {
+@@ -7384,7 +7429,7 @@ impl ThreadView {
              log::info!("agent_sandbox event=restart_for_jail generating={generating}");
              if !generating {
                  server_view
@@ -2743,7 +2743,7 @@ index f2afe2d7..11b30a4e 100644
                      .log_err();
                  return;
              }
-@@ -7394,7 +7439,7 @@ impl ThreadView {
+@@ -7400,7 +7445,7 @@ impl ThreadView {
                  .spawn(cx, async move |cx| {
                      if answer.await == Ok(0) {
                          server_view

@@ -251,10 +251,10 @@ index a340e43c..c5c596a9 100644
  #[path = "plaintext_secrets_panel_tests.rs"]
  mod plaintext_secrets_panel_tests;
 diff --git a/crates/settings_ui/src/settings_ui.rs b/crates/settings_ui/src/settings_ui.rs
-index a44b26d9..83fe9ec6 100644
+index 3c12f2cf..b201b20f 100644
 --- a/crates/settings_ui/src/settings_ui.rs
 +++ b/crates/settings_ui/src/settings_ui.rs
-@@ -459,6 +459,8 @@ pub fn init(cx: &mut App) {
+@@ -467,6 +467,8 @@ pub fn init(cx: &mut App) {
      init_renderers(cx);
      let queue = ProjectSettingsUpdateQueue::new(cx);
      cx.set_global(queue);

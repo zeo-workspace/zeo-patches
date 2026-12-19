@@ -37,10 +37,10 @@ the switch.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 13505867..39051584 100644
+index a2ada376..7b807628 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3330,6 +3330,10 @@
+@@ -3331,6 +3331,10 @@
      // (kekkai --minimal-etc). On by default since 0.40.0 (operator, 2026-12-01); skipped on a
      // kekkai without the option.
      "minimal_etc": true,

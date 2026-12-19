@@ -49,10 +49,10 @@ index 7922d205..a2e0c1c7 100644
      pub fn account_usage_refresh_status(&self) -> AccountUsageRefreshStatus {
          if self.running_turn.is_some() {
 diff --git a/crates/agent_ui/src/agent_ui.rs b/crates/agent_ui/src/agent_ui.rs
-index ff512f0c..81763eaf 100644
+index 84e1ecf1..3fe73764 100644
 --- a/crates/agent_ui/src/agent_ui.rs
 +++ b/crates/agent_ui/src/agent_ui.rs
-@@ -35,6 +35,7 @@ mod entry_view_state;
+@@ -34,6 +34,7 @@ mod entry_view_state;
  // Zeo, Zed #68087: the agent the panel starts on, set with Shift in the + menu.
  mod default_agent;
  mod external_source_prompt;
@@ -61,10 +61,10 @@ index ff512f0c..81763eaf 100644
  mod mention_set;
  mod message_editor;
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index cc03edc4..7e8ded84 100644
+index f19601d4..0d8ef4cd 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7172,7 +7172,19 @@ impl ThreadView {
+@@ -7178,7 +7178,19 @@ impl ThreadView {
          let five_hour = thread
              .account_usage()
              .and_then(|usage| usage.window(&acp_thread::AccountUsageWindowKind::FiveHour));

@@ -64,10 +64,10 @@ the fixtures that turned every limit off now turn the disk quota off too.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index d2efae40..43e4adf9 100644
+index ae0abe8f..f455c157 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3282,6 +3282,8 @@
+@@ -3283,6 +3283,8 @@
      "claude_config_dir": "~/.claude-jailed",
      // Writable folders every jailed project gets, before its own.
      "rw_maps": [],
@@ -76,7 +76,7 @@ index d2efae40..43e4adf9 100644
      // Hosts every jailed project may reach, before its own.
      "allow_hosts": ["anthropic.com", "platform.claude.com"],
      // Where each jailed project keeps its own home, /tmp and Claude config (its own
-@@ -3295,9 +3297,13 @@
+@@ -3296,9 +3298,13 @@
        "memory": "8G",
        "cpu_quota": 400,
        "max_tasks": 4096,
@@ -1388,10 +1388,10 @@ index 111086d9..b19f861d 100644
      h_flex()
          .gap_1()
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index 8d0cc063..8627d156 100644
+index 9c2b71e5..2250b8f3 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7444,8 +7444,19 @@ impl ThreadView {
+@@ -7450,8 +7450,19 @@ impl ThreadView {
                  cx,
              )
              .map(|(launch_id, _)| {
@@ -1412,7 +1412,7 @@ index 8d0cc063..8627d156 100644
                      Box::new(move |_window, cx| {
                          agent_sandbox::control::jail_scope_dir(pid)
                              .and_then(|scope| agent_sandbox::control::set_frozen(&scope, false))
-@@ -7466,9 +7477,30 @@ impl ThreadView {
+@@ -7472,9 +7483,30 @@ impl ThreadView {
              })
              .unwrap_or(false);
          let shared_label = crate::agent_jail_status::render_cpu_shared_label(shared_cpus);

@@ -55,10 +55,10 @@ the link; off again -> no map, link gone).
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index a97b6194..7e859144 100644
+index 18636442..b7075fd6 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3338,7 +3338,10 @@
+@@ -3339,7 +3339,10 @@
        // server Zeo runs reaches the jail through Zeo's own copy (MCP over ACP).
        "mcp_servers": [],
        // Zeo's skills, as plugins mapped read-only.

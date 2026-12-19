@@ -14,7 +14,7 @@ the predicate marks Agent Sandbox as Zeo's.
 ---
 
 diff --git a/crates/settings_ui/src/zeo_badge.rs b/crates/settings_ui/src/zeo_badge.rs
-index 5d30ba9f..1fe39783 100644
+index 122f546a..a92afa1b 100644
 --- a/crates/settings_ui/src/zeo_badge.rs
 +++ b/crates/settings_ui/src/zeo_badge.rs
 @@ -42,6 +42,9 @@ pub(crate) const ZEO_SETTING_PATHS: &[&str] = &[
