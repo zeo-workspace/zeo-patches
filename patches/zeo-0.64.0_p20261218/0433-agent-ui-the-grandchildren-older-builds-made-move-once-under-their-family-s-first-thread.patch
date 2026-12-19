@@ -24,17 +24,548 @@ migration does not undo the undo.
 The migration itself is silent but for a log line: it changes indentation,
 not content.
 
+The Agent Tasks history keeps one item per sub-thread. It files the item
+under the parent's session (0071), which never changed before this patch, so
+each moved thread got a second item, and one archived or deleted under the old
+parent came back under the new one (seen on a copy of a real database: 7
+threads, 7 extra rows). Now an item that is still under another session moves
+to the parent it is reported under, in memory and in the table, keeping its
+label, its start and whether it was archived or deleted; the way back does the
+same. If both keys hold an item, one is kept with both states. A fork made
+inside a sub-thread (0432) is a new session, so it moves nothing, and an
+adapter's task is never touched.
+
 en-US carries the three toasts; the translations follow in 0436.
 
 Tests (agent_ui; filter `family_migration`): five -- every grandchild of a
 deep tree moves under the first thread; the way back, once; a pin
 survives; deleted threads in the chain; the run is marked even with
 nothing to move. Red: without the mark it
-runs again; without the record there is no way back.
+runs again; without the record there is no way back. Agent Tasks history
+(agent_tasks_panel; filter `sub_thread_relink`): five -- the move and the way
+back, with an archived, a deleted and a labelled item; the move at the next
+start; two items merged; the group's title; every other item left alone. Red
+without the fix: all but the last.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
+diff --git a/crates/agent_tasks_panel/src/history_db/sub_thread.rs b/crates/agent_tasks_panel/src/history_db/sub_thread.rs
+index 96720a06..d96d96e1 100644
+--- a/crates/agent_tasks_panel/src/history_db/sub_thread.rs
++++ b/crates/agent_tasks_panel/src/history_db/sub_thread.rs
+@@ -114,6 +114,53 @@ impl AgentTaskHistoryDb {
+         .with_context(|| format!("recording the link of {sessions}"))
+     }
+ 
++    /// 0433: a sub-thread has one parent, so it is one item: the rows it has under any other
++    /// session move to the parent of `record`, as they are. Where that makes more than one, one
++    /// is kept, and an archived or deleted state, a label and the earliest start survive. An adapter's task is never moved, nor written over.
++    pub async fn move_sub_thread(&self, record: &SubThreadRecord) -> Result<()> {
++        let sessions = sessions_of(record);
++        let session = record.parent_session.to_string();
++        let task = sub_thread_task_id(record);
++        self.write(move |connection| {
++            connection.with_savepoint("agent_task_history_move_sub_thread", || {
++                let sub_thread = TaskOrigin::SubThread.as_text();
++                let key = (session.as_str(), task.as_str(), sub_thread);
++                let taken = connection.select_row_bound::<(&str, &str, &str), String>(sql!(
++                    SELECT origin FROM agent_task_history
++                    WHERE session_id = ?1 AND task_id = ?2 AND origin != ?3
++                ))?(key)?;
++                if taken.is_some() {
++                    return Ok(());
++                }
++                connection.exec_bound(sql!(
++                    UPDATE agent_task_history SET
++                        archived = (SELECT MAX(archived) FROM agent_task_history
++                            WHERE task_id = ?1 AND origin = ?2),
++                        deleted = (SELECT MAX(deleted) FROM agent_task_history
++                            WHERE task_id = ?1 AND origin = ?2),
++                        label = COALESCE(label, (SELECT MAX(label) FROM agent_task_history
++                            WHERE task_id = ?1 AND origin = ?2)),
++                        started_at = (SELECT MIN(started_at) FROM agent_task_history
++                            WHERE task_id = ?1 AND origin = ?2)
++                    WHERE task_id = ?1 AND origin = ?2
++                ))?((task.as_str(), sub_thread))?;
++                connection.exec_bound(sql!(
++                    UPDATE OR IGNORE agent_task_history SET
++                        session_id = ?1,
++                        thread_title = (SELECT MAX(thread_title) FROM agent_task_history
++                            WHERE session_id = ?1)
++                    WHERE task_id = ?2 AND origin = ?3 AND session_id != ?1
++                ))?(key)?;
++                connection.exec_bound(sql!(
++                    DELETE FROM agent_task_history
++                    WHERE task_id = ?2 AND origin = ?3 AND session_id != ?1
++                ))?(key)
++            })
++        })
++        .await
++        .with_context(|| format!("moving {sessions} under its new parent"))
++    }
++
+     /// The keys of the deleted sub-thread items (R5.10). The store seeds its `deleted` set with
+     /// them before any replayed `Linked` is applied, so a restart does not list them again.
+     pub async fn deleted_sub_thread_keys(&self) -> Result<Vec<TaskKey>> {
+diff --git a/crates/agent_tasks_panel/src/store.rs b/crates/agent_tasks_panel/src/store.rs
+index 031b7161..e0ce559e 100644
+--- a/crates/agent_tasks_panel/src/store.rs
++++ b/crates/agent_tasks_panel/src/store.rs
+@@ -625,7 +625,7 @@ impl TaskHistoryStore {
+             })
+             .collect();
+         for heard in pending {
+-            self.apply(heard);
++            self.apply(heard, cx);
+         }
+         if swept {
+             // Every loaded record, plus every one recorded since loading began.
+@@ -678,15 +678,15 @@ impl TaskHistoryStore {
+             pending.push(heard);
+             return;
+         }
+-        self.apply(heard);
++        self.apply(heard, cx);
+         cx.notify();
+     }
+ 
+-    fn apply(&mut self, heard: Heard) {
++    fn apply(&mut self, heard: Heard, cx: &mut Context<Self>) {
+         match heard {
+             Heard::Activity(TaskActivity::Started(record)) => self.record_started(record),
+             Heard::Activity(TaskActivity::Ended(record)) => self.record_ended(record),
+-            Heard::SubThread(activity) => self.record_sub_thread(activity),
++            Heard::SubThread(activity) => self.record_sub_thread(activity, cx),
+             Heard::Title(change) => self.record_title(change),
+             Heard::LogSaved {
+                 key,
+@@ -943,6 +943,10 @@ mod sub_thread_items;
+ #[path = "store/sub_thread_tombstone_tests.rs"]
+ mod sub_thread_tombstone;
+ 
++#[cfg(test)]
++#[path = "store/sub_thread_relink_tests.rs"]
++mod sub_thread_relink;
++
+ #[cfg(test)]
+ #[path = "store/log_tests.rs"]
+ // Not `mod log`: that would shadow the `log` crate for this file's `log::` macros.
+diff --git a/crates/agent_tasks_panel/src/store/sub_thread.rs b/crates/agent_tasks_panel/src/store/sub_thread.rs
+index d715fe5a..23afe3c3 100644
+--- a/crates/agent_tasks_panel/src/store/sub_thread.rs
++++ b/crates/agent_tasks_panel/src/store/sub_thread.rs
+@@ -3,9 +3,10 @@
+ //! (design.md, TaskHistoryStore and AgentTaskHistoryDb).
+ 
+ use acp_thread::{AgentTaskId, AgentTaskStatus};
+-use agent_ui::{SubThreadActivity, SubThreadRecord, TaskRecord};
++use agent_ui::{SubThreadActivity, SubThreadRecord, TaskLabels, TaskRecord};
++use gpui::{BorrowAppContext as _, Context};
+ 
+-use super::{HistoryWrite, TaskHistoryStore};
++use super::{HistoryWrite, TaskHistoryStore, TaskKey};
+ use crate::history_db::{SUB_THREAD_KIND, sub_thread_task_id};
+ use crate::{AgentTaskHistoryDb, HistoryEntry, TaskOrigin};
+ 
+@@ -15,6 +16,8 @@ pub(super) enum SubThreadWrite {
+     Link(SubThreadRecord),
+     /// `Running` or `Idle`, as the stored status text.
+     Status(SubThreadRecord, &'static str),
++    /// 0433: the parent changed, so the item moves under the one it has now.
++    Move(SubThreadRecord),
+ }
+ 
+ impl SubThreadWrite {
+@@ -22,6 +25,7 @@ impl SubThreadWrite {
+         let result = match self {
+             Self::Link(record) => db.record_sub_thread_link(record).await,
+             Self::Status(record, status) => db.upsert_sub_thread(record, status).await,
++            Self::Move(record) => db.move_sub_thread(record).await,
+         };
+         let (record, status) = self.parts();
+         // Session ids and the status only: the title is user text (R8.1).
+@@ -46,6 +50,7 @@ impl SubThreadWrite {
+         match self {
+             Self::Link(record) => (record, "link"),
+             Self::Status(record, status) => (record, status),
++            Self::Move(record) => (record, "move"),
+         }
+     }
+ 
+@@ -59,7 +64,11 @@ impl SubThreadWrite {
+ }
+ 
+ impl TaskHistoryStore {
+-    pub(super) fn record_sub_thread(&mut self, activity: SubThreadActivity) {
++    pub(super) fn record_sub_thread(
++        &mut self,
++        activity: SubThreadActivity,
++        cx: &mut Context<Self>,
++    ) {
+         let (record, status) = match activity {
+             SubThreadActivity::Linked(record) | SubThreadActivity::Retitled(record) => {
+                 (record, None)
+@@ -69,6 +78,7 @@ impl TaskHistoryStore {
+         };
+         let task_id = AgentTaskId::from(sub_thread_task_id(&record));
+         let key = (record.parent_session.clone(), task_id.clone());
++        self.move_sub_thread(&key, &record, cx);
+         // Deleted this session: a later report must not bring the item back before restart.
+         if self.deleted.contains(&key) {
+             return;
+@@ -119,6 +129,74 @@ impl TaskHistoryStore {
+         };
+         self.queue_write(HistoryWrite::SubThread(write));
+     }
++
++    /// 0433: a sub-thread has one parent, so it is one item. Where the history still has it under
++    /// another session, it moves to `key` as it is; what the user archived or deleted under the
++    /// old parent does not come back under the new one.
++    fn move_sub_thread(&mut self, key: &TaskKey, record: &SubThreadRecord, cx: &mut Context<Self>) {
++        let (session, task_id) = key;
++        // An adapter task on the same key is never rewritten, as the database guard says.
++        if self
++            .position(session, task_id)
++            .is_some_and(|index| self.records[index].origin != TaskOrigin::SubThread)
++        {
++            return;
++        }
++        let is_item = |entry: &HistoryEntry| {
++            entry.origin == TaskOrigin::SubThread && entry.record.task_id == *task_id
++        };
++        let was_deleted = self
++            .deleted
++            .iter()
++            .any(|(parent, id)| id == task_id && parent != session);
++        let was_listed = self
++            .records
++            .iter()
++            .any(|entry| is_item(entry) && entry.record.session_id != *session);
++        if !was_deleted && !was_listed {
++            return;
++        }
++        let (items, others): (Vec<_>, Vec<_>) = self.records.drain(..).partition(is_item);
++        self.records = others;
++        self.deleted.retain(|(_, id)| id != task_id);
++        let label = items.iter().find_map(|entry| entry.label.clone());
++        if cx.has_global::<TaskLabels>() {
++            cx.update_global::<TaskLabels, _>(|labels, _| {
++                for entry in &items {
++                    labels.set((entry.record.session_id.clone(), task_id.clone()), None);
++                }
++                labels.set(key.clone(), label.clone().filter(|_| !was_deleted));
++            });
++        }
++        if was_deleted {
++            self.deleted.insert(key.clone());
++        } else {
++            let archived = items.iter().any(|entry| entry.archived);
++            let started_at_ms = items.iter().map(|entry| entry.record.started_at_ms).min();
++            // The one already under the new parent, if any, is the one kept.
++            let kept = items
++                .into_iter()
++                .max_by_key(|entry| entry.record.session_id == *session);
++            if let (Some(mut entry), Some(started_at_ms)) = (kept, started_at_ms) {
++                entry.archived = archived;
++                entry.label = label;
++                entry.record.started_at_ms = started_at_ms;
++                if entry.record.session_id != *session {
++                    entry.record.session_id = session.clone();
++                    // The title of the parent it left; the group's own comes from its items.
++                    entry.record.thread_title = self
++                        .records
++                        .iter()
++                        .filter(|other| other.record.session_id == *session)
++                        .find_map(|other| other.record.thread_title.clone());
++                }
++                self.insert_entry(entry);
++            }
++        }
++        self.queue_write(HistoryWrite::SubThread(SubThreadWrite::Move(
++            record.clone(),
++        )));
++    }
+ }
+ 
+ fn ended_at(status: AgentTaskStatus, record: &SubThreadRecord) -> Option<i64> {
+diff --git a/crates/agent_tasks_panel/src/store/sub_thread_relink_tests.rs b/crates/agent_tasks_panel/src/store/sub_thread_relink_tests.rs
+new file mode 100644
+index 00000000..9c83a1dd
+--- /dev/null
++++ b/crates/agent_tasks_panel/src/store/sub_thread_relink_tests.rs
+@@ -0,0 +1,271 @@
++// 0433: a sub-thread that gets another parent (`family_migration`, and the way back) is one item
++// of the history, under the parent it has now. Filter: `sub_thread_relink`.
++
++use acp_thread::AgentTaskStatus;
++use agent_ui::{SubThreadActivity, SubThreadRecord, TaskLabels, TasksCard};
++use gpui::{AppContext as _, Entity, TestAppContext, VisualTestContext};
++
++use crate::history_db::TaskOrigin;
++use crate::test_helpers::*;
++use crate::{AgentTaskHistoryDb, HistoryEntry, TaskHistoryStore, TaskKey};
++
++fn link(parent: &str, sub: &str, at_ms: i64) -> SubThreadActivity {
++    SubThreadActivity::Linked(SubThreadRecord {
++        parent_session: sid(parent),
++        sub_session: sid(sub),
++        title: format!("Title of {sub}").into(),
++        project: "project".into(),
++        at_ms,
++    })
++}
++
++fn key(parent: &str, sub: &str) -> TaskKey {
++    (sid(parent), format!("zeo-sub-thread:{sub}").into())
++}
++
++fn emit(card: &Entity<TasksCard>, activity: SubThreadActivity, cx: &mut VisualTestContext) {
++    card.update(cx, |_, cx| cx.emit(activity));
++    cx.run_until_parked();
++}
++
++fn store_on(db: &AgentTaskHistoryDb, rig: &mut CardRig) -> Entity<TaskHistoryStore> {
++    let store = rig.cx.new(|cx| TaskHistoryStore::new(db.clone(), cx));
++    rig.cx.run_until_parked();
++    let card = rig.card.clone();
++    store.update(&mut rig.cx, |store, cx| store.register_card(&card, cx));
++    rig.cx.run_until_parked();
++    store
++}
++
++/// Every sub-thread row of the table, deleted ones included: parent, sub-thread, archived,
++/// deleted, label and start, in order.
++fn rows(db: &AgentTaskHistoryDb) -> Vec<(String, String, bool, bool, Option<String>, i64)> {
++    db.select::<(String, String, bool, bool, Option<String>, i64)>(
++        "SELECT session_id, replace(task_id, 'zeo-sub-thread:', ''), archived, deleted, label, \
++         started_at FROM agent_task_history WHERE origin = 'sub_thread' \
++         ORDER BY task_id, session_id",
++    )
++    .expect("the statement prepares")()
++    .expect("the rows are read")
++}
++
++fn row(
++    parent: &str,
++    sub: &str,
++    archived: bool,
++    deleted: bool,
++    label: Option<&str>,
++    at: i64,
++) -> (String, String, bool, bool, Option<String>, i64) {
++    (
++        parent.into(),
++        sub.into(),
++        archived,
++        deleted,
++        label.map(str::to_string),
++        at,
++    )
++}
++
++/// The same items as the table's, from a list of entries: no deleted one is in it.
++fn listed(entries: &[HistoryEntry]) -> Vec<(String, String, bool, Option<String>, i64)> {
++    let mut items: Vec<_> = entries
++        .iter()
++        .filter(|entry| entry.origin == TaskOrigin::SubThread)
++        .map(|entry| {
++            (
++                entry.record.session_id.to_string(),
++                entry.record.task_id.replace("zeo-sub-thread:", ""),
++                entry.archived,
++                entry.label.as_ref().map(|label| label.to_string()),
++                entry.record.started_at_ms,
++            )
++        })
++        .collect();
++    items.sort_by(|a, b| (&a.1, &a.0).cmp(&(&b.1, &b.0)));
++    items
++}
++
++async fn assert_items(
++    store: &Entity<TaskHistoryStore>,
++    db: &AgentTaskHistoryDb,
++    expected: &[(String, String, bool, bool, Option<String>, i64)],
++    cx: &VisualTestContext,
++) {
++    assert_eq!(rows(db), expected, "the table");
++    let shown: Vec<_> = expected
++        .iter()
++        .filter(|row| !row.3)
++        .map(|row| (row.0.clone(), row.1.clone(), row.2, row.4.clone(), row.5))
++        .collect();
++    let memory = store.read_with(cx, |store, _| store.records().to_vec());
++    assert_eq!(listed(&memory), shown, "this session");
++    assert_eq!(listed(&load(db).await), shown, "after a restart");
++}
++
++const SUBS: [&str; 3] = ["archived", "deleted", "open"];
++
++/// Three sub-threads under "old", as an older build left them: one archived, one deleted, one
++/// open with a label.
++async fn older_build(
++    name: &'static str,
++    rig: &mut CardRig,
++) -> (AgentTaskHistoryDb, Entity<TaskHistoryStore>) {
++    let db = AgentTaskHistoryDb::open_test_db(name).await;
++    let store = store_on(&db, rig);
++    let card = rig.card.clone();
++    for (index, sub) in SUBS.into_iter().enumerate() {
++        emit(&card, link("old", sub, 100 + index as i64), &mut rig.cx);
++    }
++    store.update(&mut rig.cx, |store, cx| {
++        store.archive(&[key("old", "archived"), key("old", "deleted")], cx);
++        store.delete_archived(&[key("old", "deleted")], cx);
++        store.rename(key("old", "open"), "My label", cx);
++    });
++    rig.cx.run_until_parked();
++    (db, store)
++}
++
++fn three_under(parent: &str) -> Vec<(String, String, bool, bool, Option<String>, i64)> {
++    vec![
++        row(parent, "archived", true, false, None, 100),
++        row(parent, "deleted", true, true, None, 101),
++        row(parent, "open", false, false, Some("My label"), 102),
++    ]
++}
++
++#[gpui::test]
++async fn sub_thread_relink_and_the_way_back_keep_one_item_each(cx: &mut TestAppContext) {
++    let mut rig = card_rig(cx).await;
++    rig.cx.update(|_, cx| cx.set_global(TaskLabels::default()));
++    let (db, store) = older_build("sub_thread_relink_way_back", &mut rig).await;
++    let card = rig.card.clone();
++    assert_items(&store, &db, &three_under("old"), &rig.cx).await;
++
++    for sub in SUBS {
++        emit(&card, link("root", sub, 900), &mut rig.cx);
++    }
++    assert_items(&store, &db, &three_under("root"), &rig.cx).await;
++    rig.cx.update(|_, cx| {
++        let labels = cx.global::<TaskLabels>();
++        assert_eq!(labels.get(&key("old", "open")), None);
++        assert_eq!(
++            labels.get(&key("root", "open")),
++            Some(&"My label".into()),
++            "what the tasks card reads"
++        );
++    });
++
++    for sub in SUBS {
++        emit(&card, link("old", sub, 950), &mut rig.cx);
++    }
++    assert_items(&store, &db, &three_under("old"), &rig.cx).await;
++}
++
++/// The migration runs at a start: the store then knows the old items, and which one was deleted,
++/// only from the table.
++#[gpui::test]
++async fn sub_thread_relink_at_the_next_start_keeps_one_item_each(cx: &mut TestAppContext) {
++    let mut rig = card_rig(cx).await;
++    let (db, store) = older_build("sub_thread_relink_next_start", &mut rig).await;
++    drop(store);
++    rig.cx.run_until_parked();
++
++    let store = store_on(&db, &mut rig);
++    let card = rig.card.clone();
++    for sub in SUBS {
++        emit(&card, link("root", sub, 900), &mut rig.cx);
++    }
++    assert_items(&store, &db, &three_under("root"), &rig.cx).await;
++}
++
++/// Both parents already have the item: one stays, and what the user archived or deleted under
++/// either stays so.
++#[gpui::test]
++async fn sub_thread_relink_onto_an_item_that_exists_merges_them(cx: &mut TestAppContext) {
++    let mut rig = card_rig(cx).await;
++    let (db, store) = older_build("sub_thread_relink_merge", &mut rig).await;
++    drop(store);
++    rig.cx.run_until_parked();
++    for (index, sub) in SUBS.into_iter().enumerate() {
++        let copy = (format!("zeo-sub-thread:{sub}"), 500 + index as i64);
++        db.write(move |connection| {
++            connection.exec_bound::<(String, i64)>(
++                "INSERT INTO agent_task_history(session_id, task_id, project, kind, \
++                 description, background, status, started_at, origin) VALUES ('root', ?1, \
++                 'project', 'sub_thread', 'Copy', 0, 'completed', ?2, 'sub_thread')",
++            )?(copy)
++        })
++        .await
++        .expect("the second row is written");
++    }
++    assert_eq!(rows(&db).len(), 6, "fixture: each item twice");
++
++    let store = store_on(&db, &mut rig);
++    let card = rig.card.clone();
++    for sub in SUBS {
++        emit(&card, link("root", sub, 900), &mut rig.cx);
++    }
++    assert_items(&store, &db, &three_under("root"), &rig.cx).await;
++}
++
++/// 0432 opens a fork made inside a sub-thread beside it, under the same parent: a new session,
++/// so nobody's item moves. Nor does an adapter's task that happens to have such an id.
++#[gpui::test]
++async fn sub_thread_relink_leaves_every_other_item_where_it_is(cx: &mut TestAppContext) {
++    let mut rig = card_rig(cx).await;
++    let (db, store) = older_build("sub_thread_relink_others", &mut rig).await;
++    let card = rig.card.clone();
++    emit(&card, link("other", "elsewhere", 300), &mut rig.cx);
++    let adapter = record(
++        "agent",
++        "zeo-sub-thread:sibling",
++        AgentTaskStatus::Completed,
++        400,
++    );
++    db.insert_started(&adapter)
++        .await
++        .expect("the adapter's task");
++
++    emit(&card, link("old", "sibling", 900), &mut rig.cx);
++
++    let mut expected = three_under("old");
++    expected.insert(2, row("other", "elsewhere", false, false, None, 300));
++    expected.push(row("old", "sibling", false, false, None, 900));
++    assert_items(&store, &db, &expected, &rig.cx).await;
++    assert!(
++        load(&db).await.iter().any(|entry| {
++            entry.origin == TaskOrigin::Adapter && entry.record.session_id == sid("agent")
++        }),
++        "the adapter's task stays"
++    );
++}
++
++/// The title a group shows is its parent's: a moved item takes the one of the items it joins.
++#[gpui::test]
++async fn sub_thread_relink_takes_the_new_parent_s_title(cx: &mut TestAppContext) {
++    let mut rig = card_rig(cx).await;
++    let (db, store) = older_build("sub_thread_relink_title", &mut rig).await;
++    db.insert_started(&record("root", "t1", AgentTaskStatus::Completed, 50))
++        .await
++        .expect("a task of the root");
++    for (session, title) in [("old", "The old parent"), ("root", "The root")] {
++        db.update_thread_title(&sid(session), title)
++            .await
++            .expect("the title is stored");
++    }
++    drop(store);
++    let store = store_on(&db, &mut rig);
++    let card = rig.card.clone();
++    emit(&card, link("root", "open", 900), &mut rig.cx);
++    let memory = store.read_with(&rig.cx, |store, _| store.records().to_vec());
++    for entries in [memory, load(&db).await] {
++        let moved = entries
++            .iter()
++            .find(|entry| {
++                entry.origin == TaskOrigin::SubThread && entry.record.session_id == sid("root")
++            })
++            .expect("the moved item");
++        assert_eq!(moved.record.thread_title, Some("The root".into()));
++    }
++}
 diff --git a/crates/agent_ui/src/thread_organization.rs b/crates/agent_ui/src/thread_organization.rs
 index a5dcd5fd..ee6cfc49 100644
 --- a/crates/agent_ui/src/thread_organization.rs
