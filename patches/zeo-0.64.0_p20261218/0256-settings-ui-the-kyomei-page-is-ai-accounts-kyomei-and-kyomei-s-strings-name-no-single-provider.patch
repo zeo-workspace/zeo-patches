@@ -204,7 +204,7 @@ index 4c33a490..0e301ed4 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/de/zed-core.ftl b/crates/zeo_i18n/locales/de/zed-core.ftl
-index 4bde36ae..f19a8acf 100644
+index 19072cc5..33b61608 100644
 --- a/crates/zeo_i18n/locales/de/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/de/zed-core.ftl
 @@ -48,12 +48,15 @@ zed-72574963ea06ad6d = Beenden von Agent-Aufgaben wird nicht unterstützt
@@ -1019,7 +1019,7 @@ index 3f4d695c..aea4b6b1 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/en-US/zed-core.ftl b/crates/zeo_i18n/locales/en-US/zed-core.ftl
-index 3f92bcc8..14888e20 100644
+index 2d4684c9..ef3c57e8 100644
 --- a/crates/zeo_i18n/locales/en-US/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/en-US/zed-core.ftl
 @@ -103,8 +103,12 @@ zed-901f53d2e4ff9a3f = Terminal (%1 lines)
@@ -3281,7 +3281,7 @@ index 707f9064..4fec3506 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/es/zed-core.ftl b/crates/zeo_i18n/locales/es/zed-core.ftl
-index 0c4e07b2..ca1eef6e 100644
+index caac4076..7dd8f614 100644
 --- a/crates/zeo_i18n/locales/es/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/es/zed-core.ftl
 @@ -50,12 +50,15 @@ zed-72574963ea06ad6d = No se admite detener las tareas del agente
@@ -4097,7 +4097,7 @@ index 3d971ea6..39c954c2 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/fr/zed-core.ftl b/crates/zeo_i18n/locales/fr/zed-core.ftl
-index 8ae47c69..34028c45 100644
+index c041f0e9..ae38a684 100644
 --- a/crates/zeo_i18n/locales/fr/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/fr/zed-core.ftl
 @@ -48,12 +48,15 @@ zed-72574963ea06ad6d = L'arrêt des tâches de l'agent n'est pas pris en charge
@@ -4911,7 +4911,7 @@ index 1277a1ef..d5c8cc3e 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/it/zed-core.ftl b/crates/zeo_i18n/locales/it/zed-core.ftl
-index 114cc14e..772bae89 100644
+index bde8cb61..7d9f0d16 100644
 --- a/crates/zeo_i18n/locales/it/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/it/zed-core.ftl
 @@ -50,12 +50,15 @@ zed-72574963ea06ad6d = L'arresto delle attività dell'agente non è supportato
@@ -5722,7 +5722,7 @@ index 5c611cd3..950f5087 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/ja/zed-core.ftl b/crates/zeo_i18n/locales/ja/zed-core.ftl
-index 25bd8ab3..bed5092d 100644
+index 657a6825..f97c3a75 100644
 --- a/crates/zeo_i18n/locales/ja/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/ja/zed-core.ftl
 @@ -50,12 +50,15 @@ zed-72574963ea06ad6d = エージェントタスクの停止はサポートされ
@@ -6534,7 +6534,7 @@ index c27f49a1..a48d3a09 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/pt-BR/zed-core.ftl b/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
-index 30a5a80a..25dd01ae 100644
+index 286feb5e..7b1d65cf 100644
 --- a/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
 @@ -50,12 +50,15 @@ zed-72574963ea06ad6d = Parar tarefas do agente não é suportado
@@ -7342,7 +7342,7 @@ index 1afeaec4..0cef2b41 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/ru/zed-core.ftl b/crates/zeo_i18n/locales/ru/zed-core.ftl
-index cd31b122..a271c4cb 100644
+index ce552a6c..f3d51910 100644
 --- a/crates/zeo_i18n/locales/ru/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/ru/zed-core.ftl
 @@ -50,12 +50,15 @@ zed-72574963ea06ad6d = Остановка задач агента не подд
@@ -8158,7 +8158,7 @@ index a6515a15..f85fee52 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/zh-CN/zed-core.ftl b/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
-index 9b35e79c..6019c5d8 100644
+index 9018ac81..082046ed 100644
 --- a/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
 @@ -52,12 +52,15 @@ zed-72574963ea06ad6d = 不支持停止智能体任务

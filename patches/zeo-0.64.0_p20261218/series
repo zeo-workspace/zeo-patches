@@ -1218,6 +1218,20 @@
 # Right takes the grey text, the saved title teaches the history); a terminal's title gets an
 # editor of its own and stays out (operator, 2026-12-19). No new string. On 0425 and 0430.
 0431-sidebar-agent-ui-the-sidebar-s-rename-editor-has-the-thread-title-s-spell-checker.patch
+# 0432: sub-threads are one level deep: a fork or a clean sub-thread made inside a sub-thread is
+# its sibling, enforced where the link is stored (operator, 2026-12-18). On 0070, 0113 and 0426.
+0432-agent-ui-sub-threads-are-one-level-deep-what-a-sub-thread-opens-is-its-sibling.patch
+# 0433: the grandchildren older builds made move once under the family's first thread; the old
+# links are kept and `agent: restore sub thread parents` brings them back. On 0432.
+0433-agent-ui-the-grandchildren-older-builds-made-move-once-under-their-family-s-first-thread.patch
+# 0434: a pinned thread's sub-threads follow it into the Pinned section, nested; one pinned on
+# its own stays on screen in the modes that hide them (operator, 2026-12-18). On 0389 and 0432.
+0434-sidebar-a-pinned-thread-s-sub-threads-follow-it-into-the-pinned-section.patch
+# 0435: the drill-in view is the thread list filtered to a parent's sub-threads -- standard rows,
+# hover actions, menu -- with the search field above the breadcrumb. On 0389, 0419 and 0434.
+0435-sidebar-the-drill-in-view-is-the-thread-list-filtered-with-its-rows-search-and-keys.patch
+# 0436: the catalog follows 0433 in sixteen languages; last in the group for 0325's reason.
+0436-zeo-i18n-the-catalog-follows-0433-in-sixteen-languages.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch

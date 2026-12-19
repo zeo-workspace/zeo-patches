@@ -1525,7 +1525,7 @@ index 1c969b9c..cb9245be 100644
  secrets-field-hosts = erlaubte Hosts (optional, z. B. api.github.com, github.com)
  secrets-jail-use = { $name } → { $hosts }
 diff --git a/crates/zeo_i18n/locales/de/zed-core.ftl b/crates/zeo_i18n/locales/de/zed-core.ftl
-index 3b4afb97..4bde36ae 100644
+index 4a1d1b29..19072cc5 100644
 --- a/crates/zeo_i18n/locales/de/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/de/zed-core.ftl
 @@ -290,7 +290,7 @@ zed-8b659f69b35e9522 = Ungültiges JSON: %1
@@ -1786,7 +1786,7 @@ index 0f826ea7..b4691bc8 100644
  secrets-field-hosts = hosts it may go to (optional, e.g. api.github.com, github.com)
  secrets-jail-use = { $name } → { $hosts }
 diff --git a/crates/zeo_i18n/locales/en-US/zed-core.ftl b/crates/zeo_i18n/locales/en-US/zed-core.ftl
-index 59ffd1f0..3f92bcc8 100644
+index 324d41f0..2d4684c9 100644
 --- a/crates/zeo_i18n/locales/en-US/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/en-US/zed-core.ftl
 @@ -631,7 +631,7 @@ zed-f8c01dfd63f37fd7 = more than %1
@@ -2019,7 +2019,7 @@ index 419558a2..66a72467 100644
  secrets-field-hosts = hosts a los que puede ir (opcional, p. ej. api.github.com, github.com)
  secrets-jail-use = { $name } → { $hosts }
 diff --git a/crates/zeo_i18n/locales/es/zed-core.ftl b/crates/zeo_i18n/locales/es/zed-core.ftl
-index e8cc1f0c..0c4e07b2 100644
+index ac1ec872..caac4076 100644
 --- a/crates/zeo_i18n/locales/es/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/es/zed-core.ftl
 @@ -293,7 +293,7 @@ zed-8b659f69b35e9522 = JSON no válido: %1
@@ -2248,7 +2248,7 @@ index 85968801..3143d413 100644
  secrets-field-hosts = hôtes autorisés (facultatif, ex. api.github.com, github.com)
  secrets-jail-use = { $name } → { $hosts }
 diff --git a/crates/zeo_i18n/locales/fr/zed-core.ftl b/crates/zeo_i18n/locales/fr/zed-core.ftl
-index e6976ff6..8ae47c69 100644
+index 2bc06af4..c041f0e9 100644
 --- a/crates/zeo_i18n/locales/fr/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/fr/zed-core.ftl
 @@ -292,7 +292,7 @@ zed-8b659f69b35e9522 = JSON non valide : %1
@@ -2477,7 +2477,7 @@ index b01b2f00..dbc0720f 100644
  secrets-field-hosts = host consentiti (facoltativi, es. api.github.com, github.com)
  secrets-jail-use = { $name } → { $hosts }
 diff --git a/crates/zeo_i18n/locales/it/zed-core.ftl b/crates/zeo_i18n/locales/it/zed-core.ftl
-index 1267401a..114cc14e 100644
+index 2cd1aa5b..bde8cb61 100644
 --- a/crates/zeo_i18n/locales/it/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/it/zed-core.ftl
 @@ -295,7 +295,7 @@ zed-8b659f69b35e9522 = JSON non valido: %1
@@ -2710,7 +2710,7 @@ index a9b117e8..3b4a2b81 100644
  secrets-field-hosts = 送信先ホスト（任意、例: api.github.com, github.com）
  secrets-jail-use = { $name } → { $hosts }
 diff --git a/crates/zeo_i18n/locales/ja/zed-core.ftl b/crates/zeo_i18n/locales/ja/zed-core.ftl
-index 30943213..25bd8ab3 100644
+index 0a20fc4e..657a6825 100644
 --- a/crates/zeo_i18n/locales/ja/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/ja/zed-core.ftl
 @@ -297,7 +297,7 @@ zed-8b659f69b35e9522 = 無効な JSON: %1
@@ -2958,7 +2958,7 @@ index f5a787db..141e1337 100644
  secrets-field-hosts = hosts para onde pode ir (opcional, ex.: api.github.com, github.com)
  secrets-jail-use = { $name } → { $hosts }
 diff --git a/crates/zeo_i18n/locales/pt-BR/zed-core.ftl b/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
-index f2b3f4b1..30a5a80a 100644
+index 20226029..286feb5e 100644
 --- a/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
 @@ -294,7 +294,7 @@ zed-8b659f69b35e9522 = JSON inválido: %1
@@ -3187,7 +3187,7 @@ index 4444f70a..afff81f6 100644
  secrets-field-hosts = разрешённые хосты (необязательно, напр. api.github.com, github.com)
  secrets-jail-use = { $name } → { $hosts }
 diff --git a/crates/zeo_i18n/locales/ru/zed-core.ftl b/crates/zeo_i18n/locales/ru/zed-core.ftl
-index be99db83..cd31b122 100644
+index 460a4c0c..ce552a6c 100644
 --- a/crates/zeo_i18n/locales/ru/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/ru/zed-core.ftl
 @@ -297,7 +297,7 @@ zed-8b659f69b35e9522 = недопустимый JSON: %1
@@ -3434,7 +3434,7 @@ index 8fe85aa5..f5fa60b0 100644
  secrets-field-hosts = 允许的主机（可选，例如 api.github.com, github.com）
  secrets-jail-use = { $name } → { $hosts }
 diff --git a/crates/zeo_i18n/locales/zh-CN/zed-core.ftl b/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
-index f7aa259d..9b35e79c 100644
+index fa172cd4..9018ac81 100644
 --- a/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
 @@ -296,7 +296,7 @@ zed-8b659f69b35e9522 = 无效的JSON：%1

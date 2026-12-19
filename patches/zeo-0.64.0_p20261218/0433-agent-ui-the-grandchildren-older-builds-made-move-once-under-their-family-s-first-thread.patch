@@ -1,0 +1,555 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lucascouts <lucascs@protonmail.com>
+Date: Sat, 19 Dec 2026 12:00:00 -0300
+Subject: [PATCH] agent_ui: the grandchildren older builds made move once under
+ their family's first thread
+
+0432 makes no second level; threads saved by older builds have them. On
+the first start, after the thread metadata has loaded, every sub-thread
+whose parent is itself a sub-thread is linked to the family's first
+thread. Nothing is deleted (operator, 2026-12-18).
+
+The old link is kept. A database domain of its own (`SubThreadRelinkDb`,
+so no other patch's migration list moves) has a table with the thread, its
+previous parent and the kind of fork, and a one-row table that marks the
+run. Links, records and mark are written in one transaction, so a crash in
+the middle leaves the old tree and the next start runs again.
+
+The way back is the action `agent: restore sub thread parents` in the
+command palette: every recorded thread that is still where the migration
+put it returns to its previous parent, and a toast says how many. A thread
+linked elsewhere since then is left alone. The mark stays, so the
+migration does not undo the undo.
+
+The migration itself is silent but for a log line: it changes indentation,
+not content.
+
+en-US carries the three toasts; the translations follow in 0436.
+
+Tests (agent_ui; filter `family_migration`): five -- every grandchild of a
+deep tree moves under the first thread; the way back, once; a pin
+survives; deleted threads in the chain; the run is marked even with
+nothing to move. Red: without the mark it
+runs again; without the record there is no way back.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+
+diff --git a/crates/agent_ui/src/thread_organization.rs b/crates/agent_ui/src/thread_organization.rs
+index a5dcd5fd..ee6cfc49 100644
+--- a/crates/agent_ui/src/thread_organization.rs
++++ b/crates/agent_ui/src/thread_organization.rs
+@@ -32,6 +32,7 @@ pub(crate) const MAX_TAGS_PER_THREAD: usize = 20;
+ 
+ pub mod description;
+ pub mod family;
++pub mod family_migration;
+ pub mod list_scope;
+ pub mod pin_scope;
+ pub mod primary_tag;
+@@ -341,6 +342,7 @@ pub fn init(cx: &mut App) {
+     list_scope::init(cx);
+     pin_scope::init(cx);
+     primary_tag::init(cx);
++    family_migration::init(cx);
+ }
+ 
+ /// Called by `ThreadMetadataStore::delete` while that store is being updated, so this must not
+@@ -1107,6 +1109,8 @@ enum Change {
+     /// `(id, name, name_key, position)`; the key carries a project list's project (§6.49).
+     ListPositions(Vec<(ListId, SharedString, String, u32)>),
+     ProjectMode(ProjectKey, bool),
++    /// The re-link's own records (`family_migration`), in the same transaction as its links.
++    Relink(family_migration::RelinkChange),
+ }
+ 
+ /// One user action's changes, applied to disk in one transaction.
+@@ -1143,7 +1147,10 @@ impl DbWrite {
+                 Change::ListPositions(positions) => {
+                     lists.extend(positions.iter().map(|(list_id, ..)| *list_id));
+                 }
+-                Change::Tag(..) | Change::ProjectMode(..) | Change::ClearManual(..) => {}
++                Change::Tag(..)
++                | Change::ProjectMode(..)
++                | Change::ClearManual(..)
++                | Change::Relink(..) => {}
+             }
+         }
+         let mut subjects: Vec<String> = threads
+@@ -1272,6 +1279,7 @@ fn apply_change(connection: &db::sqlez::connection::Connection, change: Change)
+         Change::ProjectMode(project, false) => connection.exec_bound::<String>(sql!(
+             DELETE FROM project_sort_mode WHERE project_key = ?
+         ))?(project.0.to_string()),
++        Change::Relink(change) => family_migration::apply(connection, change),
+     }
+ }
+ 
+diff --git a/crates/agent_ui/src/thread_organization/family_migration.rs b/crates/agent_ui/src/thread_organization/family_migration.rs
+new file mode 100644
+index 00000000..0967bc09
+--- /dev/null
++++ b/crates/agent_ui/src/thread_organization/family_migration.rs
+@@ -0,0 +1,248 @@
++//! The one-time re-link of the grandchildren older builds made (operator, 2026-12-18):
++//! sub-threads are one level deep, so a sub-thread of a sub-thread moves under its family's
++//! root. Nothing is deleted -- each link it changes is kept in `sub_thread_relinks`, and
++//! `agent::RestoreSubThreadParents` puts them back.
++//!
++//! It runs once per database, after the thread metadata has loaded, because a deleted parent
++//! ends a family (`family`) and only the metadata knows which threads exist. The new links, the
++//! record of the old ones and the mark that it ran are written in one transaction, so a crash
++//! leaves either all of it or none. Undone, it stays undone: the mark remains.
++//!
++//! A domain of its own for the reason `description` gives; in the same database file as the
++//! organization, whose writer carries both.
++
++use anyhow::{Context as _, Result};
++use db::{
++    sqlez::{connection::Connection, domain::Domain, thread_safe_connection::ThreadSafeConnection},
++    sqlez_macros::sql,
++};
++use gpui::{App, Context, actions};
++use workspace::{Toast, Workspace, notifications::NotificationId};
++use zeo_i18n::t;
++
++use super::{Change, DbWrite, ForkKind, ThreadOrganizationDb, ThreadOrganizationStore};
++use crate::thread_metadata_store::{ThreadId, ThreadMetadataStore};
++
++actions!(
++    agent,
++    [
++        /// Puts back the parents that sub-threads of sub-threads had before they were moved
++        /// under their family's first thread.
++        RestoreSubThreadParents,
++    ]
++);
++
++pub(crate) struct SubThreadRelinkDb(ThreadSafeConnection);
++
++static RELINK_MIGRATIONS: [&str; 1] = ["CREATE TABLE sub_thread_relinks(
++    thread_id BLOB PRIMARY KEY NOT NULL,
++    old_parent_thread_id BLOB NOT NULL,
++    new_parent_thread_id BLOB NOT NULL
++) STRICT;
++CREATE TABLE sub_thread_relink_run(
++    id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1)
++) STRICT;"];
++
++impl Domain for SubThreadRelinkDb {
++    const NAME: &str = stringify!(SubThreadRelinkDb);
++    const MIGRATIONS: &[&str] = &RELINK_MIGRATIONS;
++}
++
++db::static_connection!(SubThreadRelinkDb, [ThreadOrganizationDb]);
++
++/// A sub-thread moved from `old` to `new`.
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub(super) struct Relink {
++    thread_id: ThreadId,
++    old: ThreadId,
++    new: ThreadId,
++}
++
++/// What the organization's writer applies to this domain's tables.
++pub(super) enum RelinkChange {
++    Record(Relink),
++    Forget(ThreadId),
++    MarkRun,
++}
++
++pub(super) fn apply(connection: &Connection, change: RelinkChange) -> Result<()> {
++    match change {
++        RelinkChange::Record(relink) => {
++            connection.exec_bound::<(ThreadId, ThreadId, ThreadId)>(sql!(
++                INSERT OR REPLACE INTO sub_thread_relinks(
++                    thread_id, old_parent_thread_id, new_parent_thread_id
++                ) VALUES (?, ?, ?)
++            ))?((relink.thread_id, relink.old, relink.new))
++        }
++        RelinkChange::Forget(thread_id) => connection.exec_bound::<ThreadId>(sql!(
++            DELETE FROM sub_thread_relinks WHERE thread_id = ?
++        ))?(thread_id),
++        RelinkChange::MarkRun => {
++            connection.exec(sql!(INSERT OR IGNORE INTO sub_thread_relink_run(id) VALUES (1)))?()
++        }
++    }
++}
++
++fn has_run(db: &SubThreadRelinkDb) -> Result<bool> {
++    let run = db.select_row::<i64>(sql!(SELECT id FROM sub_thread_relink_run))?()
++        .context("reading sub_thread_relink_run")?;
++    Ok(run.is_some())
++}
++
++fn recorded(db: &SubThreadRelinkDb) -> Result<Vec<Relink>> {
++    let rows = db.select::<(ThreadId, ThreadId, ThreadId)>(sql!(
++        SELECT thread_id, old_parent_thread_id, new_parent_thread_id FROM sub_thread_relinks
++    ))?()
++    .context("reading sub_thread_relinks")?;
++    Ok(rows
++        .into_iter()
++        .map(|(thread_id, old, new)| Relink {
++            thread_id,
++            old,
++            new,
++        })
++        .collect())
++}
++
++pub(super) fn init(cx: &mut App) {
++    cx.observe_new(|workspace: &mut Workspace, _, _| {
++        workspace.register_action(|workspace, _: &RestoreSubThreadParents, _, cx| {
++            restore_from_action(workspace, cx)
++        });
++    })
++    .detach();
++
++    let Some(metadata) = ThreadMetadataStore::try_global(cx) else {
++        return;
++    };
++    let loaded = metadata.read(cx).reload_task();
++    cx.spawn(async move |cx| {
++        loaded.await;
++        cx.update(run_once);
++    })
++    .detach();
++}
++
++/// Re-links every grandchild under its family's root, unless an earlier start already did.
++pub(super) fn run_once(cx: &mut App) {
++    let Some(store) = ThreadOrganizationStore::try_global(cx) else {
++        return;
++    };
++    // Metadata that failed to load would read as every parent deleted: wait for another start.
++    if !ThreadMetadataStore::try_global(cx).is_some_and(|metadata| metadata.read(cx).is_loaded()) {
++        log::warn!("thread_organization: sub-threads not re-linked, the thread list did not load");
++        return;
++    }
++    match has_run(&SubThreadRelinkDb::global(cx)) {
++        Ok(false) => {}
++        Ok(true) => return,
++        Err(error) => {
++            log::warn!("thread_organization: sub-threads not re-linked: {error:#}");
++            return;
++        }
++    }
++    let count = store.update(cx, |store, cx| store.relink_grandchildren(cx));
++    log::info!("thread_organization event=sub_threads_relinked count={count}");
++}
++
++/// Puts every recorded link back and returns how many: one whose thread was linked elsewhere
++/// since, or whose old parent was deleted, stays as it is.
++pub fn restore(cx: &mut App) -> Result<usize> {
++    let Some(store) = ThreadOrganizationStore::try_global(cx) else {
++        return Ok(0);
++    };
++    let relinks = recorded(&SubThreadRelinkDb::global(cx))?;
++    let count = store.update(cx, |store, cx| store.restore_relinked(&relinks, cx));
++    log::info!("thread_organization event=sub_thread_parents_restored count={count}");
++    Ok(count)
++}
++
++fn restore_from_action(workspace: &mut Workspace, cx: &mut Context<Workspace>) {
++    struct SubThreadParentsToast;
++    let message = match restore(cx) {
++        Ok(0) => t!("sub-threads-restore-none"),
++        Ok(count) => t!("sub-threads-restored", count = count),
++        Err(error) => {
++            log::error!("thread_organization: restoring sub-thread parents failed: {error:#}");
++            t!("sub-threads-restore-failed")
++        }
++    };
++    workspace.show_toast(
++        Toast::new(NotificationId::unique::<SubThreadParentsToast>(), message).autohide(),
++        cx,
++    );
++}
++
++impl ThreadOrganizationStore {
++    fn relink(&mut self, relink: Relink, kind: ForkKind, write: &mut DbWrite) {
++        self.update_thread(relink.thread_id, write, |organization| {
++            organization.parent = Some((relink.new, kind))
++        });
++        write
++            .changes
++            .push(Change::SetParent(relink.thread_id, relink.new, kind));
++    }
++
++    fn relink_grandchildren(&mut self, cx: &mut Context<Self>) -> usize {
++        // Every new parent is read from the tree as it was, before any link moves.
++        let relinks: Vec<(Relink, ForkKind)> = self
++            .sub_threads()
++            .into_iter()
++            .filter_map(|thread_id| {
++                let (old, kind) = self.parent(thread_id)?;
++                let new = self.family_root(old, cx);
++                // In a loop of links the climb can end at the thread itself.
++                (new != old && new != thread_id).then_some((
++                    Relink {
++                        thread_id,
++                        old,
++                        new,
++                    },
++                    kind,
++                ))
++            })
++            .collect();
++        let mut write = DbWrite::new("relink_grandchildren");
++        for (relink, kind) in &relinks {
++            self.relink(*relink, *kind, &mut write);
++            write
++                .changes
++                .push(Change::Relink(RelinkChange::Record(*relink)));
++        }
++        write.changes.push(Change::Relink(RelinkChange::MarkRun));
++        self.commit(write, cx);
++        relinks.len()
++    }
++
++    fn restore_relinked(&mut self, relinks: &[Relink], cx: &mut Context<Self>) -> usize {
++        let Some(metadata) = ThreadMetadataStore::try_global(cx) else {
++            return 0;
++        };
++        let mut write = DbWrite::new("restore_relinked");
++        let mut restored = 0;
++        for relink in relinks {
++            let Some((parent, kind)) = self.parent(relink.thread_id) else {
++                continue;
++            };
++            if parent != relink.new || metadata.read(cx).entry(relink.old).is_none() {
++                continue;
++            }
++            let back = Relink {
++                thread_id: relink.thread_id,
++                old: relink.new,
++                new: relink.old,
++            };
++            self.relink(back, kind, &mut write);
++            write
++                .changes
++                .push(Change::Relink(RelinkChange::Forget(relink.thread_id)));
++            restored += 1;
++        }
++        self.commit(write, cx);
++        restored
++    }
++}
++
++#[cfg(test)]
++#[path = "family_migration_tests.rs"]
++mod tests;
+diff --git a/crates/agent_ui/src/thread_organization/family_migration_tests.rs b/crates/agent_ui/src/thread_organization/family_migration_tests.rs
+new file mode 100644
+index 00000000..c9b2cae8
+--- /dev/null
++++ b/crates/agent_ui/src/thread_organization/family_migration_tests.rs
+@@ -0,0 +1,193 @@
++// 0433: the one-time re-link of the grandchildren older builds made, and its way back. The store
++// is the real global over the per-test AppDatabase; an older build's links are written straight
++// to its table. Filter: `family_migration`.
++
++use gpui::{Entity, TestAppContext};
++
++use super::super::test_helpers::*;
++use super::super::{ThreadOrganizationDb, ThreadOrganizationStore};
++use super::{SubThreadRelinkDb, has_run, recorded, restore};
++use crate::thread_metadata_store::ThreadId;
++
++/// A start of Zeo over the same databases: a new store, loaded, and the re-link's turn.
++fn start(cx: &mut TestAppContext) -> Entity<ThreadOrganizationStore> {
++    cx.update(crate::thread_organization::init);
++    cx.run_until_parked();
++    cx.update(|cx| ThreadOrganizationStore::global(cx))
++}
++
++/// A link as an older build stored it.
++async fn stored_link(child: ThreadId, parent: ThreadId, kind: &'static str, cx: &TestAppContext) {
++    let db = cx.read(ThreadOrganizationDb::global);
++    db.write(move |connection| {
++        connection
++            .exec_bound::<(ThreadId, ThreadId, &str)>(
++                "INSERT INTO thread_organization(thread_id, parent_thread_id, fork_kind) \
++                 VALUES (?, ?, ?)",
++            )
++            .expect("the insert prepares")((child, parent, kind))
++        .expect("the insert runs");
++    })
++    .await;
++}
++
++/// (parent, kind) as the table has it.
++fn on_disk(child: ThreadId, cx: &TestAppContext) -> Option<(ThreadId, String)> {
++    let db = cx.read(ThreadOrganizationDb::global);
++    db.select_row_bound::<ThreadId, (ThreadId, String)>(
++        "SELECT parent_thread_id, fork_kind FROM thread_organization \
++         WHERE thread_id = ? AND parent_thread_id IS NOT NULL",
++    )
++    .expect("the select prepares")(child)
++    .expect("the select runs")
++}
++
++fn parent_of(
++    store: &Entity<ThreadOrganizationStore>,
++    child: ThreadId,
++    cx: &TestAppContext,
++) -> Option<ThreadId> {
++    store.read_with(cx, |store, _| store.parent(child).map(|(parent, _)| parent))
++}
++
++struct Tree {
++    root: ThreadId,
++    child: ThreadId,
++    grandchild: ThreadId,
++    great_grandchild: ThreadId,
++}
++
++/// Four levels, as the message menu could make them before 0432.
++async fn deep_tree(cx: &mut TestAppContext) -> Tree {
++    let tree = Tree {
++        root: thread(cx),
++        child: thread(cx),
++        grandchild: thread(cx),
++        great_grandchild: thread(cx),
++    };
++    stored_link(tree.child, tree.root, "clean", cx).await;
++    stored_link(tree.grandchild, tree.child, "with_context", cx).await;
++    stored_link(tree.great_grandchild, tree.grandchild, "clean", cx).await;
++    tree
++}
++
++#[gpui::test]
++async fn family_migration_moves_every_grandchild_under_the_root(cx: &mut TestAppContext) {
++    init(cx);
++    let tree = deep_tree(cx).await;
++    let store = start(cx);
++
++    for id in [tree.child, tree.grandchild, tree.great_grandchild] {
++        assert_eq!(parent_of(&store, id, cx), Some(tree.root));
++    }
++    assert_eq!(
++        on_disk(tree.grandchild, cx),
++        Some((tree.root, "with_context".to_string())),
++        "written, with its kind"
++    );
++    let mut old: Vec<_> = recorded(&cx.read(SubThreadRelinkDb::global))
++        .expect("readable")
++        .into_iter()
++        .map(|relink| (relink.thread_id, relink.old, relink.new))
++        .collect();
++    old.sort_by_key(|(thread_id, ..)| *thread_id != tree.grandchild);
++    assert_eq!(
++        old,
++        [
++            (tree.grandchild, tree.child, tree.root),
++            (tree.great_grandchild, tree.grandchild, tree.root),
++        ],
++        "the old links are kept, and only of the threads that moved"
++    );
++}
++
++#[gpui::test]
++async fn family_migration_is_undone_and_does_not_run_again(cx: &mut TestAppContext) {
++    init(cx);
++    let tree = deep_tree(cx).await;
++    start(cx);
++    assert_eq!(cx.update(restore).expect("restored"), 2);
++    cx.run_until_parked();
++
++    let store = start(cx);
++    assert_eq!(parent_of(&store, tree.child, cx), Some(tree.root));
++    assert_eq!(parent_of(&store, tree.grandchild, cx), Some(tree.child));
++    assert_eq!(
++        parent_of(&store, tree.great_grandchild, cx),
++        Some(tree.grandchild),
++        "the tree is the one before the re-link, after another start too"
++    );
++    assert_eq!(
++        on_disk(tree.grandchild, cx),
++        Some((tree.child, "with_context".to_string()))
++    );
++    assert_eq!(
++        cx.update(restore).expect("nothing left"),
++        0,
++        "a second undo has nothing to put back"
++    );
++}
++
++/// The rest of a thread's organization is not the re-link's to touch.
++#[gpui::test]
++async fn family_migration_hostile_a_pin_survives(cx: &mut TestAppContext) {
++    init(cx);
++    let tree = deep_tree(cx).await;
++    let db = cx.read(ThreadOrganizationDb::global);
++    run_sql(
++        &db,
++        "UPDATE thread_organization SET pinned_position = 0 WHERE fork_kind = 'with_context'"
++            .to_string(),
++    )
++    .await;
++    start(cx);
++    let store = start(cx);
++    assert_eq!(pinned(&store, cx), [tree.grandchild]);
++    assert_eq!(parent_of(&store, tree.grandchild, cx), Some(tree.root));
++}
++
++/// A deleted thread ends the family, and an undo never names one.
++#[gpui::test]
++async fn family_migration_hostile_deleted_threads(cx: &mut TestAppContext) {
++    init(cx);
++    let tree = deep_tree(cx).await;
++    delete_thread(tree.root, cx);
++    let store = start(cx);
++    assert_eq!(
++        parent_of(&store, tree.grandchild, cx),
++        Some(tree.child),
++        "the child of a deleted root is the root now"
++    );
++    assert_eq!(
++        parent_of(&store, tree.great_grandchild, cx),
++        Some(tree.child)
++    );
++
++    delete_thread(tree.grandchild, cx);
++    assert_eq!(
++        cx.update(restore).expect("restored"),
++        0,
++        "the great-grandchild's old parent is gone"
++    );
++    assert_eq!(
++        parent_of(&store, tree.great_grandchild, cx),
++        Some(tree.child)
++    );
++}
++
++/// Nothing to move is still a run: a tree made later is never re-linked behind the user's back.
++#[gpui::test]
++async fn family_migration_runs_once_even_with_nothing_to_move(cx: &mut TestAppContext) {
++    init(cx);
++    let (root, child) = (thread(cx), thread(cx));
++    stored_link(child, root, "clean", cx).await;
++    assert!(!has_run(&cx.read(SubThreadRelinkDb::global)).expect("readable"));
++    let store = start(cx);
++    assert!(has_run(&cx.read(SubThreadRelinkDb::global)).expect("readable"));
++    assert_eq!(parent_of(&store, child, cx), Some(root));
++    assert!(
++        recorded(&cx.read(SubThreadRelinkDb::global))
++            .expect("readable")
++            .is_empty()
++    );
++}
+diff --git a/crates/zeo_i18n/locales/en-US/agent-sub-threads.ftl b/crates/zeo_i18n/locales/en-US/agent-sub-threads.ftl
+index a32689e2..1410bc59 100644
+--- a/crates/zeo_i18n/locales/en-US/agent-sub-threads.ftl
++++ b/crates/zeo_i18n/locales/en-US/agent-sub-threads.ftl
+@@ -28,3 +28,11 @@ sub-threads-badge-drill = { $count ->
+     [one] 1 sub-thread: double-click the thread to list it here
+    *[other] { $count } sub-threads: double-click the thread to list them here
+ }
++# What `agent: restore sub thread parents` did: it undoes the one-time move of a sub-thread's
++# own sub-threads under the first thread of the family.
++sub-threads-restored = { $count ->
++    [one] 1 sub-thread is back under its previous parent
++   *[other] { $count } sub-threads are back under their previous parents
++}
++sub-threads-restore-none = No sub-thread was moved from another parent
++sub-threads-restore-failed = Couldn't restore the previous parents
