@@ -1155,6 +1155,10 @@
 # half of the operator's breadcrumb fix (2026-12-17), split from 0409 on 2026-12-18. On 0172,
 # and 0382 for its test's page.
 0410-settings-ui-0172-s-zeo-badge-stays-beside-the-page-s-name-in-a-long-breadcrumb.patch
+# 0418: Up opens the Message History card only with the caret at the very start of the draft
+# (it moves the caret first, as in any editor); agent::OpenMessageHistory, Ctrl-Up in the
+# composer, opens it from anywhere (operator, 2026-12-18). On 0384.
+0418-agent-ui-up-opens-the-message-history-card-only-from-the-start-of-the-draft-ctrl-up-from-anywhere.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch
