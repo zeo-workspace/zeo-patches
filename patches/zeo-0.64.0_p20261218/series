@@ -1164,6 +1164,10 @@
 0419-sidebar-the-drill-in-view-opens-on-a-double-click-or-right-and-left-goes-back.patch
 # 0420: the catalog follows 0418 and 0419 in sixteen languages; last in the group for 0325's reason.
 0420-zeo-i18n-the-catalog-follows-0418-and-0419-in-sixteen-languages.patch
+# 0421: the composer menu's spelling section comes last, after Paste as Plain Text; 0385's
+# suggestion card and 0361's strip are removed with their actions and Ctrl-Alt-1/2/3;
+# agent.spell_check_suggestion_strip is still accepted and ignored (operator, 2026-12-18).
+0421-agent-ui-settings-ui-spelling-corrections-are-the-composer-menu-s-last-section-the-suggestion-card-and-strip-are-removed.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch
