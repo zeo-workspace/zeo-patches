@@ -58,13 +58,18 @@ runs the toolchain's interpreter with the environment's PATH) and added a second
 `sys.prefix`. Both get the prelude that drops the working directory from `sys.path`: the new
 script imports `json`, `pathlib`, `jupyter_client` and `traitlets`, the same exposure the
 first probe had. The new probe runs inside the kernel launch, so the trust gate already
-covers it. No test of its own for the new probe's prelude (upstream's
-`test_python_kernel_launch_environment` runs it against a shell script standing in for
-Python, which still passes two arguments).
+covers it. Its code is built by `python_kernel_env_probe_code` (prelude, then upstream's
+script), which 0415 reuses for a jailed project. Test:
+`test_zeo_python_kernel_env_probe_drops_the_working_directory` (the code starts with the
+prelude and ends with upstream's script; a shell script standing in for the interpreter
+records what `-c` was handed when a Python environment's kernel command is built).
+Upstream's `test_python_kernel_launch_environment` names its stand-in interpreter `python`
+and then runs it as the kernel, expecting its `-m` argv; with this patch a program named
+python* gets `-c` instead, so in that test the stand-in is named `interpreter`.
 ---
 
 diff --git a/crates/repl/src/kernels/mod.rs b/crates/repl/src/kernels/mod.rs
-index 1bf90d17..a219fc1f 100644
+index 68748ba7..e5164b12 100644
 --- a/crates/repl/src/kernels/mod.rs
 +++ b/crates/repl/src/kernels/mod.rs
 @@ -8,6 +8,7 @@ use log;
@@ -75,23 +80,37 @@ index 1bf90d17..a219fc1f 100644
  use project::{Project, ProjectPath, Toolchains, WorktreeId};
  use remote::RemoteConnectionOptions;
  pub use remote_kernels::*;
-@@ -273,7 +274,14 @@ impl PythonEnvKernelSpecification {
-             .collect();
+@@ -285,7 +286,9 @@ impl PythonEnvKernelSpecification {
+         );
  
          let mut probe = util::command::new_command(&self.path);
 -        probe.args(["-c", include_str!("python_kernel_env.py")]);
 +        // Zeo (security audit §6.61, finding 2): this probe imports modules too, so it drops
 +        // the working directory from `sys.path` first, as the `import ipykernel` probe does.
-+        let probe_code = format!(
-+            "{}{}",
-+            native_kernel::PYTHON_DROP_CWD_PRELUDE,
-+            include_str!("python_kernel_env.py")
-+        );
-+        probe.args(["-c", probe_code.as_str()]);
++        probe.args(["-c", python_kernel_env_probe_code().as_str()]);
+         probe.envs(project_environment);
          if let Some(env) = &self.kernelspec.env {
              substitution_env.extend(
-                 env.iter().map(|(key, value)| {
-@@ -631,6 +639,23 @@ fn extract_environment_kind(toolchain_json: &serde_json::Value) -> Option<String
+@@ -328,6 +331,18 @@ impl PythonEnvKernelSpecification {
+     }
+ }
+ 
++/// Zeo (security audit §6.61, finding 2): the code of upstream's probe of a Python environment's
++/// default kernelspec (Zed PR #67002), behind the prelude that drops the working directory from
++/// `sys.path` -- the script imports `json`, `pathlib`, `jupyter_client` and `traitlets`, and a
++/// file of one of those names in the folder the probe starts in must not be what runs.
++pub(crate) fn python_kernel_env_probe_code() -> String {
++    format!(
++        "{}{}",
++        native_kernel::PYTHON_DROP_CWD_PRELUDE,
++        include_str!("python_kernel_env.py")
++    )
++}
++
+ // Match string.Template.safe_substitute as used by Jupyter: expand ASCII
+ // identifiers, escape dollars with $$, and preserve unknown or malformed
+ // placeholders. Do not recursively expand values from the environment.
+@@ -644,6 +659,23 @@ fn extract_environment_kind(toolchain_json: &serde_json::Value) -> Option<String
      Some(label.to_string())
  }
  
@@ -115,7 +134,7 @@ index 1bf90d17..a219fc1f 100644
  pub fn python_env_kernel_specifications(
      project: &Entity<Project>,
      worktree_id: WorktreeId,
-@@ -638,6 +663,10 @@ pub fn python_env_kernel_specifications(
+@@ -651,6 +683,10 @@ pub fn python_env_kernel_specifications(
  ) -> impl Future<Output = Result<Vec<KernelSpecification>>> + use<> {
      let python_language = LanguageName::new_static("Python");
      let is_remote = project.read(cx).is_remote();
@@ -126,7 +145,7 @@ index 1bf90d17..a219fc1f 100644
      let wsl_distro = project
          .read(cx)
          .remote_connection_options(cx)
-@@ -666,6 +695,12 @@ pub fn python_env_kernel_specifications(
+@@ -679,6 +715,12 @@ pub fn python_env_kernel_specifications(
      let background_executor = cx.background_executor().clone();
  
      async move {
@@ -139,7 +158,7 @@ index 1bf90d17..a219fc1f 100644
          let (toolchains, user_toolchains) = if let Some(Toolchains {
              toolchains,
              root_path: _,
-@@ -758,8 +793,11 @@ pub fn python_env_kernel_specifications(
+@@ -771,8 +813,11 @@ pub fn python_env_kernel_specifications(
                      if let Some(path) = &venv_path {
                          check.env("PATH", path);
                      }
@@ -153,10 +172,10 @@ index 1bf90d17..a219fc1f 100644
                          .env_remove("PYTHONEXECUTABLE")
                          .env_remove("__PYVENV_LAUNCHER__")
 diff --git a/crates/repl/src/kernels/native_kernel.rs b/crates/repl/src/kernels/native_kernel.rs
-index d7652fd4..04ff6049 100644
+index 643083dd..acbf0317 100644
 --- a/crates/repl/src/kernels/native_kernel.rs
 +++ b/crates/repl/src/kernels/native_kernel.rs
-@@ -99,6 +99,9 @@ impl LocalKernelSpecification {
+@@ -102,6 +102,9 @@ impl LocalKernelSpecification {
              self.name
          );
  
@@ -166,7 +185,7 @@ index d7652fd4..04ff6049 100644
          let mut cmd = util::command::new_std_command(&argv[0]);
  
          for arg in &argv[1..] {
-@@ -125,6 +128,48 @@ impl LocalKernelSpecification {
+@@ -128,6 +131,48 @@ impl LocalKernelSpecification {
      }
  }
  
@@ -215,7 +234,7 @@ index d7652fd4..04ff6049 100644
  // Find a set of open ports. This creates a listener with port set to 0. The listener will be closed at the end when it goes out of scope.
  // There's a race condition between closing the ports and usage by a kernel, but it's inherent to the Jupyter protocol.
  async fn peek_ports(ip: IpAddr) -> Result<[u16; 5]> {
-@@ -488,6 +533,99 @@ mod test {
+@@ -491,6 +536,162 @@ mod test {
          )
      }
  
@@ -243,6 +262,69 @@ index d7652fd4..04ff6049 100644
 +        ] {
 +            assert_eq!(python_module_argv_without_cwd(&kept), None, "{kept:?}");
 +        }
++    }
++
++    /// Upstream's second probe (Zed PR #67002: the default kernelspec under the interpreter's
++    /// `sys.prefix`, read when a Python environment's kernel starts) is run with the prelude
++    /// first, so nothing it imports comes from the folder it starts in.
++    #[cfg(unix)]
++    #[gpui::test]
++    fn test_zeo_python_kernel_env_probe_drops_the_working_directory(cx: &mut TestAppContext) {
++        use std::os::unix::fs::PermissionsExt;
++
++        let code = crate::kernels::python_kernel_env_probe_code();
++        assert!(code.starts_with(PYTHON_DROP_CWD_PRELUDE));
++        assert!(code.ends_with(include_str!("python_kernel_env.py")));
++
++        let executor = cx.executor();
++        smol::block_on(async {
++            let directory = tempfile::tempdir().unwrap();
++            let python_path = directory.path().join("python");
++            let probe_code = directory.path().join("probe-code");
++            // Stands in for the interpreter: records the code the probe hands to `-c`.
++            std::fs::write(
++                &python_path,
++                format!(
++                    "#!/bin/sh\nif [ \"$1\" = \"-c\" ]; then printf '%s' \"$2\" > {}; fi\n",
++                    probe_code.display()
++                ),
++            )
++            .unwrap();
++            std::fs::set_permissions(&python_path, std::fs::Permissions::from_mode(0o755)).unwrap();
++            let spec = NativeKernelSpecification::PythonEnv(PythonEnvKernelSpecification {
++                venv_path: None,
++                name: "venv".to_string(),
++                path: python_path.clone(),
++                kernelspec: JupyterKernelspec {
++                    argv: vec![
++                        python_path.to_string_lossy().into_owned(),
++                        "-m".to_string(),
++                        "ipykernel_launcher".to_string(),
++                        "-f".to_string(),
++                        "{connection_file}".to_string(),
++                    ],
++                    display_name: "venv".to_string(),
++                    language: "python".to_string(),
++                    interrupt_mode: None,
++                    metadata: None,
++                    env: None,
++                },
++                has_ipykernel: true,
++                environment_kind: None,
++            });
++            spec.command(
++                &directory.path().join("connection.json"),
++                &HashMap::default(),
++                &executor,
++            )
++            .await
++            .unwrap();
++            let ran = std::fs::read_to_string(&probe_code).expect("the probe ran");
++            assert!(
++                ran.starts_with(PYTHON_DROP_CWD_PRELUDE),
++                "the probe ran without the prelude: {ran:?}"
++            );
++        });
 +    }
 +
 +    /// End to end, with the machine's Python: a module of the same name planted in the kernel's
@@ -315,6 +397,18 @@ index d7652fd4..04ff6049 100644
      #[test]
      fn test_command_applies_project_environment() -> Result<()> {
          let kernel_specification = LocalKernelSpecification {
+@@ -649,7 +850,10 @@ fi
+         let no_project_environment = collections::HashMap::default();
+         smol::block_on(async {
+             let directory = tempfile::tempdir().unwrap();
+-            let python_path = directory.path().join("python");
++            // Zeo: upstream names this stand-in `python`; run as the kernel it must see its
++            // own `-m` argv, which Zeo rewrites to `-c` for a program named python* (0401,
++            // `python_module_argv_without_cwd`), so here it goes by another name.
++            let python_path = directory.path().join("interpreter");
+             let probe_output = directory.path().join("probe-output");
+             let connection_path = directory.path().join("connection.json");
+ 
 diff --git a/crates/repl/src/notebook/notebook_ui.rs b/crates/repl/src/notebook/notebook_ui.rs
 index 50fbb6f5..1ef04d4c 100644
 --- a/crates/repl/src/notebook/notebook_ui.rs

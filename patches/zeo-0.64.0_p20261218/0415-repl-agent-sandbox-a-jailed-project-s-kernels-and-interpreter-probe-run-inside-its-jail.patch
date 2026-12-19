@@ -71,15 +71,29 @@ project that would be the project's interpreter on the host again, so:
   `VIRTUAL_ENV`. `run_ipykernel_probe` takes that prepared command for the unjailed case; the
   jailed and refused cases are as before.
 
-What a jailed project loses for now: the `env` of the default kernelspec under a Python
-environment's `sys.prefix` (#67002's feature) is not applied to a jailed kernel -- reading
-it needs the probe to run inside the jail, which is not written. A registered Jupyter
-kernelspec's own `env` still is.
+- #67002's probe itself runs inside the jail for a jailed Python environment (operator,
+  2026-12-18), so a jailed kernel gets the same `sys.prefix` kernelspec env as an unjailed
+  one: `kernel_env_probe_command` is the request (the interpreter, 0401's
+  `python_kernel_env_probe_code`, the kernelspec's own variables and the environment's
+  PATH -- never the project shell's environment), the jail wraps it through the same hook
+  as the kernel (so 0416 keeps kyomei's account away from it and 0401's trust gate, which
+  holds the whole launch, covers it), and `run_jailed_kernel_env_probe` runs what the jail
+  returned and reads the answer as upstream does, a `${VAR}` expanding from the environment
+  the jail starts with. It gets five seconds (upstream's host probe gets two; the jail has
+  to start first); a probe that fails or times out starts the kernel without overrides, a
+  jail that refuses the probe refuses the kernel (`event=kernel_env_probe_jail_refused`),
+  and nothing falls back to the host. One more kekkai start per jailed Python-environment
+  kernel.
 
-New test: test_zeo_a_jailed_python_environment_kernel_request_never_runs_the_interpreter (a
-Python environment whose interpreter leaves a marker when run: the jailed request is built,
-the marker is absent, the PATH is in the request). The two probe tests pass a host probe
-that must not run.
+New tests: test_zeo_a_jailed_python_environments_kernelspec_probe_runs_inside_its_jail (the
+jail is asked for the probe with the prelude, the kernelspec's variables and the PATH; its
+answer expands from the jail's environment; an interpreter that leaves a marker when run
+leaves none) and
+test_zeo_a_jailed_python_environment_kernel_request_never_runs_the_interpreter (the request
+is built, the marker is absent, the PATH is in the request). The two `import ipykernel`
+probe tests pass a host probe that must not run. Not covered: the probe wired through
+`NativeRunningKernel::new` end to end (the Session test starts a registered Jupyter
+kernelspec, which has no probe), and a real interpreter inside a real jail.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -324,7 +338,7 @@ index 8bed9b45..5562a427 100644
          let secret_args = jail_secrets::secret_args(&secrets);
          let forwarded = matches!(checked.memory_port, MemoryPort::Forwarded(_));
 diff --git a/crates/repl/src/kernels/mod.rs b/crates/repl/src/kernels/mod.rs
-index 20e3db14..d908cd86 100644
+index 68c5f36f..8b93bca4 100644
 --- a/crates/repl/src/kernels/mod.rs
 +++ b/crates/repl/src/kernels/mod.rs
 @@ -21,6 +21,12 @@ pub use ssh_kernel::*;
@@ -340,7 +354,7 @@ index 20e3db14..d908cd86 100644
  
  use std::collections::HashMap;
  use std::ffi::{OsStr, OsString};
-@@ -696,6 +702,10 @@ pub fn python_env_kernel_specifications(
+@@ -716,6 +722,10 @@ pub fn python_env_kernel_specifications(
          .map(|w| w.read(cx).abs_path());
  
      let background_executor = cx.background_executor().clone();
@@ -351,7 +365,7 @@ index 20e3db14..d908cd86 100644
  
      async move {
          if !trusted {
-@@ -715,11 +725,30 @@ pub fn python_env_kernel_specifications(
+@@ -735,11 +745,30 @@ pub fn python_env_kernel_specifications(
              return Ok(Vec::new());
          };
  
@@ -384,7 +398,7 @@ index 20e3db14..d908cd86 100644
                  let wsl_distro = wsl_distro.clone();
                  background_executor.spawn(async move {
                      // For remote projects, we assume python is available assuming toolchain is reported.
-@@ -796,18 +825,18 @@ pub fn python_env_kernel_specifications(
+@@ -816,18 +845,18 @@ pub fn python_env_kernel_specifications(
                      if let Some(path) = &venv_path {
                          check.env("PATH", path);
                      }
@@ -411,7 +425,7 @@ index 20e3db14..d908cd86 100644
                      let kernelspec = JupyterKernelspec {
                          argv: vec![
 diff --git a/crates/repl/src/kernels/native_kernel.rs b/crates/repl/src/kernels/native_kernel.rs
-index 04ff6049..9e8f0477 100644
+index acbf0317..ba459444 100644
 --- a/crates/repl/src/kernels/native_kernel.rs
 +++ b/crates/repl/src/kernels/native_kernel.rs
 @@ -11,7 +11,7 @@ use jupyter_protocol::{
@@ -423,14 +437,16 @@ index 04ff6049..9e8f0477 100644
  use smol::net::TcpListener;
  use std::{
      env,
-@@ -50,6 +50,27 @@ impl NativeKernelSpecification {
+@@ -50,6 +50,29 @@ impl NativeKernelSpecification {
          connection_path: &PathBuf,
          project_environment: &HashMap<String, String>,
          executor: &gpui::BackgroundExecutor,
 +    ) -> Result<std::process::Command> {
 +        let mut cmd = self.command_without_probe(connection_path, project_environment)?;
 +        if let Self::PythonEnv(spec) = self
-+            && let Some(overrides) = spec.environment_overrides(executor).await
++            && let Some(overrides) = spec
++                .environment_overrides(project_environment, executor)
++                .await
 +        {
 +            cmd.envs(overrides);
 +            // Again, after the overrides: a kernelspec must not bring these back.
@@ -443,7 +459,7 @@ index 04ff6049..9e8f0477 100644
 +    /// Zeo: the kernel's command built without running anything -- everything `command` does
 +    /// except upstream's probe of the interpreter's default kernelspec (Zed PR #67002,
 +    /// `environment_overrides`), which runs the project's interpreter on the host. A jailed
-+    /// kernel is built from this alone (`zeo_kernel_jail`).
++    /// kernel is built from this, and its probe runs inside the jail (`zeo_kernel_jail`).
 +    pub(crate) fn command_without_probe(
 +        &self,
 +        connection_path: &PathBuf,
@@ -451,17 +467,20 @@ index 04ff6049..9e8f0477 100644
      ) -> Result<std::process::Command> {
          match self {
              Self::Jupyter(spec) => spec.command(connection_path, project_environment),
-@@ -63,9 +84,6 @@ impl NativeKernelSpecification {
+@@ -63,12 +86,6 @@ impl NativeKernelSpecification {
                  if let Some(path) = &spec.venv_path {
                      cmd.env("PATH", path);
                  }
--                if let Some(overrides) = spec.environment_overrides(executor).await {
+-                if let Some(overrides) = spec
+-                    .environment_overrides(project_environment, executor)
+-                    .await
+-                {
 -                    cmd.envs(overrides);
 -                }
                  cmd.env_remove("PYTHONEXECUTABLE");
                  cmd.env_remove("__PYVENV_LAUNCHER__");
                  Ok(cmd)
-@@ -84,7 +102,7 @@ impl Eq for LocalKernelSpecification {}
+@@ -87,7 +104,7 @@ impl Eq for LocalKernelSpecification {}
  
  impl LocalKernelSpecification {
      #[must_use]
@@ -470,7 +489,7 @@ index 04ff6049..9e8f0477 100644
          &self,
          connection_path: &PathBuf,
          project_environment: &HashMap<String, String>,
-@@ -187,6 +205,8 @@ async fn peek_ports(ip: IpAddr) -> Result<[u16; 5]> {
+@@ -190,6 +207,8 @@ async fn peek_ports(ip: IpAddr) -> Result<[u16; 5]> {
  pub struct NativeRunningKernel {
      pub process: util::process::Child,
      connection_path: PathBuf,
@@ -479,7 +498,7 @@ index 04ff6049..9e8f0477 100644
      _process_status_task: Option<Task<()>>,
      pub working_directory: PathBuf,
      pub request_tx: mpsc::Sender<JupyterMessage>,
-@@ -209,63 +229,162 @@ impl NativeRunningKernel {
+@@ -212,63 +231,197 @@ impl NativeRunningKernel {
          entity_id: EntityId,
          working_directory: PathBuf,
          project_environment: Option<Entity<ProjectEnvironment>>,
@@ -563,12 +582,47 @@ index 04ff6049..9e8f0477 100644
                  .await?;
 -            cmd.current_dir(&working_directory);
 +                // The kernelspec's own variables only: the project shell's environment stays
-+                // out. Built without upstream's probe of the interpreter's default kernelspec
-+                // (Zed PR #67002), which would run the project's interpreter on the host.
-+                let request = super::zeo_kernel_jail::jailed_kernel_request(
-+                    &kernel_specification
-+                        .command_without_probe(&connection_path, &HashMap::default())?,
-+                );
++                // out. Built without upstream's host probe of the interpreter's default
++                // kernelspec (Zed PR #67002): for a Python environment that probe is run inside
++                // the jail instead, and what it finds is added as upstream adds it.
++                let mut command = kernel_specification
++                    .command_without_probe(&connection_path, &HashMap::default())?;
++                if let NativeKernelSpecification::PythonEnv(spec) = &kernel_specification {
++                    match super::zeo_kernel_jail::jail_process(
++                        project.as_ref(),
++                        super::zeo_kernel_jail::kernel_env_probe_command(spec),
++                        Vec::new(),
++                        &async_app,
++                    )
++                    .await
++                    {
++                        Ok(Some(jailed_probe)) => {
++                            if let Some(overrides) =
++                                super::zeo_kernel_jail::run_jailed_kernel_env_probe(
++                                    jailed_probe,
++                                    cx.background_executor(),
++                                )
++                                .await
++                            {
++                                command.envs(overrides);
++                                command.env_remove("PYTHONEXECUTABLE");
++                                command.env_remove("__PYVENV_LAUNCHER__");
++                            }
++                        }
++                        // Not jailed: the kernel's own question below gets the same answer and
++                        // the upstream path, with its host probe, runs.
++                        Ok(None) => {}
++                        Err(error) => {
++                            std::fs::remove_dir_all(&dir).ok();
++                            log::warn!(
++                                "event=kernel_env_probe_jail_refused kernel={} error={error:#}",
++                                kernel_specification.name()
++                            );
++                            return Err(error);
++                        }
++                    }
++                }
++                let request = super::zeo_kernel_jail::jailed_kernel_request(&command);
 +                match super::zeo_kernel_jail::jail_process(
 +                    project.as_ref(),
 +                    request,
@@ -689,7 +743,7 @@ index 04ff6049..9e8f0477 100644
  
              let session_id = Uuid::new_v4().to_string();
  
-@@ -364,6 +483,7 @@ impl NativeRunningKernel {
+@@ -367,6 +520,7 @@ impl NativeRunningKernel {
                  working_directory,
                  _process_status_task: Some(process_status_task),
                  connection_path,
@@ -697,7 +751,7 @@ index 04ff6049..9e8f0477 100644
                  execution_state: ExecutionState::Idle,
                  kernel_info: None,
              }) as Box<dyn RunningKernel>)
-@@ -416,6 +536,9 @@ impl RunningKernel for NativeRunningKernel {
+@@ -419,6 +573,9 @@ impl RunningKernel for NativeRunningKernel {
  impl Drop for NativeRunningKernel {
      fn drop(&mut self) {
          std::fs::remove_file(&self.connection_path).ok();
@@ -709,10 +763,10 @@ index 04ff6049..9e8f0477 100644
  }
 diff --git a/crates/repl/src/kernels/zeo_kernel_jail.rs b/crates/repl/src/kernels/zeo_kernel_jail.rs
 new file mode 100644
-index 00000000..53c9befb
+index 00000000..5dda778a
 --- /dev/null
 +++ b/crates/repl/src/kernels/zeo_kernel_jail.rs
-@@ -0,0 +1,220 @@
+@@ -0,0 +1,295 @@
 +//! Zeo (security audit §6.61, finding 5's class for kernels; operator, 2026-12-18): a jailed
 +//! project's notebook kernel, REPL kernel and interpreter probe run inside kekkai, with the
 +//! project's jail settings, as its agent does.
@@ -864,6 +918,81 @@ index 00000000..53c9befb
 +        .unwrap_or(false)
 +}
 +
++/// Upstream's probe of a Python environment's default kernelspec (Zed PR #67002) as the jail
++/// must run it: the environment's interpreter, 0401's safe module path, and what upstream's
++/// host probe is given -- the kernelspec's own variables and the environment's PATH. Never the
++/// project shell's environment.
++pub(crate) fn kernel_env_probe_command(
++    spec: &super::PythonEnvKernelSpecification,
++) -> AgentServerCommand {
++    let mut env: collections::HashMap<String, String> = spec
++        .kernelspec
++        .env
++        .iter()
++        .flatten()
++        .map(|(name, value)| (name.clone(), value.clone()))
++        .collect();
++    if let Some(path) = &spec.venv_path {
++        env.insert("PATH".to_string(), path.to_string_lossy().into_owned());
++    }
++    AgentServerCommand {
++        path: spec.path.clone(),
++        args: vec!["-c".to_string(), super::python_kernel_env_probe_code()],
++        env: Some(env),
++    }
++}
++
++/// How long a jailed probe may take: upstream gives the host probe two seconds, and the jail
++/// has to start before the interpreter does.
++pub(crate) const JAILED_PROBE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(5);
++
++/// Runs the probe the jail wrapped and reads its answer as upstream reads the host probe's: the
++/// last `ZED_KERNEL_ENV:` record, its `${VAR}`s expanded from the environment the jail starts
++/// with. `None` (the kernel starts without overrides) when the probe fails, takes longer than
++/// [`JAILED_PROBE_TIMEOUT`] or answers nothing usable. It is never run on the host.
++pub(crate) async fn run_jailed_kernel_env_probe(
++    jailed: JailedProcess,
++    executor: &gpui::BackgroundExecutor,
++) -> Option<std::collections::HashMap<String, std::ffi::OsString>> {
++    use util::command::Stdio;
++
++    let substitution_env: std::collections::HashMap<String, std::ffi::OsString> = jailed
++        .command
++        .env
++        .iter()
++        .flatten()
++        .map(|(name, value)| (name.clone(), std::ffi::OsString::from(value.as_str())))
++        .collect();
++    let mut probe = util::command::new_command(&jailed.command.path);
++    probe
++        .args(&jailed.command.args)
++        .env_clear()
++        .envs(jailed.command.env.iter().flatten())
++        .current_dir(&jailed.cwd)
++        .stdin(Stdio::null())
++        .stderr(Stdio::null())
++        .kill_on_drop(true);
++    let output = futures::select_biased! {
++        _ = executor.timer(JAILED_PROBE_TIMEOUT).fuse() => {
++            log::warn!("event=kernel_env_probe_timeout jailed=true");
++            return None;
++        }
++        output = probe.output().fuse() => output.ok()?,
++    };
++    if !output.status.success() {
++        return None;
++    }
++    let record = output
++        .stdout
++        .split(|byte| *byte == b'\n')
++        .rev()
++        .find_map(|line| line.strip_prefix(b"ZED_KERNEL_ENV:"))?;
++    super::resolve_python_kernel_environment(
++        serde_json::from_slice(record).ok()?,
++        &substitution_env,
++    )
++}
++
 +/// The folder a jailed kernel's connection file and sockets live in: private, per kernel, under
 +/// `$XDG_RUNTIME_DIR/zeo/kernels/` (the runtime dir, so it never outlives the session; the
 +/// devtools bridge's socket sits beside it). `None` without a runtime dir.
@@ -935,10 +1064,10 @@ index 00000000..53c9befb
 +}
 diff --git a/crates/repl/src/kernels/zeo_kernel_jail_tests.rs b/crates/repl/src/kernels/zeo_kernel_jail_tests.rs
 new file mode 100644
-index 00000000..f0a51543
+index 00000000..186962de
 --- /dev/null
 +++ b/crates/repl/src/kernels/zeo_kernel_jail_tests.rs
-@@ -0,0 +1,359 @@
+@@ -0,0 +1,480 @@
 +//! Zeo (operator, 2026-12-18): a jailed project's kernel and interpreter probe run inside its
 +//! jail. The jail is faked by `install_fake_kernel_jail`: a `/bin/sh` wrapper that records the
 +//! argv it was handed and exits -- it never runs it, so no interpreter of the machine runs.
@@ -966,7 +1095,8 @@ index 00000000..f0a51543
 +use super::native_kernel::PYTHON_DROP_CWD_PRELUDE;
 +use super::zeo_kernel_jail::{
 +    JailedProcess, KernelJail, ipykernel_probe_command, jail_process, jailed_connection_info,
-+    jailed_kernel_request, run_ipykernel_probe,
++    jailed_kernel_request, kernel_env_probe_command, run_ipykernel_probe,
++    run_jailed_kernel_env_probe,
 +};
 +use super::{
 +    KernelSpecification, LocalKernelSpecification, NativeKernelSpecification,
@@ -1154,10 +1284,130 @@ index 00000000..f0a51543
 +    assert_eq!(env.get("VIRTUAL_ENV").map(String::as_str), Some("/p/.venv"));
 +}
 +
-+/// Zed PR #67002 probes a Python environment's interpreter for its default kernelspec when the
-+/// kernel's command is built. A jailed kernel's request is built without that probe: the
-+/// project's interpreter never runs on the host, and the environment's PATH still reaches the
-+/// jail.
++/// Zed PR #67002's probe of a Python environment's default kernelspec, for a jailed project: the
++/// jail is asked for it (the interpreter, 0401's safe module path, the kernelspec's variables and
++/// the environment's PATH -- no shell environment), what the jail returns is what runs, its
++/// answer's `${VAR}`s expand from the jail's environment, and the interpreter never runs on the
++/// host.
++#[gpui::test]
++async fn test_zeo_a_jailed_python_environments_kernelspec_probe_runs_inside_its_jail(
++    cx: &mut TestAppContext,
++) {
++    init(cx);
++    let dir = scratch("env-probe");
++    let host_marker = dir.join("RAN-ON-HOST");
++    let python = dir.join("python3");
++    std::fs::write(
++        &python,
++        format!("#!/bin/sh\ntouch {}\n", host_marker.display()),
++    )
++    .unwrap();
++    use std::os::unix::fs::PermissionsExt as _;
++    std::fs::set_permissions(&python, std::fs::Permissions::from_mode(0o755)).unwrap();
++    let fs = FakeFs::new(cx.executor());
++    fs.insert_tree(path!("/project"), json!({ "main.py": "" }))
++        .await;
++    let project = Project::test(fs, [path!("/project").as_ref()], cx).await;
++
++    // A jail that answers the probe itself: it runs a shell that prints a kernelspec env
++    // referring to a variable only the jail has and to one the request carried.
++    let asked: Asked = Rc::default();
++    let record = asked.clone();
++    let cwd = dir.clone();
++    cx.update(|cx| {
++        KernelJail::set(
++            move |_project, command, rw_maps, _cx| {
++                record.borrow_mut().push((command.clone(), rw_maps));
++                let jailed = JailedProcess {
++                    command: AgentServerCommand {
++                        path: PathBuf::from("/bin/sh"),
++                        args: vec![
++                            "-c".to_string(),
++                            r#"printf '%s\n' 'ZED_KERNEL_ENV:{"MARKER":"${JAIL_ONLY}:${VIRTUAL_ENV}"}'"#
++                                .to_string(),
++                        ],
++                        env: Some(
++                            [("JAIL_ONLY".to_string(), "in-jail".to_string())]
++                                .into_iter()
++                                .chain(command.env.into_iter().flatten())
++                                .collect(),
++                        ),
++                    },
++                    cwd: cwd.clone(),
++                };
++                async move { Ok(Some(jailed)) }.boxed_local()
++            },
++            cx,
++        )
++    });
++    cx.executor().allow_parking();
++
++    let spec = PythonEnvKernelSpecification {
++        venv_path: Some("/p/.venv/bin:/usr/bin".into()),
++        name: "venv".to_string(),
++        path: python.clone(),
++        kernelspec: JupyterKernelspec {
++            argv: [
++                python.to_str().unwrap(),
++                "-m",
++                "ipykernel_launcher",
++                "-f",
++                "{connection_file}",
++            ]
++            .map(str::to_string)
++            .to_vec(),
++            display_name: "venv".to_string(),
++            language: "python".to_string(),
++            interrupt_mode: None,
++            metadata: None,
++            env: Some(
++                [("VIRTUAL_ENV".to_string(), "/p/.venv".to_string())]
++                    .into_iter()
++                    .collect(),
++            ),
++        },
++        has_ipykernel: true,
++        environment_kind: None,
++    };
++    let async_cx = cx.to_async();
++    let jailed = jail_process(
++        Some(&project),
++        kernel_env_probe_command(&spec),
++        Vec::new(),
++        &async_cx,
++    )
++    .await
++    .unwrap()
++    .expect("the fake jail wraps every process");
++    let overrides = run_jailed_kernel_env_probe(jailed, &cx.executor())
++        .await
++        .expect("the jailed probe answered");
++
++    assert_eq!(
++        overrides.get("MARKER").map(|value| value.to_str().unwrap()),
++        Some("in-jail:/p/.venv")
++    );
++    assert!(!host_marker.exists(), "the interpreter ran on the host");
++    let asked = asked.borrow();
++    assert_eq!(asked.len(), 1);
++    let (request, rw_maps) = &asked[0];
++    assert!(rw_maps.is_empty());
++    assert_eq!(request.path, python);
++    assert_eq!(request.args[0], "-c");
++    assert!(request.args[1].starts_with(PYTHON_DROP_CWD_PRELUDE));
++    assert!(request.args[1].contains("ZED_KERNEL_ENV"));
++    let env = request.env.as_ref().unwrap();
++    assert_eq!(env.get("VIRTUAL_ENV").map(String::as_str), Some("/p/.venv"));
++    assert_eq!(
++        env.get("PATH").map(String::as_str),
++        Some("/p/.venv/bin:/usr/bin")
++    );
++    assert_eq!(env.len(), 2, "{env:?}");
++    std::fs::remove_dir_all(&dir).ok();
++}
++
++/// A jailed kernel's request itself is built without running anything: the project's interpreter
++/// never runs on the host, and the environment's PATH still reaches the jail.
 +#[test]
 +fn test_zeo_a_jailed_python_environment_kernel_request_never_runs_the_interpreter() {
 +    let dir = scratch("no-host-probe");

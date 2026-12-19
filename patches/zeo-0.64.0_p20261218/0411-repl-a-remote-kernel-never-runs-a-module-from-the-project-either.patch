@@ -36,7 +36,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
 diff --git a/crates/repl/src/kernels/mod.rs b/crates/repl/src/kernels/mod.rs
-index a219fc1f..20e3db14 100644
+index e5164b12..68c5f36f 100644
 --- a/crates/repl/src/kernels/mod.rs
 +++ b/crates/repl/src/kernels/mod.rs
 @@ -8,6 +8,9 @@ use log;
