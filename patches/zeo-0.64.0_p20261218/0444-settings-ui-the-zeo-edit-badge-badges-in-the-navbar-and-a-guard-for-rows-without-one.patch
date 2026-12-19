@@ -25,8 +25,10 @@ not have this". Three things were missing around it.
 2. The navbar. A page whose every row is Zeo's, or a section of a page whose
    every row is, carries the "Zeo" badge on its entry, and a wholly-Zeo page
    beside its title. The section of a wholly-Zeo page does not repeat it. The
-   badge is drawn over the entry, so upstream's TreeViewItem and the entry's
-   height and click area are unchanged.
+   badge is drawn over the entry, so the entry's height and click area are
+   unchanged. TreeViewItem gains `label_end_room`, which only a badged entry
+   sets: a title too long for the navbar ("Devtools do navegador", pt-BR) ends
+   in an ellipsis instead of going under the badge. Found by the GUI proof.
 
 3. Three rows had no badge: Language, Translation Files and Project Colours.
    0172's test fails on a badge without a row; nothing failed on a row
@@ -55,7 +57,8 @@ Tests: settings_ui, filters `zeo_edit_badge`, `zeo_badge_nav` and
 Red probes (2026-12-19, bentoo-lab): "Project Colours" taken from the badge's
 list fails the guard; the filter asked for `is_zeo_item` only fails the
 "Zeo edit" test; a section never marked fails two navbar tests; a language's
-line removed fails the catalog test.
+line removed fails the catalog test; no room kept for the badge fails the long
+title's test.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -882,10 +885,10 @@ index 00000000..ffc93eae
 +}
 diff --git a/crates/settings_ui/src/zeo_badge_nav.rs b/crates/settings_ui/src/zeo_badge_nav.rs
 new file mode 100644
-index 00000000..7de647a3
+index 00000000..63e140e0
 --- /dev/null
 +++ b/crates/settings_ui/src/zeo_badge_nav.rs
-@@ -0,0 +1,85 @@
+@@ -0,0 +1,89 @@
 +//! The "Zeo" badge in the navbar (round 30; operator, 2026-12-18): a page that is Zeo's alone --
 +//! Language -- carries it on its entry and on its title, and so does the entry of a section that is
 +//! Zeo's alone on one of Zed's pages. Which ones those are is read from the rows, with the rule the
@@ -894,7 +897,7 @@ index 00000000..7de647a3
 +//! A section of a page that is wholly Zeo's says nothing: the page's badge already does.
 +
 +use gpui::{AnyElement, IntoElement};
-+use ui::prelude::*;
++use ui::{TreeViewItem, prelude::*};
 +
 +use crate::{NavBarEntry, SettingsPage, SettingsPageItem, SettingsWindow, zeo_badge};
 +
@@ -937,9 +940,13 @@ index 00000000..7de647a3
 +    }
 +}
 +
++/// The badge's own width, its distance from the edge and a gap before it. A title that needs this
++/// room -- "Devtools do navegador" does -- ends in an ellipsis instead of going under the badge.
++const BADGE_ROOM: f32 = 42.;
++
 +/// `item` with the badge at its right edge. Over the item rather than in it: the entry keeps its
-+/// height and its click area, and upstream's TreeViewItem stays as it is.
-+pub(crate) fn render_nav_entry(item: impl IntoElement, whole: Option<WholeZeo>) -> AnyElement {
++/// height and its click area.
++pub(crate) fn render_nav_entry(item: TreeViewItem, whole: Option<WholeZeo>) -> AnyElement {
 +    let badge = match whole {
 +        None => return item.into_any_element(),
 +        Some(WholeZeo::Page) => zeo_badge::render_page_badge(),
@@ -948,7 +955,7 @@ index 00000000..7de647a3
 +    div()
 +        .relative()
 +        .w_full()
-+        .child(item)
++        .child(item.label_end_room(rems_from_px(BADGE_ROOM)))
 +        .child(
 +            h_flex()
 +                .absolute()
@@ -973,10 +980,10 @@ index 00000000..7de647a3
 +}
 diff --git a/crates/settings_ui/src/zeo_badge_nav_tests.rs b/crates/settings_ui/src/zeo_badge_nav_tests.rs
 new file mode 100644
-index 00000000..dedb8c11
+index 00000000..b468a4cd
 --- /dev/null
 +++ b/crates/settings_ui/src/zeo_badge_nav_tests.rs
-@@ -0,0 +1,137 @@
+@@ -0,0 +1,174 @@
 +// Round 30: the "Zeo" badge on the navbar entries (and the title) of what is wholly Zeo's.
 +// Filter: `zeo_badge_nav`.
 +use gpui::{AnyElement, ScrollHandle, TestAppContext};
@@ -1111,6 +1118,43 @@ index 00000000..dedb8c11
 +            cx.debug_bounds("settings-nav-zeo-badge").is_some(),
 +            drawn,
 +            "{path}"
++        );
++    }
++}
++
++#[gpui::test]
++fn zeo_badge_nav_shortens_a_title_that_would_go_under_the_badge(cx: &mut TestAppContext) {
++    const LONG: &str = "A title in another language, longer than the navbar is wide";
++    let whole_page = SettingsPage {
++        title: LONG,
++        items: vec![Header("Section"), row("ui_language")].into(),
++    };
++    let whole_section = page(vec![
++        Header(LONG),
++        row("ui_language"),
++        Header("Mixed"),
++        row("buffer_font_family"),
++    ]);
++    for (what, listed) in [("page", whole_page), ("section", whole_section)] {
++        let (_settings_window, cx) = cx.add_window_view(|window, cx| {
++            register_settings(cx);
++            let mut settings_window = SettingsWindow::test(window, cx);
++            settings_window.pages = vec![listed];
++            settings_window.build_filter_table();
++            settings_window.build_navbar(cx);
++            settings_window.navbar_entries[0].expanded = true;
++            settings_window.build_content_handles(window, cx);
++            settings_window.build_search_index();
++            settings_window.reset_list_state();
++            settings_window
++        });
++        cx.run_until_parked();
++        let label = cx.debug_bounds("tree-view-item-label").expect(what);
++        let badge = cx.debug_bounds("settings-nav-zeo-badge").expect(what);
++        assert!(label.size.width > px(0.), "{what}: {label:?}");
++        assert!(
++            label.right() <= badge.left(),
++            "{what}: the title {label:?} goes under the badge {badge:?}"
 +        );
 +    }
 +}
@@ -1367,6 +1411,92 @@ index 1fc08410..ad66d641 100644
              .rounded_sm()
              .border_color(border_color)
              .bg(bg_color)
+diff --git a/crates/ui/src/components/tree_view_item.rs b/crates/ui/src/components/tree_view_item.rs
+index cbba45e7..e91f8f97 100644
+--- a/crates/ui/src/components/tree_view_item.rs
++++ b/crates/ui/src/components/tree_view_item.rs
+@@ -21,6 +21,7 @@ pub struct TreeViewItem {
+     on_secondary_mouse_down: Option<Box<dyn Fn(&MouseDownEvent, &mut Window, &mut App) + 'static>>,
+     tab_index: Option<isize>,
+     focus_handle: Option<gpui::FocusHandle>,
++    label_end_room: Option<Rems>,
+ }
+ 
+ impl TreeViewItem {
+@@ -41,6 +42,7 @@ impl TreeViewItem {
+             on_secondary_mouse_down: None,
+             tab_index: None,
+             focus_handle: None,
++            label_end_room: None,
+         }
+     }
+ 
+@@ -107,6 +109,13 @@ impl TreeViewItem {
+         self.focus_handle = Some(focus_handle.clone());
+         self
+     }
++
++    /// Zeo: keeps `room` free at the item's right edge, for what is drawn over it there. A label
++    /// that would run into it ends in an ellipsis.
++    pub fn label_end_room(mut self, room: Rems) -> Self {
++        self.label_end_room = Some(room);
++        self
++    }
+ }
+ 
+ impl Disableable for TreeViewItem {
+@@ -170,6 +179,7 @@ impl RenderOnce for TreeViewItem {
+                     .h(item_size)
+                     .pl_0p5()
+                     .pr_1()
++                    .when_some(self.label_end_room, |this, room| this.pr(room))
+                     .gap_2()
+                     .rounded_sm()
+                     .border_1()
+@@ -180,7 +190,18 @@ impl RenderOnce for TreeViewItem {
+                     })
+                     .hover(|s| s.bg(cx.theme().colors().element_hover))
+                     .map(|this| {
+-                        let label = self.label;
++                        let shortened = self.label_end_room.is_some();
++                        let label = Label::new(self.label)
++                            .when(!self.selected, |this| this.color(Color::Muted));
++                        let label = if shortened {
++                            div()
++                                .min_w_0()
++                                .debug_selector(|| "tree-view-item-label".into())
++                                .child(label.truncate())
++                                .into_any_element()
++                        } else {
++                            label.into_any_element()
++                        };
+ 
+                         if self.root_item {
+                             this.child(
+@@ -191,20 +212,15 @@ impl RenderOnce for TreeViewItem {
+                                     .opened_icon(IconName::ChevronDown)
+                                     .closed_icon(IconName::ChevronRight),
+                             )
+-                            .child(
+-                                Label::new(label)
+-                                    .when(!self.selected, |this| this.color(Color::Muted)),
+-                            )
++                            .child(label)
+                         } else {
+                             this.child(indentation_line).child(
+                                 h_flex()
+                                     .id("nested_inner_tree_view_item")
+                                     .w_full()
+                                     .flex_grow_1()
+-                                    .child(
+-                                        Label::new(label)
+-                                            .when(!self.selected, |this| this.color(Color::Muted)),
+-                                    ),
++                                    .when(shortened, |this| this.min_w_0())
++                                    .child(label),
+                             )
+                         }
+                     })
 diff --git a/crates/zeo_i18n/locales/cs/zed-core.ftl b/crates/zeo_i18n/locales/cs/zed-core.ftl
 index cbae7153..3efd62df 100644
 --- a/crates/zeo_i18n/locales/cs/zed-core.ftl
