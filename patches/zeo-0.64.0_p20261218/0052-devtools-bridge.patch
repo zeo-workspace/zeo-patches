@@ -195,18 +195,18 @@ index 4cce6873..fd0d75fd 100644
 +  },
  }
 diff --git a/crates/acp_thread/src/acp_thread.rs b/crates/acp_thread/src/acp_thread.rs
-index 18cd90bd..7922d205 100644
+index 366a58c7..40f40f34 100644
 --- a/crates/acp_thread/src/acp_thread.rs
 +++ b/crates/acp_thread/src/acp_thread.rs
-@@ -10,6 +10,8 @@ mod cursors;
- mod diff;
+@@ -10,6 +10,8 @@ mod diff;
  pub mod elicitation;
+ pub mod hooks_listing;
  mod mention;
 +#[cfg(test)]
 +mod mention_dom_element_tests;
+ mod message_rewind;
  pub mod notices;
  pub mod prompt_capabilities;
- pub mod subagent_rows;
 diff --git a/crates/acp_thread/src/mention.rs b/crates/acp_thread/src/mention.rs
 index 46bcc521..8a31c6a7 100644
 --- a/crates/acp_thread/src/mention.rs
@@ -716,10 +716,10 @@ index 4f8e7357..62bc0ac4 100644
  mod tests {
      use super::*;
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index bec768b8..d9beb877 100644
+index e4ac6c41..6e7ad5cc 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -16967,6 +16967,20 @@ pub(crate) fn open_link(
+@@ -16944,6 +16944,20 @@ pub(crate) fn open_link(
                  );
              }
              MentionUri::Selection { abs_path: None, .. } => {}

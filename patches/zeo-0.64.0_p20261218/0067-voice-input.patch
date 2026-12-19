@@ -582,7 +582,7 @@ index 8b520aca..763f9c6d 100644
  mod slash_command_in_code_block_tests;
  
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index ec15d78d..d2f2cd43 100644
+index 8dd7de86..47cf77cf 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
 @@ -28,12 +28,22 @@ use sandbox::{SandboxFsPolicy, SandboxNetPolicy, SandboxPolicy};
@@ -608,7 +608,7 @@ index ec15d78d..d2f2cd43 100644
  
  use db::kvp::KeyValueStore;
  use gpui::List;
-@@ -913,7 +923,27 @@ pub struct ThreadView {
+@@ -914,7 +924,27 @@ pub struct ThreadView {
      dismissed_skill_loading_issues: HashSet<SkillLoadingIssue>,
      pub(crate) thread_search_bar: Option<Entity<super::thread_search_bar::ThreadSearchBar>>,
      pub(crate) thread_search_visible: bool,
@@ -636,7 +636,7 @@ index ec15d78d..d2f2cd43 100644
  impl Focusable for ThreadView {
      fn focus_handle(&self, _cx: &App) -> FocusHandle {
          self.focus_handle.clone()
-@@ -1536,12 +1566,14 @@ impl ThreadView {
+@@ -1537,12 +1567,14 @@ impl ThreadView {
              dismissed_skill_loading_issues: HashSet::default(),
              thread_search_bar: None,
              thread_search_visible: false,
@@ -651,7 +651,7 @@ index ec15d78d..d2f2cd43 100644
          let list_state_for_scroll = this.list_state.clone();
          let thread_view = cx.entity().downgrade();
  
-@@ -6604,6 +6636,25 @@ impl ThreadView {
+@@ -6581,6 +6613,25 @@ impl ThreadView {
          let has_messages = self.has_visible_conversation(cx);
          let fills_container = !has_messages || editor_expanded;
          let composer_is_read_only = self.message_editor.read(cx).editor().read(cx).read_only(cx);
@@ -677,7 +677,7 @@ index ec15d78d..d2f2cd43 100644
          let send_to_parent = self.render_send_to_parent(window, cx);
          let discard_draft_button = composer_is_read_only.then(|| {
              div()
-@@ -6617,6 +6668,7 @@ impl ThreadView {
+@@ -6594,6 +6645,7 @@ impl ThreadView {
                                  editor.set_read_only(false, cx);
                                  editor.set_message(Vec::new(), window, cx);
                              });
@@ -685,7 +685,7 @@ index ec15d78d..d2f2cd43 100644
                              this.clear_thread_error(cx);
                          })),
                  )
-@@ -6652,6 +6704,7 @@ impl ThreadView {
+@@ -6629,6 +6681,7 @@ impl ThreadView {
                      .flex_grow_0()
                      .justify_between()
                      .gap_2()
@@ -693,7 +693,7 @@ index ec15d78d..d2f2cd43 100644
                      .children(send_to_parent)
                      .child(
                          v_flex()
-@@ -6743,6 +6796,7 @@ impl ThreadView {
+@@ -6720,6 +6773,7 @@ impl ThreadView {
                                              .children(self.mode_selector.clone())
                                              .children(self.model_selector.clone()),
                                      })
@@ -701,7 +701,7 @@ index ec15d78d..d2f2cd43 100644
                                      .child(self.render_send_button(cx)),
                              ),
                      ),
-@@ -10645,6 +10699,259 @@ impl ThreadView {
+@@ -10622,6 +10676,259 @@ impl ThreadView {
          self.message_editor.read(cx).set_local_commands(commands);
      }
  
@@ -961,7 +961,7 @@ index ec15d78d..d2f2cd43 100644
      /// Mirrors the conversation's pending question into the composer's key
      /// context. Read on every render rather than on the elicitation events, so
      /// every way a question ends -- answered, declined, cancelled, the turn
-@@ -16840,6 +17147,8 @@ impl Render for ThreadView {
+@@ -16817,6 +17124,8 @@ impl Render for ThreadView {
          // renders (settings, connection state, feature flags).
          self.sync_local_commands(cx);
          self.sync_question_pending(cx);
@@ -970,7 +970,7 @@ index ec15d78d..d2f2cd43 100644
  
          // Prompts that fit on screen, or come to fit after a resize, never emit
          // a scroll event, so check again once this frame has laid out the
-@@ -16883,8 +17192,19 @@ impl Render for ThreadView {
+@@ -16860,8 +17169,19 @@ impl Render for ThreadView {
              });
  
          v_flex()

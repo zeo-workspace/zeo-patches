@@ -1026,10 +1026,10 @@ index c2d39cfa..7a836126 100644
                  agent_client_protocol::Error::new(
                      ErrorCode::RESOURCE_NOT_FOUND,
 diff --git a/crates/agent_servers/src/acp/v1.rs b/crates/agent_servers/src/acp/v1.rs
-index a97e2a3a..d788298c 100644
+index de606c12..1d824127 100644
 --- a/crates/agent_servers/src/acp/v1.rs
 +++ b/crates/agent_servers/src/acp/v1.rs
-@@ -1102,7 +1102,7 @@ impl AcpConnection {
+@@ -1104,7 +1104,7 @@ impl AcpConnection {
              .mcp_over_acp
              .declare_zeo_lsp(project, servers, &policy, cx);
          self.mcp_over_acp
@@ -1038,7 +1038,7 @@ index a97e2a3a..d788298c 100644
      }
  
      /// Which servers this connection may reach through the proxy: the hook a sandboxed launch
-@@ -1111,10 +1111,7 @@ impl AcpConnection {
+@@ -1113,10 +1113,7 @@ impl AcpConnection {
          // A proxied server runs on the host with Zeo's files and network, so a jail reaches only
          // the servers its project chose on the Capabilities page (§6.64 step 2; none by
          // default), `zeo-lsp` included.
@@ -1050,7 +1050,7 @@ index a97e2a3a..d788298c 100644
      }
  
      /// Whether this connection hands Zeo's running servers over as `acp` ones: the gate of
-@@ -2389,6 +2386,19 @@ impl AcpConnection {
+@@ -2391,6 +2388,19 @@ impl AcpConnection {
      }
  }
  
@@ -1592,7 +1592,7 @@ index 66d522de..f067cfb3 100644
      }
  }
 diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
-index dd01e266..d901c77f 100644
+index 90459dd9..580f595d 100644
 --- a/crates/agent_ui/src/conversation_view.rs
 +++ b/crates/agent_ui/src/conversation_view.rs
 @@ -2776,21 +2776,34 @@ impl ConversationView {
@@ -1657,10 +1657,10 @@ index 9aac50a2..4c2185c6 100644
      }
  }
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index 00b0a7af..a63593f6 100644
+index a1cb0b23..9875c1a4 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7411,10 +7411,11 @@ impl ThreadView {
+@@ -7388,10 +7388,11 @@ impl ThreadView {
          // Zeo next §6.53/§6.54: the kill switch, for a jail whose process runs. A paused jail is
          // thawed first: a frozen process only acts on the signal once it runs again.
          // §6.9: the operator's restricted ssh-agent is emptied with the jail.
@@ -1675,7 +1675,7 @@ index 00b0a7af..a63593f6 100644
          let stop = move |pid: u32, paused: bool| {
              agent_sandbox::control::kill_switch(pid, paused, "button", ssh_agent.as_deref())
                  .log_err();
-@@ -7565,10 +7566,11 @@ impl ThreadView {
+@@ -7542,10 +7543,11 @@ impl ThreadView {
              return false;
          };
          let paused = record.paused;

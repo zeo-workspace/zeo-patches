@@ -87,10 +87,10 @@ index 2798ea56..1d3d91fe 100644
          .expect("a notice");
      assert_eq!(
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index a2da961d..a4ec9e09 100644
+index 350275b3..a7afd7e5 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -15714,6 +15714,8 @@ impl ThreadView {
+@@ -15691,6 +15691,8 @@ impl ThreadView {
                      let notice_id = *notice_id;
                      let thread = self.thread.clone();
                      let focus_handle = self.activation_focus_handle(cx);
@@ -99,7 +99,7 @@ index a2da961d..a4ec9e09 100644
                      crate::ui::SessionNotice::new(
                          ("session-notice", notice_id),
                          notice,
-@@ -15725,6 +15727,7 @@ impl ThreadView {
+@@ -15702,6 +15704,7 @@ impl ThreadView {
                                  focus_handle.focus(window, cx);
                              }
                          },

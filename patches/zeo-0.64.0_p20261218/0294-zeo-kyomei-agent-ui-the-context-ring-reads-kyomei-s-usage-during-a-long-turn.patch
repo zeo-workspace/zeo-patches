@@ -32,10 +32,10 @@ reading; a failed read drops the old value).
 ---
 
 diff --git a/crates/acp_thread/src/acp_thread.rs b/crates/acp_thread/src/acp_thread.rs
-index 7922d205..a2e0c1c7 100644
+index 40f40f34..529e6b80 100644
 --- a/crates/acp_thread/src/acp_thread.rs
 +++ b/crates/acp_thread/src/acp_thread.rs
-@@ -5979,6 +5979,12 @@ impl AcpThread {
+@@ -5985,6 +5985,12 @@ impl AcpThread {
          (!self.account_usage.is_empty()).then_some(&self.account_usage)
      }
  
@@ -61,10 +61,10 @@ index 10f93b63..5b69562f 100644
  mod mention_set;
  mod message_editor;
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index f863806b..d99893f4 100644
+index f49d5ef3..a866e45d 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7205,7 +7205,19 @@ impl ThreadView {
+@@ -7182,7 +7182,19 @@ impl ThreadView {
          let five_hour = thread
              .account_usage()
              .and_then(|usage| usage.window(&acp_thread::AccountUsageWindowKind::FiveHour));

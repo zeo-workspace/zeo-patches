@@ -11160,7 +11160,7 @@ index 418344a8..8a96b584 100644
 +    }
  }
 diff --git a/crates/agent_servers/src/acp/v1.rs b/crates/agent_servers/src/acp/v1.rs
-index 89dd01c8..1901bd34 100644
+index e952e048..fc66d745 100644
 --- a/crates/agent_servers/src/acp/v1.rs
 +++ b/crates/agent_servers/src/acp/v1.rs
 @@ -774,22 +774,35 @@ impl AgentSessionList for AcpSessionList {
@@ -11201,7 +11201,7 @@ index 89dd01c8..1901bd34 100644
          cx,
      )
      .await?;
-@@ -1210,6 +1223,9 @@ impl AcpConnection {
+@@ -1212,6 +1225,9 @@ impl AcpConnection {
          self.debug_log.subscribe()
      }
  
@@ -11211,7 +11211,7 @@ index 89dd01c8..1901bd34 100644
      pub async fn stdio(
          agent_id: AgentId,
          project: Entity<Project>,
-@@ -1219,6 +1235,30 @@ impl AcpConnection {
+@@ -1221,6 +1237,30 @@ impl AcpConnection {
          default_config_options: HashMap<String, AgentConfigOptionValue>,
          cx: &mut AsyncApp,
      ) -> Result<Self> {
@@ -11242,7 +11242,7 @@ index 89dd01c8..1901bd34 100644
          let ResolvedAgentServerCommand {
              command,
              installation_lease,
-@@ -1230,7 +1270,7 @@ impl AcpConnection {
+@@ -1232,7 +1272,7 @@ impl AcpConnection {
              outgoing,
              stderr,
              debug_log,
@@ -11251,7 +11251,7 @@ index 89dd01c8..1901bd34 100644
          let mut child = transport::OwnedChild(child);
          let sessions = Rc::new(RefCell::new(HashMap::default()));
  
-@@ -1281,7 +1321,14 @@ impl AcpConnection {
+@@ -1283,7 +1323,14 @@ impl AcpConnection {
              connection_tx,
              runtime::shutdown_requested(shutdown),
          );
@@ -13891,10 +13891,10 @@ index 62bc0ac4..bee08563 100644
  mod devtools_delivery_tests;
  
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index d9beb877..dd0dcb69 100644
+index 6e7ad5cc..47c5219a 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7373,6 +7373,68 @@ impl ThreadView {
+@@ -7350,6 +7350,68 @@ impl ThreadView {
          )
      }
  

@@ -1232,6 +1232,17 @@
 0435-sidebar-the-drill-in-view-is-the-thread-list-filtered-with-its-rows-search-and-keys.patch
 # 0436: the catalog follows 0433 in sixteen languages; last in the group for 0325's reason.
 0436-zeo-i18n-the-catalog-follows-0433-in-sixteen-languages.patch
+# 0450: session/rewind over ACP v1 -- a sent message with a rewind cursor before it is editable, and
+# the files can go back first (_claude/restoreFiles). On 0112 and 0113; needs Claude Agent
+# (Plus) with its stage 7, and is inert with an older one.
+0450-agent-servers-acp-thread-session-rewind-over-acp-v1-with-the-files-taken-back-first.patch
+# 0451: sending the edited message asks "Conversation and Files" or "Conversation Only". On 0450.
+0451-agent-ui-sending-an-edited-message-asks-whether-the-files-go-back-too-and-rewinds.patch
+# 0452: where the agent cannot rewind in place, the edited message starts a sub-thread on the turns
+# before it, through 0113. On 0113, 0432 and 0451.
+0452-agent-ui-an-agent-that-cannot-rewind-in-place-sends-the-edited-message-in-a-sub-thread.patch
+# 0453: the catalog follows 0451 and 0452 in the fifteen other languages.
+0453-zeo-i18n-what-sending-an-edited-message-asks-in-the-fifteen-other-languages.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch

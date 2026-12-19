@@ -279,10 +279,10 @@ index 1a8f1af0..d701e1ee 100644
  pub mod agent_jail_quick_modal;
  mod agent_jail_restart;
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index c65754ad..41770c4f 100644
+index 56ab1720..d042e5d0 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -12213,6 +12213,10 @@ impl ThreadView {
+@@ -12190,6 +12190,10 @@ impl ThreadView {
                      ))
                  }
              })

@@ -1805,7 +1805,7 @@ index 96215afd..d5fb4ef1 100644
      )
      .await
 diff --git a/crates/agent_servers/src/acp/v1.rs b/crates/agent_servers/src/acp/v1.rs
-index 1901bd34..8148c4f3 100644
+index fc66d745..3741cb97 100644
 --- a/crates/agent_servers/src/acp/v1.rs
 +++ b/crates/agent_servers/src/acp/v1.rs
 @@ -783,6 +783,9 @@ pub(crate) struct StdioLaunch {
@@ -1818,7 +1818,7 @@ index 1901bd34..8148c4f3 100644
  }
  
  pub(crate) async fn connect(
-@@ -1258,7 +1261,11 @@ impl AcpConnection {
+@@ -1260,7 +1263,11 @@ impl AcpConnection {
          launch: StdioLaunch,
          cx: &mut AsyncApp,
      ) -> Result<Self> {
@@ -1831,7 +1831,7 @@ index 1901bd34..8148c4f3 100644
          let ResolvedAgentServerCommand {
              command,
              installation_lease,
-@@ -1271,6 +1278,9 @@ impl AcpConnection {
+@@ -1273,6 +1280,9 @@ impl AcpConnection {
              stderr,
              debug_log,
          } = transport::spawn_stdio(&project, command, cwd.as_deref(), cx)?;
@@ -2591,7 +2591,7 @@ index bee08563..c72b49aa 100644
  mod agent_panel;
  mod agent_registry_ui;
 diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
-index 31bfc8e7..b0f703b7 100644
+index 0bfb30ef..f2e3aa32 100644
 --- a/crates/agent_ui/src/conversation_view.rs
 +++ b/crates/agent_ui/src/conversation_view.rs
 @@ -1396,7 +1396,44 @@ impl ConversationView {
@@ -2673,10 +2673,10 @@ index 31bfc8e7..b0f703b7 100644
                                  login,
                                  workspace,
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index dd0dcb69..90b056fe 100644
+index 47c5219a..7226cdc9 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7395,10 +7395,55 @@ impl ThreadView {
+@@ -7372,10 +7372,55 @@ impl ThreadView {
          );
          let summary =
              crate::agent_jail_status::jail_status_summary(&record, drifted).with_pending(pending);
@@ -2734,7 +2734,7 @@ index dd0dcb69..90b056fe 100644
      }
  
      /// Restarts the agent so a changed sandbox setting applies (§6.50). The thread is resumed
-@@ -7411,7 +7456,7 @@ impl ThreadView {
+@@ -7388,7 +7433,7 @@ impl ThreadView {
              log::info!("agent_sandbox event=restart_for_jail generating={generating}");
              if !generating {
                  server_view
@@ -2743,7 +2743,7 @@ index dd0dcb69..90b056fe 100644
                      .log_err();
                  return;
              }
-@@ -7427,7 +7472,7 @@ impl ThreadView {
+@@ -7404,7 +7449,7 @@ impl ThreadView {
                  .spawn(cx, async move |cx| {
                      if answer.await == Ok(0) {
                          server_view
