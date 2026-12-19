@@ -1243,6 +1243,17 @@
 0452-agent-ui-an-agent-that-cannot-rewind-in-place-sends-the-edited-message-in-a-sub-thread.patch
 # 0453: the catalog follows 0451 and 0452 in the fifteen other languages.
 0453-zeo-i18n-what-sending-an-edited-message-asks-in-the-fifteen-other-languages.patch
+# 0444 (0.64.0): the "Zeo edit" badge (dashed) on what is Zed's but changed by Zeo, the "Zeo" badge
+# on wholly-Zeo pages and sections of the navbar, the three rows that had none, and a test that
+# fails on a row of Zeo's without one. Ten strings. On 0172 and 0381.
+0444-settings-ui-the-zeo-edit-badge-badges-in-the-navbar-and-a-guard-for-rows-without-one.patch
+# 0445 (0.64.0): rows in the Settings window for the ten of those keys that had none, with the
+# catalog for 0446 (devtools-panel) and 0447 (voice) too, and the empty files those two fill in.
+# On 0444.
+0445-settings-ui-zeo-i18n-the-settings-that-lived-in-settings-json-only-get-their-rows.patch
+# 0448 (0.64.0): on an empty thread the /btw card stands on the composer's toolbar and grows
+# upwards over the draft's empty part, instead of pushing the draft down.
+0448-agent-ui-on-an-empty-thread-the-btw-card-floats-on-the-composer-s-toolbar.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch
@@ -1683,6 +1694,9 @@
 0063-devtools-panel.patch
 # 0184: the devtools panel's notices in en-US and pt-BR. On 0063.
 0184-agent-ui-the-devtools-panel-s-notices-speak-pt-br.patch
+# 0446 (0.64.0): the devtools' four settings get rows on AI > Browser Devtools, the bridge's (0052)
+# included. Fills in 0445's zeo_devtools_rows.rs; the strings' catalog is in 0445.
+0446-settings-ui-the-devtools-settings-get-their-rows.patch
 
 # @feature: epic
 # 0066: the Epic Stories panel (story 042) -- a read-only dock panel listing the
@@ -1718,6 +1732,9 @@
 0085-agent-ui-voice-button-beside-add-context.patch
 # 0185: voice input's button, strip and notices in en-US and pt-BR. On 0085.
 0185-agent-ui-voice-input-voice-input-speaks-pt-br.patch
+# 0447 (0.64.0): voice input's seven settings get rows on AI > Voice Input. Fills in 0445's
+# zeo_voice_rows.rs; the strings' catalog is in 0445.
+0447-settings-ui-the-voice-input-settings-get-their-rows.patch
 
 # @feature: test
 # 0050, 0051: tests only -- nothing in them is compiled into the editor -- so the

@@ -47,7 +47,7 @@ either way). agent_sandbox, settings_ui and settings_content: 401/401.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 07f9dfb5..3f4c571b 100644
+index d94a89bb..5e57e1f7 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
 @@ -3325,6 +3325,10 @@
@@ -450,7 +450,7 @@ index 00876e88..c43bce3a 100644
                          reserve_cpus: project
                              .limits
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index ddffc374..69567311 100644
+index 84969164..de32142f 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
 @@ -625,6 +625,12 @@ pub struct AgentSandboxSettingsContent {

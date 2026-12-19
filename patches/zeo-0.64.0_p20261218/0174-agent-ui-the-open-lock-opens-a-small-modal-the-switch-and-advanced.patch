@@ -334,10 +334,10 @@ index c72b49aa..0cddf12a 100644
  pub mod agent_jail_status;
  mod agent_panel;
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index df09aa83..dd15ccbb 100644
+index 05191e31..d4b84a78 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7424,9 +7424,14 @@ impl ThreadView {
+@@ -7425,9 +7425,14 @@ impl ThreadView {
              }
              _ => None,
          };
@@ -352,7 +352,7 @@ index df09aa83..dd15ccbb 100644
              on_pause,
              on_stop,
          );
-@@ -7472,6 +7477,22 @@ impl ThreadView {
+@@ -7473,6 +7478,22 @@ impl ThreadView {
          )
      }
  

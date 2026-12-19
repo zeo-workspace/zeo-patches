@@ -340,7 +340,7 @@ index ea388aa7..7af60f65 100644
  mod agent_configuration;
  pub mod agent_connection_store;
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index d042e5d0..f49d5ef3 100644
+index b2c8b483..4d8dfac7 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
 @@ -794,6 +794,8 @@ pub struct ThreadView {
@@ -360,7 +360,7 @@ index d042e5d0..f49d5ef3 100644
              token_limit_callout_dismissed: false,
              last_token_limit_telemetry: None,
              thread_feedback: Default::default(),
-@@ -15709,6 +15712,21 @@ impl ThreadView {
+@@ -15710,6 +15713,21 @@ impl ThreadView {
          cx: &mut Context<'_, Self>,
      ) -> Callout {
          let can_resume = self.thread.read(cx).can_retry(cx);
@@ -382,7 +382,7 @@ index d042e5d0..f49d5ef3 100644
  
          let markdown = if let Some(markdown) = &self.thread_error_markdown {
              markdown.clone()
-@@ -15732,6 +15750,7 @@ impl ThreadView {
+@@ -15733,6 +15751,7 @@ impl ThreadView {
              .actions_slot(
                  h_flex()
                      .gap_0p5()

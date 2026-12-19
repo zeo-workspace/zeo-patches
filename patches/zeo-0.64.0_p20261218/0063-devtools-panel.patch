@@ -175,7 +175,7 @@ in every selection.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 63789a80..4b399cd7 100644
+index 97fe6687..0eebcb60 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
 @@ -3294,6 +3294,24 @@

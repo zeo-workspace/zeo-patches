@@ -84,7 +84,7 @@ terminal (kyomei 0.7.0 is unreleased); with the jail, the literals of 0218/0247'
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index e3904cce..63789a80 100644
+index 2ee930ed..97fe6687 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
 @@ -3229,6 +3229,11 @@

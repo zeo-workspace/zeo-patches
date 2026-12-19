@@ -64,7 +64,7 @@ the fixtures that turned every limit off now turn the disk quota off too.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index a2e074d9..10059e05 100644
+index 6c5eba94..29e37e88 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
 @@ -3291,6 +3291,8 @@
@@ -1388,10 +1388,10 @@ index 111086d9..b19f861d 100644
      h_flex()
          .gap_1()
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index 9875c1a4..fb7f6a9a 100644
+index d348e20e..b8ba5553 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7454,8 +7454,19 @@ impl ThreadView {
+@@ -7455,8 +7455,19 @@ impl ThreadView {
                  cx,
              )
              .map(|(launch_id, _)| {
@@ -1412,7 +1412,7 @@ index 9875c1a4..fb7f6a9a 100644
                      Box::new(move |_window, cx| {
                          agent_sandbox::control::jail_scope_dir(pid)
                              .and_then(|scope| agent_sandbox::control::set_frozen(&scope, false))
-@@ -7476,9 +7487,30 @@ impl ThreadView {
+@@ -7477,9 +7488,30 @@ impl ThreadView {
              })
              .unwrap_or(false);
          let shared_label = crate::agent_jail_status::render_cpu_shared_label(shared_cpus);
@@ -1444,7 +1444,7 @@ index 9875c1a4..fb7f6a9a 100644
                  .children(shared_label)
                  .child(button)
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index 228db755..a8d0c3a1 100644
+index 30291a1b..9d03ea9c 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
 @@ -592,6 +592,10 @@ pub struct AgentSandboxSettingsContent {

@@ -55,7 +55,7 @@ the link; off again -> no map, link gone).
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 502439e6..af0fd219 100644
+index 6978c47d..1579bb41 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
 @@ -3347,7 +3347,10 @@
@@ -622,7 +622,7 @@ index 977190a9..faeb7a2d 100644
                              })
                              .unwrap_or_default(),
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index 240824a9..5b924c0d 100644
+index 3d56696d..706f23c5 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
 @@ -802,6 +802,12 @@ pub struct AgentSandboxCapabilitiesContent {

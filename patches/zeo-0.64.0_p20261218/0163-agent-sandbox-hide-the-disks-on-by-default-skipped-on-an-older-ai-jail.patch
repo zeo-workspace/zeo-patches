@@ -30,7 +30,7 @@ expects --overlay-system beside --syscall-view.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index aa535e6c..07f9dfb5 100644
+index 099c3ce0..d94a89bb 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
 @@ -3319,8 +3319,9 @@
@@ -199,7 +199,7 @@ index b9cb61ed..00876e88 100644
              syscall_view: sandbox.syscall_view.unwrap_or(false),
              claude_ai_connectors: sandbox.claude_ai_connectors.unwrap_or(false),
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index 4f41a47c..ddffc374 100644
+index da501082..84969164 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
 @@ -614,9 +614,10 @@ pub struct AgentSandboxSettingsContent {

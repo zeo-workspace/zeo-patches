@@ -148,7 +148,7 @@ thread without the notices; Plus loads, so it does not reach that path.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 934bcf53..833e662b 100644
+index d1a1cfa7..4b87e8a2 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
 @@ -3306,8 +3306,19 @@
@@ -2335,10 +2335,10 @@ index 00000000..324eecf7
 +    assert_eq!(plain.clone().with_cpu_reservation(None), plain);
 +}
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index 7226cdc9..350275b3 100644
+index 7a97c2df..e4ffc047 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7370,8 +7370,14 @@ impl ThreadView {
+@@ -7371,8 +7371,14 @@ impl ThreadView {
                  agent_sandbox::AgentSandboxSettings::get_global(cx),
              ),
          );
@@ -2355,7 +2355,7 @@ index 7226cdc9..350275b3 100644
          // Zeo next §6.53/§6.54: the kill switch, for a jail whose process runs. A paused jail is
          // thawed first: a frozen process only acts on the signal once it runs again.
          let stop = move |pid: u32, paused: bool| {
-@@ -7414,10 +7420,38 @@ impl ThreadView {
+@@ -7415,10 +7421,38 @@ impl ThreadView {
              }),
              _ => None,
          };
@@ -2395,7 +2395,7 @@ index 7226cdc9..350275b3 100644
                  .into_any_element(),
          )
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index fff90170..121a42e3 100644
+index 804a0730..0a9e21a3 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
 @@ -604,6 +604,19 @@ pub struct AgentSandboxSettingsContent {

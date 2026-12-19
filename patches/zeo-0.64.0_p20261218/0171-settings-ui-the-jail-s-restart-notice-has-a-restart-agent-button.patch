@@ -351,10 +351,10 @@ index 00000000..9aac50a2
 +    );
 +}
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index 91a07574..df09aa83 100644
+index 9aa19b42..05191e31 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7474,7 +7474,7 @@ impl ThreadView {
+@@ -7475,7 +7475,7 @@ impl ThreadView {
  
      /// Restarts the agent so a changed sandbox setting applies (§6.50). The thread is resumed
      /// on the new process; a turn in progress would be cut, so that case asks first.

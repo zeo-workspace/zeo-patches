@@ -15,7 +15,13 @@ omits (`languages.$(language).*`, `terminal.font_family`, ...). Badged means: in
 ZEO_SETTING_PATHS, under one of ZEO_SETTING_ROOTS, or a page link whose title is in
 ZEO_PAGE_TITLES.
 
+Since round 30 the crate's own test guards the same thing in every run of the suite, against the
+list of what Zed's window has that `--write-zed-items` reads from the baseline commit
+(`crates/settings_ui/src/zed_window_items.txt`, part of the badge's patch). Run it at a bump,
+when that test names a setting that is new in Zed, and carry the file into the patch.
+
 Usage: scripts/zeo-badge-audit.py <prepared tree>   (exit 0 clean, 1 unbadged, 2 environment)
+       scripts/zeo-badge-audit.py --write-zed-items <prepared tree>
 """
 
 import glob
@@ -24,7 +30,8 @@ import re
 import subprocess
 import sys
 
-USAGE = "Usage: scripts/zeo-badge-audit.py <prepared tree>"
+USAGE = "Usage: scripts/zeo-badge-audit.py [--write-zed-items] <prepared tree>"
+ZED_ITEMS = "crates/settings_ui/src/zed_window_items.txt"
 KEY = re.compile(r'json_path:\s*Some\("([^"]+)"\)')
 
 
@@ -34,13 +41,46 @@ def git(tree, *args):
     ).stdout
 
 
+def baseline(tree):
+    """The commit of Zed as packaged: the prepared tree's root."""
+    return git(tree, "rev-list", "--max-parents=0", "HEAD").split()[-1]
+
+
+def zed_items(tree, base):
+    """What Zed's own settings window holds at the baseline, as the guard test names it: a row by
+    its key (`path agent.sandbox_permissions`), or by its title when it has none."""
+    data = git(tree, "show", f"{base}:crates/settings_ui/src/page_data.rs")
+    actions = git(tree, "show", f"{base}:crates/zed_actions/src/lib.rs")
+    constants = dict(
+        re.findall(r'pub const (\w+): &str =\s*"([^"]+)";', actions)
+    )
+    rows = set()
+    for m in re.finditer(r'json_path:\s*Some\(\s*(?:"([^"]+)"|zed_actions::(\w+))', data):
+        rows.add("path " + (m.group(1) or constants[m.group(2)]).rstrip("$"))
+    # An item's title comes before its json_path, and an action link has none.
+    for m in re.finditer(
+        r'(SettingItem|SubPageLink|ActionLink)\s*\{\s*title:\s*"([^"]+)"', data
+    ):
+        rest = data[m.end() :]
+        following = re.search(r"(?:SettingItem|SubPageLink|ActionLink)\s*\{\s*title:", rest)
+        body = rest[: following.start()] if following else rest
+        if m.group(1) == "ActionLink" or not re.search(r"json_path:\s*Some", body):
+            rows.add("title " + m.group(2))
+    return sorted(rows)
+
+
 def badge_lists(tree):
     with open(os.path.join(tree, "crates/settings_ui/src/zeo_badge.rs")) as f:
         text = f.read()
 
     def const(name):
         m = re.search(rf"const {name}: &\[&str\] = &\[(.*?)\];", text, re.DOTALL)
-        return set(re.findall(r'"([^"]+)"', m.group(1))) if m else set()
+        # A page's title may be a constant of `pages` (SPELL_LANGUAGES_PAGE_TITLE).
+        return (
+            {text or name for text, name in re.findall(r'"([^"]+)"|crate::pages::(\w+)', m.group(1))}
+            if m
+            else set()
+        )
 
     return (
         const("ZEO_SETTING_PATHS"),
@@ -66,19 +106,33 @@ def window_paths(tree):
             before = "\n".join(lines[max(0, i - 4) : i])
             link = None
             if "SubPageLink(SubPageLink" in before:
-                t = re.findall(r'title: "([^"]+)"', before)
-                link = t[-1] if t else ""
+                t = re.findall(r'title: (?:"([^"]+)"|crate::pages::(\w+))', before)
+                link = (t[-1][0] or t[-1][1]) if t else ""
             found.append((m.group(1), link))
     return found
 
 
 def main():
-    if len(sys.argv) != 2:
+    args = sys.argv[1:]
+    write = args[:1] == ["--write-zed-items"]
+    if write:
+        args = args[1:]
+    if len(args) != 1 or args[0].startswith("-"):
         print(USAGE, file=sys.stderr)
         return 2
-    tree = sys.argv[1]
+    tree = args[0]
+    if write:
+        try:
+            rows = zed_items(tree, baseline(tree))
+        except (subprocess.CalledProcessError, IndexError, KeyError, FileNotFoundError) as err:
+            print(f"zeo-badge-audit: cannot read the tree's baseline: {err}", file=sys.stderr)
+            return 2
+        with open(os.path.join(tree, ZED_ITEMS), "w") as f:
+            f.writelines(row + "\n" for row in rows)
+        print(f"zeo-badge-audit: {len(rows)} rows of Zed's in {ZED_ITEMS}")
+        return 0
     try:
-        base = git(tree, "rev-list", "--max-parents=0", "HEAD").split()[-1]
+        base = baseline(tree)
         zed = git(
             tree,
             "grep",

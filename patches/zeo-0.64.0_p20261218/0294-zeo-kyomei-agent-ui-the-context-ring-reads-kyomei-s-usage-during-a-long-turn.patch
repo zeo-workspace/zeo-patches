@@ -61,10 +61,10 @@ index 10f93b63..5b69562f 100644
  mod mention_set;
  mod message_editor;
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index f49d5ef3..a866e45d 100644
+index 4d8dfac7..22123dd5 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7182,7 +7182,19 @@ impl ThreadView {
+@@ -7183,7 +7183,19 @@ impl ThreadView {
          let five_hour = thread
              .account_usage()
              .and_then(|usage| usage.window(&acp_thread::AccountUsageWindowKind::FiveHour));

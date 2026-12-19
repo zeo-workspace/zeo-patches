@@ -180,7 +180,7 @@ index 17d00142..d5f643f0 100644
  edit_prediction = { path = "crates/edit_prediction" }
  edit_prediction_context = { path = "crates/edit_prediction_context" }
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 4cce6873..fd0d75fd 100644
+index bbc2b266..75812775 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
 @@ -3274,4 +3274,10 @@
@@ -716,10 +716,10 @@ index 4f8e7357..62bc0ac4 100644
  mod tests {
      use super::*;
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index e4ac6c41..6e7ad5cc 100644
+index a42b5e4f..f9424872 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -16944,6 +16944,20 @@ pub(crate) fn open_link(
+@@ -16945,6 +16945,20 @@ pub(crate) fn open_link(
                  );
              }
              MentionUri::Selection { abs_path: None, .. } => {}
@@ -8164,7 +8164,7 @@ index 3c201299..43d3915d 100644
      }
  
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index 0686f889..7f1c9506 100644
+index b9b8aa9b..0a8efdd8 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
 @@ -554,6 +554,23 @@ pub struct SettingsContent {

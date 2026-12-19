@@ -316,7 +316,7 @@ index d5f643f0..4e902018 100644
  agent_settings = { path = "crates/agent_settings" }
  agent_skills = { path = "crates/agent_skills" }
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index fd0d75fd..307e9f56 100644
+index 75812775..51fce23d 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
 @@ -3280,4 +3280,26 @@
@@ -13891,10 +13891,10 @@ index 62bc0ac4..bee08563 100644
  mod devtools_delivery_tests;
  
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index 6e7ad5cc..47c5219a 100644
+index f9424872..600ed2e8 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7350,6 +7350,68 @@ impl ThreadView {
+@@ -7351,6 +7351,68 @@ impl ThreadView {
          )
      }
  
@@ -14172,7 +14172,7 @@ index 43d3915d..f2bcc7fa 100644
      }
  
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index 7f1c9506..33849edd 100644
+index 0a8efdd8..cfde16bc 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
 @@ -265,6 +265,7 @@ macro_rules! settings_overrides {
@@ -14299,7 +14299,7 @@ index 803e3d6c..9e6dc821 100644
  pretty_assertions.workspace = true
  project = { workspace = true, features = ["test-support"] }
 diff --git a/crates/settings_ui/src/page_data.rs b/crates/settings_ui/src/page_data.rs
-index d1e966e3..a38af3ee 100644
+index 8d85cb11..37c7e295 100644
 --- a/crates/settings_ui/src/page_data.rs
 +++ b/crates/settings_ui/src/page_data.rs
 @@ -13,9 +13,10 @@ use crate::{
@@ -14316,7 +14316,7 @@ index d1e966e3..a38af3ee 100644
      },
  };
  
-@@ -9517,6 +9518,40 @@ fn ai_page(cx: &App) -> SettingsPage {
+@@ -9519,6 +9520,40 @@ fn ai_page(cx: &App) -> SettingsPage {
                  files: USER,
                  render: render_sandbox_settings_page,
              }),

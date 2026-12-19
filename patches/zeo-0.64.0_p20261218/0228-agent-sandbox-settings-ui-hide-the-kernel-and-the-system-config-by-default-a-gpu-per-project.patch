@@ -55,7 +55,7 @@ leaves it alone.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 62abeb43..502439e6 100644
+index d94a5276..6978c47d 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
 @@ -3329,12 +3329,14 @@
@@ -452,7 +452,7 @@ index 120e21de..977190a9 100644
                          reserve_cpus: project
                              .limits
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index c0e1a3f4..240824a9 100644
+index 1b454864..3d56696d 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
 @@ -640,15 +640,17 @@ pub struct AgentSandboxSettingsContent {

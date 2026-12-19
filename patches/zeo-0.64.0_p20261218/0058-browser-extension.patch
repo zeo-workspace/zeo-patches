@@ -7188,7 +7188,7 @@ index 5c3fb3e2..4c220e1a 100644
      selection: Option<&thread_view::PermissionSelection>,
      is_allow: bool,
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index a866e45d..de08bc6c 100644
+index 22123dd5..ee869e10 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
 @@ -1699,7 +1699,7 @@ impl ThreadView {
@@ -7541,7 +7541,7 @@ index a866e45d..de08bc6c 100644
      pub fn cancel_generation(&mut self, cx: &mut Context<Self>) {
          self.thread_retry_status.take();
          self.thread_error.take();
-@@ -17332,6 +17450,7 @@ pub(crate) fn open_link(
+@@ -17333,6 +17451,7 @@ pub(crate) fn open_link(
              MentionUri::TerminalSelection { .. } => {}
              MentionUri::GitDiff { .. } => {}
              MentionUri::MergeConflict { .. } => {}
