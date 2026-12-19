@@ -1177,6 +1177,23 @@
 0423-agent-ui-settings-ui-the-grey-text-completes-the-word-being-typed-with-a-setting-of-its-own.patch
 # 0424: the catalog follows 0421 and 0423 in sixteen languages (agent-suggestion-card.ftl goes); last in the group for 0325's reason.
 0424-zeo-i18n-the-catalog-follows-0421-and-0423-in-sixteen-languages.patch
+# 0425: the spell checker, its menu and the grey text also serve the question card's free text,
+# the /btw follow-up, the thread description and the thread title, through one entry point
+# (attach_spelling); Right alone takes the grey text there, Tab keeps navigating; what is sent
+# or saved there teaches the word history (operator, 2026-12-18). On 0423.
+0425-agent-ui-editor-the-spell-checker-also-serves-the-question-card-the-btw-field-the-thread-description-and-the-title.patch
+# 0426: a right click on the /btw card: return the conversation or the last answer to the
+# composer (quoted, unsent), open a clean sub-thread or a fork seeded with it; inside a
+# sub-thread they open a sibling, never a grandchild (operator, 2026-12-18). On 0387 and 0425.
+0426-agent-ui-the-btw-card-has-a-menu-back-to-the-composer-a-new-sub-thread-a-fork.patch
+# 0427: the catalog follows 0426 in sixteen languages; last in the group for 0325's reason.
+0427-zeo-i18n-the-catalog-follows-0426-in-sixteen-languages.patch
+# 0428: the dictionaries complete a word only from four typed letters (the history still from
+# two), and the word a completion is offered for has no misspelling underline while the grey
+# text shows, in the composer and the four fields (operator, 2026-12-19). On 0423 and 0425.
+0428-agent-ui-spell-check-the-dictionary-completes-a-word-from-four-letters-and-a-word-being-completed-has-no-underline.patch
+# 0429: the catalog follows 0428 in sixteen languages; last in the group for 0325's reason.
+0429-zeo-i18n-the-catalog-follows-0428-in-sixteen-languages.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch

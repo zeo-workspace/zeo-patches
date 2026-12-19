@@ -148,10 +148,10 @@ thread without the notices; Plus loads, so it does not reach that path.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index aabe2756..2cc11c40 100644
+index a4da134e..e266b07f 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3298,8 +3298,19 @@
+@@ -3299,8 +3299,19 @@
        "max_tasks": 4096,
        // Disk the jail's state and the project may grow by, such as "20G"; past it the
        // agent is paused. `null` measures nothing.
@@ -2335,10 +2335,10 @@ index 00000000..324eecf7
 +    assert_eq!(plain.clone().with_cpu_reservation(None), plain);
 +}
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index fea0c81b..34ec7a60 100644
+index 90b056fe..a2da961d 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7366,8 +7366,14 @@ impl ThreadView {
+@@ -7393,8 +7393,14 @@ impl ThreadView {
                  agent_sandbox::AgentSandboxSettings::get_global(cx),
              ),
          );
@@ -2355,7 +2355,7 @@ index fea0c81b..34ec7a60 100644
          // Zeo next §6.53/§6.54: the kill switch, for a jail whose process runs. A paused jail is
          // thawed first: a frozen process only acts on the signal once it runs again.
          let stop = move |pid: u32, paused: bool| {
-@@ -7410,10 +7416,38 @@ impl ThreadView {
+@@ -7437,10 +7443,38 @@ impl ThreadView {
              }),
              _ => None,
          };

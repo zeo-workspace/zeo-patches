@@ -100,10 +100,10 @@ renamed.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index b7075fd6..a2ada376 100644
+index 25aa806e..f812cd38 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3272,27 +3272,29 @@
+@@ -3273,27 +3273,29 @@
    "devtools_bridge": {
      "enabled": true,
    },
@@ -139,7 +139,7 @@ index b7075fd6..a2ada376 100644
      // agent from starting.
      "limits": {
        "memory": "8G",
-@@ -3309,26 +3311,29 @@
+@@ -3310,26 +3312,29 @@
        // reserving jail while enough are free. Off, the quota alone limits it.
        "reserve_cpus": false
      },
@@ -178,7 +178,7 @@ index b7075fd6..a2ada376 100644
      // Whether jailed agents load the account's claude.ai connectors, which reach their
      // vendors through anthropic.com, past `allow_hosts`.
      "claude_ai_connectors": false,
-@@ -3346,7 +3351,7 @@
+@@ -3347,7 +3352,7 @@
      },
      // The jail log, in ~/.local/state/zeo/jail-log/<project>/, outside every jail: Zeo's
      // journal (starts, stops, pauses, limits, restarts, settings keys -- never values) and
@@ -1142,7 +1142,7 @@ index 337d41ff..46568e38 100644
      /// never enters the jail. A chosen secret that cannot be read refuses the start.
      ///
 diff --git a/crates/settings_ui/src/page_data.rs b/crates/settings_ui/src/page_data.rs
-index 84f1af50..68e2c3dc 100644
+index 5a8b3036..8f46f381 100644
 --- a/crates/settings_ui/src/page_data.rs
 +++ b/crates/settings_ui/src/page_data.rs
 @@ -9519,14 +9519,16 @@ fn ai_page(cx: &App) -> SettingsPage {
@@ -1525,7 +1525,7 @@ index 1c969b9c..cb9245be 100644
  secrets-field-hosts = erlaubte Hosts (optional, z. B. api.github.com, github.com)
  secrets-jail-use = { $name } → { $hosts }
 diff --git a/crates/zeo_i18n/locales/de/zed-core.ftl b/crates/zeo_i18n/locales/de/zed-core.ftl
-index f137c193..ecf953ef 100644
+index 555bb8f2..184da913 100644
 --- a/crates/zeo_i18n/locales/de/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/de/zed-core.ftl
 @@ -290,7 +290,7 @@ zed-8b659f69b35e9522 = Ungültiges JSON: %1
@@ -1786,7 +1786,7 @@ index 0f826ea7..b4691bc8 100644
  secrets-field-hosts = hosts it may go to (optional, e.g. api.github.com, github.com)
  secrets-jail-use = { $name } → { $hosts }
 diff --git a/crates/zeo_i18n/locales/en-US/zed-core.ftl b/crates/zeo_i18n/locales/en-US/zed-core.ftl
-index 6c3fb989..e7447b62 100644
+index 2affbedf..6056376d 100644
 --- a/crates/zeo_i18n/locales/en-US/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/en-US/zed-core.ftl
 @@ -631,7 +631,7 @@ zed-f8c01dfd63f37fd7 = more than %1
@@ -2019,7 +2019,7 @@ index 419558a2..66a72467 100644
  secrets-field-hosts = hosts a los que puede ir (opcional, p. ej. api.github.com, github.com)
  secrets-jail-use = { $name } → { $hosts }
 diff --git a/crates/zeo_i18n/locales/es/zed-core.ftl b/crates/zeo_i18n/locales/es/zed-core.ftl
-index bf09d3c1..c803b379 100644
+index 4eb9ec13..ff5a27d5 100644
 --- a/crates/zeo_i18n/locales/es/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/es/zed-core.ftl
 @@ -293,7 +293,7 @@ zed-8b659f69b35e9522 = JSON no válido: %1
@@ -2248,7 +2248,7 @@ index 85968801..3143d413 100644
  secrets-field-hosts = hôtes autorisés (facultatif, ex. api.github.com, github.com)
  secrets-jail-use = { $name } → { $hosts }
 diff --git a/crates/zeo_i18n/locales/fr/zed-core.ftl b/crates/zeo_i18n/locales/fr/zed-core.ftl
-index e28d1f23..4bbc0d41 100644
+index def05482..91780c3b 100644
 --- a/crates/zeo_i18n/locales/fr/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/fr/zed-core.ftl
 @@ -292,7 +292,7 @@ zed-8b659f69b35e9522 = JSON non valide : %1
@@ -2477,7 +2477,7 @@ index b01b2f00..dbc0720f 100644
  secrets-field-hosts = host consentiti (facoltativi, es. api.github.com, github.com)
  secrets-jail-use = { $name } → { $hosts }
 diff --git a/crates/zeo_i18n/locales/it/zed-core.ftl b/crates/zeo_i18n/locales/it/zed-core.ftl
-index ef71b393..8fcf41a5 100644
+index da74b9f6..9e795a68 100644
 --- a/crates/zeo_i18n/locales/it/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/it/zed-core.ftl
 @@ -295,7 +295,7 @@ zed-8b659f69b35e9522 = JSON non valido: %1
@@ -2710,7 +2710,7 @@ index a9b117e8..3b4a2b81 100644
  secrets-field-hosts = 送信先ホスト（任意、例: api.github.com, github.com）
  secrets-jail-use = { $name } → { $hosts }
 diff --git a/crates/zeo_i18n/locales/ja/zed-core.ftl b/crates/zeo_i18n/locales/ja/zed-core.ftl
-index bd5df1ab..1362aff6 100644
+index 4cd2a76a..3d7efed3 100644
 --- a/crates/zeo_i18n/locales/ja/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/ja/zed-core.ftl
 @@ -297,7 +297,7 @@ zed-8b659f69b35e9522 = 無効な JSON: %1
@@ -2958,7 +2958,7 @@ index f5a787db..141e1337 100644
  secrets-field-hosts = hosts para onde pode ir (opcional, ex.: api.github.com, github.com)
  secrets-jail-use = { $name } → { $hosts }
 diff --git a/crates/zeo_i18n/locales/pt-BR/zed-core.ftl b/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
-index 33f9e346..ac60816e 100644
+index 2a1c8e7c..0991033d 100644
 --- a/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
 @@ -294,7 +294,7 @@ zed-8b659f69b35e9522 = JSON inválido: %1
@@ -3187,7 +3187,7 @@ index 4444f70a..afff81f6 100644
  secrets-field-hosts = разрешённые хосты (необязательно, напр. api.github.com, github.com)
  secrets-jail-use = { $name } → { $hosts }
 diff --git a/crates/zeo_i18n/locales/ru/zed-core.ftl b/crates/zeo_i18n/locales/ru/zed-core.ftl
-index 37b7d188..09ccf999 100644
+index 0324174d..914cd4e1 100644
 --- a/crates/zeo_i18n/locales/ru/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/ru/zed-core.ftl
 @@ -297,7 +297,7 @@ zed-8b659f69b35e9522 = недопустимый JSON: %1
@@ -3434,7 +3434,7 @@ index 8fe85aa5..f5fa60b0 100644
  secrets-field-hosts = 允许的主机（可选，例如 api.github.com, github.com）
  secrets-jail-use = { $name } → { $hosts }
 diff --git a/crates/zeo_i18n/locales/zh-CN/zed-core.ftl b/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
-index fa5ec342..a0293420 100644
+index acbdd2d3..8953603a 100644
 --- a/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
 @@ -296,7 +296,7 @@ zed-8b659f69b35e9522 = 无效的JSON：%1

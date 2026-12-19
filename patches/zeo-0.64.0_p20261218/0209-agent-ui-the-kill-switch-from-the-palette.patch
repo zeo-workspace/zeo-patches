@@ -108,10 +108,10 @@ index 2145f30e..e9af2092 100644
                      reset_fast_mode_warnings(cx);
                  })
 diff --git a/crates/agent_ui/src/agent_ui.rs b/crates/agent_ui/src/agent_ui.rs
-index 52fabe53..3009b03e 100644
+index f11b612f..0dab9521 100644
 --- a/crates/agent_ui/src/agent_ui.rs
 +++ b/crates/agent_ui/src/agent_ui.rs
-@@ -472,6 +472,9 @@ actions!(
+@@ -474,6 +474,9 @@ actions!(
          NewTerminalThread,
          /// Minimizes the pending question card to a one-line bar, or restores it.
          ToggleQuestionCard,
@@ -122,10 +122,10 @@ index 52fabe53..3009b03e 100644
  );
  
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index 6a3a5c9a..ee9b6b28 100644
+index 59524414..db1985d5 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -7384,12 +7384,7 @@ impl ThreadView {
+@@ -7411,12 +7411,7 @@ impl ThreadView {
          // Zeo next §6.53/§6.54: the kill switch, for a jail whose process runs. A paused jail is
          // thawed first: a frozen process only acts on the signal once it runs again.
          let stop = move |pid: u32, paused: bool| {
@@ -139,7 +139,7 @@ index 6a3a5c9a..ee9b6b28 100644
          };
          // Operator ask of 2026-11-23: Stop ends everything in the jail, so it asks first; Pause
          // is the way to stop for a while with nothing lost.
-@@ -7519,6 +7514,42 @@ impl ThreadView {
+@@ -7546,6 +7541,42 @@ impl ThreadView {
  
      /// Restarts the agent so a changed sandbox setting applies (§6.50). The thread is resumed
      /// on the new process; a turn in progress would be cut, so that case asks first.

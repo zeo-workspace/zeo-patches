@@ -21,10 +21,10 @@ proven only by an Xvfb capture, which has not been taken.
 ---
 
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index 2ce0c86e..3cddab68 100644
+index d2f2cd43..c5691ad5 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -6751,7 +6751,11 @@ impl ThreadView {
+@@ -6778,7 +6778,11 @@ impl ThreadView {
                                          None => this
                                              .children(self.render_fast_mode_control(cx))
                                              .children(self.render_thinking_control(cx)),
@@ -37,7 +37,7 @@ index 2ce0c86e..3cddab68 100644
                              )
                              .child(
                                  h_flex()
-@@ -6769,7 +6773,6 @@ impl ThreadView {
+@@ -6796,7 +6800,6 @@ impl ThreadView {
                                              .children(self.mode_selector.clone())
                                              .children(self.model_selector.clone()),
                                      })

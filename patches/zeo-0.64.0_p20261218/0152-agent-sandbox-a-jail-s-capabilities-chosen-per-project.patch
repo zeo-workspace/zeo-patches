@@ -128,10 +128,10 @@ v2 fork_session passes the project by reference.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 2cc11c40..25022556 100644
+index e266b07f..4ea9156f 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3311,6 +3311,15 @@
+@@ -3312,6 +3312,15 @@
      // Whether jailed agents load the account's claude.ai connectors, which reach their
      // vendors through anthropic.com, past `allow_hosts`.
      "claude_ai_connectors": false,

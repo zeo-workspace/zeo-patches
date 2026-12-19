@@ -267,7 +267,7 @@ index 00000000..ed0f8731
 +    assert_eq!(find_refusal(texts), Some(JailRefusal::PermissionDenied));
 +}
 diff --git a/crates/agent_ui/src/agent_ui.rs b/crates/agent_ui/src/agent_ui.rs
-index 5c045005..5d058651 100644
+index 3d9d6686..383dbefa 100644
 --- a/crates/agent_ui/src/agent_ui.rs
 +++ b/crates/agent_ui/src/agent_ui.rs
 @@ -2,6 +2,7 @@ mod agent_configuration;
@@ -279,10 +279,10 @@ index 5c045005..5d058651 100644
  pub mod agent_jail_quick_modal;
  mod agent_jail_restart;
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index 5c2285de..dde97cb4 100644
+index c65754ad..41770c4f 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -12186,6 +12186,10 @@ impl ThreadView {
+@@ -12213,6 +12213,10 @@ impl ThreadView {
                      ))
                  }
              })

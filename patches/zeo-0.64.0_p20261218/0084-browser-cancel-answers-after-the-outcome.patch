@@ -180,10 +180,10 @@ index 00000000..84447195
 +    assert_eq!(answer["error"], "send_failed");
 +}
 diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
-index 1cfd72dd..54790a33 100644
+index dc94ef8c..ec15d78d 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view.rs
-@@ -3242,6 +3242,41 @@ impl ThreadView {
+@@ -3251,6 +3251,41 @@ impl ThreadView {
          cx.notify();
      }
  

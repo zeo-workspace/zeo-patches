@@ -1538,10 +1538,10 @@ index 105b5606..3ad60c17 100644
 +    drop(held);
 +}
 diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
-index a4d2272f..39119f6e 100644
+index 2bcfb5f1..923daf73 100644
 --- a/crates/agent_ui/src/conversation_view.rs
 +++ b/crates/agent_ui/src/conversation_view.rs
-@@ -4817,6 +4817,8 @@ fn plan_label_markdown_style(
+@@ -4823,6 +4823,8 @@ fn plan_label_markdown_style(
      }
  }
  
@@ -1550,7 +1550,7 @@ index a4d2272f..39119f6e 100644
  #[cfg(test)]
  pub(crate) mod tests {
      use acp_thread::{ClientUserMessageId, StubAgentConnection};
-@@ -4847,6 +4849,8 @@ pub(crate) mod tests {
+@@ -4853,6 +4855,8 @@ pub(crate) mod tests {
  
      use super::*;
  

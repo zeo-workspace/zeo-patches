@@ -175,10 +175,10 @@ in every selection.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index ab08eb12..de837b53 100644
+index 9ccfa01f..1e280c4e 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3286,6 +3286,24 @@
+@@ -3287,6 +3287,24 @@
        "enabled": false,
      },
    },
@@ -300,10 +300,10 @@ index 26058931..53104cdf 100644
      }
  
 diff --git a/crates/agent_ui/src/agent_ui.rs b/crates/agent_ui/src/agent_ui.rs
-index 4ecd524c..8dd10e19 100644
+index de8d44e3..56fdf9f9 100644
 --- a/crates/agent_ui/src/agent_ui.rs
 +++ b/crates/agent_ui/src/agent_ui.rs
-@@ -29,7 +29,11 @@ mod composer_spelling;
+@@ -30,7 +30,11 @@ mod composer_spelling_mask;
  mod config_options;
  mod context_server_configuration;
  pub(crate) mod conversation_view;
@@ -315,7 +315,7 @@ index 4ecd524c..8dd10e19 100644
  mod diagnostics;
  pub mod draft_prompt_store;
  mod entry_view_state;
-@@ -343,6 +347,8 @@ pub enum AgentThreadSource {
+@@ -345,6 +349,8 @@ pub enum AgentThreadSource {
      AgentPanel,
      GitPanel,
      Sidebar,
@@ -324,7 +324,7 @@ index 4ecd524c..8dd10e19 100644
  }
  
  impl AgentThreadSource {
-@@ -351,6 +357,7 @@ impl AgentThreadSource {
+@@ -353,6 +359,7 @@ impl AgentThreadSource {
              Self::AgentPanel => "agent_panel",
              Self::GitPanel => "git_panel",
              Self::Sidebar => "sidebar",
@@ -332,7 +332,7 @@ index 4ecd524c..8dd10e19 100644
          }
      }
  }
-@@ -793,8 +800,13 @@ pub fn init(
+@@ -795,8 +802,13 @@ pub fn init(
      context_server_configuration::init(language_registry, fs.clone(), cx);
      thread_metadata_store::init(cx);
      thread_organization::init(cx);
