@@ -402,6 +402,9 @@
 # 0443: the catalog follows 0440 in sixteen languages (three menu entries, three action names);
 # 0441 and 0442 show no text. Catalog files and one test, ungrouped like 0289.
 0443-zeo-i18n-the-catalog-follows-0440-in-sixteen-languages.patch
+# 0457 (0.64.0): a text field of the Settings window, cleared right after Enter saved it, stays
+# clear. Zed's own SettingsInputField, in every build, so UNGROUPED.
+0457-settings-ui-a-text-field-cleared-after-it-was-saved-stays-clear.patch
 
 # @feature: claude-agent-acp-plus
 0001-force-enable-claude-agent-acp-plus.patch
