@@ -74,7 +74,7 @@ def badge_lists(tree):
         text = f.read()
 
     def const(name):
-        m = re.search(rf"const {name}: &\[&str\] = &\[(.*?)\];", text, re.DOTALL)
+        m = re.search(rf"const {name}: &\[&str\] =\s*&\[(.*?)\];", text, re.DOTALL)
         # A page's title may be a constant of `pages` (SPELL_LANGUAGES_PAGE_TITLE).
         return (
             {text or name for text, name in re.findall(r'"([^"]+)"|crate::pages::(\w+)', m.group(1))}
@@ -84,7 +84,7 @@ def badge_lists(tree):
 
     return (
         const("ZEO_SETTING_PATHS"),
-        const("ZEO_SETTING_ROOTS"),
+        const("ZEO_SETTING_ROOTS") | const("ZEO_OPTIONAL_SETTING_ROOTS"),
         const("ZEO_PAGE_TITLES"),
     )
 
