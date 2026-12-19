@@ -31,6 +31,77 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.64.0_p20261218] — 2026-12-19
+
+Zeo `0.64.0` on Zed `82c2690b` (from `7de85334`); GPUI stays at `ae352876`. Series
+`zeo-0.64.0_p20261218`, 440 patches -- the 0.63.0 series, nothing dropped, plus `0418`-`0436`,
+`0440`-`0462`.
+
+### Series
+
+- Rebase: `refresh.sh` carried the series with no reordering. Three patches were resolved by
+  hand after Zed #67002, which reads a Jupyter kernel's environment from the local Python
+  environment; each header gains an "Adapted to 82c2690b" paragraph:
+  - `0330` -- the project's environment is resolved before upstream's new `command()` and its
+    kernelspec probe, and passed through both.
+  - `0401` -- the safe-path prelude covers both of upstream's probes.
+  - `0415` -- in a jailed project the new probe runs inside the jail, never on the host.
+- `0418`-`0424` -- new (plus): the history card on Up only from the start of the draft and on
+  Ctrl-Up from anywhere; the Drill In view on a double click; corrections last in the composer's
+  menu, with the suggestion card and strip removed (supersedes `0361`'s strip and `0385`'s card;
+  `agent.spell_check_suggestion_strip` is accepted and ignored); the grey text completes the word
+  being typed. Catalogs `0420`, `0424`.
+- `0425`-`0431` -- new (plus): the spell checker in five more fields through one entry point,
+  `attach_spelling`; the /btw card's menu; the dictionaries from four letters; a completed word
+  rests; the sidebar's Rename. Catalogs `0427`, `0429`.
+- `0432`-`0436` -- new (plus): sub-threads one level deep, held by the store's `set_parent`; the
+  one-time move of older grandchildren, with its undo, in a database domain of its own, taking
+  their Agent Tasks items along; sub-threads follow a pin; Drill In is the thread list,
+  filtered. Catalog `0436`.
+- `0440`-`0443` -- new (ungrouped, after `0412`): the git panel's line-count orders (#68292),
+  `open_links_with` (#24435), the tab border tokens (#46803), the catalog of `0440`.
+- `0444`, `0445`, `0448` (plus), `0446` (devtools-panel), `0447` (voice), `0449` (kekkai), `0454`
+  (kyomei) -- new: the "Zeo edit" badge and the navbar's badges, a test that fails on a row of
+  Zeo's without one, the rows of the settings that lived in settings.json only, the /btw card
+  floating on an empty thread. A new Zeo setting needs its row and its badge from here on.
+- `0450`-`0453`, `0455`, `0456` -- new (plus): `session/rewind` over ACP v1, the question about
+  the files, the sub-thread where the agent cannot rewind in place, "Rewind to Here" with the
+  same answers. Catalog `0453`.
+- `0457`, `0459`, `0460` (ungrouped), `0458`, `0461` (plus) -- new fixes: a cleared field of the
+  Settings window, a closed notebook's kernel, Escape and translation in prompts, the spelling
+  marks of a sent message, Fork and Rewind only where the end of the turn is certain.
+- `0462` -- new (ungrouped, before `0398`, its first user): `settings::ZEO_TEST_BUILD`, true only
+  in a test build. A lookup of a program on `PATH`, or of a fixed folder of the operator's, asks
+  it first; a new one has to as well.
+- Changed in older patches:
+  - `0217`, `0223`, `0235`, `0270`, `0393`, `0398` -- no test finds the operator's ssh-agent
+    folder, kyomei, kekkai, azukari, kekkai policies or companions (`0462`).
+  - `0057`, `0181`, `0182`, `0243`, `0392`, `0395`, `0407` -- their prompts name the cancel button
+    by kind, for `0460`.
+  - `0401` -- a kernelspec with an option before `-m` gets the safe module path too.
+  - `0415` -- ipykernel starts inside kekkai; a kernel that dies at start says why; "not checked"
+    beside "not installed"; no ipykernel install from outside a jailed project's jail; the
+    jailed interpreter probes of one project run one at a time.
+  - `0256` -- follows `0445` in the catalogs.
+  - The other patches changed only in offsets, index lines and context.
+- Ebuild: `claude-agent-acp-plus` >= 0.45.0, the first with `session/rewind` (operator,
+  2026-12-19). The `companions` row stays at 0.41.0 (`0222`): with an older one Zeo works, and an
+  edited message opens a sub-thread.
+- Gates, on the operator's host: full suite 10620 passed on the final series. The variants ran
+  before the last change to `0415` (its probes' turn): without kekkai 9975, without kyomei 10449,
+  without voice 10344, all passed.
+
+### Tooling
+
+- `scripts/test.sh` also runs `ui_prompt`'s tests, which `0460` turns on.
+- `scripts/zeo-badge-audit.py --write-zed-items` writes the list of what Zed's own Settings window
+  holds (`zed_window_items.txt`, part of `0444`) from the tree's baseline. Run it at a bump, when
+  the badge test names a setting that is new in Zed.
+- `rebrand/` -- the three sentences of Zed #68336 about Zed's hosted models keep "Zed"; one
+  string upstream removed (#68344) leaves the list.
+- `.lab.toml`: builder image `20261219-3138a8345d4c`, built from a local overlay snapshot;
+  rebuild it from the published overlay after the release.
+
 ## [0.63.0_p20261216] — 2026-12-18
 
 Zeo `0.63.0` on the same Zed snapshot `7de85334` (GPUI `ae352876`): series
