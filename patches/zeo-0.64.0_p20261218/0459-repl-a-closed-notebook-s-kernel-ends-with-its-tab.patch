@@ -43,6 +43,7 @@ notebook ends the kernel, removes its connection file and closes its connections
 two views; closing while it starts; a restart; a remote kernel is asked to shut down; a REPL
 session outlives its editor. Red: before the fix, 4 of 6; then, one at a time and restored, the
 routing task not returning, `StartingKernel` not killing, no shutdown on release: one test each.
+Compiled and run with the series cut here, before the jail patches: 79 of repl's tests pass.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -682,7 +683,7 @@ index 8a8bbaa5..833ebc7f 100644
              KernelSpecification::Jupyter(kernel_specification) => NativeRunningKernel::new(
 diff --git a/crates/repl/src/zeo_test_kernel.rs b/crates/repl/src/zeo_test_kernel.rs
 new file mode 100644
-index 00000000..fed10901
+index 00000000..b5417104
 --- /dev/null
 +++ b/crates/repl/src/zeo_test_kernel.rs
 @@ -0,0 +1,227 @@
@@ -852,7 +853,8 @@ index 00000000..fed10901
 +            Ok(socket) => return socket,
 +            Err(error) => assert!(Instant::now() < deadline, "not bound: {error:?}"),
 +        }
-+        smol::Timer::after(Duration::from_millis(50)).await;
++        // Nothing else runs on this thread.
++        std::thread::sleep(Duration::from_millis(50));
 +    }
 +}
 +
@@ -876,10 +878,9 @@ index 00000000..fed10901
 +        for kernel in self.started() {
 +            if kernel.is_running() {
 +                // The process group this test's own kernel leads.
-+                util::command::new_std_command("kill")
-+                    .args(["-KILL", "--", &format!("-{}", kernel.pid)])
-+                    .status()
-+                    .ok();
++                let mut kill = util::command::new_command("kill");
++                kill.args(["-KILL", "--", &format!("-{}", kernel.pid)]);
++                smol::block_on(kill.status()).ok();
 +            }
 +        }
 +        std::fs::remove_dir_all(&self.dir).ok();

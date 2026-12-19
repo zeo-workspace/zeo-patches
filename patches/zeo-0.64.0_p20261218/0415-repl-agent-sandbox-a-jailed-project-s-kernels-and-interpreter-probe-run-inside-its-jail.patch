@@ -1086,7 +1086,7 @@ index 085feee9..4206f0d5 100644
                      argv: vec![
 diff --git a/crates/repl/src/kernels/zeo_kernel_jail.rs b/crates/repl/src/kernels/zeo_kernel_jail.rs
 new file mode 100644
-index 00000000..a0b0553a
+index 00000000..be58a922
 --- /dev/null
 +++ b/crates/repl/src/kernels/zeo_kernel_jail.rs
 @@ -0,0 +1,443 @@
@@ -1276,7 +1276,7 @@ index 00000000..a0b0553a
 +        IpykernelProbe::Missing
 +    } else {
 +        log::warn!(
-+            "event=python_kernelspec_probe_failed jailed=true python={python_path} status={:?} stderr={:?}",
++            "event=python_kernelspec_probe_failed jailed=true python={python_path} status=\"{}\" stderr={:?}",
 +            output.status,
 +            end_of_output(&output.stderr)
 +        );
@@ -1387,7 +1387,7 @@ index 00000000..a0b0553a
 +    };
 +    if !output.status.success() {
 +        log::warn!(
-+            "event=kernel_env_probe_failed jailed=true status={:?} stderr={:?}",
++            "event=kernel_env_probe_failed jailed=true status=\"{}\" stderr={:?}",
 +            output.status,
 +            end_of_output(&output.stderr)
 +        );
@@ -1535,7 +1535,7 @@ index 00000000..a0b0553a
 +}
 diff --git a/crates/repl/src/kernels/zeo_kernel_jail_start_tests.rs b/crates/repl/src/kernels/zeo_kernel_jail_start_tests.rs
 new file mode 100644
-index 00000000..5e790b45
+index 00000000..15cf69ac
 --- /dev/null
 +++ b/crates/repl/src/kernels/zeo_kernel_jail_start_tests.rs
 @@ -0,0 +1,331 @@
@@ -1677,12 +1677,12 @@ index 00000000..5e790b45
 +        .command(&said, &Default::default())
 +        .unwrap();
 +        let request = jailed_kernel_request(&command);
-+        let output = util::command::new_std_command(&request.path)
++        let mut python = util::command::new_command(&request.path);
++        python
 +            .args(&request.args)
 +            .env("PYTHONPATH", &package)
-+            .current_dir(kernels.project_root())
-+            .output()
-+            .unwrap();
++            .current_dir(kernels.project_root());
++        let output = smol::block_on(python.output()).unwrap();
 +        assert!(
 +            output.status.success(),
 +            "{name}: {}",
