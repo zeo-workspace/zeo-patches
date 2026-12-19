@@ -1246,6 +1246,9 @@
 # 0455 (0.64.0): 0113's "Rewind to Here" asks as 0451 does: Conversation and Files first, and only
 # where the agent has a copy of the files. With its catalog. On 0113 and 0451.
 0455-acp-thread-agent-ui-rewind-to-here-puts-the-files-first-and-offers-them-only-where-the-agent-has-a-copy.patch
+# 0456 (0.64.0): 0452's sub-thread also for a message that an agent which rewinds cannot rewind to,
+# where it has a fork cursor right before it. With its catalog. On 0452 and 0455.
+0456-acp-thread-agent-ui-a-message-the-agent-only-forks-before-is-edited-into-a-sub-thread.patch
 # 0444 (0.64.0): the "Zeo edit" badge (dashed) on what is Zed's but changed by Zeo, the "Zeo" badge
 # on wholly-Zeo pages and sections of the navbar, the three rows that had none, and a test that
 # fails on a row of Zeo's without one. Ten strings. On 0172 and 0381.
