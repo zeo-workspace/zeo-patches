@@ -20,7 +20,6 @@ crates/remote/src/transport.rs	"locating the zed checkout to build remote_server
 crates/remote_server/build.rs	"failed to parse zed Cargo.toml"
 crates/remote_server/build.rs	"zed Cargo.toml must declare a package version string"
 crates/sandbox_linux/src/dns.rs	"zed sandbox supervisor: answering a DNS query: {error}"
-crates/sandbox_linux/src/dns.rs	"zed sandbox supervisor: receiving DNS queries: {error}"
 crates/sandbox_linux/src/dns.rs	"zed sandbox supervisor: serving DNS over TCP: {error}"
 crates/sandbox_linux/src/helper.rs	"zed sandbox: {error:#}"
 crates/sandbox_linux/src/net.rs	"zed sandbox supervisor: receiving UDP on port {port}: {error}"
