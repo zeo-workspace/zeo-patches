@@ -204,7 +204,7 @@ index 4c33a490..0e301ed4 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/de/zed-core.ftl b/crates/zeo_i18n/locales/de/zed-core.ftl
-index c357bf5b..5c80c522 100644
+index 75d34d3c..0b83ed81 100644
 --- a/crates/zeo_i18n/locales/de/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/de/zed-core.ftl
 @@ -48,12 +48,15 @@ zed-72574963ea06ad6d = Beenden von Agent-Aufgaben wird nicht unterstützt
@@ -818,7 +818,7 @@ index c357bf5b..5c80c522 100644
  zed-3f9ee8db2b718e34 = Codeblock hinzufügen
  zed-3e64b28b51f61137 = Codezelle hinzufügen
  zed-86378847c52c4b90 = Markdown-Block hinzufügen
-@@ -3868,6 +3556,7 @@ zed-72678efdfbae19ef = Unix-Socket-Freigaben werden von der sandbox dieser Platt
+@@ -3870,6 +3558,7 @@ zed-72678efdfbae19ef = Unix-Socket-Freigaben werden von der sandbox dieser Platt
  zed-c67094c9aac44bb7 = sandbox-Bind-Validator konnte nicht gestartet werden: %1
  zed-92f5197a1aa66015 = Ungültiger Netzwerk-Host '%1': %2
  zed-788ef28ec4353eb3 = sandbox-Freigabepfad %1 ist nicht absolut
@@ -826,7 +826,7 @@ index c357bf5b..5c80c522 100644
  zed-6e65f31a640abbba = Auch Dateien durchsuchen, die per Konfiguration ignoriert werden
  zed-77de099e393c5000 = Suchleiste schließen
  zed-2da2f486ceaeae3a = Alle Dateien einklappen
-@@ -4096,6 +3785,7 @@ zed-9014571ee458a851 = (Nur macOS) Fenster im Farbraum Display P3 rendern.
+@@ -4098,6 +3787,7 @@ zed-9014571ee458a851 = (Nur macOS) Fenster im Farbraum Display P3 rendern.
  zed-fc23f03ad6d8b525 = (Nur macOS) Ob Fenster als Tabs gruppiert werden dürfen.
  zed-eb2eb4b16ceb6e6b = (Nur macOS) Welchen Vollbildmodus die Aktion zum Umschalten des Vollbilds verwendet.
  zed-e1451b71ed3874e4 = Für die Verbindung zu diesem Server ist ein Client Secret erforderlich
@@ -834,7 +834,7 @@ index c357bf5b..5c80c522 100644
  zed-8845882d7f04bdf9 = Zuordnung von Sprachen zu Dateien und Dateiendungen, die als diese Sprache behandelt werden sollen.
  zed-5a4a50d2abc73ad5 = Numerisches Eingabeelement mit Schaltflächen zum Erhöhen und Verringern.
  zed-80811633f6ddfb69 = In dieser Regelliste existiert bereits ein Muster mit diesem Namen.
-@@ -4557,6 +4247,7 @@ zed-fca3bf1b9a046078 = Wenn einer dieser regulären Ausdrücke zutrifft, wird ei
+@@ -4559,6 +4249,7 @@ zed-fca3bf1b9a046078 = Wenn einer dieser regulären Ausdrücke zutrifft, wird ei
  zed-215cb15888fc4f22 = Wenn einer dieser regulären Ausdrücke zutrifft, wird die Aktion genehmigt – sofern kein „Immer bestätigen“- oder „Immer ablehnen“-Ausdruck zutrifft.
  zed-011fe5b7956b2d9d = Wenn einer dieser regulären Ausdrücke zutrifft, wird die Tool-Aktion abgelehnt.
  zed-250247c40cc85624 = Bildbetrachter
@@ -842,7 +842,7 @@ index c357bf5b..5c80c522 100644
  zed-deb6cbedb72e2345 = Aus URL importieren
  zed-17a6de587f0c2d5d = Deckkraft inaktiver Bereiche
  zed-93a78c0914a16a05 = Ignorierte einbeziehen
-@@ -4740,6 +4431,7 @@ zed-8201dbd0d4ebf03d = Vorschau-Tabs
+@@ -4742,6 +4433,7 @@ zed-8201dbd0d4ebf03d = Vorschau-Tabs
  zed-ed7270526c8622fc = Vorschau-Tabs aktiviert
  zed-9aa74fd8586dc781 = Verhalten beim Primärklick
  zed-b87fc2c588ca7c33 = Private Dateien
@@ -850,7 +850,7 @@ index c357bf5b..5c80c522 100644
  zed-d562ca4f8de7270c = Schaltfläche des Projekt-Panels
  zed-a6e01948e9a285a1 = Standardbreite des Projekt-Panels
  zed-8e5004d852365e97 = Dock des Projekt-Panels
-@@ -5092,6 +4784,7 @@ zed-8732809419ec27c7 = Tokens und API-Schlüssel im System-Schlüsselbund, für
+@@ -5094,6 +4786,7 @@ zed-8732809419ec27c7 = Tokens und API-Schlüssel im System-Schlüsselbund, für
  zed-256523d7fd0df0a6 = Standard für Tool-Karten
  zed-916d005c967fec43 = Tool-Berechtigungen
  zed-24c4a77adbded558 = Symbolleiste
@@ -858,7 +858,7 @@ index c357bf5b..5c80c522 100644
  zed-4b2eb5f0de44ec5a = Baumansicht
  zed-770870a369dccfac = UI-Schrift
  zed-a6be6a8acb363dcc = UI-Schriftfamilie
-@@ -6383,7 +6076,7 @@ zed-aad2db5261721f22 = Die Versionshinweise zu dieser Version sind online verfü
+@@ -6385,7 +6078,7 @@ zed-aad2db5261721f22 = Die Versionshinweise zu dieser Version sind online verfü
  zed-ef7da6dab81507bc = Jetzt neu starten
  zed-21d4479c5e911c88 = Der eingeschränkte Modus verhindert:
  zed-a966235da92c39f5 = Zurück zum Onboarding
@@ -867,7 +867,7 @@ index c357bf5b..5c80c522 100644
  zed-a67bbd19570dac00 = Rechtes Dock
  zed-af2ee3347ad67b1f = Mehrere Threads gleichzeitig ausführen, beliebige ACP-kompatible Agents kombinieren und Konflikte dank Worktrees vermeiden.
  zed-4cddbb5c3cbad31b = Alle speichern
-@@ -6536,6 +6229,7 @@ zed-63e61af16b8a5eb8 = speichern unter
+@@ -6538,6 +6231,7 @@ zed-63e61af16b8a5eb8 = speichern unter
  zed-dc3648f9e75df2ef = ohne Formatierung speichern
  zed-bd21a9e522dff1ba = Bildschirm teilen
  zed-96ceb9da2cf02261 = Tastenanschläge senden
@@ -875,7 +875,7 @@ index c357bf5b..5c80c522 100644
  zed-b51544eb3cef76dd = Projekt teilen
  zed-c873a17dc49671d0 = Willkommensseite anzeigen
  zed-de3fbd40dc77b5a8 = Debug-Adapter beenden
-@@ -6778,7 +6472,6 @@ zed-4a12bf9ca724a17b = Seitenleistenfilter fokussieren
+@@ -6780,7 +6474,6 @@ zed-4a12bf9ca724a17b = Seitenleistenfilter fokussieren
  zed-9c58c919b6a83d14 = Merch kaufen
  zed-642c48e1107208e3 = Buffer-Schriftgröße vergrößern
  zed-f6864b1452c5e5b3 = UI-Schriftgröße vergrößern
@@ -883,7 +883,7 @@ index c357bf5b..5c80c522 100644
  zed-0a2f6be394012fd5 = Kernel unterbrechen
  zed-5ddfc752679fdf8a = Agent abmelden
  zed-2562ab0387f2df50 = Skills verwalten
-@@ -6865,7 +6558,7 @@ zed-67ce4b0c1eb6a583 = Die erste Nachricht muss hello sein
+@@ -6867,7 +6560,7 @@ zed-67ce4b0c1eb6a583 = Die erste Nachricht muss hello sein
  zed-c47ea73e7986f3de = Client
  zed-0c1c323b14ab3d37 = Tracy-Subscriber wird gestartet; der Profiler kann jetzt verbunden werden
  zed-2219e36354e8a6e4 = performance.%1 fehlgeschlagen
@@ -892,7 +892,7 @@ index c357bf5b..5c80c522 100644
  zed-357400ca74eb7161 = Mit dem Agent teilen
  zed-38c5fd637cb19c9a = Nicht mehr mit dem Agent teilen
  zed-d459ba1cfe477069 = Zeichendauer
-@@ -6893,6 +6586,7 @@ zed-6a04ba34d18bd2ec = %1 darf höchstens %2 sein
+@@ -6895,6 +6588,7 @@ zed-6a04ba34d18bd2ec = %1 darf höchstens %2 sein
  zed-47cd65345320a8fa = %1 muss eine der angegebenen Optionen sein
  zed-36b33121f1c98323 = %1 hat die Anfrage aufgrund unzureichender Berechtigungen abgelehnt.
  zed-f34a2e103de42234 = %1 Aufgaben im Hintergrund
@@ -900,7 +900,7 @@ index c357bf5b..5c80c522 100644
  zed-e56717b84afb1ca2 = Die API von %1 hat einen unerwarteten Fehler zurückgegeben.
  zed-181ea392f29a4a8d = Das Ratenlimit von %1 wurde erreicht.
  zed-358055169d6db531 = Die Server von %1 sind vorübergehend nicht verfügbar.
-@@ -7054,7 +6748,6 @@ zed-9507d8bf93ff80d1 = Antwortgeschwindigkeit: Ultraschnell
+@@ -7056,7 +6750,6 @@ zed-9507d8bf93ff80d1 = Antwortgeschwindigkeit: Ultraschnell
  zed-cf6836cac2e950bd = Agent neu starten
  zed-4f630b5d42cf3a4b = Agent neu starten?
  zed-2e3e29f8391983ad = Auto-Scroll fortsetzen
@@ -908,7 +908,7 @@ index c357bf5b..5c80c522 100644
  zed-59c28e1fe3becbb9 = Generierung erneut versuchen
  zed-5abfee0c6519b481 = Erneuter Versuch mit %1
  zed-98fcea57a36c487b = Wird erneut versucht. Nächster Versuch in %1 Sekunden.
-@@ -7088,6 +6781,7 @@ zed-2fcaf6015a20147e = Skill aus dem Modellkatalog ausgelassen
+@@ -7090,6 +6783,7 @@ zed-2fcaf6015a20147e = Skill aus dem Modellkatalog ausgelassen
  zed-257cc698152ea8b6 = Frage überspringen
  zed-c8e533fc7751ddd7 = Diese Frage überspringen?
  zed-c15ad44c7902a717 = Übersprungen
@@ -916,7 +916,7 @@ index c357bf5b..5c80c522 100644
  zed-e24130f1123560a0 = Geschwindigkeit
  zed-0f091a7f24b44333 = Neuen Thread starten
  zed-d1bb1f13cc349256 = Steuern
-@@ -7127,11 +6821,11 @@ zed-61276bfabaa07a0c = Der Kopfbereich einer Terminal-Tool-Aufrufkarte im Agent-
+@@ -7129,11 +6823,11 @@ zed-61276bfabaa07a0c = Der Kopfbereich einer Terminal-Tool-Aufrufkarte im Agent-
  zed-eaf524b8d557f374 = Der laufende Turn wird gestoppt. Der Thread bleibt erhalten.
  zed-1fa3522178b1a91a = Bei dieser Aufwandsstufe ist Thinking immer aktiv. Eine niedrigere Aufwandsstufe auswählen, um es optional zu machen.
  zed-73a71eb602b1a8f8 = Dieser Turn
@@ -929,7 +929,7 @@ index c357bf5b..5c80c522 100644
  zed-a7d8905b0e86ec2f = Diese gespeicherte Übermittlung kann nicht im Eingabefeld wiederhergestellt werden. Die ursprüngliche Übermittlung und der Entwurf wurden beibehalten.
  zed-653a60874c25e65a = Diese gespeicherte Übermittlung enthält nicht unterstützte Inhalte und kann nicht wiederhergestellt werden. Die ursprüngliche Übermittlung wurde beibehalten.
  zed-c55d3ca5eb73b676 = Thread erreicht bald das Token-Limit
-@@ -7160,6 +6854,7 @@ zed-c1a862f87cf51794 = Warten…
+@@ -7162,6 +6856,7 @@ zed-c1a862f87cf51794 = Warten…
  zed-7f1acd34784c7e62 = Wir schätzen das Feedback und werden es nutzen, um uns künftig zu verbessern.
  zed-f7c64b104bd65c8f = Arbeitsverzeichnis: %1
  zed-9eeb8846e6ff5da3 = Schreibpfad
@@ -937,7 +937,7 @@ index c357bf5b..5c80c522 100644
  zed-ffc0beb846f80e87 = Diese unterbrochene Teilbearbeitung kann verworfen und der ursprüngliche Dateiinhalt wiederhergestellt werden.
  zed-4cd42be1dba3aeeb = Die Authentifizierung für diesen Anbieter muss möglicherweise neu konfiguriert werden
  zed-f4ec5559421c149d = Das kostenlose Nutzungslimit ist erreicht. Auf Zed Pro upgraden für mehr Prompts.
-@@ -7183,8 +6878,6 @@ zed-7120eb17eeef00e6 = Ausgewählten Hunk wiederherstellen
+@@ -7185,8 +6880,6 @@ zed-7120eb17eeef00e6 = Ausgewählten Hunk wiederherstellen
  zed-4c68105d20a8594c = `git fetch --unshallow` ausführen, um den vollständigen Verlauf herunterzuladen
  zed-f37b7e948a7625c1 = Diff-Basis auswählen
  zed-2fa252299d03e970 = Nicht committet
@@ -946,7 +946,7 @@ index c357bf5b..5c80c522 100644
  zed-abc5fa35f1ca9ff6 = GlobalElementId des nächsten Vorfahren mit einer ID
  zed-87a001fa053bc5dc = Business-Tarif – Zed-Modelle deaktiviert
  zed-45ef7f85c70a4db5 = Business-Tarif – Zed-Modelle aktiviert
-@@ -7195,8 +6888,6 @@ zed-24ab379f280adf42 = Zed-Pro-Tarif
+@@ -7197,8 +6890,6 @@ zed-24ab379f280adf42 = Zed-Pro-Tarif
  zed-e25120fc30118506 = Zed-Pro-Testtarif
  zed-b890392d40865bd5 = 4 Änderungen nach `zed/main` gepusht
  zed-aa2de8307f297399 = git push: Remote origin `iamnbutler/zed` nicht gefunden
@@ -955,7 +955,7 @@ index c357bf5b..5c80c522 100644
  zed-9b7b8f1ce800ebc9 = Layout-String im GNOME-Stil, z. B. "close:minimize,maximize".
  zed-45142a6d91a8d444 = Maximale Größe in Bytes der Ausgabe eines Terminal-Tool-Befehls, die an den Agent gesendet wird, wenn der Befehl keine bestimmten head/tail-Zeilen angefordert hat. Ausgabe über diesem Limit wird abgeschnitten.
  zed-e6150083662b01e8 = Betriebssystembenachrichtigungen anzeigen, wenn ein ausgeblendeter Agent seine Antwort abgeschlossen hat oder vor einer Tool-Aktion eine Bestätigung benötigt.
-@@ -7267,6 +6958,7 @@ zed-800318cad665ae5a = Registry-Agent starten
+@@ -7269,6 +6960,7 @@ zed-800318cad665ae5a = Registry-Agent starten
  zed-568ddf5493bef55c = %1 alle %2 über Zeo, von jedem Requester. Nicht beschränkt auf diese Packages oder Argumente oder auf eine bestimmte Node-/npm-Executable.
  zed-31985aa89edf3004 = Genehmigung %1 von %2
  zed-5e61e573e6d6df43 = Alle ausstehenden Anfragen ablehnen
@@ -963,7 +963,7 @@ index c357bf5b..5c80c522 100644
  zed-d685c85b245c6e9f = Details ausblenden
  zed-9ecaf02620ffdfa9 = Nächste Anfrage
  zed-fb675cc7d8e4952f = Berechtigung erforderlich
-@@ -7340,6 +7032,7 @@ zed-40e02e8130977445 = Als geprüft markieren
+@@ -7342,6 +7034,7 @@ zed-40e02e8130977445 = Als geprüft markieren
  zed-bb3e7ec8fb591035 = Für diese Sitzung gelten keine Hooks.
  zed-57a6a5b305f4887c = Projekt (lokal)
  zed-6208502af46f2bd6 = Projekt (geteilt)
@@ -1019,7 +1019,7 @@ index 3f4d695c..aea4b6b1 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/en-US/zed-core.ftl b/crates/zeo_i18n/locales/en-US/zed-core.ftl
-index 34e3c768..2cf2ff5d 100644
+index 78d47975..53b06093 100644
 --- a/crates/zeo_i18n/locales/en-US/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/en-US/zed-core.ftl
 @@ -103,8 +103,12 @@ zed-901f53d2e4ff9a3f = Terminal (%1 lines)
@@ -2828,7 +2828,7 @@ index 34e3c768..2cf2ff5d 100644
  # remote_server
  zed-49ebadac3cef90f7 = kernel-%1.json
  # remote_server
-@@ -9863,16 +9159,18 @@ zed-efb202ea10edf8cc = /proc/%1/cwd
+@@ -9865,16 +9161,18 @@ zed-efb202ea10edf8cc = /proc/%1/cwd
  # sandbox_linux
  zed-ddb8c5ea0690ebaa = /proc/%1/exe
  # sandbox_linux
@@ -2849,7 +2849,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-2cc981d3568608eb = echo content > %1
  # sandbox_linux
  zed-0c9d2022043153cf = echo content >> %1
-@@ -9894,6 +9192,8 @@ zed-c1c5058f397067d0 = unix-bind %1 %2
+@@ -9896,6 +9194,8 @@ zed-c1c5058f397067d0 = unix-bind %1 %2
  zed-bf6c8a94a8f79d51 = unix-connect %1 %2
  # sandbox_linux
  zed-22a2b747cbd634c3 = unix-server @%1
@@ -2858,7 +2858,7 @@ index 34e3c768..2cf2ff5d 100644
  # search
  zed-6e65f31a640abbba = Also search files ignored by configuration
  # search
-@@ -10009,6 +9309,8 @@ zed-feced8361f3d3964 = Attempted to submit debugger config into the settings sto
+@@ -10011,6 +9311,8 @@ zed-feced8361f3d3964 = Attempted to submit debugger config into the settings sto
  # settings
  zed-51f9a1a419ebce01 = Attempted to submit tasks into the settings store
  # settings
@@ -2867,7 +2867,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-aca25acb16818804 = Cursor (beta)
  # settings
  zed-01623ba3e483cf07 = Deprecated, use %1
-@@ -10025,6 +9327,10 @@ zed-63d5b8a125df6379 = This action does not take input - just the action name st
+@@ -10027,6 +9329,10 @@ zed-63d5b8a125df6379 = This action does not take input - just the action name st
  # settings
  zed-526abff6a94b1468 = Zed (Default)
  # settings
@@ -2878,7 +2878,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-d67a4e8d0a827e0c = expected action name string or [name, input] array.
  # settings
  zed-7da2efcaba39bbd9 = terminal.integrated.%1Exec
-@@ -10113,8 +9419,6 @@ zed-ff65309aa41b72ac = Decimal
+@@ -10115,8 +9421,6 @@ zed-ff65309aa41b72ac = Decimal
  # settings_content
  zed-e5c46e27e449778e = Deepseek Coder
  # settings_content
@@ -2887,7 +2887,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-8d54f79e7e0eb722 = Default Branch
  # settings_content
  zed-b14badb52cf33352 = Detect
-@@ -10169,6 +9473,8 @@ zed-a2ddb3a64b0d895e = Files First
+@@ -10171,6 +9475,8 @@ zed-a2ddb3a64b0d895e = Files First
  # settings_content
  zed-d319aae1401f1e19 = Fixed
  # settings_content
@@ -2896,7 +2896,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-b0e97584dc715a5c = Full
  # settings_content
  zed-eb038e1998782ae9 = Glm
-@@ -10439,8 +9745,6 @@ zed-8e8fa551cc68d680 = %1 API Key
+@@ -10441,8 +9747,6 @@ zed-8e8fa551cc68d680 = %1 API Key
  # settings_ui
  zed-5f4bdcd83e0345eb = %1 Tool
  # settings_ui
@@ -2905,7 +2905,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-11e6e54f166ef905 = %1-api-key-input
  # settings_ui
  zed-ebbaafecb0ee4ef1 = %1-invalid-delete-%2
-@@ -10479,6 +9783,8 @@ zed-686c410cb221507d = A unique name used to identify this provider.
+@@ -10481,6 +9785,8 @@ zed-686c410cb221507d = A unique name used to identify this provider.
  # settings_ui
  zed-09085b07b5a0de5f = AI
  # settings_ui
@@ -2914,7 +2914,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-15d0c0657c1ee08c = API Key
  # settings_ui
  zed-4e4901a79545e15a = Accessible Mode
-@@ -10563,8 +9869,6 @@ zed-f9e405d84675b6cc = Agents connected through the Agent Client Protocol.
+@@ -10565,8 +9871,6 @@ zed-f9e405d84675b6cc = Agents connected through the Agent Client Protocol.
  # settings_ui
  zed-6aec1fc1a1d96c2f = All items always have a section header above them
  # settings_ui
@@ -2923,7 +2923,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-622737be9d01c2a0 = Allow All Domains
  # settings_ui
  zed-28f0a213c72065ae = Allow All File System Writes
-@@ -10731,8 +10035,6 @@ zed-ca483c1eee442882 = Choose whether to use the selected light or dark icon the
+@@ -10733,8 +10037,6 @@ zed-ca483c1eee442882 = Choose whether to use the selected light or dark icon the
  # settings_ui
  zed-03965f77b862011d = Choose whether to use the selected light or dark theme or to follow your OS appearance configuration.
  # settings_ui
@@ -2932,7 +2932,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-33804bbf25d9da7a = Close Panel on Toggle
  # settings_ui
  zed-46c86c21f78e4379 = Close on File Delete
-@@ -10981,8 +10283,6 @@ zed-892351214c909dc7 = Delete Skill
+@@ -10983,8 +10285,6 @@ zed-892351214c909dc7 = Delete Skill
  # settings_ui
  zed-4d1be39f2e42a8ae = Denied: %1
  # settings_ui
@@ -2941,7 +2941,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-8f7866e9b08950d8 = Detect Virtual Environment
  # settings_ui
  zed-6af86c346b8bdc82 = Determines how indent guide backgrounds are colored.
-@@ -11125,8 +10425,6 @@ zed-361b58b44ad23e66 = Enter to Confirm
+@@ -11127,8 +10427,6 @@ zed-361b58b44ad23e66 = Enter to Confirm
  # settings_ui
  zed-1b38aa449388ebaa = Entry Spacing
  # settings_ui
@@ -2950,7 +2950,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-5d8ba8830dcd836b = Environment Variables
  # settings_ui
  zed-066117ed48ddfb7a = Environment variables provided to the agent process.
-@@ -11451,6 +10749,8 @@ zed-011fe5b7956b2d9d = If any of these regexes match, the tool action will be de
+@@ -11453,6 +10751,8 @@ zed-011fe5b7956b2d9d = If any of these regexes match, the tool action will be de
  # settings_ui
  zed-250247c40cc85624 = Image Viewer
  # settings_ui
@@ -2959,7 +2959,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-deb6cbedb72e2345 = Import from URL
  # settings_ui
  zed-17a6de587f0c2d5d = Inactive Opacity
-@@ -11661,6 +10961,8 @@ zed-2a75c946ef4dcab7 = Miscellaneous
+@@ -11663,6 +10963,8 @@ zed-2a75c946ef4dcab7 = Miscellaneous
  # settings_ui
  zed-1fe06a858a7c07da = Modal Editing
  # settings_ui
@@ -2968,7 +2968,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-5da52af9b083c29a = Model
  # settings_ui
  zed-da796c87fa97ed4d = Model Name
-@@ -11831,8 +11133,6 @@ zed-9ca950a64841689b = Prefill Query From Selection
+@@ -11833,8 +11135,6 @@ zed-9ca950a64841689b = Prefill Query From Selection
  # settings_ui
  zed-c6ed7fb2314a1119 = Preserves thinking in chat history
  # settings_ui
@@ -2977,7 +2977,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-8ddae15807ec249a = Prevent Idle Sleep
  # settings_ui
  zed-aaf6b3226ee7e134 = Preview Channel
-@@ -11845,6 +11145,8 @@ zed-9aa74fd8586dc781 = Primary Click Behavior
+@@ -11847,6 +11147,8 @@ zed-9aa74fd8586dc781 = Primary Click Behavior
  # settings_ui
  zed-b87fc2c588ca7c33 = Private Files
  # settings_ui
@@ -2986,7 +2986,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-d562ca4f8de7270c = Project Panel Button
  # settings_ui
  zed-a6e01948e9a285a1 = Project Panel Default Width
-@@ -12625,6 +11927,8 @@ zed-916d005c967fec43 = Tool Permissions
+@@ -12627,6 +11929,8 @@ zed-916d005c967fec43 = Tool Permissions
  # settings_ui
  zed-24c4a77adbded558 = Toolbar
  # settings_ui
@@ -2995,7 +2995,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-4b2eb5f0de44ec5a = Tree View
  # settings_ui
  zed-770870a369dccfac = UI Font
-@@ -13211,6 +12515,8 @@ zed-f6097b54daebbd71 = panel-button-order-down-%1
+@@ -13213,6 +12517,8 @@ zed-f6097b54daebbd71 = panel-button-order-down-%1
  # settings_ui
  zed-5fe6adcb53253ad2 = panel-button-order-up-%1
  # settings_ui
@@ -3004,7 +3004,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-480255cd54bd55fb = reasoning-effort-selector-%1
  # settings_ui
  zed-3398b362c9721d68 = reset-api-key-%1
-@@ -13225,6 +12531,10 @@ zed-70b068481e8a32c5 = sandbox-path-delete-%1
+@@ -13227,6 +12533,10 @@ zed-70b068481e8a32c5 = sandbox-path-delete-%1
  # settings_ui
  zed-b6b3bab9a5e1f665 = save skill
  # settings_ui
@@ -3015,7 +3015,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-fb009a86a2190bd1 = to generate an API key.
  # settings_ui
  zed-bf17e41ecb41b72c = toggle focus nav
-@@ -13375,8 +12685,6 @@ zed-3886fc8f835b6825 = Rename Title
+@@ -13377,8 +12687,6 @@ zed-3886fc8f835b6825 = Rename Title
  # sidebar
  zed-b3bf1bf7674d8cc6 = Rename Title renames the Lists row's own thread
  # sidebar
@@ -3024,7 +3024,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-4833e2abd1c6efac = Search threads…
  # sidebar
  zed-0924c78f2b0f81a6 = Ship release
-@@ -13389,8 +12697,6 @@ zed-28d83ca0c81bcc3c = Sidebar Add Project Clicked
+@@ -13391,8 +12699,6 @@ zed-28d83ca0c81bcc3c = Sidebar Add Project Clicked
  # sidebar
  zed-ee17e8f4918eea91 = Sort by Recent
  # sidebar
@@ -3033,7 +3033,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-3da363378cc96141 = Sub-thread of %1
  # sidebar
  zed-b80b5cbfd856d972 = Switch Worktree…
-@@ -14649,8 +13955,6 @@ zed-0f34fd41e1bfe94a = This uses the default switch color.
+@@ -14651,8 +13957,6 @@ zed-0f34fd41e1bfe94a = This uses the default switch color.
  # ui
  zed-206aaaf0ebb39ba6 = Thread has an Error
  # ui
@@ -3042,7 +3042,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-429b893fb61afb45 = Thread spanning multiple worktrees
  # ui
  zed-2e173eb5c8b2a2de = Thread with a very long worktree name
-@@ -14913,6 +14217,8 @@ zed-890547c3296d56fb = curly brackets
+@@ -14915,6 +14219,8 @@ zed-890547c3296d56fb = curly brackets
  # vim
  zed-593f8aeaec8fd964 = current line
  # vim
@@ -3051,7 +3051,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-562ad2cce1bb83ab = delete left
  # vim
  zed-c32a4f89743a7e34 = delete marks
-@@ -14937,6 +14243,8 @@ zed-0319f2a557ea2da1 = end of paragraph
+@@ -14939,6 +14245,8 @@ zed-0319f2a557ea2da1 = end of paragraph
  # vim
  zed-0726f6004cbbb981 = end repeat
  # vim
@@ -3060,7 +3060,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-e25deba236d7f1f2 = entire file
  # vim
  zed-8cb31206e3250360 = exchange
-@@ -15003,6 +14311,8 @@ zed-32b8fcfd1b664464 = helix trim selections
+@@ -15005,6 +14313,8 @@ zed-32b8fcfd1b664464 = helix trim selections
  # vim
  zed-187ad33b17d09248 = helix yank
  # vim
@@ -3069,7 +3069,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-22a3dce478f0bd56 = indent obj
  # vim
  zed-7bd408e0f3ef1f42 = insert after
-@@ -15029,6 +14339,8 @@ zed-71f3fe7b9cb3046b = insert line below
+@@ -15031,6 +14341,8 @@ zed-71f3fe7b9cb3046b = insert line below
  # vim
  zed-0c9ab7e885f601a2 = join lines no whitespace
  # vim
@@ -3078,7 +3078,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-8429a5b7e774ac24 = literal
  # vim
  zed-9c947879890134da = matching
-@@ -15223,6 +14535,8 @@ zed-1b6e51a41eab6b9a = resize pane up
+@@ -15225,6 +14537,8 @@ zed-1b6e51a41eab6b9a = resize pane up
  # vim
  zed-e31b59ff61c3f50d = restore visual selection
  # vim
@@ -3087,7 +3087,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-220bcce27242e1e9 = search
  # vim
  zed-7b6fcd7d96e08cbb = search submit
-@@ -15409,6 +14723,8 @@ zed-777dffed5b580889 = Cannot drop files on a remote project
+@@ -15411,6 +14725,8 @@ zed-777dffed5b580889 = Cannot drop files on a remote project
  # workspace
  zed-db6e3440b8298b07 = Cannot drop local files on a remote SSH/Docker project
  # workspace
@@ -3096,7 +3096,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-9bc76cb24f3843de = Check your network connection and try again.
  # workspace
  zed-2f07edbd66a4c7b8 = Click to Close
-@@ -15443,8 +14759,6 @@ zed-b0de4cdff99b1f46 = Conflict Text
+@@ -15445,8 +14761,6 @@ zed-b0de4cdff99b1f46 = Conflict Text
  # workspace
  zed-0210b7d2f0bea526 = Copy Description
  # workspace
@@ -3105,7 +3105,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-4e7d600ecbe47a45 = Could not open file
  # workspace
  zed-2540f3cc9aa36464 = Could not translate the dropped paths into WSL paths
-@@ -15461,6 +14775,8 @@ zed-3a3095ef8b113f3d = Deleted Text
+@@ -15463,6 +14777,8 @@ zed-3a3095ef8b113f3d = Deleted Text
  # workspace
  zed-5e61e573e6d6df43 = Deny all pending requests
  # workspace
@@ -3114,7 +3114,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-4c25809a99bd7ce8 = Disabled Text
  # workspace
  zed-9b7a0d122f57f374 = Discard Edits
-@@ -15579,8 +14895,6 @@ zed-0269da77407ef5c1 = Open in Restricted
+@@ -15581,8 +14897,6 @@ zed-0269da77407ef5c1 = Open in Restricted
  # workspace
  zed-f26d981c5e7ee8a8 = Open in This Window
  # workspace
@@ -3123,7 +3123,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-b63fd814bfc2f894 = Open threads sidebar
  # workspace
  zed-b4316c78d606f4c6 = Panel Button Clicked
-@@ -15615,7 +14929,7 @@ zed-21d4479c5e911c88 = Restricted Mode prevents:
+@@ -15617,7 +14931,7 @@ zed-21d4479c5e911c88 = Restricted Mode prevents:
  # workspace
  zed-a966235da92c39f5 = Return to Onboarding
  # workspace
@@ -3132,7 +3132,7 @@ index 34e3c768..2cf2ff5d 100644
  # workspace
  zed-a67bbd19570dac00 = Right dock
  # workspace
-@@ -15797,6 +15111,8 @@ zed-91cca1f1e7c2c7fc = close multibuffer items
+@@ -15799,6 +15113,8 @@ zed-91cca1f1e7c2c7fc = close multibuffer items
  # workspace
  zed-95192911a848b712 = close project
  # workspace
@@ -3141,7 +3141,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-9392b27c41582332 = close workspace sidebar
  # workspace
  zed-0e169899f4679850 = copy room id
-@@ -15933,6 +15249,8 @@ zed-bd21a9e522dff1ba = screen share
+@@ -15935,6 +15251,8 @@ zed-bd21a9e522dff1ba = screen share
  # workspace
  zed-96ceb9da2cf02261 = send keystrokes
  # workspace
@@ -3150,7 +3150,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-b51544eb3cef76dd = share project
  # workspace
  zed-c873a17dc49671d0 = show welcome
-@@ -16023,8 +15341,6 @@ zed-1e4339b82cc2fe14 = %1 state unknown
+@@ -16025,8 +15343,6 @@ zed-1e4339b82cc2fe14 = %1 state unknown
  # zed
  zed-d4d553fa9d4a595b = %1 telemetry log entries failed to parse
  # zed
@@ -3159,7 +3159,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-816d5be871c58bed = %1[Description]
  # zed
  zed-b557a524cc66c937 = %1[driver_name]
-@@ -16057,8 +15373,6 @@ zed-82af2276ae21b903 = Backup and Update
+@@ -16059,8 +15375,6 @@ zed-82af2276ae21b903 = Backup and Update
  # zed
  zed-6aa60d46c2713e57 = Build Timing: Cargo Build
  # zed
@@ -3168,7 +3168,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-fdc10f12958c37f5 = Clear All Breakpoints
  # zed
  zed-71f969c1902117b3 = Clear Events
-@@ -16091,8 +15405,6 @@ zed-74cb3d66f6a668e1 = Documentation
+@@ -16093,8 +15407,6 @@ zed-74cb3d66f6a668e1 = Documentation
  # zed
  zed-d0d7458a86285914 = Duplicate Selection
  # zed
@@ -3177,7 +3177,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-55ae0bfaf3420828 = Edit Breakpoint
  # zed
  zed-1601604b3c7fb55f = Edit Prediction Provider Changed
-@@ -16237,8 +15549,6 @@ zed-eee66523d9737bc6 = Raw Events
+@@ -16239,8 +15551,6 @@ zed-eee66523d9737bc6 = Raw Events
  # zed
  zed-a6bceee0df697a0b = Raw watcher notifications, oldest first. Times are shown in your local time zone.
  # zed
@@ -3186,7 +3186,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-066bfe421de2166e = Request Feature...
  # zed
  zed-d75f029ad30d6fde = Reset All Zoom
-@@ -16413,8 +15723,6 @@ zed-96aa3bd82dac9fc2 = toggle full screen
+@@ -16415,8 +15725,6 @@ zed-96aa3bd82dac9fc2 = toggle full screen
  # zed
  zed-33c015e1dd84927d = zed-%1.sock
  # zed
@@ -3195,7 +3195,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-d0aa26dadab98bc0 = zed-crash-handler-%1
  # zed
  zed-b552e1f47d68761d = zed-dock-action://%1
-@@ -16441,6 +15749,8 @@ zed-418fbf9dfa0ed6c3 = change keybinding
+@@ -16443,6 +15751,8 @@ zed-418fbf9dfa0ed6c3 = change keybinding
  # zed_actions
  zed-f2a38d910b5b348b = chat
  # zed_actions
@@ -3204,7 +3204,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-645bc769de266c53 = checkout branch
  # zed_actions
  zed-53288517a438b24b = copy path
-@@ -16491,8 +15801,6 @@ zed-f6864b1452c5e5b3 = increase ui font size
+@@ -16493,8 +15803,6 @@ zed-f6864b1452c5e5b3 = increase ui font size
  # zed_actions
  zed-1f8021bd1d43cd6a = inject fling
  # zed_actions
@@ -3213,7 +3213,7 @@ index 34e3c768..2cf2ff5d 100644
  zed-0a2f6be394012fd5 = interrupt kernel
  # zed_actions
  zed-5ddfc752679fdf8a = logout agent
-@@ -16505,6 +15813,10 @@ zed-cf17eaeb7e114bfc = move cell down
+@@ -16507,6 +15815,10 @@ zed-cf17eaeb7e114bfc = move cell down
  # zed_actions
  zed-218338006d3efb9d = move cell up
  # zed_actions
@@ -3272,7 +3272,7 @@ index 707f9064..4fec3506 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/es/zed-core.ftl b/crates/zeo_i18n/locales/es/zed-core.ftl
-index a4ef774f..a69efe3e 100644
+index f98bc9e5..a9da0022 100644
 --- a/crates/zeo_i18n/locales/es/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/es/zed-core.ftl
 @@ -50,12 +50,15 @@ zed-72574963ea06ad6d = No se admite detener las tareas del agente
@@ -3887,7 +3887,7 @@ index a4ef774f..a69efe3e 100644
  zed-3f9ee8db2b718e34 = Añadir bloque de código
  zed-3e64b28b51f61137 = Añadir celda de código
  zed-86378847c52c4b90 = Añadir bloque de Markdown
-@@ -3913,6 +3600,7 @@ zed-c67094c9aac44bb7 = no se pudo iniciar el validador de enlaces del sandbox: %
+@@ -3915,6 +3602,7 @@ zed-c67094c9aac44bb7 = no se pudo iniciar el validador de enlaces del sandbox: %
  zed-92f5197a1aa66015 = host de red no válido '%1': %2
  zed-788ef28ec4353eb3 = la ruta concedida al sandbox %1 no es absoluta
  zed-ae86535144245d17 = se esperaban %1 prompt(s), se vieron %2
@@ -3895,7 +3895,7 @@ index a4ef774f..a69efe3e 100644
  zed-6e65f31a640abbba = Buscar también los archivos ignorados por la configuración
  zed-77de099e393c5000 = Cerrar la barra de búsqueda
  zed-2da2f486ceaeae3a = Contraer todos los archivos
-@@ -4152,6 +3840,7 @@ zed-fc23f03ad6d8b525 = (Solo en macOS) Si se permite que las ventanas se agrupen
+@@ -4154,6 +3842,7 @@ zed-fc23f03ad6d8b525 = (Solo en macOS) Si se permite que las ventanas se agrupen
  zed-eb2eb4b16ceb6e6b = (Solo en macOS) En qué modo de pantalla completa se activa la acción de alternar pantalla completa.
  zed-137af9f7040dc2d2 = (opcional)
  zed-e1451b71ed3874e4 = Se requiere un client secret para conectarse a este servidor
@@ -3903,7 +3903,7 @@ index a4ef774f..a69efe3e 100644
  zed-8845882d7f04bdf9 = Una asignación de lenguajes a archivos y extensiones de archivo que deben tratarse como ese lenguaje.
  zed-5a4a50d2abc73ad5 = Un elemento de entrada numérica con botones de aumento y disminución.
  zed-80811633f6ddfb69 = Ya existe un patrón con ese nombre en esta lista de reglas.
-@@ -4613,6 +4302,7 @@ zed-fca3bf1b9a046078 = Si alguna de estas expresiones regulares coincide, se mos
+@@ -4615,6 +4304,7 @@ zed-fca3bf1b9a046078 = Si alguna de estas expresiones regulares coincide, se mos
  zed-215cb15888fc4f22 = Si alguna de estas expresiones regulares coincide, se aprobará la acción, a menos que coincida una expresión regular de «Confirmar siempre» o «Denegar siempre».
  zed-011fe5b7956b2d9d = Si alguna de estas expresiones regulares coincide, se denegará la acción de la herramienta.
  zed-250247c40cc85624 = Visor de imágenes
@@ -3911,7 +3911,7 @@ index a4ef774f..a69efe3e 100644
  zed-deb6cbedb72e2345 = Importar desde URL
  zed-17a6de587f0c2d5d = Opacidad inactiva
  zed-93a78c0914a16a05 = Incluir ignorados
-@@ -4798,6 +4488,7 @@ zed-8201dbd0d4ebf03d = Pestañas de vista previa
+@@ -4800,6 +4490,7 @@ zed-8201dbd0d4ebf03d = Pestañas de vista previa
  zed-ed7270526c8622fc = Pestañas de vista previa habilitadas
  zed-9aa74fd8586dc781 = Comportamiento del clic principal
  zed-b87fc2c588ca7c33 = Archivos privados
@@ -3919,7 +3919,7 @@ index a4ef774f..a69efe3e 100644
  zed-d562ca4f8de7270c = Botón del panel del proyecto
  zed-a6e01948e9a285a1 = Ancho predeterminado del panel del proyecto
  zed-8e5004d852365e97 = Acoplamiento del panel del proyecto
-@@ -5153,6 +4844,7 @@ zed-8732809419ec27c7 = Tokens y claves de API en el llavero del sistema, para se
+@@ -5155,6 +4846,7 @@ zed-8732809419ec27c7 = Tokens y claves de API en el llavero del sistema, para se
  zed-256523d7fd0df0a6 = Estado inicial de la tarjeta de herramienta
  zed-916d005c967fec43 = Permisos de herramientas
  zed-24c4a77adbded558 = Barra de herramientas
@@ -3927,7 +3927,7 @@ index a4ef774f..a69efe3e 100644
  zed-4b2eb5f0de44ec5a = Vista de árbol
  zed-770870a369dccfac = Fuente de la UI
  zed-a6be6a8acb363dcc = Familia de fuentes de la UI
-@@ -6449,7 +6141,7 @@ zed-aad2db5261721f22 = Las notas de esta versión están disponibles en línea.
+@@ -6451,7 +6143,7 @@ zed-aad2db5261721f22 = Las notas de esta versión están disponibles en línea.
  zed-ef7da6dab81507bc = Reiniciar ahora
  zed-21d4479c5e911c88 = El modo restringido impide:
  zed-a966235da92c39f5 = Volver a la introducción
@@ -3936,7 +3936,7 @@ index a4ef774f..a69efe3e 100644
  zed-a67bbd19570dac00 = Dock derecho
  zed-af2ee3347ad67b1f = Ejecuta varios threads a la vez, combina cualquier agente compatible con ACP y evita conflictos en el trabajo con worktrees.
  zed-4cddbb5c3cbad31b = Guardar todo
-@@ -6603,6 +6295,7 @@ zed-63e61af16b8a5eb8 = guardar como
+@@ -6605,6 +6297,7 @@ zed-63e61af16b8a5eb8 = guardar como
  zed-dc3648f9e75df2ef = guardar sin formatear
  zed-bd21a9e522dff1ba = compartir pantalla
  zed-96ceb9da2cf02261 = enviar pulsaciones
@@ -3944,7 +3944,7 @@ index a4ef774f..a69efe3e 100644
  zed-b51544eb3cef76dd = compartir el proyecto
  zed-c873a17dc49671d0 = mostrar la bienvenida
  zed-de3fbd40dc77b5a8 = apagar los adaptadores de depuración
-@@ -6845,7 +6538,6 @@ zed-4a12bf9ca724a17b = enfocar el filtro de la barra lateral
+@@ -6847,7 +6540,6 @@ zed-4a12bf9ca724a17b = enfocar el filtro de la barra lateral
  zed-9c58c919b6a83d14 = conseguir merchandising
  zed-642c48e1107208e3 = aumentar el tamaño de la fuente del búfer
  zed-f6864b1452c5e5b3 = aumentar el tamaño de la fuente de la interfaz
@@ -3952,7 +3952,7 @@ index a4ef774f..a69efe3e 100644
  zed-0a2f6be394012fd5 = interrumpir el kernel
  zed-5ddfc752679fdf8a = cerrar sesión del agente
  zed-2562ab0387f2df50 = gestionar skills
-@@ -6931,7 +6623,7 @@ zed-67ce4b0c1eb6a583 = El primer mensaje debe ser hello
+@@ -6933,7 +6625,7 @@ zed-67ce4b0c1eb6a583 = El primer mensaje debe ser hello
  zed-c47ea73e7986f3de = cliente
  zed-0c1c323b14ab3d37 = Se está iniciando el subscriber de Tracy. Ahora puedes conectar el profiler.
  zed-2219e36354e8a6e4 = performance.%1 falló
@@ -3961,7 +3961,7 @@ index a4ef774f..a69efe3e 100644
  zed-357400ca74eb7161 = Compartir con el agente
  zed-38c5fd637cb19c9a = Dejar de compartir con el agente
  zed-d459ba1cfe477069 = Duración del dibujado
-@@ -6959,6 +6651,7 @@ zed-6a04ba34d18bd2ec = %1 debe ser como máximo %2
+@@ -6961,6 +6653,7 @@ zed-6a04ba34d18bd2ec = %1 debe ser como máximo %2
  zed-47cd65345320a8fa = %1 debe ser una de las opciones proporcionadas
  zed-36b33121f1c98323 = %1 ha rechazado la solicitud por falta de permisos.
  zed-f34a2e103de42234 = %1 tareas en segundo plano
@@ -3969,7 +3969,7 @@ index a4ef774f..a69efe3e 100644
  zed-e56717b84afb1ca2 = La API de %1 ha devuelto un error inesperado.
  zed-181ea392f29a4a8d = Se ha alcanzado el límite de tasa de %1.
  zed-358055169d6db531 = Los servidores de %1 no están disponibles temporalmente.
-@@ -7120,7 +6813,6 @@ zed-9507d8bf93ff80d1 = Velocidad de respuesta: ultrarrápida
+@@ -7122,7 +6815,6 @@ zed-9507d8bf93ff80d1 = Velocidad de respuesta: ultrarrápida
  zed-cf6836cac2e950bd = Reiniciar el agente
  zed-4f630b5d42cf3a4b = ¿Reiniciar el agente?
  zed-2e3e29f8391983ad = Reanudar el desplazamiento automático
@@ -3977,7 +3977,7 @@ index a4ef774f..a69efe3e 100644
  zed-59c28e1fe3becbb9 = Reintentar la generación
  zed-5abfee0c6519b481 = Reintentando con %1
  zed-98fcea57a36c487b = Reintentando. Próximo intento dentro de %1 segundos.
-@@ -7154,6 +6846,7 @@ zed-2fcaf6015a20147e = Skill omitida del catálogo de modelos
+@@ -7156,6 +6848,7 @@ zed-2fcaf6015a20147e = Skill omitida del catálogo de modelos
  zed-257cc698152ea8b6 = Omitir pregunta
  zed-c8e533fc7751ddd7 = ¿Omitir esta pregunta?
  zed-c15ad44c7902a717 = Omitida
@@ -3985,7 +3985,7 @@ index a4ef774f..a69efe3e 100644
  zed-e24130f1123560a0 = Velocidad
  zed-0f091a7f24b44333 = Iniciar un nuevo thread
  zed-d1bb1f13cc349256 = Redirigir
-@@ -7193,11 +6886,11 @@ zed-61276bfabaa07a0c = La parte superior de una tarjeta de llamada a la herramie
+@@ -7195,11 +6888,11 @@ zed-61276bfabaa07a0c = La parte superior de una tarjeta de llamada a la herramie
  zed-eaf524b8d557f374 = Se detendrá el turno en curso. El thread se conserva.
  zed-1fa3522178b1a91a = El razonamiento siempre está activado en este nivel de esfuerzo. Selecciona un nivel de esfuerzo inferior para que sea opcional.
  zed-73a71eb602b1a8f8 = Este turno
@@ -3998,7 +3998,7 @@ index a4ef774f..a69efe3e 100644
  zed-a7d8905b0e86ec2f = Este envío guardado no se puede restaurar en el editor de mensajes. Se han conservado el envío original y el borrador.
  zed-653a60874c25e65a = Este envío guardado tiene contenido no compatible y no se puede restaurar. Se ha conservado el envío original.
  zed-c55d3ca5eb73b676 = El thread se acerca al límite de tokens
-@@ -7227,6 +6920,7 @@ zed-c1a862f87cf51794 = Esperando…
+@@ -7229,6 +6922,7 @@ zed-c1a862f87cf51794 = Esperando…
  zed-7f1acd34784c7e62 = Agradecemos tus comentarios y los usaremos para mejorar.
  zed-f7c64b104bd65c8f = Directorio de trabajo: %1
  zed-9eeb8846e6ff5da3 = Ruta de escritura
@@ -4006,7 +4006,7 @@ index a4ef774f..a69efe3e 100644
  zed-ffc0beb846f80e87 = Puedes descartar esta edición parcial interrumpida y restaurar el contenido original del archivo.
  zed-4cd42be1dba3aeeb = Puede que tengas que volver a configurar la autenticación de este proveedor
  zed-f4ec5559421c149d = Has alcanzado tu límite de uso gratuito. Pásate a Zed Pro para tener más prompts.
-@@ -7251,8 +6945,6 @@ zed-7120eb17eeef00e6 = Restaurar el hunk seleccionado
+@@ -7253,8 +6947,6 @@ zed-7120eb17eeef00e6 = Restaurar el hunk seleccionado
  zed-4c68105d20a8594c = Ejecuta `git fetch --unshallow` para descargar el historial completo
  zed-f37b7e948a7625c1 = Seleccionar la base del diff
  zed-2fa252299d03e970 = Sin confirmar
@@ -4015,7 +4015,7 @@ index a4ef774f..a69efe3e 100644
  zed-abc5fa35f1ca9ff6 = GlobalElementId del ancestro más cercano con un ID
  zed-87a001fa053bc5dc = Plan Business: modelos de Zed deshabilitados
  zed-45ef7f85c70a4db5 = Plan Business: modelos de Zed habilitados
-@@ -7265,8 +6957,6 @@ zed-b890392d40865bd5 = Push de 4 cambios a `zed/main` realizado
+@@ -7267,8 +6959,6 @@ zed-b890392d40865bd5 = Push de 4 cambios a `zed/main` realizado
  zed-aa2de8307f297399 = git push: no se ha encontrado el remoto origin `iamnbutler/zed`
  zed-7cfa145ae71bd40f = Vista rápida
  zed-64e0fad1eb27748f = vista rápida
@@ -4024,7 +4024,7 @@ index a4ef774f..a69efe3e 100644
  zed-9b7b8f1ce800ebc9 = Cadena de disposición al estilo de GNOME, como «close:minimize,maximize».
  zed-45142a6d91a8d444 = Tamaño máximo en bytes de la salida de un comando de la herramienta de terminal que se envía al agente, cuando el comando no ha pedido líneas head/tail concretas. La salida que supere este límite se trunca.
  zed-e6150083662b01e8 = Mostrar notificaciones del sistema operativo cuando un agente oculto haya terminado su respuesta o necesite confirmación antes de ejecutar una acción de herramienta.
-@@ -7341,6 +7031,7 @@ zed-800318cad665ae5a = Iniciar el agente del registro
+@@ -7343,6 +7033,7 @@ zed-800318cad665ae5a = Iniciar el agente del registro
  zed-568ddf5493bef55c = %1 todos los %2 a través de Zeo, desde cualquier solicitante. No se limita a estos paquetes ni a estos argumentos, ni a un ejecutable específico de Node/npm.
  zed-31985aa89edf3004 = Aprobación %1 de %2
  zed-5e61e573e6d6df43 = Denegar todas las solicitudes pendientes
@@ -4032,7 +4032,7 @@ index a4ef774f..a69efe3e 100644
  zed-d685c85b245c6e9f = Ocultar detalles
  zed-9ecaf02620ffdfa9 = Siguiente solicitud
  zed-fb675cc7d8e4952f = Se requiere permiso
-@@ -7414,6 +7105,7 @@ zed-40e02e8130977445 = Marcar como revisado
+@@ -7416,6 +7107,7 @@ zed-40e02e8130977445 = Marcar como revisado
  zed-bb3e7ec8fb591035 = Ningún hook se aplica a esta sesión.
  zed-57a6a5b305f4887c = Proyecto (local)
  zed-6208502af46f2bd6 = Proyecto (compartido)
@@ -4088,7 +4088,7 @@ index 3d971ea6..39c954c2 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/fr/zed-core.ftl b/crates/zeo_i18n/locales/fr/zed-core.ftl
-index 150b54da..4514d176 100644
+index 26ccb053..fb78be91 100644
 --- a/crates/zeo_i18n/locales/fr/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/fr/zed-core.ftl
 @@ -48,12 +48,15 @@ zed-72574963ea06ad6d = L'arrêt des tâches de l'agent n'est pas pris en charge
@@ -4701,7 +4701,7 @@ index 150b54da..4514d176 100644
  zed-3f9ee8db2b718e34 = Ajouter un bloc de code
  zed-3e64b28b51f61137 = Ajouter une cellule de code
  zed-86378847c52c4b90 = Ajouter un bloc Markdown
-@@ -3900,6 +3588,7 @@ zed-92f5197a1aa66015 = hôte réseau '%1' non valide : %2
+@@ -3902,6 +3590,7 @@ zed-92f5197a1aa66015 = hôte réseau '%1' non valide : %2
  zed-788ef28ec4353eb3 = le chemin d'autorisation du sandbox %1 n'est pas absolu
  zed-ae86535144245d17 = %1 invite(s) attendue(s), %2 observée(s)
  zed-209237221c66ace3 = sleep 300 & echo $! > %1 ; wait
@@ -4709,7 +4709,7 @@ index 150b54da..4514d176 100644
  zed-6e65f31a640abbba = Rechercher aussi dans les fichiers ignorés par la configuration
  zed-77de099e393c5000 = Fermer la barre de recherche
  zed-2da2f486ceaeae3a = Replier tous les fichiers
-@@ -4131,6 +3820,7 @@ zed-fc23f03ad6d8b525 = (macOS uniquement) autoriser ou non le regroupement des f
+@@ -4133,6 +3822,7 @@ zed-fc23f03ad6d8b525 = (macOS uniquement) autoriser ou non le regroupement des f
  zed-eb2eb4b16ceb6e6b = (macOS uniquement) mode plein écran utilisé par l'action de bascule du plein écran.
  zed-137af9f7040dc2d2 = (facultatif)
  zed-e1451b71ed3874e4 = Un secret client est requis pour connecter ce serveur
@@ -4717,7 +4717,7 @@ index 150b54da..4514d176 100644
  zed-8845882d7f04bdf9 = Correspondance entre langages et fichiers ou extensions de fichier à traiter comme ce langage.
  zed-5a4a50d2abc73ad5 = Un champ de saisie numérique avec des boutons d'incrémentation et de décrémentation.
  zed-80811633f6ddfb69 = Un motif portant ce nom existe déjà dans cette liste de règles.
-@@ -4593,6 +4283,7 @@ zed-fca3bf1b9a046078 = Si l'une de ces regex correspond, une confirmation est de
+@@ -4595,6 +4285,7 @@ zed-fca3bf1b9a046078 = Si l'une de ces regex correspond, une confirmation est de
  zed-215cb15888fc4f22 = Si l'une de ces regex correspond, l'action est approuvée, sauf si une regex « Toujours confirmer » ou « Toujours refuser » correspond.
  zed-011fe5b7956b2d9d = Si l'une de ces regex correspond, l'action de l'outil est refusée.
  zed-250247c40cc85624 = Visionneuse d'images
@@ -4725,7 +4725,7 @@ index 150b54da..4514d176 100644
  zed-deb6cbedb72e2345 = Importer depuis une URL
  zed-17a6de587f0c2d5d = Opacité inactive
  zed-93a78c0914a16a05 = Inclure les fichiers ignorés
-@@ -4771,6 +4462,7 @@ zed-8201dbd0d4ebf03d = Onglets d'aperçu
+@@ -4773,6 +4464,7 @@ zed-8201dbd0d4ebf03d = Onglets d'aperçu
  zed-ed7270526c8622fc = Onglets d'aperçu activés
  zed-9aa74fd8586dc781 = Comportement du clic principal
  zed-b87fc2c588ca7c33 = Fichiers privés
@@ -4733,7 +4733,7 @@ index 150b54da..4514d176 100644
  zed-d562ca4f8de7270c = Bouton du panneau Projet
  zed-a6e01948e9a285a1 = Largeur par défaut du panneau Projet
  zed-8e5004d852365e97 = Position du panneau Projet
-@@ -5118,6 +4810,7 @@ zed-8732809419ec27c7 = Jetons et clés API dans le trousseau du système, pour l
+@@ -5120,6 +4812,7 @@ zed-8732809419ec27c7 = Jetons et clés API dans le trousseau du système, pour l
  zed-256523d7fd0df0a6 = Carte d'outil par défaut
  zed-916d005c967fec43 = Autorisations des outils
  zed-24c4a77adbded558 = Barre d'outils
@@ -4741,7 +4741,7 @@ index 150b54da..4514d176 100644
  zed-4b2eb5f0de44ec5a = Vue en arborescence
  zed-770870a369dccfac = Police de l'interface
  zed-a6be6a8acb363dcc = Famille de police de l'interface
-@@ -6409,7 +6102,7 @@ zed-aad2db5261721f22 = Les notes de version de cette version sont disponibles en
+@@ -6411,7 +6104,7 @@ zed-aad2db5261721f22 = Les notes de version de cette version sont disponibles en
  zed-ef7da6dab81507bc = Redémarrer maintenant
  zed-21d4479c5e911c88 = Le mode restreint empêche :
  zed-a966235da92c39f5 = Retour à la prise en main
@@ -4750,7 +4750,7 @@ index 150b54da..4514d176 100644
  zed-a67bbd19570dac00 = Dock droit
  zed-af2ee3347ad67b1f = Exécutez plusieurs threads à la fois, combinez librement les agents compatibles ACP et évitez les conflits grâce aux worktrees.
  zed-4cddbb5c3cbad31b = Tout enregistrer
-@@ -6563,6 +6256,7 @@ zed-63e61af16b8a5eb8 = enregistrer sous
+@@ -6565,6 +6258,7 @@ zed-63e61af16b8a5eb8 = enregistrer sous
  zed-dc3648f9e75df2ef = enregistrer sans formater
  zed-bd21a9e522dff1ba = partage d'écran
  zed-96ceb9da2cf02261 = envoyer des frappes clavier
@@ -4758,7 +4758,7 @@ index 150b54da..4514d176 100644
  zed-b51544eb3cef76dd = partager le projet
  zed-c873a17dc49671d0 = afficher l'accueil
  zed-de3fbd40dc77b5a8 = arrêter les adaptateurs de débogage
-@@ -6803,7 +6497,6 @@ zed-4a12bf9ca724a17b = focus sur le filtre de la barre latérale
+@@ -6805,7 +6499,6 @@ zed-4a12bf9ca724a17b = focus sur le filtre de la barre latérale
  zed-9c58c919b6a83d14 = obtenir du merch
  zed-642c48e1107208e3 = augmenter la taille de police du buffer
  zed-f6864b1452c5e5b3 = augmenter la taille de police de l'interface
@@ -4766,7 +4766,7 @@ index 150b54da..4514d176 100644
  zed-0a2f6be394012fd5 = interrompre le noyau
  zed-5ddfc752679fdf8a = déconnecter l'agent
  zed-2562ab0387f2df50 = gérer les skills
-@@ -6888,7 +6581,7 @@ zed-12280d8cc31addae = voir les modifications non commitées
+@@ -6890,7 +6583,7 @@ zed-12280d8cc31addae = voir les modifications non commitées
  zed-67ce4b0c1eb6a583 = Le premier message doit être hello
  zed-0c1c323b14ab3d37 = Démarrage du subscriber Tracy, vous pouvez maintenant connecter le profileur
  zed-2219e36354e8a6e4 = échec de performance.%1
@@ -4775,7 +4775,7 @@ index 150b54da..4514d176 100644
  zed-357400ca74eb7161 = Partager avec l'agent
  zed-38c5fd637cb19c9a = Ne plus partager avec l'agent
  zed-d459ba1cfe477069 = Durée du dessin
-@@ -6916,6 +6609,7 @@ zed-6a04ba34d18bd2ec = %1 doit être au plus égal à %2
+@@ -6918,6 +6611,7 @@ zed-6a04ba34d18bd2ec = %1 doit être au plus égal à %2
  zed-47cd65345320a8fa = %1 doit être l'une des options proposées
  zed-36b33121f1c98323 = %1 a refusé la requête faute d'autorisations suffisantes.
  zed-f34a2e103de42234 = %1 tâches en arrière-plan
@@ -4783,7 +4783,7 @@ index 150b54da..4514d176 100644
  zed-e56717b84afb1ca2 = L'API de %1 a renvoyé une erreur inattendue.
  zed-181ea392f29a4a8d = La limite de débit de %1 a été atteinte.
  zed-358055169d6db531 = Les serveurs de %1 sont temporairement indisponibles.
-@@ -7075,7 +6769,6 @@ zed-9507d8bf93ff80d1 = Vitesse de réponse : ultrarapide
+@@ -7077,7 +6771,6 @@ zed-9507d8bf93ff80d1 = Vitesse de réponse : ultrarapide
  zed-cf6836cac2e950bd = Redémarrer l'agent
  zed-4f630b5d42cf3a4b = Redémarrer l'agent ?
  zed-2e3e29f8391983ad = Reprendre le défilement automatique
@@ -4791,7 +4791,7 @@ index 150b54da..4514d176 100644
  zed-59c28e1fe3becbb9 = Réessayer la génération
  zed-5abfee0c6519b481 = Nouvelle tentative avec %1
  zed-98fcea57a36c487b = Nouvelle tentative. Prochaine tentative dans %1 secondes.
-@@ -7109,6 +6802,7 @@ zed-2fcaf6015a20147e = Skill omise du catalogue du modèle
+@@ -7111,6 +6804,7 @@ zed-2fcaf6015a20147e = Skill omise du catalogue du modèle
  zed-257cc698152ea8b6 = Passer la question
  zed-c8e533fc7751ddd7 = Passer cette question ?
  zed-c15ad44c7902a717 = Passée
@@ -4799,7 +4799,7 @@ index 150b54da..4514d176 100644
  zed-e24130f1123560a0 = Vitesse
  zed-0f091a7f24b44333 = Démarrer un nouveau thread
  zed-d1bb1f13cc349256 = Orienter
-@@ -7148,11 +6842,11 @@ zed-61276bfabaa07a0c = Le haut d'une carte d'appel d'outil de terminal dans le p
+@@ -7150,11 +6844,11 @@ zed-61276bfabaa07a0c = Le haut d'une carte d'appel d'outil de terminal dans le p
  zed-eaf524b8d557f374 = Le tour en cours sera arrêté. Le thread est conservé.
  zed-1fa3522178b1a91a = La réflexion est toujours activée à ce niveau d'effort. Sélectionnez un niveau d'effort inférieur pour la rendre facultative.
  zed-73a71eb602b1a8f8 = Ce tour
@@ -4812,7 +4812,7 @@ index 150b54da..4514d176 100644
  zed-a7d8905b0e86ec2f = Cet envoi enregistré ne peut pas être restauré dans le compositeur. L'envoi d'origine et le brouillon ont été conservés.
  zed-653a60874c25e65a = Cet envoi enregistré contient du contenu non pris en charge et ne peut pas être restauré. L'envoi d'origine a été conservé.
  zed-c55d3ca5eb73b676 = Thread proche de la limite de tokens
-@@ -7182,6 +6876,7 @@ zed-c1a862f87cf51794 = En attente…
+@@ -7184,6 +6878,7 @@ zed-c1a862f87cf51794 = En attente…
  zed-7f1acd34784c7e62 = Nous vous remercions pour vos commentaires et les utiliserons pour nous améliorer à l'avenir.
  zed-f7c64b104bd65c8f = Répertoire de travail : %1
  zed-9eeb8846e6ff5da3 = Chemin d'écriture
@@ -4820,7 +4820,7 @@ index 150b54da..4514d176 100644
  zed-ffc0beb846f80e87 = Vous pouvez abandonner cette modification partielle interrompue et restaurer le contenu d'origine du fichier.
  zed-4cd42be1dba3aeeb = Vous devrez peut-être reconfigurer l'authentification pour ce fournisseur
  zed-f4ec5559421c149d = Vous avez atteint votre limite d'utilisation gratuite. Passez à Zed Pro pour plus de prompts.
-@@ -7207,8 +6902,6 @@ zed-7120eb17eeef00e6 = Restaurer le bloc sélectionné
+@@ -7209,8 +6904,6 @@ zed-7120eb17eeef00e6 = Restaurer le bloc sélectionné
  zed-4c68105d20a8594c = Exécutez `git fetch --unshallow` pour télécharger l'historique complet
  zed-f37b7e948a7625c1 = Sélectionner la base du diff
  zed-2fa252299d03e970 = Non commité
@@ -4829,7 +4829,7 @@ index 150b54da..4514d176 100644
  zed-abc5fa35f1ca9ff6 = GlobalElementId de l'ancêtre le plus proche ayant un ID
  zed-87a001fa053bc5dc = Offre Business - modèles Zed désactivés
  zed-45ef7f85c70a4db5 = Offre Business - modèles Zed activés
-@@ -7221,8 +6914,6 @@ zed-b890392d40865bd5 = 4 modifications poussées vers `zed/main`
+@@ -7223,8 +6916,6 @@ zed-b890392d40865bd5 = 4 modifications poussées vers `zed/main`
  zed-aa2de8307f297399 = git push : remote origin `iamnbutler/zed` introuvable
  zed-7cfa145ae71bd40f = Coup d'œil
  zed-64e0fad1eb27748f = coup d'œil
@@ -4838,7 +4838,7 @@ index 150b54da..4514d176 100644
  zed-9b7b8f1ce800ebc9 = Chaîne de mise en page de style GNOME, telle que « close:minimize,maximize ».
  zed-45142a6d91a8d444 = Taille maximale en octets de la sortie d'une commande d'outil de terminal qui est envoyée à l'agent, lorsque la commande n'a pas demandé de lignes head/tail spécifiques. La sortie dépassant cette limite est tronquée.
  zed-e6150083662b01e8 = Afficher des notifications système lorsqu'un agent masqué a terminé sa réponse ou a besoin d'une confirmation avant d'exécuter une action d'outil.
-@@ -7295,6 +6986,7 @@ zed-800318cad665ae5a = Démarrer l'agent du registre
+@@ -7297,6 +6988,7 @@ zed-800318cad665ae5a = Démarrer l'agent du registre
  zed-568ddf5493bef55c = %1 tous les %2 via Zeo, quel que soit le demandeur. Non limité à ces packages ou arguments, ni à un exécutable Node/npm spécifique.
  zed-31985aa89edf3004 = Approbation %1 sur %2
  zed-5e61e573e6d6df43 = Refuser toutes les demandes en attente
@@ -4846,7 +4846,7 @@ index 150b54da..4514d176 100644
  zed-d685c85b245c6e9f = Masquer les détails
  zed-9ecaf02620ffdfa9 = Demande suivante
  zed-fb675cc7d8e4952f = Autorisation requise
-@@ -7368,6 +7060,7 @@ zed-40e02e8130977445 = Marquer comme revu
+@@ -7370,6 +7062,7 @@ zed-40e02e8130977445 = Marquer comme revu
  zed-bb3e7ec8fb591035 = Aucun hook ne s'applique à cette session.
  zed-57a6a5b305f4887c = Projet (local)
  zed-6208502af46f2bd6 = Projet (partagé)
@@ -4902,7 +4902,7 @@ index 1277a1ef..d5c8cc3e 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/it/zed-core.ftl b/crates/zeo_i18n/locales/it/zed-core.ftl
-index e50d1ae8..876fd04a 100644
+index cd10acc0..dd9d8618 100644
 --- a/crates/zeo_i18n/locales/it/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/it/zed-core.ftl
 @@ -50,12 +50,15 @@ zed-72574963ea06ad6d = L'arresto delle attività dell'agente non è supportato
@@ -5512,7 +5512,7 @@ index e50d1ae8..876fd04a 100644
  zed-3f9ee8db2b718e34 = Aggiungere blocco di codice
  zed-3e64b28b51f61137 = Aggiungere cella di codice
  zed-86378847c52c4b90 = Aggiungere blocco Markdown
-@@ -3909,6 +3601,7 @@ zed-c67094c9aac44bb7 = impossibile avviare il validatore dei bind della sandbox:
+@@ -3911,6 +3603,7 @@ zed-c67094c9aac44bb7 = impossibile avviare il validatore dei bind della sandbox:
  zed-92f5197a1aa66015 = host di rete '%1' non valido: %2
  zed-788ef28ec4353eb3 = il percorso del permesso della sandbox %1 non è assoluto
  zed-ae86535144245d17 = attesi %1 prompt, rilevati %2
@@ -5520,7 +5520,7 @@ index e50d1ae8..876fd04a 100644
  zed-6e65f31a640abbba = Cercare anche nei file ignorati dalla configurazione
  zed-77de099e393c5000 = Chiudere barra di ricerca
  zed-2da2f486ceaeae3a = Comprimere tutti i file
-@@ -4144,6 +3837,7 @@ zed-fc23f03ad6d8b525 = (Solo macOS) se consentire alle finestre di raggrupparsi
+@@ -4146,6 +3839,7 @@ zed-fc23f03ad6d8b525 = (Solo macOS) se consentire alle finestre di raggrupparsi
  zed-eb2eb4b16ceb6e6b = (Solo macOS) quale modalità a schermo intero attiva l'azione di attivazione/disattivazione dello schermo intero.
  zed-137af9f7040dc2d2 = (facoltativo)
  zed-e1451b71ed3874e4 = Per connettere questo server è necessario un client secret
@@ -5528,7 +5528,7 @@ index e50d1ae8..876fd04a 100644
  zed-8845882d7f04bdf9 = Associazione tra linguaggi e file o estensioni di file da trattare come quel linguaggio.
  zed-5a4a50d2abc73ad5 = Elemento di input numerico con pulsanti di incremento e decremento.
  zed-80811633f6ddfb69 = In questo elenco di regole esiste già un pattern con quel nome.
-@@ -4604,6 +4298,7 @@ zed-fca3bf1b9a046078 = Se una di queste regex corrisponde, viene chiesta una con
+@@ -4606,6 +4300,7 @@ zed-fca3bf1b9a046078 = Se una di queste regex corrisponde, viene chiesta una con
  zed-215cb15888fc4f22 = Se una di queste regex corrisponde, l'azione viene approvata, a meno che non corrisponda una regex di Confermare sempre o Negare sempre.
  zed-011fe5b7956b2d9d = Se una di queste regex corrisponde, l'azione dello strumento viene negata.
  zed-250247c40cc85624 = Visualizzatore di immagini
@@ -5536,7 +5536,7 @@ index e50d1ae8..876fd04a 100644
  zed-deb6cbedb72e2345 = Importare da URL
  zed-17a6de587f0c2d5d = Opacità inattiva
  zed-93a78c0914a16a05 = Includere gli ignorati
-@@ -4788,6 +4483,7 @@ zed-8201dbd0d4ebf03d = Schede di anteprima
+@@ -4790,6 +4485,7 @@ zed-8201dbd0d4ebf03d = Schede di anteprima
  zed-ed7270526c8622fc = Schede di anteprima attivate
  zed-9aa74fd8586dc781 = Comportamento del clic principale
  zed-b87fc2c588ca7c33 = File privati
@@ -5544,7 +5544,7 @@ index e50d1ae8..876fd04a 100644
  zed-d562ca4f8de7270c = Pulsante del pannello del progetto
  zed-a6e01948e9a285a1 = Larghezza predefinita del pannello del progetto
  zed-8e5004d852365e97 = Posizione del pannello del progetto
-@@ -5141,6 +4837,7 @@ zed-8732809419ec27c7 = Token e chiavi API nel portachiavi di sistema, per i serv
+@@ -5143,6 +4839,7 @@ zed-8732809419ec27c7 = Token e chiavi API nel portachiavi di sistema, per i serv
  zed-256523d7fd0df0a6 = Stato predefinito delle card degli strumenti
  zed-916d005c967fec43 = Autorizzazioni degli strumenti
  zed-24c4a77adbded558 = Barra degli strumenti
@@ -5552,7 +5552,7 @@ index e50d1ae8..876fd04a 100644
  zed-4b2eb5f0de44ec5a = Vista ad albero
  zed-770870a369dccfac = Font dell'interfaccia
  zed-a6be6a8acb363dcc = Famiglia del font dell'interfaccia
-@@ -6434,7 +6131,7 @@ zed-aad2db5261721f22 = Le note di rilascio di questa versione sono disponibili o
+@@ -6436,7 +6133,7 @@ zed-aad2db5261721f22 = Le note di rilascio di questa versione sono disponibili o
  zed-ef7da6dab81507bc = Riavviare ora
  zed-21d4479c5e911c88 = La modalità con restrizioni impedisce:
  zed-a966235da92c39f5 = Tornare all'introduzione
@@ -5561,7 +5561,7 @@ index e50d1ae8..876fd04a 100644
  zed-a67bbd19570dac00 = Dock destro
  zed-af2ee3347ad67b1f = Esegui più thread contemporaneamente, combina qualsiasi agente compatibile con ACP ed evita i conflitti grazie ai worktree.
  zed-4cddbb5c3cbad31b = Salvare tutto
-@@ -6587,6 +6284,7 @@ zed-63e61af16b8a5eb8 = salvare con nome
+@@ -6589,6 +6286,7 @@ zed-63e61af16b8a5eb8 = salvare con nome
  zed-dc3648f9e75df2ef = salvare senza formattare
  zed-bd21a9e522dff1ba = condivisione schermo
  zed-96ceb9da2cf02261 = inviare sequenze di tasti
@@ -5569,7 +5569,7 @@ index e50d1ae8..876fd04a 100644
  zed-b51544eb3cef76dd = condividere il progetto
  zed-c873a17dc49671d0 = mostrare il benvenuto
  zed-de3fbd40dc77b5a8 = arrestare gli adattatori di debug
-@@ -6825,7 +6523,6 @@ zed-4a12bf9ca724a17b = attivare il filtro della barra laterale
+@@ -6827,7 +6525,6 @@ zed-4a12bf9ca724a17b = attivare il filtro della barra laterale
  zed-9c58c919b6a83d14 = acquistare il merchandising
  zed-642c48e1107208e3 = aumentare la dimensione del font del buffer
  zed-f6864b1452c5e5b3 = aumentare la dimensione del font dell'interfaccia
@@ -5577,7 +5577,7 @@ index e50d1ae8..876fd04a 100644
  zed-0a2f6be394012fd5 = interrompere il kernel
  zed-5ddfc752679fdf8a = disconnettere l'agente
  zed-2562ab0387f2df50 = gestire le skill
-@@ -6910,7 +6607,7 @@ zed-12280d8cc31addae = visualizzare le modifiche non sottoposte a commit
+@@ -6912,7 +6609,7 @@ zed-12280d8cc31addae = visualizzare le modifiche non sottoposte a commit
  zed-67ce4b0c1eb6a583 = Il primo messaggio deve essere hello
  zed-0c1c323b14ab3d37 = Avvio del subscriber di tracy: ora puoi connettere il profiler
  zed-2219e36354e8a6e4 = performance.%1 non riuscito
@@ -5586,7 +5586,7 @@ index e50d1ae8..876fd04a 100644
  zed-357400ca74eb7161 = Condividi con l'agente
  zed-38c5fd637cb19c9a = Interrompi la condivisione con l'agente
  zed-d459ba1cfe477069 = Durata del disegno
-@@ -6938,6 +6635,7 @@ zed-6a04ba34d18bd2ec = %1 deve essere al massimo %2
+@@ -6940,6 +6637,7 @@ zed-6a04ba34d18bd2ec = %1 deve essere al massimo %2
  zed-47cd65345320a8fa = %1 deve essere una delle opzioni fornite
  zed-36b33121f1c98323 = %1 ha rifiutato la richiesta a causa di autorizzazioni insufficienti.
  zed-f34a2e103de42234 = %1 attività in background
@@ -5594,7 +5594,7 @@ index e50d1ae8..876fd04a 100644
  zed-e56717b84afb1ca2 = L'API di %1 ha restituito un errore imprevisto.
  zed-181ea392f29a4a8d = È stato raggiunto il limite di frequenza di %1.
  zed-358055169d6db531 = I server di %1 sono temporaneamente non disponibili.
-@@ -7097,7 +6795,6 @@ zed-9507d8bf93ff80d1 = Velocità di risposta: Ultraveloce
+@@ -7099,7 +6797,6 @@ zed-9507d8bf93ff80d1 = Velocità di risposta: Ultraveloce
  zed-cf6836cac2e950bd = Riavvia agente
  zed-4f630b5d42cf3a4b = Riavviare l'agente?
  zed-2e3e29f8391983ad = Riprendi lo scorrimento automatico
@@ -5602,7 +5602,7 @@ index e50d1ae8..876fd04a 100644
  zed-59c28e1fe3becbb9 = Riprova generazione
  zed-5abfee0c6519b481 = Nuovo tentativo con %1
  zed-98fcea57a36c487b = Nuovo tentativo in corso. Prossimo tentativo tra %1 secondi.
-@@ -7131,6 +6828,7 @@ zed-2fcaf6015a20147e = Skill omessa dal catalogo dei modelli
+@@ -7133,6 +6830,7 @@ zed-2fcaf6015a20147e = Skill omessa dal catalogo dei modelli
  zed-257cc698152ea8b6 = Salta domanda
  zed-c8e533fc7751ddd7 = Saltare questa domanda?
  zed-c15ad44c7902a717 = Saltata
@@ -5610,7 +5610,7 @@ index e50d1ae8..876fd04a 100644
  zed-e24130f1123560a0 = Velocità
  zed-0f091a7f24b44333 = Avvia un nuovo thread
  zed-d1bb1f13cc349256 = Indirizza
-@@ -7170,11 +6868,11 @@ zed-61276bfabaa07a0c = La parte superiore di una scheda di chiamata allo strumen
+@@ -7172,11 +6870,11 @@ zed-61276bfabaa07a0c = La parte superiore di una scheda di chiamata allo strumen
  zed-eaf524b8d557f374 = Il turno in corso verrà interrotto. Il thread viene mantenuto.
  zed-1fa3522178b1a91a = A questo livello il ragionamento è sempre attivo. Seleziona un livello di ragionamento inferiore per renderlo facoltativo.
  zed-73a71eb602b1a8f8 = Questo turno
@@ -5623,7 +5623,7 @@ index e50d1ae8..876fd04a 100644
  zed-a7d8905b0e86ec2f = Questo invio salvato non può essere ripristinato nel compositore. L'invio originale e la bozza sono stati conservati.
  zed-653a60874c25e65a = Questo invio salvato contiene contenuti non supportati e non può essere ripristinato. L'invio originale è stato conservato.
  zed-c55d3ca5eb73b676 = Il thread raggiungerà presto il limite di token
-@@ -7204,6 +6902,7 @@ zed-c1a862f87cf51794 = In attesa…
+@@ -7206,6 +6904,7 @@ zed-c1a862f87cf51794 = In attesa…
  zed-7f1acd34784c7e62 = Apprezziamo il tuo feedback e lo utilizzeremo per migliorare in futuro.
  zed-f7c64b104bd65c8f = Directory di lavoro: %1
  zed-9eeb8846e6ff5da3 = Percorso di scrittura
@@ -5631,7 +5631,7 @@ index e50d1ae8..876fd04a 100644
  zed-ffc0beb846f80e87 = Puoi scartare questa modifica parziale interrotta e ripristinare il contenuto originale del file.
  zed-4cd42be1dba3aeeb = Potrebbe essere necessario riconfigurare l'autenticazione per questo provider
  zed-f4ec5559421c149d = Hai raggiunto il limite di utilizzo gratuito. Passa a Zed Pro per avere più prompt.
-@@ -7229,8 +6928,6 @@ zed-4c68105d20a8594c = Esegui `git fetch --unshallow` per scaricare la cronologi
+@@ -7231,8 +6930,6 @@ zed-4c68105d20a8594c = Esegui `git fetch --unshallow` per scaricare la cronologi
  zed-f37b7e948a7625c1 = Seleziona base del diff
  zed-73244a891937d909 = Sign-off
  zed-2fa252299d03e970 = Non sottoposto a commit
@@ -5640,7 +5640,7 @@ index e50d1ae8..876fd04a 100644
  zed-abc5fa35f1ca9ff6 = GlobalElementId dell'antenato più vicino con un ID
  zed-87a001fa053bc5dc = Piano Business - modelli Zed disattivati
  zed-45ef7f85c70a4db5 = Piano Business - modelli Zed attivati
-@@ -7241,8 +6938,6 @@ zed-24ab379f280adf42 = Piano Zed Pro
+@@ -7243,8 +6940,6 @@ zed-24ab379f280adf42 = Piano Zed Pro
  zed-e25120fc30118506 = Piano di prova Zed Pro
  zed-b890392d40865bd5 = Push di 4 modifiche su `zed/main` eseguito
  zed-aa2de8307f297399 = git push: impossibile trovare il remote origin `iamnbutler/zed`
@@ -5649,7 +5649,7 @@ index e50d1ae8..876fd04a 100644
  zed-9b7b8f1ce800ebc9 = Stringa di layout in stile GNOME come "close:minimize,maximize".
  zed-45142a6d91a8d444 = Dimensione massima in byte dell'output di un comando dello strumento terminale inviato all'agente, quando il comando non ha richiesto righe head/tail specifiche. L'output oltre questo limite viene troncato.
  zed-e6150083662b01e8 = Mostra notifiche del sistema operativo quando un agente nascosto ha completato la risposta o richiede una conferma prima di eseguire un'azione di uno strumento.
-@@ -7312,6 +7007,7 @@ zed-800318cad665ae5a = Avvia l'agente del registro
+@@ -7314,6 +7009,7 @@ zed-800318cad665ae5a = Avvia l'agente del registro
  zed-568ddf5493bef55c = %1 tutti i %2 tramite Zeo, da qualsiasi richiedente. Non limitato a questi pacchetti o argomenti, né a un eseguibile Node/npm specifico.
  zed-31985aa89edf3004 = Approvazione %1 di %2
  zed-5e61e573e6d6df43 = Rifiuta tutte le richieste in sospeso
@@ -5657,7 +5657,7 @@ index e50d1ae8..876fd04a 100644
  zed-d685c85b245c6e9f = Nascondi dettagli
  zed-9ecaf02620ffdfa9 = Richiesta successiva
  zed-fb675cc7d8e4952f = Autorizzazione richiesta
-@@ -7385,6 +7081,7 @@ zed-40e02e8130977445 = Segna come revisionato
+@@ -7387,6 +7083,7 @@ zed-40e02e8130977445 = Segna come revisionato
  zed-bb3e7ec8fb591035 = Nessun hook si applica a questa sessione.
  zed-57a6a5b305f4887c = Progetto (locale)
  zed-6208502af46f2bd6 = Progetto (condiviso)
@@ -5713,7 +5713,7 @@ index 5c611cd3..950f5087 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/ja/zed-core.ftl b/crates/zeo_i18n/locales/ja/zed-core.ftl
-index d668b00c..2b9d3fc8 100644
+index 92e06e99..46df7ea9 100644
 --- a/crates/zeo_i18n/locales/ja/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/ja/zed-core.ftl
 @@ -50,12 +50,15 @@ zed-72574963ea06ad6d = エージェントタスクの停止はサポートされ
@@ -6324,7 +6324,7 @@ index d668b00c..2b9d3fc8 100644
  zed-3f9ee8db2b718e34 = コードブロックを追加
  zed-3e64b28b51f61137 = コードセルを追加
  zed-86378847c52c4b90 = Markdown ブロックを追加
-@@ -3910,6 +3599,7 @@ zed-c67094c9aac44bb7 = sandbox のバインド検証ツールを起動できま
+@@ -3912,6 +3601,7 @@ zed-c67094c9aac44bb7 = sandbox のバインド検証ツールを起動できま
  zed-92f5197a1aa66015 = 無効なネットワークホスト '%1': %2
  zed-788ef28ec4353eb3 = sandbox の許可パス %1 が絶対パスではありません
  zed-ae86535144245d17 = %1 個のプロンプトが必要ですが、%2 個でした
@@ -6332,7 +6332,7 @@ index d668b00c..2b9d3fc8 100644
  zed-6e65f31a640abbba = 設定で除外されたファイルも検索
  zed-77de099e393c5000 = 検索バーを閉じる
  zed-2da2f486ceaeae3a = すべてのファイルを折りたたむ
-@@ -4158,6 +3848,7 @@ zed-fc23f03ad6d8b525 = (macOS のみ) ウィンドウのタブ結合を許可す
+@@ -4160,6 +3850,7 @@ zed-fc23f03ad6d8b525 = (macOS のみ) ウィンドウのタブ結合を許可す
  zed-eb2eb4b16ceb6e6b = (macOS のみ) フルスクリーン切り替えアクションで使用するフルスクリーンモード。
  zed-137af9f7040dc2d2 = (任意)
  zed-e1451b71ed3874e4 = このサーバーに接続するにはクライアントシークレットが必要です
@@ -6340,7 +6340,7 @@ index d668b00c..2b9d3fc8 100644
  zed-8845882d7f04bdf9 = 言語と、その言語として扱うファイルおよびファイル拡張子との対応付け。
  zed-5a4a50d2abc73ad5 = 増減ボタン付きの数値入力要素。
  zed-80811633f6ddfb69 = この名前のパターンは既にこのルールリストに存在します。
-@@ -4623,6 +4314,7 @@ zed-fca3bf1b9a046078 = これらの正規表現のいずれかに一致すると
+@@ -4625,6 +4316,7 @@ zed-fca3bf1b9a046078 = これらの正規表現のいずれかに一致すると
  zed-215cb15888fc4f22 = これらの正規表現のいずれかに一致すると、Always Confirm または Always Deny に一致しない限りアクションを承認します。
  zed-011fe5b7956b2d9d = これらの正規表現のいずれかに一致すると、ツールアクションを拒否します。
  zed-250247c40cc85624 = 画像ビューアー
@@ -6348,7 +6348,7 @@ index d668b00c..2b9d3fc8 100644
  zed-deb6cbedb72e2345 = URL からインポート
  zed-17a6de587f0c2d5d = 非アクティブ時の不透明度
  zed-93a78c0914a16a05 = 無視対象を含める
-@@ -4810,6 +4502,7 @@ zed-8201dbd0d4ebf03d = プレビュータブ
+@@ -4812,6 +4504,7 @@ zed-8201dbd0d4ebf03d = プレビュータブ
  zed-ed7270526c8622fc = プレビュータブを有効化
  zed-9aa74fd8586dc781 = プライマリクリックの動作
  zed-b87fc2c588ca7c33 = プライベートファイル
@@ -6356,7 +6356,7 @@ index d668b00c..2b9d3fc8 100644
  zed-d562ca4f8de7270c = プロジェクトパネルボタン
  zed-a6e01948e9a285a1 = プロジェクトパネルの既定の幅
  zed-8e5004d852365e97 = プロジェクトパネルのドック位置
-@@ -5162,6 +4855,7 @@ zed-8732809419ec27c7 = azukari 経由で MCP サーバーに渡す、システ
+@@ -5164,6 +4857,7 @@ zed-8732809419ec27c7 = azukari 経由で MCP サーバーに渡す、システ
  zed-256523d7fd0df0a6 = ツールカードの既定
  zed-916d005c967fec43 = ツールの権限
  zed-24c4a77adbded558 = ツールバー
@@ -6364,7 +6364,7 @@ index d668b00c..2b9d3fc8 100644
  zed-4b2eb5f0de44ec5a = ツリー表示
  zed-770870a369dccfac = UI フォント
  zed-a6be6a8acb363dcc = UI フォントファミリー
-@@ -6461,7 +6155,7 @@ zed-aad2db5261721f22 = このバージョンのリリースノートはオンラ
+@@ -6463,7 +6157,7 @@ zed-aad2db5261721f22 = このバージョンのリリースノートはオンラ
  zed-ef7da6dab81507bc = 今すぐ再起動
  zed-21d4479c5e911c88 = 制限モードでは次のことができません:
  zed-a966235da92c39f5 = オンボーディングに戻る
@@ -6373,7 +6373,7 @@ index d668b00c..2b9d3fc8 100644
  zed-a67bbd19570dac00 = 右ドック
  zed-af2ee3347ad67b1f = 複数の thread を同時に実行し、ACP 対応のエージェントを自由に組み合わせ、ワークツリーで作業の競合を防ぎます。
  zed-4cddbb5c3cbad31b = すべて保存
-@@ -6615,6 +6309,7 @@ zed-63e61af16b8a5eb8 = 名前を付けて保存する
+@@ -6617,6 +6311,7 @@ zed-63e61af16b8a5eb8 = 名前を付けて保存する
  zed-dc3648f9e75df2ef = フォーマットせずに保存する
  zed-bd21a9e522dff1ba = 画面共有
  zed-96ceb9da2cf02261 = キー入力を送信する
@@ -6381,7 +6381,7 @@ index d668b00c..2b9d3fc8 100644
  zed-b51544eb3cef76dd = プロジェクトを共有する
  zed-c873a17dc49671d0 = ウェルカムページを表示する
  zed-de3fbd40dc77b5a8 = デバッグアダプターをシャットダウンする
-@@ -6859,7 +6554,6 @@ zed-4a12bf9ca724a17b = サイドバーのフィルターにフォーカスする
+@@ -6861,7 +6556,6 @@ zed-4a12bf9ca724a17b = サイドバーのフィルターにフォーカスする
  zed-9c58c919b6a83d14 = グッズを入手する
  zed-642c48e1107208e3 = バッファーのフォントサイズを大きくする
  zed-f6864b1452c5e5b3 = UI のフォントサイズを大きくする
@@ -6389,7 +6389,7 @@ index d668b00c..2b9d3fc8 100644
  zed-0a2f6be394012fd5 = カーネルを中断する
  zed-5ddfc752679fdf8a = エージェントからログアウトする
  zed-2562ab0387f2df50 = スキルを管理する
-@@ -6946,7 +6640,7 @@ zed-67ce4b0c1eb6a583 = 最初のメッセージは hello である必要があ
+@@ -6948,7 +6642,7 @@ zed-67ce4b0c1eb6a583 = 最初のメッセージは hello である必要があ
  zed-c47ea73e7986f3de = クライアント
  zed-0c1c323b14ab3d37 = tracy サブスクライバーを起動しています。プロファイラーを接続できます
  zed-2219e36354e8a6e4 = performance.%1 に失敗しました
@@ -6398,7 +6398,7 @@ index d668b00c..2b9d3fc8 100644
  zed-357400ca74eb7161 = エージェントと共有
  zed-38c5fd637cb19c9a = エージェントとの共有を停止
  zed-d459ba1cfe477069 = 描画時間
-@@ -6974,6 +6668,7 @@ zed-6a04ba34d18bd2ec = %1 は %2 以下である必要があります
+@@ -6976,6 +6670,7 @@ zed-6a04ba34d18bd2ec = %1 は %2 以下である必要があります
  zed-47cd65345320a8fa = %1 は指定された選択肢のいずれかである必要があります
  zed-36b33121f1c98323 = %1 は権限不足のためリクエストを拒否しました。
  zed-f34a2e103de42234 = バックグラウンドのタスク %1 件
@@ -6406,7 +6406,7 @@ index d668b00c..2b9d3fc8 100644
  zed-e56717b84afb1ca2 = %1 の API が予期しないエラーを返しました。
  zed-181ea392f29a4a8d = %1 のレート制限に達しました。
  zed-358055169d6db531 = %1 のサーバーは一時的に利用できません。
-@@ -7136,7 +6831,6 @@ zed-9507d8bf93ff80d1 = 応答速度: 超高速
+@@ -7138,7 +6833,6 @@ zed-9507d8bf93ff80d1 = 応答速度: 超高速
  zed-cf6836cac2e950bd = エージェントを再起動
  zed-4f630b5d42cf3a4b = エージェントを再起動しますか？
  zed-2e3e29f8391983ad = 自動スクロールを再開
@@ -6414,7 +6414,7 @@ index d668b00c..2b9d3fc8 100644
  zed-59c28e1fe3becbb9 = 生成を再試行
  zed-5abfee0c6519b481 = %1 で再試行中
  zed-98fcea57a36c487b = 再試行中。次の試行は %1 秒後です。
-@@ -7170,6 +6864,7 @@ zed-2fcaf6015a20147e = モデルカタログから除外されたスキル
+@@ -7172,6 +6866,7 @@ zed-2fcaf6015a20147e = モデルカタログから除外されたスキル
  zed-257cc698152ea8b6 = 質問をスキップ
  zed-c8e533fc7751ddd7 = この質問をスキップしますか？
  zed-c15ad44c7902a717 = スキップ済み
@@ -6422,7 +6422,7 @@ index d668b00c..2b9d3fc8 100644
  zed-e24130f1123560a0 = 速度
  zed-0f091a7f24b44333 = 新しい thread を開始
  zed-d1bb1f13cc349256 = ステア
-@@ -7209,11 +6904,11 @@ zed-61276bfabaa07a0c = エージェントパネルにあるターミナルツー
+@@ -7211,11 +6906,11 @@ zed-61276bfabaa07a0c = エージェントパネルにあるターミナルツー
  zed-eaf524b8d557f374 = 進行中のターンは停止されます。thread は保持されます。
  zed-1fa3522178b1a91a = この思考レベルでは思考が常にオンです。オプションにするには、より低い思考レベルを選択してください。
  zed-73a71eb602b1a8f8 = このターン
@@ -6435,7 +6435,7 @@ index d668b00c..2b9d3fc8 100644
  zed-a7d8905b0e86ec2f = この保存済みの送信内容はコンポーザーに復元できません。元の送信内容とドラフトは保持されています。
  zed-653a60874c25e65a = この保存済みの送信内容にはサポートされていない内容が含まれているため、復元できません。元の送信内容は保持されています。
  zed-c55d3ca5eb73b676 = thread がまもなくトークン上限に達します
-@@ -7243,6 +6938,7 @@ zed-c1a862f87cf51794 = 待機中…
+@@ -7245,6 +6940,7 @@ zed-c1a862f87cf51794 = 待機中…
  zed-7f1acd34784c7e62 = フィードバックをありがとうございます。今後の改善に役立てます。
  zed-f7c64b104bd65c8f = 作業ディレクトリ: %1
  zed-9eeb8846e6ff5da3 = 書き込みパス
@@ -6443,7 +6443,7 @@ index d668b00c..2b9d3fc8 100644
  zed-ffc0beb846f80e87 = 中断されたこの部分的な編集を破棄して、元のファイル内容を復元できます。
  zed-4cd42be1dba3aeeb = このプロバイダーの認証を再設定する必要があるかもしれません
  zed-f4ec5559421c149d = 無料使用量の上限に達しました。さらにプロンプトを使うには Zed Pro にアップグレードしてください。
-@@ -7269,8 +6965,6 @@ zed-4c68105d20a8594c = 完全な履歴をダウンロードするには `git fet
+@@ -7271,8 +6967,6 @@ zed-4c68105d20a8594c = 完全な履歴をダウンロードするには `git fet
  zed-f37b7e948a7625c1 = 差分ベースを選択
  zed-73244a891937d909 = サインオフ
  zed-2fa252299d03e970 = 未コミット
@@ -6452,7 +6452,7 @@ index d668b00c..2b9d3fc8 100644
  zed-abc5fa35f1ca9ff6 = ID を持つ最も近い祖先の GlobalElementId
  zed-87a001fa053bc5dc = Business プラン - Zed モデル無効
  zed-45ef7f85c70a4db5 = Business プラン - Zed モデル有効
-@@ -7281,8 +6975,6 @@ zed-24ab379f280adf42 = Zed Pro プラン
+@@ -7283,8 +6977,6 @@ zed-24ab379f280adf42 = Zed Pro プラン
  zed-e25120fc30118506 = Zed Pro トライアルプラン
  zed-b890392d40865bd5 = `zed/main` に 4 件の変更をプッシュしました
  zed-aa2de8307f297399 = git push: リモート origin `iamnbutler/zed` が見つかりませんでした
@@ -6461,7 +6461,7 @@ index d668b00c..2b9d3fc8 100644
  zed-9b7b8f1ce800ebc9 = "close:minimize,maximize" のような GNOME 形式のレイアウト文字列。
  zed-45142a6d91a8d444 = コマンドが特定の先頭/末尾の行を要求しなかった場合に、エージェントへ送信されるターミナルツールコマンド出力の最大サイズ（バイト）。この上限を超える出力は切り詰められます。
  zed-e6150083662b01e8 = 非表示のエージェントが応答を完了したとき、またはツールのアクションを実行する前に確認が必要なときに、OS の通知を表示します。
-@@ -7355,6 +7047,7 @@ zed-800318cad665ae5a = レジストリアージェントを起動
+@@ -7357,6 +7049,7 @@ zed-800318cad665ae5a = レジストリアージェントを起動
  zed-568ddf5493bef55c = %1 すべての %2 を、どのリクエスターからでも Zeo を介して実行。これらのパッケージや引数、または特定のNode/npm実行ファイルに限定されません。
  zed-31985aa89edf3004 = 承認 %1/%2
  zed-5e61e573e6d6df43 = 保留中のリクエストをすべて拒否
@@ -6469,7 +6469,7 @@ index d668b00c..2b9d3fc8 100644
  zed-d685c85b245c6e9f = 詳細を非表示
  zed-9ecaf02620ffdfa9 = 次のリクエスト
  zed-fb675cc7d8e4952f = 権限が必要です
-@@ -7428,6 +7121,7 @@ zed-40e02e8130977445 = レビュー済みにする
+@@ -7430,6 +7123,7 @@ zed-40e02e8130977445 = レビュー済みにする
  zed-bb3e7ec8fb591035 = このセッションに適用されるフックはありません。
  zed-57a6a5b305f4887c = プロジェクト (ローカル)
  zed-6208502af46f2bd6 = プロジェクト (共有)
@@ -6525,7 +6525,7 @@ index c27f49a1..a48d3a09 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/pt-BR/zed-core.ftl b/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
-index 3d7f8c72..58dbdabb 100644
+index eff31b1a..e2708a34 100644
 --- a/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
 @@ -50,12 +50,15 @@ zed-72574963ea06ad6d = Parar tarefas do agente não é suportado
@@ -7132,7 +7132,7 @@ index 3d7f8c72..58dbdabb 100644
  zed-3f9ee8db2b718e34 = Adicionar bloco de código
  zed-3e64b28b51f61137 = Adicionar célula de código
  zed-86378847c52c4b90 = Adicionar bloco de Markdown
-@@ -3884,6 +3579,7 @@ zed-c67094c9aac44bb7 = falha ao iniciar o validador de bind do sandbox: %1
+@@ -3886,6 +3581,7 @@ zed-c67094c9aac44bb7 = falha ao iniciar o validador de bind do sandbox: %1
  zed-92f5197a1aa66015 = host de rede inválido '%1': %2
  zed-788ef28ec4353eb3 = o caminho concedido ao sandbox %1 não é absoluto
  zed-ae86535144245d17 = %1 prompt(s) esperado(s), %2 encontrado(s)
@@ -7140,7 +7140,7 @@ index 3d7f8c72..58dbdabb 100644
  zed-6e65f31a640abbba = Buscar também arquivos ignorados pela configuração
  zed-77de099e393c5000 = Fechar barra de busca
  zed-2da2f486ceaeae3a = Recolher todos os arquivos
-@@ -4117,6 +3813,7 @@ zed-fc23f03ad6d8b525 = (Apenas macOS) se as janelas podem ser agrupadas em abas.
+@@ -4119,6 +3815,7 @@ zed-fc23f03ad6d8b525 = (Apenas macOS) se as janelas podem ser agrupadas em abas.
  zed-eb2eb4b16ceb6e6b = (Apenas macOS) qual modo de tela cheia a ação de alternar tela cheia ativa.
  zed-137af9f7040dc2d2 = (opcional)
  zed-e1451b71ed3874e4 = É necessário um client secret para conectar este servidor
@@ -7148,7 +7148,7 @@ index 3d7f8c72..58dbdabb 100644
  zed-8845882d7f04bdf9 = Um mapeamento de linguagens para arquivos e extensões de arquivo que devem ser tratados como essa linguagem.
  zed-5a4a50d2abc73ad5 = Um campo numérico com botões de incremento e decremento.
  zed-80811633f6ddfb69 = Já existe um padrão com esse nome nesta lista de regras.
-@@ -4577,6 +4274,7 @@ zed-fca3bf1b9a046078 = Se alguma destas regexes corresponder, uma confirmação
+@@ -4579,6 +4276,7 @@ zed-fca3bf1b9a046078 = Se alguma destas regexes corresponder, uma confirmação
  zed-215cb15888fc4f22 = Se alguma destas regexes corresponder, a ação será aprovada, a menos que uma Always Confirm ou Always Deny corresponda.
  zed-011fe5b7956b2d9d = Se alguma destas regexes corresponder, a ação da ferramenta será negada.
  zed-250247c40cc85624 = Visualizador de imagens
@@ -7156,7 +7156,7 @@ index 3d7f8c72..58dbdabb 100644
  zed-deb6cbedb72e2345 = Importar de URL
  zed-17a6de587f0c2d5d = Opacidade inativa
  zed-93a78c0914a16a05 = Incluir ignorados
-@@ -4760,6 +4458,7 @@ zed-8201dbd0d4ebf03d = Abas de prévia
+@@ -4762,6 +4460,7 @@ zed-8201dbd0d4ebf03d = Abas de prévia
  zed-ed7270526c8622fc = Abas de prévia ativadas
  zed-9aa74fd8586dc781 = Comportamento do clique principal
  zed-b87fc2c588ca7c33 = Arquivos privados
@@ -7164,7 +7164,7 @@ index 3d7f8c72..58dbdabb 100644
  zed-d562ca4f8de7270c = Botão do painel do projeto
  zed-a6e01948e9a285a1 = Largura padrão do painel do projeto
  zed-8e5004d852365e97 = Ancoragem do painel do projeto
-@@ -5108,6 +4807,7 @@ zed-8732809419ec27c7 = Tokens e chaves de API no keyring do sistema, para servid
+@@ -5110,6 +4809,7 @@ zed-8732809419ec27c7 = Tokens e chaves de API no keyring do sistema, para servid
  zed-256523d7fd0df0a6 = Padrão do card de ferramenta
  zed-916d005c967fec43 = Permissões de ferramentas
  zed-24c4a77adbded558 = Barra de ferramentas
@@ -7172,7 +7172,7 @@ index 3d7f8c72..58dbdabb 100644
  zed-4b2eb5f0de44ec5a = Visualização em árvore
  zed-770870a369dccfac = Fonte da interface
  zed-a6be6a8acb363dcc = Família da fonte da interface
-@@ -6400,7 +6100,7 @@ zed-aad2db5261721f22 = As notas de versão desta versão estão disponíveis onl
+@@ -6402,7 +6102,7 @@ zed-aad2db5261721f22 = As notas de versão desta versão estão disponíveis onl
  zed-ef7da6dab81507bc = Reiniciar agora
  zed-21d4479c5e911c88 = O modo restrito impede:
  zed-a966235da92c39f5 = Voltar à introdução
@@ -7181,7 +7181,7 @@ index 3d7f8c72..58dbdabb 100644
  zed-a67bbd19570dac00 = Dock direito
  zed-af2ee3347ad67b1f = Execute várias threads ao mesmo tempo, combine qualquer agente compatível com ACP e evite conflitos no trabalho com worktrees.
  zed-4cddbb5c3cbad31b = Salvar tudo
-@@ -6554,6 +6254,7 @@ zed-63e61af16b8a5eb8 = salvar como
+@@ -6556,6 +6256,7 @@ zed-63e61af16b8a5eb8 = salvar como
  zed-dc3648f9e75df2ef = salvar sem formatação
  zed-bd21a9e522dff1ba = compartilhar a tela
  zed-96ceb9da2cf02261 = enviar teclas
@@ -7189,7 +7189,7 @@ index 3d7f8c72..58dbdabb 100644
  zed-b51544eb3cef76dd = compartilhar o projeto
  zed-c873a17dc49671d0 = mostrar tela de boas-vindas
  zed-de3fbd40dc77b5a8 = encerrar os adaptadores de depuração
-@@ -6794,7 +6495,6 @@ zed-4a12bf9ca724a17b = focar no filtro da barra lateral
+@@ -6796,7 +6497,6 @@ zed-4a12bf9ca724a17b = focar no filtro da barra lateral
  zed-9c58c919b6a83d14 = comprar merch
  zed-642c48e1107208e3 = aumentar o tamanho da fonte do buffer
  zed-f6864b1452c5e5b3 = aumentar o tamanho da fonte da UI
@@ -7197,7 +7197,7 @@ index 3d7f8c72..58dbdabb 100644
  zed-0a2f6be394012fd5 = interromper o kernel
  zed-5ddfc752679fdf8a = sair da conta do agente
  zed-2562ab0387f2df50 = gerenciar skills
-@@ -6880,7 +6580,7 @@ zed-67ce4b0c1eb6a583 = A primeira mensagem deve ser hello
+@@ -6882,7 +6582,7 @@ zed-67ce4b0c1eb6a583 = A primeira mensagem deve ser hello
  zed-c47ea73e7986f3de = cliente
  zed-0c1c323b14ab3d37 = Iniciando o subscriber do tracy; agora você pode conectar o profiler
  zed-2219e36354e8a6e4 = performance.%1 falhou
@@ -7206,7 +7206,7 @@ index 3d7f8c72..58dbdabb 100644
  zed-357400ca74eb7161 = Compartilhar com o agente
  zed-38c5fd637cb19c9a = Parar de compartilhar com o agente
  zed-d459ba1cfe477069 = Duração do desenho
-@@ -6908,6 +6608,7 @@ zed-6a04ba34d18bd2ec = %1 deve ser no máximo %2
+@@ -6910,6 +6610,7 @@ zed-6a04ba34d18bd2ec = %1 deve ser no máximo %2
  zed-47cd65345320a8fa = %1 deve ser uma das opções fornecidas
  zed-36b33121f1c98323 = %1 rejeitou a solicitação devido a permissões insuficientes.
  zed-f34a2e103de42234 = %1 tarefas em segundo plano
@@ -7214,7 +7214,7 @@ index 3d7f8c72..58dbdabb 100644
  zed-e56717b84afb1ca2 = A API de %1 retornou um erro inesperado.
  zed-181ea392f29a4a8d = O limite de requisições de %1 foi atingido.
  zed-358055169d6db531 = Os servidores de %1 estão temporariamente indisponíveis.
-@@ -7070,7 +6771,6 @@ zed-9507d8bf93ff80d1 = Velocidade de resposta: ultrarrápida
+@@ -7072,7 +6773,6 @@ zed-9507d8bf93ff80d1 = Velocidade de resposta: ultrarrápida
  zed-cf6836cac2e950bd = Reiniciar agente
  zed-4f630b5d42cf3a4b = Reiniciar o agente?
  zed-2e3e29f8391983ad = Retomar rolagem automática
@@ -7222,7 +7222,7 @@ index 3d7f8c72..58dbdabb 100644
  zed-59c28e1fe3becbb9 = Tentar gerar novamente
  zed-5abfee0c6519b481 = Tentando novamente com %1
  zed-98fcea57a36c487b = Tentando novamente. Próxima tentativa em %1 segundos.
-@@ -7104,6 +6804,7 @@ zed-2fcaf6015a20147e = Skill omitida do catálogo de modelos
+@@ -7106,6 +6806,7 @@ zed-2fcaf6015a20147e = Skill omitida do catálogo de modelos
  zed-257cc698152ea8b6 = Pular pergunta
  zed-c8e533fc7751ddd7 = Pular esta pergunta?
  zed-c15ad44c7902a717 = Pulado
@@ -7230,7 +7230,7 @@ index 3d7f8c72..58dbdabb 100644
  zed-e24130f1123560a0 = Velocidade
  zed-0f091a7f24b44333 = Iniciar nova thread
  zed-d1bb1f13cc349256 = Direcionar
-@@ -7143,11 +6844,11 @@ zed-61276bfabaa07a0c = O topo de um card de chamada de ferramenta de terminal no
+@@ -7145,11 +6846,11 @@ zed-61276bfabaa07a0c = O topo de um card de chamada de ferramenta de terminal no
  zed-eaf524b8d557f374 = O turno em andamento será interrompido. A thread é mantida.
  zed-1fa3522178b1a91a = O raciocínio fica sempre ativado neste nível de esforço. Selecione um nível de esforço menor para torná-lo opcional.
  zed-73a71eb602b1a8f8 = Este turno
@@ -7243,7 +7243,7 @@ index 3d7f8c72..58dbdabb 100644
  zed-a7d8905b0e86ec2f = Este envio salvo não pode ser restaurado no editor de mensagens. O envio original e o rascunho foram mantidos.
  zed-653a60874c25e65a = Este envio salvo contém conteúdo não suportado e não pode ser restaurado. O envio original foi mantido.
  zed-c55d3ca5eb73b676 = A thread está prestes a atingir o limite de tokens
-@@ -7177,6 +6878,7 @@ zed-c1a862f87cf51794 = Aguardando…
+@@ -7179,6 +6880,7 @@ zed-c1a862f87cf51794 = Aguardando…
  zed-7f1acd34784c7e62 = Agradecemos seu feedback e o usaremos para melhorar no futuro.
  zed-f7c64b104bd65c8f = Diretório de trabalho: %1
  zed-9eeb8846e6ff5da3 = Caminho de escrita
@@ -7251,7 +7251,7 @@ index 3d7f8c72..58dbdabb 100644
  zed-ffc0beb846f80e87 = Você pode descartar esta edição parcial interrompida e restaurar o conteúdo original do arquivo.
  zed-4cd42be1dba3aeeb = Pode ser necessário reconfigurar a autenticação deste provedor
  zed-f4ec5559421c149d = Você atingiu seu limite de uso gratuito. Faça upgrade para o Zed Pro para ter mais prompts.
-@@ -7200,8 +6902,6 @@ zed-7120eb17eeef00e6 = Restaurar o hunk selecionado
+@@ -7202,8 +6904,6 @@ zed-7120eb17eeef00e6 = Restaurar o hunk selecionado
  zed-4c68105d20a8594c = Execute `git fetch --unshallow` para baixar o histórico completo
  zed-f37b7e948a7625c1 = Selecionar base do diff
  zed-2fa252299d03e970 = Não commitado
@@ -7260,7 +7260,7 @@ index 3d7f8c72..58dbdabb 100644
  zed-abc5fa35f1ca9ff6 = GlobalElementId do ancestral mais próximo com um ID
  zed-87a001fa053bc5dc = Plano Business - modelos do Zed desativados
  zed-45ef7f85c70a4db5 = Plano Business - modelos do Zed ativados
-@@ -7212,8 +6912,6 @@ zed-24ab379f280adf42 = Plano Zed Pro
+@@ -7214,8 +6914,6 @@ zed-24ab379f280adf42 = Plano Zed Pro
  zed-e25120fc30118506 = Plano de teste do Zed Pro
  zed-b890392d40865bd5 = 4 alterações enviadas por push para `zed/main`
  zed-aa2de8307f297399 = git push: não foi possível encontrar o remote origin `iamnbutler/zed`
@@ -7269,7 +7269,7 @@ index 3d7f8c72..58dbdabb 100644
  zed-9b7b8f1ce800ebc9 = String de layout no estilo GNOME, como "close:minimize,maximize".
  zed-45142a6d91a8d444 = Tamanho máximo, em bytes, da saída de um comando da ferramenta de terminal enviada ao agente, quando o comando não pediu linhas head/tail específicas. A saída além desse limite é truncada.
  zed-e6150083662b01e8 = Mostra notificações do sistema operacional quando um agente oculto concluiu sua resposta ou precisa de confirmação antes de executar uma ação de ferramenta.
-@@ -7287,6 +6985,7 @@ zed-800318cad665ae5a = Iniciar o agente do registro
+@@ -7289,6 +6987,7 @@ zed-800318cad665ae5a = Iniciar o agente do registro
  zed-568ddf5493bef55c = %1 todos os %2 pelo Zeo, de qualquer solicitante. Não se limita a esses pacotes ou argumentos, nem a um executável específico do Node/npm.
  zed-31985aa89edf3004 = Aprovação %1 de %2
  zed-5e61e573e6d6df43 = Negar todas as solicitações pendentes
@@ -7277,7 +7277,7 @@ index 3d7f8c72..58dbdabb 100644
  zed-d685c85b245c6e9f = Ocultar detalhes
  zed-9ecaf02620ffdfa9 = Próxima solicitação
  zed-fb675cc7d8e4952f = Permissão necessária
-@@ -7360,6 +7059,7 @@ zed-40e02e8130977445 = Marcar como revisado
+@@ -7362,6 +7061,7 @@ zed-40e02e8130977445 = Marcar como revisado
  zed-bb3e7ec8fb591035 = Nenhum hook se aplica a esta sessão.
  zed-57a6a5b305f4887c = Projeto (local)
  zed-6208502af46f2bd6 = Projeto (compartilhado)
@@ -7333,7 +7333,7 @@ index 1afeaec4..0cef2b41 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/ru/zed-core.ftl b/crates/zeo_i18n/locales/ru/zed-core.ftl
-index a9b28306..bd778a3e 100644
+index e7f207c7..53e85429 100644
 --- a/crates/zeo_i18n/locales/ru/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/ru/zed-core.ftl
 @@ -50,12 +50,15 @@ zed-72574963ea06ad6d = Остановка задач агента не подд
@@ -7948,7 +7948,7 @@ index a9b28306..bd778a3e 100644
  zed-3f9ee8db2b718e34 = Добавить блок кода
  zed-3e64b28b51f61137 = Добавить ячейку кода
  zed-86378847c52c4b90 = Добавить блок Markdown
-@@ -3909,6 +3596,7 @@ zed-c67094c9aac44bb7 = не удалось запустить валидатор
+@@ -3911,6 +3598,7 @@ zed-c67094c9aac44bb7 = не удалось запустить валидатор
  zed-92f5197a1aa66015 = недопустимый сетевой хост '%1': %2
  zed-788ef28ec4353eb3 = путь разрешения sandbox %1 не абсолютный
  zed-ae86535144245d17 = ожидалось запросов: %1, получено: %2
@@ -7956,7 +7956,7 @@ index a9b28306..bd778a3e 100644
  zed-6e65f31a640abbba = Искать также в файлах, игнорируемых конфигурацией
  zed-77de099e393c5000 = Закрыть строку поиска
  zed-2da2f486ceaeae3a = Свернуть все файлы
-@@ -4157,6 +3845,7 @@ zed-fc23f03ad6d8b525 = (Только macOS) Разрешать объединя
+@@ -4159,6 +3847,7 @@ zed-fc23f03ad6d8b525 = (Только macOS) Разрешать объединя
  zed-eb2eb4b16ceb6e6b = (Только macOS) Какой полноэкранный режим включает действие переключения полноэкранного режима.
  zed-137af9f7040dc2d2 = (необязательно)
  zed-e1451b71ed3874e4 = Для подключения к этому серверу нужен секрет клиента
@@ -7964,7 +7964,7 @@ index a9b28306..bd778a3e 100644
  zed-8845882d7f04bdf9 = Соответствие языков файлам и расширениям, которые следует считать файлами этого языка.
  zed-5a4a50d2abc73ad5 = Числовое поле ввода с кнопками увеличения и уменьшения.
  zed-80811633f6ddfb69 = Шаблон с таким именем уже есть в этом списке правил.
-@@ -4623,6 +4312,7 @@ zed-fca3bf1b9a046078 = Если совпадает любое из этих ре
+@@ -4625,6 +4314,7 @@ zed-fca3bf1b9a046078 = Если совпадает любое из этих ре
  zed-215cb15888fc4f22 = Если совпадает любое из этих регулярных выражений, действие будет одобрено — если только не совпадает "Всегда подтверждать" или "Всегда запрещать".
  zed-011fe5b7956b2d9d = Если совпадает любое из этих регулярных выражений, действие инструмента будет запрещено.
  zed-250247c40cc85624 = Просмотр изображений
@@ -7972,7 +7972,7 @@ index a9b28306..bd778a3e 100644
  zed-deb6cbedb72e2345 = Импорт по URL
  zed-17a6de587f0c2d5d = Непрозрачность неактивных
  zed-93a78c0914a16a05 = Включать игнорируемые
-@@ -4810,6 +4500,7 @@ zed-8201dbd0d4ebf03d = Вкладки предпросмотра
+@@ -4812,6 +4502,7 @@ zed-8201dbd0d4ebf03d = Вкладки предпросмотра
  zed-ed7270526c8622fc = Вкладки предпросмотра включены
  zed-9aa74fd8586dc781 = Поведение основного щелчка
  zed-b87fc2c588ca7c33 = Приватные файлы
@@ -7980,7 +7980,7 @@ index a9b28306..bd778a3e 100644
  zed-d562ca4f8de7270c = Кнопка панели проекта
  zed-a6e01948e9a285a1 = Ширина панели проекта по умолчанию
  zed-8e5004d852365e97 = Положение панели проекта
-@@ -5168,6 +4859,7 @@ zed-8732809419ec27c7 = Токены и ключи API в системном хр
+@@ -5170,6 +4861,7 @@ zed-8732809419ec27c7 = Токены и ключи API в системном хр
  zed-256523d7fd0df0a6 = Карточка инструмента по умолчанию
  zed-916d005c967fec43 = Разрешения инструментов
  zed-24c4a77adbded558 = Панель инструментов
@@ -7988,7 +7988,7 @@ index a9b28306..bd778a3e 100644
  zed-4b2eb5f0de44ec5a = Древовидное представление
  zed-770870a369dccfac = Шрифт интерфейса
  zed-a6be6a8acb363dcc = Семейство шрифтов интерфейса
-@@ -6468,7 +6160,7 @@ zed-aad2db5261721f22 = Примечания к выпуску этой верс
+@@ -6470,7 +6162,7 @@ zed-aad2db5261721f22 = Примечания к выпуску этой верс
  zed-ef7da6dab81507bc = Перезапустить сейчас
  zed-21d4479c5e911c88 = Ограниченный режим запрещает:
  zed-a966235da92c39f5 = Вернуться к началу работы
@@ -7997,7 +7997,7 @@ index a9b28306..bd778a3e 100644
  zed-a67bbd19570dac00 = Правый док
  zed-af2ee3347ad67b1f = Запускайте несколько thread одновременно, сочетайте любые ACP-совместимые агенты и избегайте конфликтов с помощью worktree.
  zed-4cddbb5c3cbad31b = Сохранить все
-@@ -6622,6 +6314,7 @@ zed-63e61af16b8a5eb8 = сохранить как
+@@ -6624,6 +6316,7 @@ zed-63e61af16b8a5eb8 = сохранить как
  zed-dc3648f9e75df2ef = сохранить без форматирования
  zed-bd21a9e522dff1ba = демонстрация экрана
  zed-96ceb9da2cf02261 = отправить нажатия клавиш
@@ -8005,7 +8005,7 @@ index a9b28306..bd778a3e 100644
  zed-b51544eb3cef76dd = поделиться проектом
  zed-c873a17dc49671d0 = показать приветствие
  zed-de3fbd40dc77b5a8 = остановить адаптеры отладки
-@@ -6864,7 +6557,6 @@ zed-4a12bf9ca724a17b = перевести фокус на фильтр боко
+@@ -6866,7 +6559,6 @@ zed-4a12bf9ca724a17b = перевести фокус на фильтр боко
  zed-9c58c919b6a83d14 = получить мерч
  zed-642c48e1107208e3 = увеличить размер шрифта буфера
  zed-f6864b1452c5e5b3 = увеличить размер шрифта интерфейса
@@ -8013,7 +8013,7 @@ index a9b28306..bd778a3e 100644
  zed-0a2f6be394012fd5 = прервать ядро
  zed-5ddfc752679fdf8a = выйти из аккаунта агента
  zed-2562ab0387f2df50 = управлять навыками
-@@ -6950,7 +6642,7 @@ zed-67ce4b0c1eb6a583 = Первое сообщение должно быть hel
+@@ -6952,7 +6644,7 @@ zed-67ce4b0c1eb6a583 = Первое сообщение должно быть hel
  zed-c47ea73e7986f3de = клиент
  zed-0c1c323b14ab3d37 = Запуск подписчика tracy; теперь можно подключить профилировщик
  zed-2219e36354e8a6e4 = performance.%1: ошибка
@@ -8022,7 +8022,7 @@ index a9b28306..bd778a3e 100644
  zed-357400ca74eb7161 = Поделиться с агентом
  zed-38c5fd637cb19c9a = Прекратить делиться с агентом
  zed-d459ba1cfe477069 = Длительность отрисовки
-@@ -6978,6 +6670,7 @@ zed-6a04ba34d18bd2ec = %1: значение должно быть не боль
+@@ -6980,6 +6672,7 @@ zed-6a04ba34d18bd2ec = %1: значение должно быть не боль
  zed-47cd65345320a8fa = %1: значение должно быть одним из предложенных вариантов
  zed-36b33121f1c98323 = %1 отклонил запрос из-за недостаточных разрешений.
  zed-f34a2e103de42234 = Фоновых задач: %1
@@ -8030,7 +8030,7 @@ index a9b28306..bd778a3e 100644
  zed-e56717b84afb1ca2 = API %1 вернул неожиданную ошибку.
  zed-181ea392f29a4a8d = Достигнут лимит запросов для %1.
  zed-358055169d6db531 = Серверы %1 временно недоступны.
-@@ -7140,7 +6833,6 @@ zed-9507d8bf93ff80d1 = Скорость ответа: сверхбыстрая
+@@ -7142,7 +6835,6 @@ zed-9507d8bf93ff80d1 = Скорость ответа: сверхбыстрая
  zed-cf6836cac2e950bd = Перезапустить агента
  zed-4f630b5d42cf3a4b = Перезапустить агента?
  zed-2e3e29f8391983ad = Возобновить автопрокрутку
@@ -8038,7 +8038,7 @@ index a9b28306..bd778a3e 100644
  zed-59c28e1fe3becbb9 = Повторить генерацию
  zed-5abfee0c6519b481 = Повтор с %1
  zed-98fcea57a36c487b = Повтор. Следующая попытка через %1 с.
-@@ -7174,6 +6866,7 @@ zed-2fcaf6015a20147e = Навык исключён из каталога мод
+@@ -7176,6 +6868,7 @@ zed-2fcaf6015a20147e = Навык исключён из каталога мод
  zed-257cc698152ea8b6 = Пропустить вопрос
  zed-c8e533fc7751ddd7 = Пропустить этот вопрос?
  zed-c15ad44c7902a717 = Пропущено
@@ -8046,7 +8046,7 @@ index a9b28306..bd778a3e 100644
  zed-e24130f1123560a0 = Скорость
  zed-0f091a7f24b44333 = Начать новый thread
  zed-d1bb1f13cc349256 = Направить
-@@ -7213,11 +6906,11 @@ zed-61276bfabaa07a0c = Верхняя часть карточки вызова 
+@@ -7215,11 +6908,11 @@ zed-61276bfabaa07a0c = Верхняя часть карточки вызова 
  zed-eaf524b8d557f374 = Текущий ход будет остановлен. Thread сохраняется.
  zed-1fa3522178b1a91a = На этом уровне глубины размышления всегда включены. Выберите уровень ниже, чтобы сделать их необязательными.
  zed-73a71eb602b1a8f8 = Этот ход
@@ -8059,7 +8059,7 @@ index a9b28306..bd778a3e 100644
  zed-a7d8905b0e86ec2f = Эту сохранённую отправку нельзя восстановить в поле ввода. Исходная отправка и черновик сохранены.
  zed-653a60874c25e65a = Сохранённая отправка содержит неподдерживаемое содержимое и не может быть восстановлена. Исходная отправка сохранена.
  zed-c55d3ca5eb73b676 = Thread скоро достигнет лимита токенов
-@@ -7247,6 +6940,7 @@ zed-c1a862f87cf51794 = Ожидание…
+@@ -7249,6 +6942,7 @@ zed-c1a862f87cf51794 = Ожидание…
  zed-7f1acd34784c7e62 = Мы ценим ваш отзыв и используем его, чтобы стать лучше.
  zed-f7c64b104bd65c8f = Рабочий каталог: %1
  zed-9eeb8846e6ff5da3 = Путь записи
@@ -8067,7 +8067,7 @@ index a9b28306..bd778a3e 100644
  zed-ffc0beb846f80e87 = Можно отменить эту прерванную частичную правку и восстановить исходное содержимое файла.
  zed-4cd42be1dba3aeeb = Возможно, потребуется заново настроить аутентификацию для этого провайдера
  zed-f4ec5559421c149d = Достигнут лимит бесплатного использования. Перейдите на Zed Pro, чтобы получить больше запросов.
-@@ -7271,8 +6965,6 @@ zed-7120eb17eeef00e6 = Восстановить выбранный блок из
+@@ -7273,8 +6967,6 @@ zed-7120eb17eeef00e6 = Восстановить выбранный блок из
  zed-4c68105d20a8594c = Выполните команду `git fetch --unshallow`, чтобы загрузить полную историю
  zed-f37b7e948a7625c1 = Выбрать базу для diff
  zed-2fa252299d03e970 = Незафиксированные
@@ -8076,7 +8076,7 @@ index a9b28306..bd778a3e 100644
  zed-abc5fa35f1ca9ff6 = GlobalElementId ближайшего предка с ID
  zed-87a001fa053bc5dc = Тариф Business — модели Zed отключены
  zed-45ef7f85c70a4db5 = Тариф Business — модели Zed включены
-@@ -7285,8 +6977,6 @@ zed-b890392d40865bd5 = Отправлено 4 изменения в `zed/main`
+@@ -7287,8 +6979,6 @@ zed-b890392d40865bd5 = Отправлено 4 изменения в `zed/main`
  zed-aa2de8307f297399 = git push: не удалось найти удалённый репозиторий origin `iamnbutler/zed`
  zed-7cfa145ae71bd40f = Быстрый просмотр
  zed-64e0fad1eb27748f = быстрый просмотр
@@ -8085,7 +8085,7 @@ index a9b28306..bd778a3e 100644
  zed-9b7b8f1ce800ebc9 = Строка макета в стиле GNOME, например «close:minimize,maximize».
  zed-45142a6d91a8d444 = Максимальный размер в байтах вывода команды терминального инструмента, отправляемого агенту, если команда не запросила конкретные начальные/конечные строки. Вывод сверх этого лимита обрезается.
  zed-e6150083662b01e8 = Показывать уведомления операционной системы, когда скрытый агент завершил ответ или ждёт подтверждения перед действием инструмента.
-@@ -7359,6 +7049,7 @@ zed-800318cad665ae5a = Запустить агент реестра
+@@ -7361,6 +7051,7 @@ zed-800318cad665ae5a = Запустить агент реестра
  zed-568ddf5493bef55c = %1 все %2 через Zeo, от любого запросившего. Не ограничивается этими пакетами или аргументами, а также конкретным исполняемым файлом Node/npm.
  zed-31985aa89edf3004 = Одобрение %1 из %2
  zed-5e61e573e6d6df43 = Отклонить все ожидающие запросы
@@ -8093,7 +8093,7 @@ index a9b28306..bd778a3e 100644
  zed-d685c85b245c6e9f = Скрыть детали
  zed-9ecaf02620ffdfa9 = Следующий запрос
  zed-fb675cc7d8e4952f = Требуется разрешение
-@@ -7432,6 +7123,7 @@ zed-40e02e8130977445 = Отметить как проверенные
+@@ -7434,6 +7125,7 @@ zed-40e02e8130977445 = Отметить как проверенные
  zed-bb3e7ec8fb591035 = К этому сеансу не применяется ни один хук.
  zed-57a6a5b305f4887c = Проект (локально)
  zed-6208502af46f2bd6 = Проект (общий)
@@ -8149,7 +8149,7 @@ index a6515a15..f85fee52 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/zh-CN/zed-core.ftl b/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
-index dc6e8eff..d3a62bc9 100644
+index 0ff950b9..8447ca27 100644
 --- a/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
 @@ -52,12 +52,15 @@ zed-72574963ea06ad6d = 不支持停止智能体任务
@@ -8774,7 +8774,7 @@ index dc6e8eff..d3a62bc9 100644
  zed-3f9ee8db2b718e34 = 添加代码块
  zed-3e64b28b51f61137 = 添加代码单元格
  zed-86378847c52c4b90 = 添加Markdown块
-@@ -3920,6 +3604,7 @@ zed-c67094c9aac44bb7 = 启动sandbox绑定验证器失败：%1
+@@ -3922,6 +3606,7 @@ zed-c67094c9aac44bb7 = 启动sandbox绑定验证器失败：%1
  zed-92f5197a1aa66015 = 无效的网络主机“%1”：%2
  zed-788ef28ec4353eb3 = sandbox授权路径%1不是绝对路径
  zed-ae86535144245d17 = 预期%1个提示，实际为%2个
@@ -8782,7 +8782,7 @@ index dc6e8eff..d3a62bc9 100644
  zed-6e65f31a640abbba = 同时搜索被配置忽略的文件
  zed-77de099e393c5000 = 关闭搜索栏
  zed-2da2f486ceaeae3a = 折叠所有文件
-@@ -4169,6 +3854,7 @@ zed-fc23f03ad6d8b525 = （仅限macOS）是否允许窗口合并为标签页。
+@@ -4171,6 +3856,7 @@ zed-fc23f03ad6d8b525 = （仅限macOS）是否允许窗口合并为标签页。
  zed-eb2eb4b16ceb6e6b = （仅限macOS）切换全屏操作进入哪种全屏模式。
  zed-137af9f7040dc2d2 = （可选）
  zed-e1451b71ed3874e4 = 连接此服务器需要客户端密钥
@@ -8790,7 +8790,7 @@ index dc6e8eff..d3a62bc9 100644
  zed-8845882d7f04bdf9 = 语言到应视为该语言的文件和文件扩展名的映射。
  zed-5a4a50d2abc73ad5 = 带有递增和递减按钮的数字输入元素。
  zed-80811633f6ddfb69 = 此规则列表中已存在同名模式。
-@@ -4634,6 +4320,7 @@ zed-fca3bf1b9a046078 = 如果匹配其中任一正则表达式，将显示确认
+@@ -4636,6 +4322,7 @@ zed-fca3bf1b9a046078 = 如果匹配其中任一正则表达式，将显示确认
  zed-215cb15888fc4f22 = 如果匹配其中任一正则表达式，该操作将被批准——除非匹配了“始终确认”或“始终拒绝”。
  zed-011fe5b7956b2d9d = 如果匹配其中任一正则表达式，该工具操作将被拒绝。
  zed-250247c40cc85624 = 图片查看器
@@ -8798,7 +8798,7 @@ index dc6e8eff..d3a62bc9 100644
  zed-deb6cbedb72e2345 = 从URL导入
  zed-17a6de587f0c2d5d = 非活动不透明度
  zed-93a78c0914a16a05 = 包含已忽略项
-@@ -4821,6 +4508,7 @@ zed-8201dbd0d4ebf03d = 预览标签页
+@@ -4823,6 +4510,7 @@ zed-8201dbd0d4ebf03d = 预览标签页
  zed-ed7270526c8622fc = 启用预览标签页
  zed-9aa74fd8586dc781 = 主点击行为
  zed-b87fc2c588ca7c33 = 私有文件
@@ -8806,7 +8806,7 @@ index dc6e8eff..d3a62bc9 100644
  zed-d562ca4f8de7270c = 项目面板按钮
  zed-a6e01948e9a285a1 = 项目面板默认宽度
  zed-8e5004d852365e97 = 项目面板停靠位置
-@@ -5171,6 +4859,7 @@ zed-8732809419ec27c7 = 系统密钥环中的令牌和API密钥，通过azukari
+@@ -5173,6 +4861,7 @@ zed-8732809419ec27c7 = 系统密钥环中的令牌和API密钥，通过azukari
  zed-256523d7fd0df0a6 = 工具卡片默认状态
  zed-916d005c967fec43 = 工具权限
  zed-24c4a77adbded558 = 工具栏
@@ -8814,7 +8814,7 @@ index dc6e8eff..d3a62bc9 100644
  zed-4b2eb5f0de44ec5a = 树状视图
  zed-770870a369dccfac = UI字体
  zed-a6be6a8acb363dcc = UI字体系列
-@@ -6479,7 +6168,7 @@ zed-aad2db5261721f22 = 此版本的发行说明可在线查看。
+@@ -6481,7 +6170,7 @@ zed-aad2db5261721f22 = 此版本的发行说明可在线查看。
  zed-ef7da6dab81507bc = 立即重启
  zed-21d4479c5e911c88 = 受限模式会阻止：
  zed-a966235da92c39f5 = 返回新手引导
@@ -8823,7 +8823,7 @@ index dc6e8eff..d3a62bc9 100644
  zed-a67bbd19570dac00 = 右侧停靠栏
  zed-af2ee3347ad67b1f = 同时运行多个thread，自由搭配任何兼容ACP的智能体，并借助工作树让工作互不冲突。
  zed-4cddbb5c3cbad31b = 全部保存
-@@ -6633,6 +6322,7 @@ zed-63e61af16b8a5eb8 = 另存为
+@@ -6635,6 +6324,7 @@ zed-63e61af16b8a5eb8 = 另存为
  zed-dc3648f9e75df2ef = 保存但不格式化
  zed-bd21a9e522dff1ba = 屏幕共享
  zed-96ceb9da2cf02261 = 发送按键
@@ -8831,7 +8831,7 @@ index dc6e8eff..d3a62bc9 100644
  zed-b51544eb3cef76dd = 共享项目
  zed-c873a17dc49671d0 = 显示欢迎页
  zed-de3fbd40dc77b5a8 = 关闭调试适配器
-@@ -6877,7 +6567,6 @@ zed-4a12bf9ca724a17b = 聚焦侧边栏筛选框
+@@ -6879,7 +6569,6 @@ zed-4a12bf9ca724a17b = 聚焦侧边栏筛选框
  zed-9c58c919b6a83d14 = 购买周边
  zed-642c48e1107208e3 = 增大缓冲区字号
  zed-f6864b1452c5e5b3 = 增大界面字号
@@ -8839,7 +8839,7 @@ index dc6e8eff..d3a62bc9 100644
  zed-0a2f6be394012fd5 = 中断内核
  zed-5ddfc752679fdf8a = 登出智能体
  zed-2562ab0387f2df50 = 管理技能
-@@ -6964,7 +6653,7 @@ zed-67ce4b0c1eb6a583 = 第一条消息必须是hello
+@@ -6966,7 +6655,7 @@ zed-67ce4b0c1eb6a583 = 第一条消息必须是hello
  zed-c47ea73e7986f3de = 客户端
  zed-0c1c323b14ab3d37 = 正在启动tracy订阅器，现在可以连接性能分析器
  zed-2219e36354e8a6e4 = performance.%1失败
@@ -8848,7 +8848,7 @@ index dc6e8eff..d3a62bc9 100644
  zed-357400ca74eb7161 = 与智能体共享
  zed-38c5fd637cb19c9a = 停止与智能体共享
  zed-d459ba1cfe477069 = 绘制时长
-@@ -6992,6 +6681,7 @@ zed-6a04ba34d18bd2ec = %1不能大于%2
+@@ -6994,6 +6683,7 @@ zed-6a04ba34d18bd2ec = %1不能大于%2
  zed-47cd65345320a8fa = %1必须是提供的选项之一
  zed-36b33121f1c98323 = %1因权限不足拒绝了请求。
  zed-f34a2e103de42234 = %1个任务正在后台运行
@@ -8856,7 +8856,7 @@ index dc6e8eff..d3a62bc9 100644
  zed-e56717b84afb1ca2 = %1的API返回了意外错误。
  zed-181ea392f29a4a8d = 已达到%1的速率限制。
  zed-358055169d6db531 = %1的服务器暂时不可用。
-@@ -7154,7 +6844,6 @@ zed-9507d8bf93ff80d1 = 响应速度：超快
+@@ -7156,7 +6846,6 @@ zed-9507d8bf93ff80d1 = 响应速度：超快
  zed-cf6836cac2e950bd = 重启智能体
  zed-4f630b5d42cf3a4b = 要重启智能体吗？
  zed-2e3e29f8391983ad = 恢复自动滚动
@@ -8864,7 +8864,7 @@ index dc6e8eff..d3a62bc9 100644
  zed-59c28e1fe3becbb9 = 重试生成
  zed-5abfee0c6519b481 = 正在使用%1重试
  zed-98fcea57a36c487b = 正在重试。%1秒后进行下一次尝试。
-@@ -7188,6 +6877,7 @@ zed-2fcaf6015a20147e = 技能未列入模型目录
+@@ -7190,6 +6879,7 @@ zed-2fcaf6015a20147e = 技能未列入模型目录
  zed-257cc698152ea8b6 = 跳过问题
  zed-c8e533fc7751ddd7 = 要跳过此问题吗？
  zed-c15ad44c7902a717 = 已跳过
@@ -8872,7 +8872,7 @@ index dc6e8eff..d3a62bc9 100644
  zed-e24130f1123560a0 = 速度
  zed-0f091a7f24b44333 = 新建thread
  zed-d1bb1f13cc349256 = 引导
-@@ -7227,11 +6917,11 @@ zed-61276bfabaa07a0c = 智能体面板中终端工具调用卡片的顶部。
+@@ -7229,11 +6919,11 @@ zed-61276bfabaa07a0c = 智能体面板中终端工具调用卡片的顶部。
  zed-eaf524b8d557f374 = 正在进行的一轮将被停止。thread会保留。
  zed-1fa3522178b1a91a = 在此强度下思考始终开启。选择更低的强度可使其变为可选。
  zed-73a71eb602b1a8f8 = 本轮
@@ -8885,7 +8885,7 @@ index dc6e8eff..d3a62bc9 100644
  zed-a7d8905b0e86ec2f = 此已保存的提交无法恢复到输入框中。原始提交和草稿均已保留。
  zed-653a60874c25e65a = 此已保存的提交包含不支持的内容，无法恢复。原始提交已保留。
  zed-c55d3ca5eb73b676 = thread即将达到token上限
-@@ -7261,6 +6951,7 @@ zed-c1a862f87cf51794 = 正在等待…
+@@ -7263,6 +6953,7 @@ zed-c1a862f87cf51794 = 正在等待…
  zed-7f1acd34784c7e62 = 感谢你的反馈，我们会据此改进。
  zed-f7c64b104bd65c8f = 工作目录：%1
  zed-9eeb8846e6ff5da3 = 写入路径
@@ -8893,7 +8893,7 @@ index dc6e8eff..d3a62bc9 100644
  zed-ffc0beb846f80e87 = 你可以丢弃这处中断的部分编辑，并恢复文件的原始内容。
  zed-4cd42be1dba3aeeb = 你可能需要为此提供商重新配置身份验证
  zed-f4ec5559421c149d = 你已达到免费用量上限。升级到Zed Pro以获得更多提示次数。
-@@ -7287,8 +6978,6 @@ zed-4c68105d20a8594c = 运行`git fetch --unshallow`下载完整历史
+@@ -7289,8 +6980,6 @@ zed-4c68105d20a8594c = 运行`git fetch --unshallow`下载完整历史
  zed-f37b7e948a7625c1 = 选择差异基准
  zed-73244a891937d909 = 签名（Signoff）
  zed-2fa252299d03e970 = 未提交
@@ -8902,7 +8902,7 @@ index dc6e8eff..d3a62bc9 100644
  zed-abc5fa35f1ca9ff6 = 最近的带ID祖先元素的GlobalElementId
  zed-87a001fa053bc5dc = 商业版套餐 - Zed模型已禁用
  zed-45ef7f85c70a4db5 = 商业版套餐 - Zed模型已启用
-@@ -7301,8 +6990,6 @@ zed-b890392d40865bd5 = 已将4个更改推送到`zed/main`
+@@ -7303,8 +6992,6 @@ zed-b890392d40865bd5 = 已将4个更改推送到`zed/main`
  zed-aa2de8307f297399 = git push：找不到远程origin `iamnbutler/zed`
  zed-7cfa145ae71bd40f = 快速查看
  zed-64e0fad1eb27748f = 快速查看
@@ -8911,7 +8911,7 @@ index dc6e8eff..d3a62bc9 100644
  zed-9b7b8f1ce800ebc9 = GNOME风格的布局字符串，例如“close:minimize,maximize”。
  zed-45142a6d91a8d444 = 命令未请求特定首/尾行时，终端工具命令发送给智能体的输出的最大字节数。超出此上限的输出将被截断。
  zed-e6150083662b01e8 = 当隐藏的智能体完成回复，或在运行工具操作前需要确认时，显示操作系统通知。
-@@ -7377,6 +7064,7 @@ zed-800318cad665ae5a = 启动注册表智能体
+@@ -7379,6 +7066,7 @@ zed-800318cad665ae5a = 启动注册表智能体
  zed-568ddf5493bef55c = %1 所有 %2 均通过 Zeo，来自任何请求方。不限于这些包或参数，也不限于特定的 Node/npm 可执行文件。
  zed-31985aa89edf3004 = 第 %1 项审批，共 %2 项
  zed-5e61e573e6d6df43 = 拒绝所有待处理请求
@@ -8919,7 +8919,7 @@ index dc6e8eff..d3a62bc9 100644
  zed-d685c85b245c6e9f = 隐藏详情
  zed-9ecaf02620ffdfa9 = 下一个请求
  zed-fb675cc7d8e4952f = 需要权限
-@@ -7450,6 +7138,7 @@ zed-40e02e8130977445 = 标记为已审阅
+@@ -7452,6 +7140,7 @@ zed-40e02e8130977445 = 标记为已审阅
  zed-bb3e7ec8fb591035 = 没有适用于此会话的钩子。
  zed-57a6a5b305f4887c = 项目 (本地)
  zed-6208502af46f2bd6 = 项目 (共享)

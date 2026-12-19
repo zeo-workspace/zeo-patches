@@ -402,6 +402,9 @@
 # 0443: the catalog follows 0440 in sixteen languages (three menu entries, three action names);
 # 0441 and 0442 show no text. Catalog files and one test, ungrouped like 0289.
 0443-zeo-i18n-the-catalog-follows-0440-in-sixteen-languages.patch
+# 0459 (operator 2026-12-19): closing a notebook's tab ends its kernel; upstream's tasks kept the
+# notebook, and so the kernel, alive until Zeo quit. Upstream code, ungrouped. On 0401, 0411.
+0459-repl-a-closed-notebook-s-kernel-ends-with-its-tab.patch
 # 0457 (0.64.0): a text field of the Settings window, cleared right after Enter saved it, stays
 # clear. Zed's own SettingsInputField, in every build, so UNGROUPED.
 0457-settings-ui-a-text-field-cleared-after-it-was-saved-stays-clear.patch
