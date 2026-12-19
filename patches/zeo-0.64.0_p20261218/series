@@ -1159,6 +1159,11 @@
 # (it moves the caret first, as in any editor); agent::OpenMessageHistory, Ctrl-Up in the
 # composer, opens it from anywhere (operator, 2026-12-18). On 0384.
 0418-agent-ui-up-opens-the-message-history-card-only-from-the-start-of-the-draft-ctrl-up-from-anywhere.patch
+# 0419: in the sidebar's Drill In mode a single click opens the parent and a double click (or
+# Right) lists its sub-threads; Escape or Left goes back (operator, 2026-12-18). On 0389.
+0419-sidebar-the-drill-in-view-opens-on-a-double-click-or-right-and-left-goes-back.patch
+# 0420: the catalog follows 0418 and 0419 in sixteen languages; last in the group for 0325's reason.
+0420-zeo-i18n-the-catalog-follows-0418-and-0419-in-sixteen-languages.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch
