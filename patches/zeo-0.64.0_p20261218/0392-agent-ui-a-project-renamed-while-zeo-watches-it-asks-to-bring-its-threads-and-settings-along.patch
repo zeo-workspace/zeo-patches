@@ -79,7 +79,7 @@ index 44e29eb9..6675c5ad 100644
      context_server_configuration::init(language_registry, fs.clone(), cx);
 diff --git a/crates/agent_ui/src/project_move.rs b/crates/agent_ui/src/project_move.rs
 new file mode 100644
-index 00000000..9500dd0b
+index 00000000..6e81d092
 --- /dev/null
 +++ b/crates/agent_ui/src/project_move.rs
 @@ -0,0 +1,228 @@
@@ -191,8 +191,8 @@ index 00000000..9500dd0b
 +            new = new.display().to_string()
 +        )),
 +        &[
-+            t!("project-moved-bring").as_str(),
-+            t!("project-moved-not-now").as_str(),
++            gpui::PromptButton::new(t!("project-moved-bring")),
++            gpui::PromptButton::cancel(t!("project-moved-not-now")),
 +        ],
 +        cx,
 +    );

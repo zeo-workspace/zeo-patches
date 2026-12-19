@@ -975,10 +975,10 @@ index 00000000..66e0dd9a
 +}
 diff --git a/crates/agent_sandbox/src/confirm.rs b/crates/agent_sandbox/src/confirm.rs
 new file mode 100644
-index 00000000..c39d399c
+index 00000000..b9f30e93
 --- /dev/null
 +++ b/crates/agent_sandbox/src/confirm.rs
-@@ -0,0 +1,570 @@
+@@ -0,0 +1,604 @@
 +//! The confirmations the agent sandbox asks for, and the only two writers of its switches.
 +//!
 +//! Turning the jail off, for one project or for the default, always goes through
@@ -990,7 +990,7 @@ index 00000000..c39d399c
 +use std::sync::{Arc, OnceLock};
 +
 +use futures::channel::oneshot;
-+use gpui::{App, AppContext as _, AsyncApp, PromptLevel, Task, Window};
++use gpui::{App, AppContext as _, AsyncApp, PromptButton, PromptLevel, Task, Window};
 +use project::Fs;
 +use settings::{Settings as _, SettingsContent, SettingsStore};
 +use workspace::notifications::simple_message_notification::MessageNotification;
@@ -1044,13 +1044,28 @@ index 00000000..c39d399c
 +fn ask(
 +    message: &str,
 +    detail: &str,
-+    buttons: &[&str],
++    buttons: &[&str; 2],
 +    window: &mut Window,
 +    cx: &mut App,
 +) -> Task<bool> {
-+    let answer = window.prompt(PromptLevel::Warning, message, Some(detail), buttons, cx);
++    let answer = window.prompt(
++        PromptLevel::Warning,
++        message,
++        Some(detail),
++        &cancel_first(*buttons),
++        cx,
++    );
 +    cx.foreground_executor()
 +        .spawn(async move { confirmed(answer.await) })
++}
++
++/// The two buttons, the first marked as the cancel: Escape answers that one, and only its kind
++/// tells which it is once the label is translated.
++pub(crate) fn cancel_first([cancel, confirm]: [&str; 2]) -> [PromptButton; 2] {
++    [
++        PromptButton::cancel(cancel.to_owned()),
++        PromptButton::new(confirm.to_owned()),
++    ]
 +}
 +
 +/// Only the second button confirms: the preselected first one, a dismissed prompt and a dropped
@@ -1327,6 +1342,8 @@ index 00000000..c39d399c
 +    #[derive(Default)]
 +    struct Prompts {
 +        buttons: Vec<Vec<String>>,
++        /// The button Escape answers, per prompt.
++        cancels: Vec<Option<usize>>,
 +        open: Option<Entity<ByIndex>>,
 +    }
 +
@@ -1342,6 +1359,9 @@ index 00000000..c39d399c
 +                prompts
 +                    .buttons
 +                    .push(buttons.iter().map(|b| b.label().to_string()).collect());
++                prompts
++                    .cancels
++                    .push(buttons.iter().position(|b| b.is_cancel()));
 +                prompts.open = Some(view.clone());
 +                handle.with_view(view, window, cx)
 +            })
@@ -1353,6 +1373,20 @@ index 00000000..c39d399c
 +        let view = prompts.borrow_mut().open.take().expect("an open prompt");
 +        cx.update(|_, cx| view.update(cx, |_, cx| cx.emit(PromptResponse(index))));
 +        cx.run_until_parked();
++    }
++
++    /// By its kind, not by its label, which is in the UI language.
++    #[gpui::test]
++    async fn confirm_marks_the_first_button_as_the_cancel(cx: &mut TestAppContext) {
++        init(json!({}), cx).await;
++        let cx = cx.add_empty_window();
++        let prompts = prompts_by_index(cx);
++        let task =
++            cx.update(|window, cx| super::ask("Apagar?", "", &["Cancelar", "Apagar"], window, cx));
++        cx.run_until_parked();
++        assert_eq!(prompts.borrow().cancels, [Some(0)]);
++        press(&prompts, 0, cx);
++        assert!(!task.await);
 +    }
 +
 +    #[gpui::test]

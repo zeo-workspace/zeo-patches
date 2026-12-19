@@ -28,7 +28,7 @@ Failed(2).
 ---
 
 diff --git a/crates/agent_ui/src/account_quota_switch_restore.rs b/crates/agent_ui/src/account_quota_switch_restore.rs
-index dc768854..06ef3382 100644
+index 08eca8c6..a50aba70 100644
 --- a/crates/agent_ui/src/account_quota_switch_restore.rs
 +++ b/crates/agent_ui/src/account_quota_switch_restore.rs
 @@ -69,7 +69,7 @@ pub(crate) fn restore_offer(

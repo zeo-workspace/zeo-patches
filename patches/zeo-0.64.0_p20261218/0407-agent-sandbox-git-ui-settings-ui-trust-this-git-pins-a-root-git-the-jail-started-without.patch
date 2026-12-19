@@ -795,10 +795,10 @@ index d5cc017c..586eb807 100644
 +}
 diff --git a/crates/agent_sandbox/src/root_git_trust.rs b/crates/agent_sandbox/src/root_git_trust.rs
 new file mode 100644
-index 00000000..44cb0324
+index 00000000..50e7d148
 --- /dev/null
 +++ b/crates/agent_sandbox/src/root_git_trust.rs
-@@ -0,0 +1,130 @@
+@@ -0,0 +1,131 @@
 +//! Trust This .git (0407): the way back from 0405's screen of a root `.git` the jail started
 +//! without, for the git panel's callout and the settings page's Project Repository block.
 +//!
@@ -813,6 +813,7 @@ index 00000000..44cb0324
 +use project::git_store::UntrustedRootGit;
 +use zeo_i18n::t;
 +
++use crate::confirm::cancel_first;
 +use crate::root_git::{TrustReason, local_time_label};
 +
 +/// The confirmation's title, its three paragraphs, and its buttons -- Cancel first, against the
@@ -876,7 +877,7 @@ index 00000000..44cb0324
 +        PromptLevel::Warning,
 +        &message,
 +        Some(&detail),
-+        &[buttons[0].as_str(), buttons[1].as_str()],
++        &cancel_first([&buttons[0], &buttons[1]]),
 +        cx,
 +    );
 +    cx.spawn(async move |cx| {

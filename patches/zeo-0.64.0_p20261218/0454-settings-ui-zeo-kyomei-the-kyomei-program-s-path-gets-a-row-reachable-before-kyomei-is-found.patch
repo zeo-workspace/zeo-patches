@@ -31,6 +31,11 @@ Two strings in sixteen languages; the translations are drafts, not reviewed.
 Placed after 0449, in kyomei's group again, for the same reason; it does not
 need 0449 or the jail.
 
+When kyomei is found the pages are built again, and new navbar entries start
+folded: the AI section closed under the reader and the selection moved. Both
+are put back by title (`NavbarPlace`; test
+`kyomei_program_found_leaves_the_navbar_as_it_was`).
+
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
@@ -110,10 +115,10 @@ index c6c89aa1..0ce38c30 100644
  
 diff --git a/crates/settings_ui/src/pages/kyomei_program.rs b/crates/settings_ui/src/pages/kyomei_program.rs
 new file mode 100644
-index 00000000..496391ce
+index 00000000..dca4e868
 --- /dev/null
 +++ b/crates/settings_ui/src/pages/kyomei_program.rs
-@@ -0,0 +1,92 @@
+@@ -0,0 +1,138 @@
 +//! Where the kyomei program is, `claude_accounts.kyomei_path` (patch 0454; operator, 2026-12-19).
 +//!
 +//! The AI Accounts page is listed only once kyomei is found, so a row there alone could not be
@@ -129,7 +134,7 @@ index 00000000..496391ce
 +
 +use super::kyomei_accounts_page_visible;
 +use crate::zeo_settings_rows::{as_text_row, render_parsed_text_field, user_row};
-+use crate::{SettingField, SettingFieldRenderer, SettingsPageItem, SettingsWindow};
++use crate::{NavBarEntry, SettingField, SettingFieldRenderer, SettingsPageItem, SettingsWindow};
 +
 +static NO_PATH: LazyLock<PathBuf> = LazyLock::new(PathBuf::new);
 +
@@ -196,11 +201,57 @@ index 00000000..496391ce
 +            listed = now_listed;
 +            // The row and the page's link take the same place: stay where the reader was.
 +            let scrolled = this.list_state.logical_scroll_top();
++            let navbar = NavbarPlace::of(this);
 +            this.rebuild_pages(window, cx);
++            navbar.restore(this);
 +            this.list_state.scroll_to(scrolled);
 +        }
 +    })
 +    .detach();
++}
++
++/// What the navbar shows, by title: a rebuild makes new entries, all folded.
++struct NavbarPlace {
++    expanded: Vec<&'static str>,
++    /// The selected entry's page, and its section when it is not the page itself.
++    selected: Option<(&'static str, Option<&'static str>)>,
++}
++
++impl NavbarPlace {
++    fn of(window: &SettingsWindow) -> Self {
++        let page = |entry: &NavBarEntry| window.pages[entry.page_index].title;
++        Self {
++            expanded: window
++                .navbar_entries
++                .iter()
++                .filter(|entry| entry.is_root && entry.expanded)
++                .map(|entry| entry.title)
++                .collect(),
++            selected: window
++                .navbar_entries
++                .get(window.navbar_entry)
++                .map(|entry| (page(entry), (!entry.is_root).then_some(entry.title))),
++        }
++    }
++
++    fn restore(self, window: &mut SettingsWindow) {
++        for entry in window.navbar_entries.iter_mut().filter(|it| it.is_root) {
++            entry.expanded = self.expanded.contains(&entry.title);
++        }
++        let Some((page, section)) = self.selected else {
++            return;
++        };
++        let place = window.navbar_entries.iter().position(|entry| {
++            window.pages[entry.page_index].title == page
++                && match section {
++                    Some(section) => !entry.is_root && entry.title == section,
++                    None => entry.is_root,
++                }
++        });
++        if let Some(place) = place {
++            window.navbar_entry = place;
++        }
++    }
 +}
 +
 +#[cfg(test)]
@@ -208,10 +259,10 @@ index 00000000..496391ce
 +mod kyomei_program_tests;
 diff --git a/crates/settings_ui/src/pages/kyomei_program_tests.rs b/crates/settings_ui/src/pages/kyomei_program_tests.rs
 new file mode 100644
-index 00000000..94989b8b
+index 00000000..934c15ac
 --- /dev/null
 +++ b/crates/settings_ui/src/pages/kyomei_program_tests.rs
-@@ -0,0 +1,185 @@
+@@ -0,0 +1,228 @@
 +// 0454: the kyomei program's path can be set whether or not kyomei is found.
 +// Filter: `kyomei_program`.
 +use std::path::{Path, PathBuf};
@@ -379,6 +430,49 @@ index 00000000..94989b8b
 +        window.read_with(cx, |window, _| places(&window.pages)),
 +        before
 +    );
++}
++
++/// The rebuild must not fold the section the path was typed in.
++#[gpui::test]
++async fn kyomei_program_found_leaves_the_navbar_as_it_was(cx: &mut TestAppContext) {
++    let (_folder, program) = a_kyomei();
++    cx.update(|cx| {
++        window_pages(cx);
++        <project::project_settings::ProjectSettings as settings::Settings>::register(cx);
++        set_path(Path::new("/nonexistent/kyomei"), cx);
++    });
++    let (window, cx) = cx.add_window_view(|window, cx| SettingsWindow::new(None, window, cx));
++    cx.run_until_parked();
++    window.update(cx, |window, _| {
++        let ai = window
++            .navbar_entries
++            .iter()
++            .position(|entry| entry.is_root && entry.title == "AI")
++            .expect("AI");
++        window.toggle_navbar_entry(ai);
++        // The first section: the list is at its top, and a draw selects what it shows.
++        window.navbar_entry = ai + 1;
++    });
++    let shown = |window: &SettingsWindow| {
++        let open: Vec<_> = window
++            .navbar_entries
++            .iter()
++            .filter(|entry| entry.expanded)
++            .map(|entry| entry.title)
++            .collect();
++        let selected = &window.navbar_entries[window.navbar_entry];
++        (
++            open,
++            window.pages[selected.page_index].title,
++            selected.title,
++        )
++    };
++    let before = window.read_with(cx, |window, _| shown(window));
++    assert_eq!(before, (vec!["AI"], "AI", "General"));
++
++    cx.update(|_, cx| set_path(&program, cx));
++    cx.run_until_parked();
++    assert_eq!(window.read_with(cx, |window, _| shown(window)), before);
 +}
 +
 +#[test]

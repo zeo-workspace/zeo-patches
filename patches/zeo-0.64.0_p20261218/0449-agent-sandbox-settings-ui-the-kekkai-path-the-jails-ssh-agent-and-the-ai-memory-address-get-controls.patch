@@ -90,10 +90,10 @@ index 0dfe6312..a35fb90d 100644
  
  use ::settings::Settings as _;
 diff --git a/crates/agent_sandbox/src/confirm.rs b/crates/agent_sandbox/src/confirm.rs
-index b3d62c7b..9989c543 100644
+index f030e5b1..2f7257e9 100644
 --- a/crates/agent_sandbox/src/confirm.rs
 +++ b/crates/agent_sandbox/src/confirm.rs
-@@ -375,6 +375,27 @@ pub fn set_state_root(dir: &Path, cx: &mut App) -> Task<bool> {
+@@ -390,6 +390,27 @@ pub fn set_state_root(dir: &Path, cx: &mut App) -> Task<bool> {
      })
  }
  

@@ -408,6 +408,9 @@
 # 0457 (0.64.0): a text field of the Settings window, cleared right after Enter saved it, stays
 # clear. Zed's own SettingsInputField, in every build, so UNGROUPED.
 0457-settings-ui-a-text-field-cleared-after-it-was-saved-stays-clear.patch
+# 0460 (0.64.0): Escape cancels Zed's prompt by the button's kind, not by the English word, and the
+# question and its detail ask the catalogs. UNGROUPED, on 0195.
+0460-ui-prompt-escape-cancels-a-prompt-and-its-question-is-translated-in-every-language.patch
 
 # @feature: claude-agent-acp-plus
 0001-force-enable-claude-agent-acp-plus.patch

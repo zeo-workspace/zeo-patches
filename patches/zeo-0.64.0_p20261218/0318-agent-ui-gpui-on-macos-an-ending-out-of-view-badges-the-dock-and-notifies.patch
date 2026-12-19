@@ -73,7 +73,7 @@ index e692f835..533c1426 100644
          // all, so the card's own notify would never reach the screen: whether it
          // shows is decided here, in `render`. Once shown, the card repaints itself;
 diff --git a/crates/agent_ui/src/tasks_card.rs b/crates/agent_ui/src/tasks_card.rs
-index dac66146..0bf73c39 100644
+index 7e71f598..c3478b47 100644
 --- a/crates/agent_ui/src/tasks_card.rs
 +++ b/crates/agent_ui/src/tasks_card.rs
 @@ -46,6 +46,9 @@ use crate::task_label::{TaskLabels, collapse_label, display_label};

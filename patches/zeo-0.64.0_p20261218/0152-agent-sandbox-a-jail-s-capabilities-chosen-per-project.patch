@@ -941,7 +941,7 @@ index 00000000..1741e22b
 +    );
 +}
 diff --git a/crates/agent_sandbox/src/confirm.rs b/crates/agent_sandbox/src/confirm.rs
-index ba0a7ad7..bed3d235 100644
+index 5aa9a9f4..1aeae584 100644
 --- a/crates/agent_sandbox/src/confirm.rs
 +++ b/crates/agent_sandbox/src/confirm.rs
 @@ -60,7 +60,7 @@ pub fn confirm_forget(path: &str, window: &mut Window, cx: &mut App) -> Task<boo
@@ -952,8 +952,8 @@ index ba0a7ad7..bed3d235 100644
 +pub(crate) fn ask(
      message: &str,
      detail: &str,
-     buttons: &[&str],
-@@ -239,7 +239,7 @@ pub fn non_utf8_root_message(root: &Path) -> String {
+     buttons: &[&str; 2],
+@@ -254,7 +254,7 @@ pub fn non_utf8_root_message(root: &Path) -> String {
      )
  }
  
@@ -962,7 +962,7 @@ index ba0a7ad7..bed3d235 100644
      log::warn!(
          "agent_sandbox event=settings_write_refused reason=non_utf8_root root={:?}",
          root.to_string_lossy()
-@@ -253,7 +253,7 @@ fn project_key_label(key: &str) -> String {
+@@ -268,7 +268,7 @@ fn project_key_label(key: &str) -> String {
  
  /// Writes the user settings file through `update`, which returns the key it wrote for the log.
  /// `true` only when the file was saved; a failure is logged and shown, never dropped.

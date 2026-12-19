@@ -141,7 +141,7 @@ index e62c0589..144ab2f0 100644
          self.id.clone()
      }
 diff --git a/crates/agent_ui/src/account_quota_switch.rs b/crates/agent_ui/src/account_quota_switch.rs
-index c6d0edb7..179869a7 100644
+index c6d0edb7..570efd2c 100644
 --- a/crates/agent_ui/src/account_quota_switch.rs
 +++ b/crates/agent_ui/src/account_quota_switch.rs
 @@ -7,6 +7,15 @@
@@ -332,8 +332,8 @@ index c6d0edb7..179869a7 100644
 +            &t!("claude-host-switch-title", account = account.as_str()),
 +            Some(&detail),
 +            &[
-+                t!("claude-host-switch-confirm").as_str(),
-+                t!("claude-host-switch-cancel").as_str(),
++                gpui::PromptButton::new(t!("claude-host-switch-confirm")),
++                gpui::PromptButton::cancel(t!("claude-host-switch-cancel")),
 +            ],
 +            cx,
 +        );
@@ -753,7 +753,7 @@ index 00000000..6f6e0d93
 +}
 diff --git a/crates/agent_ui/src/account_quota_switch_restore.rs b/crates/agent_ui/src/account_quota_switch_restore.rs
 new file mode 100644
-index 00000000..dc768854
+index 00000000..08eca8c6
 --- /dev/null
 +++ b/crates/agent_ui/src/account_quota_switch_restore.rs
 @@ -0,0 +1,103 @@
@@ -845,8 +845,8 @@ index 00000000..dc768854
 +            &t!("claude-host-restore-title"),
 +            Some(&t!("claude-host-restore-detail")),
 +            &[
-+                t!("claude-host-restore-confirm").as_str(),
-+                t!("claude-host-switch-cancel").as_str(),
++                gpui::PromptButton::new(t!("claude-host-restore-confirm")),
++                gpui::PromptButton::cancel(t!("claude-host-switch-cancel")),
 +            ],
 +            cx,
 +        );

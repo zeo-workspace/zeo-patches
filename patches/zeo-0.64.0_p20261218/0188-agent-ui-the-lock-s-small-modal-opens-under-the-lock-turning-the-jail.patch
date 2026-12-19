@@ -50,7 +50,7 @@ In the ai-jail group, at its end.
 ---
 
 diff --git a/crates/agent_sandbox/src/confirm.rs b/crates/agent_sandbox/src/confirm.rs
-index ba0915bb..c12d22a1 100644
+index 9c3aad11..871b66a5 100644
 --- a/crates/agent_sandbox/src/confirm.rs
 +++ b/crates/agent_sandbox/src/confirm.rs
 @@ -77,6 +77,23 @@ pub fn confirm_turn_off(scope: OffScope, window: &mut Window, cx: &mut App) -> T

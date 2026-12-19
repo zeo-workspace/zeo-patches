@@ -115,10 +115,10 @@ index 508bd45a..025fedf5 100644
  #[cfg(test)]
  mod operator_pause_tests;
 diff --git a/crates/agent_sandbox/src/confirm.rs b/crates/agent_sandbox/src/confirm.rs
-index c12d22a1..bb3c9a2c 100644
+index 871b66a5..489195de 100644
 --- a/crates/agent_sandbox/src/confirm.rs
 +++ b/crates/agent_sandbox/src/confirm.rs
-@@ -234,6 +234,75 @@ pub fn set_project_reserve_cpus(root: &Path, reserve: bool, cx: &mut App) -> Tas
+@@ -249,6 +249,75 @@ pub fn set_project_reserve_cpus(root: &Path, reserve: bool, cx: &mut App) -> Tas
      })
  }
  

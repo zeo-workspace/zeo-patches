@@ -103,7 +103,7 @@ CRATES=(acp_thread agent agent_sandbox agent_servers agent_settings agent_tasks_
 	project recent_projects release_channel remote remote_server reqwest_client settings
 	settings_content settings_ui sidebar title_bar ui voice_input workspace zed
 	zed_credentials_provider zeo_browser_host zeo_i18n zeo_kyomei
-	debugger_ui extensions_ui fs git inspector_ui language_model_selector language_models
+	debugger_ui extensions_ui ui_prompt fs git inspector_ui language_model_selector language_models
 	language language_tools node_runtime repl sandbox sandbox_linux secret_vault spell_check util worktree zed_actions zeo_hooks zlog)
 
 # Tests that fail on this desktop with no patch applied: both fail the same way on

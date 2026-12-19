@@ -192,7 +192,7 @@ index 23d5cfa8..9bf39d6b 100644
  }
  
 diff --git a/crates/agent_ui/src/tasks_card.rs b/crates/agent_ui/src/tasks_card.rs
-index 9283d2d0..f805a1ab 100644
+index 9d068fe5..5faed170 100644
 --- a/crates/agent_ui/src/tasks_card.rs
 +++ b/crates/agent_ui/src/tasks_card.rs
 @@ -11,6 +11,7 @@

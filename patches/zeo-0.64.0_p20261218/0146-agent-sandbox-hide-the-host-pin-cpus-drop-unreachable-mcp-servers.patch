@@ -296,10 +296,10 @@ index 3cff628e..ef14433d 100644
          limit_args: &[],
          ai_jail: Path::new("/usr/bin/ai-jail"),
 diff --git a/crates/agent_sandbox/src/confirm.rs b/crates/agent_sandbox/src/confirm.rs
-index c39d399c..ba0a7ad7 100644
+index b9f30e93..5aa9a9f4 100644
 --- a/crates/agent_sandbox/src/confirm.rs
 +++ b/crates/agent_sandbox/src/confirm.rs
-@@ -140,6 +140,53 @@ pub fn set_project_enabled(
+@@ -155,6 +155,53 @@ pub fn set_project_enabled(
      })
  }
  

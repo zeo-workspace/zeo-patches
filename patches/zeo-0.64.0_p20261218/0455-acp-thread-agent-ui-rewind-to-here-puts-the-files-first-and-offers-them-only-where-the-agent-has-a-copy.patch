@@ -29,6 +29,9 @@ Tests (agent_ui, filter `turn_rewind`; zeo_i18n, filter
 `zeo_message_rewind`): six new; the catalog's one grew. Red, one probe at a
 time: the files offered without a copy; the answers in the old order.
 
+- The Cancel answer carries its kind, so Escape gives it in any language
+  (with 0460).
+
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
@@ -88,11 +91,55 @@ index fafd7f4f..aee3da63 100644
      /// [`Self::rewind_to_cursor`], with the files taken back first when `restore_files`: the
      /// rewind removes the cursor that names their state. If they cannot be, nothing is cut.
      pub fn rewind_message(
+diff --git a/crates/agent_ui/src/conversation_view/tests/message_rewind_tests.rs b/crates/agent_ui/src/conversation_view/tests/message_rewind_tests.rs
+index 99c2cb97..9ffa7638 100644
+--- a/crates/agent_ui/src/conversation_view/tests/message_rewind_tests.rs
++++ b/crates/agent_ui/src/conversation_view/tests/message_rewind_tests.rs
+@@ -126,7 +126,10 @@ fn message_rewind_focuses_conversation_and_files(cx: &mut TestAppContext) {
+     let answers = |offers_files| -> Vec<(String, Option<bool>)> {
+         super::thread_view::message_rewind::rewind_answers(offers_files)
+             .into_iter()
+-            .map(|(label, choice)| (label.to_string(), choice))
++            .map(|(button, choice)| {
++                assert_eq!(button.is_cancel(), choice.is_none(), "{button:?}");
++                (button.label().to_string(), choice)
++            })
+             .collect()
+     };
+     assert_eq!(
 diff --git a/crates/agent_ui/src/conversation_view/thread_view/message_rewind.rs b/crates/agent_ui/src/conversation_view/thread_view/message_rewind.rs
-index b29b48c7..bfed4cd5 100644
+index b29b48c7..e366bcc7 100644
 --- a/crates/agent_ui/src/conversation_view/thread_view/message_rewind.rs
 +++ b/crates/agent_ui/src/conversation_view/thread_view/message_rewind.rs
-@@ -33,6 +33,20 @@ pub(crate) fn rewind_answers(offers_files: bool) -> Vec<(SharedString, Option<bo
+@@ -13,7 +13,8 @@ use acp_thread::{RewindTarget, ThreadStatus};
+ use agent_client_protocol::v2::schema as acp_v2;
+ use anyhow::{Context as _, anyhow};
+ use gpui::{
+-    App, Context, Entity, Focusable as _, PromptLevel, SharedString, Task, TaskExt as _, Window,
++    App, Context, Entity, Focusable as _, PromptButton, PromptLevel, SharedString, Task,
++    TaskExt as _, Window,
+ };
+ use zeo_i18n::t;
+ 
+@@ -23,16 +24,34 @@ use crate::sub_thread::{WAIT_FOR_TURN, send_edited_in_sub_thread};
+ 
+ /// The question's answers in prompt order, the first being the focused one, with what each asks
+ /// for: `Some(restore_files)`, or `None` to do nothing.
+-pub(crate) fn rewind_answers(offers_files: bool) -> Vec<(SharedString, Option<bool>)> {
++pub(crate) fn rewind_answers(offers_files: bool) -> Vec<(PromptButton, Option<bool>)> {
+     let mut answers = Vec::with_capacity(3);
+     if offers_files {
+-        answers.push((t!("message-rewind-files").into(), Some(true)));
++        answers.push((PromptButton::new(t!("message-rewind-files")), Some(true)));
+     }
+-    answers.push((t!("message-rewind-conversation").into(), Some(false)));
+-    answers.push((t!("message-rewind-cancel").into(), None));
++    answers.push((
++        PromptButton::new(t!("message-rewind-conversation")),
++        Some(false),
++    ));
++    // By its kind: Escape answers it in any language.
++    answers.push((PromptButton::cancel(t!("message-rewind-cancel")), None));
      answers
  }
  
@@ -101,7 +148,7 @@ index b29b48c7..bfed4cd5 100644
 +/// operator, 2026-12-19).
 +pub(crate) fn turn_rewind_question(
 +    offers_files: bool,
-+) -> (String, Vec<(SharedString, Option<bool>)>) {
++) -> (String, Vec<(PromptButton, Option<bool>)>) {
 +    let detail = if offers_files {
 +        t!("turn-rewind-detail")
 +    } else {
@@ -113,8 +160,20 @@ index b29b48c7..bfed4cd5 100644
  /// Asks, and resolves to the answer: `None` to do nothing.
  fn ask(
      title: String,
+@@ -41,9 +60,8 @@ fn ask(
+     window: &mut Window,
+     cx: &mut Context<ThreadView>,
+ ) -> Task<Option<bool>> {
+-    let (labels, choices): (Vec<_>, Vec<_>) = rewind_answers(offers_files).into_iter().unzip();
+-    let labels: Vec<&str> = labels.iter().map(|label| label.as_ref()).collect();
+-    let answer = window.prompt(PromptLevel::Warning, &title, Some(&detail), &labels, cx);
++    let (buttons, choices): (Vec<_>, Vec<_>) = rewind_answers(offers_files).into_iter().unzip();
++    let answer = window.prompt(PromptLevel::Warning, &title, Some(&detail), &buttons, cx);
+     cx.spawn(async move |_, _| choices.get(answer.await.ok()?).copied().flatten())
+ }
+ 
 diff --git a/crates/agent_ui/src/sub_thread/turn_fork.rs b/crates/agent_ui/src/sub_thread/turn_fork.rs
-index ccee4fad..3cdbf13e 100644
+index ccee4fad..2fc4d59c 100644
 --- a/crates/agent_ui/src/sub_thread/turn_fork.rs
 +++ b/crates/agent_ui/src/sub_thread/turn_fork.rs
 @@ -29,22 +29,11 @@ use super::{
@@ -141,7 +200,7 @@ index ccee4fad..3cdbf13e 100644
  
  /// Whether a turn ending at `entry_ix` has anything after it to rewind: a later prompt.
  pub(crate) fn has_later_turn(entries: &[AgentThreadEntry], entry_ix: usize) -> bool {
-@@ -185,19 +174,25 @@ fn confirm_rewind(
+@@ -185,19 +174,24 @@ fn confirm_rewind(
      window: &mut Window,
      cx: &mut App,
  ) {
@@ -151,8 +210,7 @@ index ccee4fad..3cdbf13e 100644
 +        .read(cx)
 +        .restores_files_after_turn(entry_ix);
 +    let (detail, answers) = turn_rewind_question(offers_files);
-+    let (labels, choices): (Vec<_>, Vec<_>) = answers.into_iter().unzip();
-+    let labels: Vec<&str> = labels.iter().map(|label| label.as_ref()).collect();
++    let (buttons, choices): (Vec<_>, Vec<_>) = answers.into_iter().unzip();
      let answer = window.prompt(
          PromptLevel::Warning,
          "Rewind to this turn?",
@@ -162,7 +220,7 @@ index ccee4fad..3cdbf13e 100644
 -        ),
 -        &REWIND_ANSWERS,
 +        Some(&detail),
-+        &labels,
++        &buttons,
          cx,
      );
      window
@@ -174,7 +232,7 @@ index ccee4fad..3cdbf13e 100644
              };
              cx.update(|window, cx| {
 diff --git a/crates/agent_ui/src/sub_thread/turn_fork_tests.rs b/crates/agent_ui/src/sub_thread/turn_fork_tests.rs
-index 6bd04214..fdc4b322 100644
+index 6bd04214..a932136a 100644
 --- a/crates/agent_ui/src/sub_thread/turn_fork_tests.rs
 +++ b/crates/agent_ui/src/sub_thread/turn_fork_tests.rs
 @@ -13,7 +13,8 @@ use serde_json::json;
@@ -187,7 +245,7 @@ index 6bd04214..fdc4b322 100644
  };
  use crate::thread_organization::ForkKind;
  
-@@ -214,14 +215,118 @@ async fn a_turn_without_a_cursor_keeps_only_its_name(cx: &mut TestAppContext) {
+@@ -214,14 +215,121 @@ async fn a_turn_without_a_cursor_keeps_only_its_name(cx: &mut TestAppContext) {
  
  // Rewind (ask 61).
  
@@ -207,7 +265,10 @@ index 6bd04214..fdc4b322 100644
 +        let (_, answers) = turn_rewind_question(offers_files);
 +        answers
 +            .into_iter()
-+            .map(|(label, choice)| (label.to_string(), choice))
++            .map(|(button, choice)| {
++                assert_eq!(button.is_cancel(), choice.is_none(), "{button:?}");
++                (button.label().to_string(), choice)
++            })
 +            .collect()
 +    };
 +    let conversation = ("Conversation Only".to_string(), Some(false));
