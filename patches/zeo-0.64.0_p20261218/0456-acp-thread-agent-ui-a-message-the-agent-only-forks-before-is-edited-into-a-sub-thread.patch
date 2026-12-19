@@ -45,7 +45,8 @@ made by `turn_fork`, so 0432's one level holds.
 
 Tests (agent_ui; filter `edited_message`): five new, one of them 0452's
 "no fallback" case, which now says what it lacks. Red, one probe at a time:
-0452's condition alone; the fallback without a cursor; no redraw for a fork
+0452's condition alone; the fallback without a cursor; the fallback beside a
+rewind cursor; no redraw for a fork
 cursor.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
