@@ -751,7 +751,7 @@ index 00000000..3400a79c
 +}
 diff --git a/crates/settings_ui/src/zeo_settings_rows_tests.rs b/crates/settings_ui/src/zeo_settings_rows_tests.rs
 new file mode 100644
-index 00000000..fcfa1a3f
+index 00000000..cccbcafa
 --- /dev/null
 +++ b/crates/settings_ui/src/zeo_settings_rows_tests.rs
 @@ -0,0 +1,378 @@
@@ -763,7 +763,7 @@ index 00000000..fcfa1a3f
 +use gpui::{App, ReadGlobal as _, SharedString, TestAppContext, UpdateGlobal as _};
 +use project::project_settings::ProjectSettings;
 +use serde_json::{Value, json};
-+use settings::{SettingsFile, SettingsStore};
++use settings::SettingsStore;
 +
 +use crate::page_data::settings_data;
 +use crate::test::register_settings;
