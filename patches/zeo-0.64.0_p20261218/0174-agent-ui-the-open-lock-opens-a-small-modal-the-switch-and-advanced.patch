@@ -322,7 +322,7 @@ index 80505933..64ec4c58 100644
 +#[path = "agent_jail_quick_modal_tests.rs"]
 +mod quick_modal;
 diff --git a/crates/agent_ui/src/agent_ui.rs b/crates/agent_ui/src/agent_ui.rs
-index 311a84bf..f11b612f 100644
+index c72b49aa..0cddf12a 100644
 --- a/crates/agent_ui/src/agent_ui.rs
 +++ b/crates/agent_ui/src/agent_ui.rs
 @@ -2,6 +2,7 @@ mod agent_configuration;

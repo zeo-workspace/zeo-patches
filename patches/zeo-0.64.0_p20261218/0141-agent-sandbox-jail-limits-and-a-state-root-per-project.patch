@@ -2578,7 +2578,7 @@ index 0c6c92d4..22b18aa6 100644
 +    assert!(!has(&installed.lines, "needs ai-jail"));
 +}
 diff --git a/crates/agent_ui/src/agent_ui.rs b/crates/agent_ui/src/agent_ui.rs
-index 5661a962..311a84bf 100644
+index bee08563..c72b49aa 100644
 --- a/crates/agent_ui/src/agent_ui.rs
 +++ b/crates/agent_ui/src/agent_ui.rs
 @@ -1,6 +1,8 @@

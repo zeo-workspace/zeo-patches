@@ -49,10 +49,10 @@ index 7922d205..a2e0c1c7 100644
      pub fn account_usage_refresh_status(&self) -> AccountUsageRefreshStatus {
          if self.running_turn.is_some() {
 diff --git a/crates/agent_ui/src/agent_ui.rs b/crates/agent_ui/src/agent_ui.rs
-index 75337e5f..c3325235 100644
+index 10f93b63..5b69562f 100644
 --- a/crates/agent_ui/src/agent_ui.rs
 +++ b/crates/agent_ui/src/agent_ui.rs
-@@ -35,6 +35,7 @@ mod entry_view_state;
+@@ -36,6 +36,7 @@ mod entry_view_state;
  // Zeo, Zed #68087: the agent the panel starts on, set with Shift in the + menu.
  mod default_agent;
  mod external_source_prompt;

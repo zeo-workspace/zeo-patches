@@ -639,7 +639,7 @@ index 973f0c1d..f363ab25 100644
  [dev-dependencies]
  acp_thread = { workspace = true, features = ["test-support"] }
 diff --git a/crates/agent_ui/src/agent_ui.rs b/crates/agent_ui/src/agent_ui.rs
-index c3325235..de8d44e3 100644
+index 5b69562f..c8e6b9e1 100644
 --- a/crates/agent_ui/src/agent_ui.rs
 +++ b/crates/agent_ui/src/agent_ui.rs
 @@ -13,6 +13,8 @@ mod agent_panel;
@@ -651,7 +651,7 @@ index c3325235..de8d44e3 100644
  mod card_fade;
  mod claude_home_modals;
  pub mod claude_home_ui;
-@@ -130,7 +132,10 @@ pub use crate::agent_session_router::{
+@@ -131,7 +133,10 @@ pub use crate::agent_session_router::{
      OpenAgentSessionOptions, OpenedAgentSession, OpenedAgentSubagent, open_agent_session,
      open_agent_subagent,
  };
@@ -661,9 +661,9 @@ index c3325235..de8d44e3 100644
 +    DomSummary,
 +};
  pub use crate::message_editor::MessageEditorEvent;
+ pub use crate::spelling_attachment::{attach_thread_title_spelling, learn_from_spelling_field};
  pub use crate::sub_thread_reporter::{SubThreadActivity, SubThreadRecord};
- pub use crate::task_label::{
-@@ -1124,6 +1129,8 @@ pub(crate) fn slash_command_in_code_block(code: &str) -> Option<&str> {
+@@ -1126,6 +1131,8 @@ pub(crate) fn slash_command_in_code_block(code: &str) -> Option<&str> {
  #[cfg(test)]
  mod slash_command_in_code_block_tests;
  

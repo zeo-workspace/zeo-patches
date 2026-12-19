@@ -1210,6 +1210,14 @@
 0428-agent-ui-spell-check-the-dictionary-completes-a-word-from-four-letters-and-a-word-being-completed-has-no-underline.patch
 # 0429: the catalog follows 0428 in sixteen languages; last in the group for 0325's reason.
 0429-zeo-i18n-the-catalog-follows-0428-in-sixteen-languages.patch
+# 0430: a word a completion was just taken for rests -- no further completion at its end, from
+# the history or the dictionaries, until its letters change; the next word after a space is
+# unaffected (operator, 2026-12-19). In the composer and every spelling field. On 0428.
+0430-agent-ui-a-word-just-completed-is-not-completed-again-until-its-letters-change.patch
+# 0431: the sidebar's Rename editor has the thread title's spell checker (0425's entry point,
+# Right takes the grey text, the saved title teaches the history); a terminal's title gets an
+# editor of its own and stays out (operator, 2026-12-19). No new string. On 0425 and 0430.
+0431-sidebar-agent-ui-the-sidebar-s-rename-editor-has-the-thread-title-s-spell-checker.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch
