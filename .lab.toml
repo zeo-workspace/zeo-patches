@@ -21,7 +21,13 @@
 # 7de85334, GPUI ae352876), ::gentoo of 2026-12-17 09:32 UTC, Rust 1.100.1. Replaces
 # 20261210-bcb9515bcad1 (sha256:2894e36a…), whose tree stopped at zeo-0.54.0. Rebuild from the
 # published overlay once 0.62.0 is released.
-image = "localhost/shidashi-zeo-builder@sha256:2041d48c9b4f47d200f9f8e1738a9fa93fd02455ef1679cde7ead995faeb4138"
+# 20261219-3138a8345d4c: ::bentoo at a LOCAL snapshot (3138a8345, scratch overlay
+# /var/tmp/ovl-zeo-0640, a push-disabled clone, never pushed) carrying the draft
+# app-editors/zeo-0.64.0_p20261218 (Zed 82c2690b, GPUI ae352876), ::gentoo of 2026-12-18
+# 23:31 UTC, Rust 1.100.1. Replaces 20261217-73ead101c929 (sha256:2041d48c…), whose tree
+# stopped at zeo-0.62.0; the build pruned 20261210-5fec9b786354. Rebuild from the published
+# overlay once 0.64.0 is released.
+image = "localhost/shidashi-zeo-builder@sha256:9be8bcc0e4b877553c9e4e8e86a3d7ec251ffe08186e15907d4b036fa3856526"
 # Zeo's build refuses root (Shidashi, 2026-11-17); uid 1000 is the image's "bentoo", and gid
 # 250 is portage: ebuild unpack chgrps its build dirs to it, as on the desktop.
 user = "1000:250"
