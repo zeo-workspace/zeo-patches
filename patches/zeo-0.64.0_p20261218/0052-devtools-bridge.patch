@@ -195,7 +195,7 @@ index bbc2b266..75812775 100644
 +  },
  }
 diff --git a/crates/acp_thread/src/acp_thread.rs b/crates/acp_thread/src/acp_thread.rs
-index 366a58c7..40f40f34 100644
+index bcefb75f..f1c4973d 100644
 --- a/crates/acp_thread/src/acp_thread.rs
 +++ b/crates/acp_thread/src/acp_thread.rs
 @@ -10,6 +10,8 @@ mod diff;

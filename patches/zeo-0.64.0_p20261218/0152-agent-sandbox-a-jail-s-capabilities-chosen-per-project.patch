@@ -1823,10 +1823,10 @@ index d17869d7..c5e90343 100644
              .read(cx)
              .visible_worktrees(cx)
 diff --git a/crates/agent_servers/src/acp/v1.rs b/crates/agent_servers/src/acp/v1.rs
-index 3cfa7fd2..de606c12 100644
+index 5cfd9def..603dc368 100644
 --- a/crates/agent_servers/src/acp/v1.rs
 +++ b/crates/agent_servers/src/acp/v1.rs
-@@ -1111,15 +1111,20 @@ impl AcpConnection {
+@@ -1116,15 +1116,20 @@ impl AcpConnection {
      /// narrows to its own opt-in list, since a proxied server runs outside the jail (§6.64).
      fn mcp_proxy_policy(&self, cx: &App) -> McpProxyPolicy {
          // A proxied server runs on the host with Zeo's files and network, so a jail reaches only
@@ -1853,7 +1853,7 @@ index 3cfa7fd2..de606c12 100644
      /// Whether the agent lists `capability` in its `agentCapabilities._meta`.
      fn agent_advertises(&self, capability: &str) -> bool {
          self.agent_capabilities
-@@ -1577,7 +1582,7 @@ impl AcpConnection {
+@@ -1582,7 +1587,7 @@ impl AcpConnection {
      fn mcp_servers_for_project(&self, project: &Entity<Project>, cx: &App) -> Vec<acp::McpServer> {
          let capabilities = &self.agent_capabilities.mcp_capabilities;
          // Zeo §6.64 step 1: the launch decides which servers the jail can reach.
@@ -1862,7 +1862,7 @@ index 3cfa7fd2..de606c12 100644
              .into_iter()
              .filter_map(|(name, configuration)| mcp_server(name, &configuration, capabilities))
              .collect()
-@@ -1733,7 +1738,9 @@ impl AcpConnection {
+@@ -1738,7 +1743,9 @@ impl AcpConnection {
              .map(|options| self.apply_session_config_options(&session_id, options, recorded, cx));
  
          // Zeo §6.64 step 1: what the session's servers left out, said in the thread.
@@ -1873,7 +1873,7 @@ index 3cfa7fd2..de606c12 100644
          let thread = cx.update(|cx| {
              self.create_session_thread(session_id.clone(), project, work_dirs, None, cx)
          });
-@@ -2042,7 +2049,7 @@ impl AcpConnection {
+@@ -2047,7 +2054,7 @@ impl AcpConnection {
          };
  
          // Zeo §6.64 step 1: what the session's servers left out, said in the thread.
@@ -1882,7 +1882,7 @@ index 3cfa7fd2..de606c12 100644
          let thread = self.create_session_thread(session_id.clone(), project, work_dirs, title, cx);
          let replay =
              replays_history.then(|| Rc::new(RefCell::new(super::SessionReplay::default())));
-@@ -2739,7 +2746,12 @@ impl AgentConnection for AcpConnection {
+@@ -2744,7 +2751,12 @@ impl AgentConnection for AcpConnection {
          let mcp_servers = self.mcp_servers_for_project(&project, cx);
          let mcp_servers = self.declare_mcp_servers(&project, mcp_servers, cx);
          let sends_initial_config_options = self.agent_supports_initial_config_options(cx);
@@ -1896,7 +1896,7 @@ index 3cfa7fd2..de606c12 100644
  
          cx.spawn(async move |cx| {
              let (response_sender, response_received) = futures::channel::oneshot::channel();
-@@ -3118,7 +3130,12 @@ impl AgentConnection for AcpConnection {
+@@ -3133,7 +3145,12 @@ impl AgentConnection for AcpConnection {
  
          let mcp_servers = self.mcp_servers_for_project(&project, cx);
          let mcp_servers = self.declare_mcp_servers(&project, mcp_servers, cx);
@@ -1910,7 +1910,7 @@ index 3cfa7fd2..de606c12 100644
          self.open_or_create_session(
              session_id,
              project,
-@@ -3161,7 +3178,12 @@ impl AgentConnection for AcpConnection {
+@@ -3176,7 +3193,12 @@ impl AgentConnection for AcpConnection {
  
          let mcp_servers = self.mcp_servers_for_project(&project, cx);
          let mcp_servers = self.declare_mcp_servers(&project, mcp_servers, cx);

@@ -176,7 +176,7 @@ index bde6cb60..40094e80 100644
      "crates/zeta_prompt",
      "crates/zlog",
 diff --git a/crates/acp_thread/src/acp_thread.rs b/crates/acp_thread/src/acp_thread.rs
-index 529e6b80..10e9becb 100644
+index c1effd7a..3f7b2885 100644
 --- a/crates/acp_thread/src/acp_thread.rs
 +++ b/crates/acp_thread/src/acp_thread.rs
 @@ -11,6 +11,8 @@ pub mod elicitation;
@@ -189,10 +189,10 @@ index 529e6b80..10e9becb 100644
  mod message_rewind;
  pub mod notices;
 diff --git a/crates/acp_thread/src/connection.rs b/crates/acp_thread/src/connection.rs
-index 25180ee7..36258786 100644
+index f6062db9..681e9088 100644
 --- a/crates/acp_thread/src/connection.rs
 +++ b/crates/acp_thread/src/connection.rs
-@@ -1299,7 +1299,7 @@ mod test_support {
+@@ -1307,7 +1307,7 @@ mod test_support {
      use gpui::{AppContext as _, Entity, WeakEntity};
      use parking_lot::Mutex;
  
@@ -201,7 +201,7 @@ index 25180ee7..36258786 100644
  
      use super::*;
  
-@@ -1372,6 +1372,7 @@ mod test_support {
+@@ -1380,6 +1380,7 @@ mod test_support {
          cancel_calls: Arc<Mutex<Vec<acp_v2::SessionId>>>,
          shutdown_calls: Arc<AtomicUsize>,
          next_cancel_error: Arc<Mutex<Option<anyhow::Error>>>,
@@ -209,7 +209,7 @@ index 25180ee7..36258786 100644
          supports_receipt_submissions: bool,
          supports_retry: bool,
          supports_load_session: bool,
-@@ -1447,6 +1448,7 @@ mod test_support {
+@@ -1455,6 +1456,7 @@ mod test_support {
                  cancel_calls: Default::default(),
                  shutdown_calls: Default::default(),
                  next_cancel_error: Default::default(),
@@ -217,7 +217,7 @@ index 25180ee7..36258786 100644
                  permission_requests: HashMap::default(),
                  sessions: Arc::default(),
                  supports_receipt_submissions: false,
-@@ -1557,6 +1559,11 @@ mod test_support {
+@@ -1565,6 +1567,11 @@ mod test_support {
              self.receipt_prompt.lock().take()
          }
  
@@ -229,7 +229,7 @@ index 25180ee7..36258786 100644
          pub fn take_set_title_calls(&self) -> Vec<(acp_v2::SessionId, SharedString)> {
              std::mem::take(&mut *self.set_title_calls.lock())
          }
-@@ -2074,9 +2081,10 @@ mod test_support {
+@@ -2082,9 +2089,10 @@ mod test_support {
                      } else {
                          None
                      };
@@ -241,7 +241,7 @@ index 25180ee7..36258786 100644
                                  .update(cx, |thread, cx| {
                                      thread.request_tool_call_authorization(
                                          tool_call.clone().into(),
-@@ -2086,6 +2094,7 @@ mod test_support {
+@@ -2094,6 +2102,7 @@ mod test_support {
                                      )
                                  })??
                                  .await;
