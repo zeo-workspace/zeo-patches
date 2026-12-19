@@ -167,6 +167,32 @@ each: jailed taken for not jailed (2 fail); a jail that does not start taken for
 fail, the unknown project's refusal being an error too); an unknown project taken for not jailed
 (1 fails).
 
+Added 2026-12-19 (operator), two fixes:
+
+- **The interpreter probes of one jailed project run one at a time.** One kekkai per interpreter
+  was started at the same moment, and all but one could fail with "File exists": the interpreter
+  was then "ipykernel not checked". kekkai looks for something of its own and then creates it, in
+  two places: `home`, `tmp` and `claude` under `--state-root` (a project's first start) and, for a
+  project with a saved kekkai policy and no `.ai-jail`, a placeholder `<project>/.ai-jail` that
+  goes when the jail ends (so at any start). Measured with kekkai 3.9.0 and Zeo's flags, four
+  starts at once, such a project: 236 of 400 failed on a new state folder; 130 of 400 with the
+  three folders made beforehand, all on the placeholder, which is why making them is not the fix;
+  0 of 400 one after another. `run_ipykernel_probe` waits for a turn kept per project folder, so
+  two listings of one project share it and another project does not wait. The price: a jailed
+  project's list of kernels takes the sum of its probes, not the longest. Probes on the host run
+  together as before. Not covered: a probe beside an agent's or a kernel's start, or two of those.
+- test_zeo_a_jailed_projects_kernel_starts_inside_its_jail failed now and then on a busy machine
+  (1 of 150 runs, then 3 of 200). Its sockets' paths were 118 bytes long; a Unix socket's ends at
+  107, so the connection failed at once and the failed start killed the jail, sometimes before it
+  had written what the test waits for. The test has a short folder now (`TestKernels`) and waits
+  with `wait_until`: 400 of 400 under the same load. With a jail that takes half a second to
+  write, the old folder always fails and the new one passes. Zeo's own folder under
+  `$XDG_RUNTIME_DIR` is short enough; only the test was wrong.
+
+Test: test_zeo_kernel_jail_start_probes_of_one_project_take_turns; the jail is a script that looks
+and then creates, as kekkai does. Red, restored after each: no turn (three of four probes get no
+answer); one turn for every project (two projects' probes, each waiting for the other, never meet).
+
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
@@ -1113,10 +1139,10 @@ index 085feee9..4206f0d5 100644
                      argv: vec![
 diff --git a/crates/repl/src/kernels/zeo_kernel_jail.rs b/crates/repl/src/kernels/zeo_kernel_jail.rs
 new file mode 100644
-index 00000000..f748136f
+index 00000000..d5c5bad7
 --- /dev/null
 +++ b/crates/repl/src/kernels/zeo_kernel_jail.rs
-@@ -0,0 +1,450 @@
+@@ -0,0 +1,472 @@
 +//! Zeo (security audit §6.61, finding 5's class for kernels; operator, 2026-12-18): a jailed
 +//! project's notebook kernel, REPL kernel and interpreter probe run inside kekkai, with the
 +//! project's jail settings, as its agent does.
@@ -1137,9 +1163,10 @@ index 00000000..f748136f
 +
 +use std::path::{Path, PathBuf};
 +use std::rc::Rc;
-+use std::sync::LazyLock;
++use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 +
 +use anyhow::Result;
++use collections::HashMap;
 +use futures::FutureExt as _;
 +use futures::future::LocalBoxFuture;
 +use gpui::{App, AsyncApp, Entity, Global};
@@ -1259,6 +1286,24 @@ index 00000000..f748136f
 +    Unknown,
 +}
 +
++/// The turn a jailed interpreter probe waits for: one per project folder, shared by every listing
++/// of that project's interpreters.
++///
++/// kekkai looks for a folder or file of its own and then creates it (the children of
++/// `--state-root`; a placeholder at `<project>/.ai-jail` when the project has a saved policy), so
++/// of several starts at the same moment all but one can fail with "File exists". One probe per
++/// interpreter started together did that (measured with kekkai 3.9.0).
++fn probe_turn(project_dir: &Path) -> Arc<futures::lock::Mutex<()>> {
++    static TURNS: LazyLock<Mutex<HashMap<PathBuf, Arc<futures::lock::Mutex<()>>>>> =
++        LazyLock::new(Default::default);
++    TURNS
++        .lock()
++        .unwrap_or_else(PoisonError::into_inner)
++        .entry(project_dir.to_path_buf())
++        .or_default()
++        .clone()
++}
++
 +/// Runs a probe the jail wrapped (`Some`), or `host_probe` -- the caller's own probe of the
 +/// interpreter, with the environment upstream gives it (Zed PR #67002) -- for a project that is
 +/// not jailed. A probe the jail refused is never run on the host: the caller passes `Err` and
@@ -1286,6 +1331,8 @@ index 00000000..f748136f
 +            return IpykernelProbe::Unknown;
 +        }
 +    };
++    let turn = probe_turn(&jailed.cwd);
++    let turn = turn.lock().await;
 +    let output = util::command::new_command(&jailed.command.path)
 +        .args(&jailed.command.args)
 +        .env_clear()
@@ -1293,6 +1340,7 @@ index 00000000..f748136f
 +        .current_dir(&jailed.cwd)
 +        .output()
 +        .await;
++    drop(turn);
 +    let output = match output {
 +        Ok(output) => output,
 +        Err(error) => {
@@ -1569,10 +1617,10 @@ index 00000000..f748136f
 +}
 diff --git a/crates/repl/src/kernels/zeo_kernel_jail_start_tests.rs b/crates/repl/src/kernels/zeo_kernel_jail_start_tests.rs
 new file mode 100644
-index 00000000..15cf69ac
+index 00000000..6c84bb40
 --- /dev/null
 +++ b/crates/repl/src/kernels/zeo_kernel_jail_start_tests.rs
-@@ -0,0 +1,331 @@
+@@ -0,0 +1,375 @@
 +//! Zeo (operator, 2026-12-19): what a jailed kernel starts with, what a start that fails leaves
 +//! behind and says, and what a probe whose jail failed is taken for. The jail is a `/bin/sh`
 +//! wrapper; the interpreter, where one runs, is the machine's with a stand-in `ipykernel`.
@@ -1731,7 +1779,9 @@ index 00000000..15cf69ac
 +        command: AgentServerCommand {
 +            path: PathBuf::from("/bin/sh"),
 +            args: vec!["-c".to_string(), script.to_string()],
-+            env: None,
++            env: std::env::var("PATH")
++                .ok()
++                .map(|path| [("PATH".to_string(), path)].into_iter().collect()),
 +        },
 +        cwd: cwd.to_path_buf(),
 +    }))
@@ -1790,6 +1840,48 @@ index 00000000..15cf69ac
 +
 +    // Not jailed: upstream's reading of the exit status.
 +    assert_eq!(probe(Ok(None)), IpykernelProbe::Missing);
++}
++
++/// The jail is a script that, as kekkai does, looks for its state folder and for a placeholder in
++/// the project and only then creates them, with a pause in between.
++#[test]
++fn test_zeo_kernel_jail_start_probes_of_one_project_take_turns() {
++    let kernels = TestKernels::new("turns");
++    let root = kernels.project_root();
++    let probe = |script: &str, cwd: &Path| {
++        let jailed = jailed_shell(script, cwd);
++        async move {
++            run_ipykernel_probe(
++                "python3",
++                util::command::new_command("/nonexistent/host-probe"),
++                jailed,
++            )
++            .await
++        }
++    };
++    let looks_then_creates = "[ -e state ] || { sleep 0.1; mkdir state || exit 1; }
++[ -e placeholder ] && exit 1; sleep 0.1; mkdir placeholder || exit 1
++echo ZEO_IPYKERNEL:found; rmdir placeholder";
++    let found = smol::block_on(futures::future::join_all(
++        (0..4).map(|_| probe(looks_then_creates, &root)),
++    ));
++    assert_eq!(found, [IpykernelProbe::Installed; 4]);
++
++    // Another project's probes do not wait: each of these two ends only once the other started.
++    let (one, other) = (root.join("one"), root.join("other"));
++    std::fs::create_dir_all(&one).unwrap();
++    std::fs::create_dir_all(&other).unwrap();
++    let meets = |sibling: &str| {
++        format!(
++            "touch here; for _ in $(seq 200); do [ -e ../{sibling}/here ] && \
++echo ZEO_IPYKERNEL:found && exit 0; sleep 0.05; done; exit 1"
++        )
++    };
++    let met = smol::block_on(futures::future::join(
++        probe(&meets("other"), &one),
++        probe(&meets("one"), &other),
++    ));
++    assert_eq!(met, (IpykernelProbe::Installed, IpykernelProbe::Installed));
 +}
 +
 +#[test]
@@ -1906,10 +1998,10 @@ index 00000000..15cf69ac
 +}
 diff --git a/crates/repl/src/kernels/zeo_kernel_jail_tests.rs b/crates/repl/src/kernels/zeo_kernel_jail_tests.rs
 new file mode 100644
-index 00000000..e735bb0a
+index 00000000..e568c769
 --- /dev/null
 +++ b/crates/repl/src/kernels/zeo_kernel_jail_tests.rs
-@@ -0,0 +1,482 @@
+@@ -0,0 +1,475 @@
 +//! Zeo (operator, 2026-12-18): a jailed project's kernel and interpreter probe run inside its
 +//! jail. The jail is faked by `install_fake_kernel_jail`: a `/bin/sh` wrapper that records the
 +//! argv it was handed and exits -- it never runs it, so no interpreter of the machine runs.
@@ -1919,7 +2011,6 @@ index 00000000..e735bb0a
 +use std::cell::RefCell;
 +use std::path::{Path, PathBuf};
 +use std::rc::Rc;
-+use std::time::{Duration, Instant};
 +
 +use collections::HashMap;
 +use editor::Editor;
@@ -1996,17 +2087,6 @@ index 00000000..e735bb0a
 +        cx,
 +    );
 +    asked
-+}
-+
-+fn wait_for(path: &Path) -> String {
-+    let deadline = Instant::now() + Duration::from_secs(20);
-+    while Instant::now() < deadline {
-+        if let Ok(text) = std::fs::read_to_string(path) {
-+            return text;
-+        }
-+        std::thread::sleep(Duration::from_millis(20));
-+    }
-+    panic!("{} never appeared", path.display());
 +}
 +
 +fn init(cx: &mut TestAppContext) {
@@ -2323,10 +2403,16 @@ index 00000000..e735bb0a
 +/// End to end: a REPL session of a jailed project starts its kernel through the jail -- the
 +/// wrapper is what runs, with the kernelspec's argv (safe module path kept) and a connection file
 +/// in the kernel's own folder, which the jail is asked to map read-write.
++#[cfg(target_os = "linux")]
 +#[gpui::test]
 +async fn test_zeo_a_jailed_projects_kernel_starts_inside_its_jail(cx: &mut TestAppContext) {
++    use crate::zeo_test_kernel::{TestKernels, wait_until};
++
 +    init(cx);
-+    let dir = scratch("kernel");
++    // A folder with a short path: connecting to a socket whose path is over 107 bytes fails at
++    // once, and the start that fails kills the jail, perhaps before it has written the marker.
++    let test_kernels = TestKernels::new("jailed");
++    let dir = test_kernels.project_root();
 +    let marker = dir.join("JAILED");
 +    let kernels = dir.join("kernels");
 +    let fs = FakeFs::new(cx.executor());
@@ -2373,9 +2459,9 @@ index 00000000..e735bb0a
 +        let editor = cx.new(|cx| Editor::for_buffer(buffer, Some(project.clone()), window, cx));
 +        cx.new(|cx| Session::new(editor.downgrade(), fs.clone(), spec, window, cx))
 +    });
-+    cx.run_until_parked();
++    wait_until(cx, "the jail ran", |_| marker.exists());
 +
-+    let argv = wait_for(&marker);
++    let argv = std::fs::read_to_string(&marker).unwrap();
 +    let argv: Vec<&str> = argv.lines().collect();
 +    assert_eq!(argv[0], "python3", "{argv:?}");
 +    assert_eq!(argv[1], "-c", "the safe module path is kept: {argv:?}");
@@ -2390,7 +2476,6 @@ index 00000000..e735bb0a
 +    assert_eq!(asked[0].1.len(), 1, "one folder to map: {:?}", asked[0].1);
 +    assert!(Path::new(connection).starts_with(&asked[0].1[0]));
 +    drop(session);
-+    std::fs::remove_dir_all(&dir).ok();
 +}
 diff --git a/crates/repl/src/notebook/notebook_ui.rs b/crates/repl/src/notebook/notebook_ui.rs
 index 2bd8a292..ea363cc4 100644
