@@ -140,6 +140,33 @@ leaves no folder. Red, one at a time, restored after each: no bootstrap (2 fail)
 whether passed or not; `except` narrowed; a silent probe taken for Missing; the folder not
 removed (2 fail); the exit not awaited; no redaction.
 
+Added 2026-12-19 (operator): **choosing a Python without ipykernel installs nothing in a jailed
+project.** Upstream installs ipykernel when such an interpreter is chosen, and the install runs
+that interpreter (`python -m pip install ipykernel`, or `uv pip install` for a uv environment).
+In a jailed project it is the project's own, a file the agent can write, so the click ran it
+outside the jail with the operator's rights.
+
+- `zeo_ipykernel_install.rs` is now the public `install_ipykernel_and_assign` (one caller, the
+  REPL menu); upstream's function is `install_ipykernel_on_host`, private to the crate. It asks
+  the same hook as a kernel, and only the answer "this known project is not jailed" reaches
+  upstream's function. Refused: a jailed project, a jail that does not start, and an editor whose
+  project is unknown while a sandbox is installed. A build without kekkai installs as upstream.
+- The refusal (`event=ipykernel_install_refused`) is a toast with the command to run inside the
+  jail, the two hosts pip needs (pypi.org answers, files.pythonhosted.org serves the file) and a
+  Copy Command button. With the project unknown it says only that.
+- Nothing is installed inside the jail by Zeo: pip there needs the two hosts, which are the
+  operator's to allow.
+- `jail_process` refuses a process of an unknown project when a sandbox is installed; it used to
+  answer "not jailed". Kernels and probes ask it too.
+
+Two new strings, in the sixteen catalogs, drafted by hand, not reviewed by native speakers.
+
+Tests: zeo_ipykernel_install_tests.rs, seven; the interpreter is a script that leaves its
+arguments behind, so a refusal is proved by the missing file. Red, one at a time, restored after
+each: jailed taken for not jailed (2 fail); a jail that does not start taken for not jailed (2
+fail, the unknown project's refusal being an error too); an unknown project taken for not jailed
+(1 fails).
+
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
@@ -1086,10 +1113,10 @@ index 085feee9..4206f0d5 100644
                      argv: vec![
 diff --git a/crates/repl/src/kernels/zeo_kernel_jail.rs b/crates/repl/src/kernels/zeo_kernel_jail.rs
 new file mode 100644
-index 00000000..be58a922
+index 00000000..f748136f
 --- /dev/null
 +++ b/crates/repl/src/kernels/zeo_kernel_jail.rs
-@@ -0,0 +1,443 @@
+@@ -0,0 +1,450 @@
 +//! Zeo (security audit §6.61, finding 5's class for kernels; operator, 2026-12-18): a jailed
 +//! project's notebook kernel, REPL kernel and interpreter probe run inside kekkai, with the
 +//! project's jail settings, as its agent does.
@@ -1182,7 +1209,8 @@ index 00000000..be58a922
 +}
 +
 +/// What the jail makes of `command` for `project` (see [`KernelJailFn`]); `Ok(None)` without a
-+/// sandbox or a project.
++/// sandbox. With one, a process whose project is unknown is refused: nobody can say it is not
++/// jailed.
 +pub(crate) fn jail_process(
 +    project: Option<&Entity<Project>>,
 +    command: AgentServerCommand,
@@ -1192,7 +1220,13 @@ index 00000000..be58a922
 +    let hook = cx.update(|cx| KernelJail::hook(cx));
 +    match (hook, project) {
 +        (Some(hook), Some(project)) => hook(project.clone(), command, rw_maps, cx.clone()),
-+        _ => async { Ok(None) }.boxed_local(),
++        (Some(_), None) => async {
++            Err(anyhow::anyhow!(
++                "the project is unknown, so whether it is jailed is too"
++            ))
++        }
++        .boxed_local(),
++        (None, _) => async { Ok(None) }.boxed_local(),
 +    }
 +}
 +
@@ -2379,10 +2413,20 @@ index 2bd8a292..ea363cc4 100644
                  view,
                  window,
 diff --git a/crates/repl/src/repl.rs b/crates/repl/src/repl.rs
-index cb4ff4c4..af4fdc1f 100644
+index cb4ff4c4..7ef29195 100644
 --- a/crates/repl/src/repl.rs
 +++ b/crates/repl/src/repl.rs
-@@ -19,7 +19,10 @@ pub use jupyter_protocol::ExecutionState;
+@@ -8,6 +8,9 @@ mod repl_sessions_ui;
+ mod repl_settings;
+ mod repl_store;
+ mod session;
++mod zeo_ipykernel_install;
++#[cfg(test)]
++mod zeo_ipykernel_install_tests;
+ #[cfg(test)]
+ mod zeo_test_kernel;
+ 
+@@ -19,7 +22,10 @@ pub use jupyter_protocol::ExecutionState;
  use project::Fs;
  
  pub use crate::jupyter_settings::JupyterSettings;
@@ -2394,6 +2438,28 @@ index cb4ff4c4..af4fdc1f 100644
  pub use crate::repl_editor::*;
  pub use crate::repl_sessions_ui::{
      ClearCurrentOutput, ClearOutputs, Interrupt, ReplSessionsPage, Restart, Run, Sessions, Shutdown,
+@@ -27,6 +33,7 @@ pub use crate::repl_sessions_ui::{
+ pub use crate::repl_settings::ReplSettings;
+ pub use crate::repl_store::ReplStore;
+ pub use crate::session::Session;
++pub use crate::zeo_ipykernel_install::install_ipykernel_and_assign;
+ 
+ pub const KERNEL_DOCS_URL: &str = "https://zed.dev/docs/repl#changing-kernels";
+ 
+diff --git a/crates/repl/src/repl_editor.rs b/crates/repl/src/repl_editor.rs
+index d79926c8..07306e95 100644
+--- a/crates/repl/src/repl_editor.rs
++++ b/crates/repl/src/repl_editor.rs
+@@ -74,7 +74,8 @@ pub fn assign_kernelspec(
+     Ok(())
+ }
+ 
+-pub fn install_ipykernel_and_assign(
++/// Zeo: only for a project that is not jailed; [`crate::install_ipykernel_and_assign`] asks first.
++pub(crate) fn install_ipykernel_on_host(
+     kernel_specification: KernelSpecification,
+     weak_editor: WeakEntity<Editor>,
+     window: &mut Window,
 diff --git a/crates/repl/src/session.rs b/crates/repl/src/session.rs
 index 833ebc7f..37d85d82 100644
 --- a/crates/repl/src/session.rs
@@ -2429,6 +2495,385 @@ index 833ebc7f..37d85d82 100644
                  self.fs.clone(),
                  session_view,
                  window,
+diff --git a/crates/repl/src/zeo_ipykernel_install.rs b/crates/repl/src/zeo_ipykernel_install.rs
+new file mode 100644
+index 00000000..7a37db22
+--- /dev/null
++++ b/crates/repl/src/zeo_ipykernel_install.rs
+@@ -0,0 +1,119 @@
++//! Zeo (security audit §6.61, finding 5's class; operator, 2026-12-19): choosing an interpreter
++//! without ipykernel installs it, and the install runs that interpreter. In a jailed project the
++//! interpreter is the project's -- the agent's to change -- so nothing is installed from outside
++//! the jail: Zeo says so and gives the command to run inside it.
++//!
++//! The jail decides as it does for a kernel ([`crate::KernelJail`]). Only its answer that a known
++//! project is not jailed lets the install run; a jail that refuses to start, or an editor whose
++//! project is unknown while a sandbox is installed, does not.
++
++use anyhow::Result;
++use editor::Editor;
++use gpui::{App, ClipboardItem, TaskExt as _, WeakEntity, Window};
++use workspace::{Toast, Workspace, notifications::NotificationId};
++
++use crate::kernels::{PythonEnvKernelSpecification, zeo_kernel_jail};
++use crate::repl_editor::{assign_kernelspec, install_ipykernel_on_host};
++use crate::{JailedProcess, KernelSpecification};
++
++/// Installs ipykernel into `kernel_specification`'s environment and starts its kernel, unless the
++/// editor's project is jailed.
++pub fn install_ipykernel_and_assign(
++    kernel_specification: KernelSpecification,
++    weak_editor: WeakEntity<Editor>,
++    window: &mut Window,
++    cx: &mut App,
++) -> Result<()> {
++    let KernelSpecification::PythonEnv(env_spec) = &kernel_specification else {
++        return assign_kernelspec(kernel_specification, weak_editor, window, cx);
++    };
++    if !zeo_kernel_jail::installed(cx) {
++        return install_ipykernel_on_host(kernel_specification, weak_editor, window, cx);
++    }
++    let env_spec = env_spec.clone();
++    let project = weak_editor
++        .upgrade()
++        .and_then(|editor| editor.read(cx).project().cloned());
++    let workspace = Workspace::for_window(window, cx).map(|workspace| workspace.downgrade());
++    window
++        .spawn(cx, async move |cx| {
++            let answer = zeo_kernel_jail::jail_process(
++                project.as_ref(),
++                zeo_kernel_jail::ipykernel_probe_command(&env_spec.path.to_string_lossy()),
++                Vec::new(),
++                cx,
++            )
++            .await;
++            if let Ok(None) = &answer {
++                return cx.update(|window, cx| {
++                    install_ipykernel_on_host(kernel_specification, weak_editor, window, cx)
++                })?;
++            }
++            log_refusal(&env_spec, &answer);
++            if let Some(workspace) = workspace {
++                workspace.update(cx, |workspace, cx| {
++                    workspace.show_toast(refusal(&env_spec, project.is_some()), cx)
++                })?;
++            }
++            anyhow::Ok(())
++        })
++        .detach_and_log_err(cx);
++    Ok(())
++}
++
++fn log_refusal(env_spec: &PythonEnvKernelSpecification, answer: &Result<Option<JailedProcess>>) {
++    let reason = match answer {
++        Ok(_) => "the project is jailed".to_string(),
++        Err(error) => format!("{error:#}"),
++    };
++    log::warn!(
++        "event=ipykernel_install_refused python={} reason={reason:?}",
++        env_spec.path.display()
++    );
++}
++
++/// Names the refusal's toast.
++pub(crate) struct IpykernelInstallRefused;
++
++/// What the operator reads instead of the install.
++pub(crate) fn refusal_text(env_spec: &PythonEnvKernelSpecification, project_known: bool) -> String {
++    if !project_known {
++        return "ipykernel was not installed: Zeo could not tell whether this project is jailed"
++            .to_string();
++    }
++    format!(
++        "ipykernel was not installed: this project is jailed, and the install would run outside \
++         the jail. Run it inside the jail (the project's agent can), with pypi.org and \
++         files.pythonhosted.org among the jail's allowed hosts: {}",
++        install_command(env_spec)
++    )
++}
++
++fn refusal(env_spec: &PythonEnvKernelSpecification, project_known: bool) -> Toast {
++    let toast = Toast::new(
++        NotificationId::unique::<IpykernelInstallRefused>(),
++        refusal_text(env_spec, project_known),
++    );
++    if !project_known {
++        return toast;
++    }
++    let command = install_command(env_spec);
++    toast.on_click("Copy Command", move |_, cx| {
++        cx.write_to_clipboard(ClipboardItem::new_string(command.clone()))
++    })
++}
++
++/// The command line [`install_ipykernel_on_host`] runs for `env_spec`, as a shell takes it.
++pub(crate) fn install_command(env_spec: &PythonEnvKernelSpecification) -> String {
++    let python = env_spec.path.to_string_lossy();
++    let python = match shlex::try_quote(&python) {
++        Ok(quoted) => quoted.into_owned(),
++        // A NUL, which no path holds.
++        Err(_) => python.into_owned(),
++    };
++    if env_spec.is_uv() {
++        format!("uv pip install ipykernel --python {python}")
++    } else {
++        format!("{python} -m pip install ipykernel")
++    }
++}
+diff --git a/crates/repl/src/zeo_ipykernel_install_tests.rs b/crates/repl/src/zeo_ipykernel_install_tests.rs
+new file mode 100644
+index 00000000..7eb18720
+--- /dev/null
++++ b/crates/repl/src/zeo_ipykernel_install_tests.rs
+@@ -0,0 +1,248 @@
++//! Zeo: ipykernel is installed only into an environment of a project that is not jailed.
++//!
++//! The interpreter is a script that leaves its arguments behind: in every refused case the file
++//! must not exist.
++
++#![cfg(target_os = "linux")]
++
++use std::cell::Cell;
++use std::os::unix::fs::PermissionsExt as _;
++use std::path::{Path, PathBuf};
++use std::rc::Rc;
++
++use editor::Editor;
++use futures::FutureExt as _;
++use gpui::{AppContext as _, Entity, TestAppContext, VisualTestContext};
++use jupyter_protocol::JupyterKernelspec;
++use project::agent_server_store::AgentServerCommand;
++use project::{FakeFs, Project};
++use serde_json::json;
++use util::path;
++use util::rel_path::rel_path;
++use workspace::{MultiWorkspace, Workspace, notifications::NotificationId};
++
++use crate::kernels::{
++    JailedProcess, KernelJail, KernelSpecification, PythonEnvKernelSpecification,
++};
++use crate::repl_store::ReplStore;
++use crate::zeo_ipykernel_install::{
++    IpykernelInstallRefused, install_command, install_ipykernel_and_assign, refusal_text,
++};
++use crate::zeo_test_kernel::wait_until;
++
++/// What the sandbox answers about the project.
++#[derive(Clone, Copy)]
++enum Jail {
++    NotInstalled,
++    NotJailed,
++    Jailed,
++    Refuses,
++}
++
++struct Setup {
++    /// The interpreter, and beside it the arguments it was run with.
++    dir: tempfile::TempDir,
++    spec: PythonEnvKernelSpecification,
++    asked: Rc<Cell<usize>>,
++    project: Entity<Project>,
++    workspace: Entity<Workspace>,
++    editor: Entity<Editor>,
++}
++
++impl Setup {
++    fn ran(&self) -> Option<String> {
++        std::fs::read_to_string(self.dir.path().join("ran")).ok()
++    }
++
++    fn refused(&self, cx: &mut VisualTestContext) -> bool {
++        let refused = NotificationId::unique::<IpykernelInstallRefused>();
++        self.workspace
++            .read_with(cx, |workspace, _| workspace.notification_ids())
++            == [refused]
++    }
++
++    fn install(&self, cx: &mut VisualTestContext) {
++        let spec = KernelSpecification::PythonEnv(self.spec.clone());
++        let editor = self.editor.downgrade();
++        cx.update(|window, cx| install_ipykernel_and_assign(spec, editor, window, cx))
++            .unwrap();
++    }
++}
++
++fn interpreter(dir: &Path) -> PathBuf {
++    let python = dir.join("python");
++    let ran = dir.join("ran");
++    std::fs::write(
++        &python,
++        // Fails, so no kernel is started from it afterwards.
++        format!("#!/bin/sh\necho \"$@\" > '{}'\nexit 1\n", ran.display()),
++    )
++    .unwrap();
++    std::fs::set_permissions(&python, std::fs::Permissions::from_mode(0o755)).unwrap();
++    python
++}
++
++async fn setup<'a>(
++    jail: Jail,
++    kind: &str,
++    editor_has_project: bool,
++    cx: &'a mut TestAppContext,
++) -> (Setup, &'a mut VisualTestContext) {
++    crate::zeo_test_kernel::init(cx);
++    let dir = tempfile::tempdir().unwrap();
++    let python = interpreter(dir.path());
++    let fs = FakeFs::new(cx.executor());
++    fs.insert_tree(path!("/p"), json!({ "main.py": "print(1)\n" }))
++        .await;
++    let asked = Rc::new(Cell::new(0));
++    cx.update(|cx| {
++        ReplStore::init(fs.clone(), cx);
++        if let Jail::NotInstalled = jail {
++            return;
++        }
++        let asked = asked.clone();
++        KernelJail::set(
++            move |_, command, _, _| {
++                asked.set(asked.get() + 1);
++                async move {
++                    match jail {
++                        Jail::NotInstalled | Jail::NotJailed => Ok(None),
++                        Jail::Jailed => Ok(Some(JailedProcess {
++                            command: AgentServerCommand {
++                                path: "/nonexistent/kekkai".into(),
++                                args: vec![command.path.to_string_lossy().into_owned()],
++                                env: None,
++                            },
++                            cwd: "/p".into(),
++                        })),
++                        Jail::Refuses => Err(anyhow::anyhow!("the jail does not start")),
++                    }
++                }
++                .boxed_local()
++            },
++            cx,
++        );
++    });
++    let project = Project::test(fs, [path!("/p").as_ref()], cx).await;
++    let worktree_id = project.read_with(cx, |project, cx| {
++        project.worktrees(cx).next().unwrap().read(cx).id()
++    });
++    let buffer = project
++        .update(cx, |project, cx| {
++            project.open_buffer((worktree_id, rel_path("main.py")), cx)
++        })
++        .await
++        .unwrap();
++    let (multi_workspace, cx) =
++        cx.add_window_view(|window, cx| MultiWorkspace::test_new(project.clone(), window, cx));
++    let workspace = multi_workspace.read_with(cx, |multi, _| multi.workspace().clone());
++    let editor_project = editor_has_project.then(|| project.clone());
++    let editor =
++        cx.update(|window, cx| cx.new(|cx| Editor::for_buffer(buffer, editor_project, window, cx)));
++    let spec = PythonEnvKernelSpecification {
++        venv_path: None,
++        name: "venv".to_string(),
++        path: python.clone(),
++        kernelspec: JupyterKernelspec {
++            argv: vec![python.to_string_lossy().into_owned()],
++            display_name: "venv".to_string(),
++            language: "python".to_string(),
++            interrupt_mode: None,
++            metadata: None,
++            env: None,
++        },
++        has_ipykernel: false,
++        ipykernel_unknown: false,
++        environment_kind: Some(kind.to_string()),
++    };
++    let setup = Setup {
++        dir,
++        spec,
++        asked,
++        project,
++        workspace,
++        editor,
++    };
++    (setup, cx)
++}
++
++/// The refusal is the only thing that happened; a process would have had time to start.
++fn assert_refused(setup: &Setup, cx: &mut VisualTestContext) {
++    setup.install(cx);
++    wait_until(cx, "the install is refused or runs", |cx| {
++        setup.refused(cx) || setup.ran().is_some()
++    });
++    std::thread::sleep(std::time::Duration::from_millis(300));
++    cx.run_until_parked();
++    assert_eq!(setup.ran(), None, "the interpreter ran outside the jail");
++    assert!(setup.refused(cx), "only the refusal is shown");
++}
++
++#[gpui::test]
++async fn a_jailed_project_runs_nothing_and_says_so(cx: &mut TestAppContext) {
++    let (setup, cx) = setup(Jail::Jailed, "venv", true, cx).await;
++    assert_refused(&setup, cx);
++    assert_eq!(setup.asked.get(), 1, "the jail was asked");
++    let _ = &setup.project;
++}
++
++#[gpui::test]
++async fn a_jailed_uv_project_runs_nothing_and_says_so(cx: &mut TestAppContext) {
++    let (setup, cx) = setup(Jail::Jailed, "uv", true, cx).await;
++    assert!(setup.spec.is_uv());
++    assert_refused(&setup, cx);
++}
++
++#[gpui::test]
++async fn a_jail_that_does_not_start_runs_nothing(cx: &mut TestAppContext) {
++    let (setup, cx) = setup(Jail::Refuses, "venv", true, cx).await;
++    assert_refused(&setup, cx);
++}
++
++#[gpui::test]
++async fn an_editor_without_a_project_runs_nothing(cx: &mut TestAppContext) {
++    let (setup, cx) = setup(Jail::NotJailed, "venv", false, cx).await;
++    assert_refused(&setup, cx);
++    assert_eq!(setup.asked.get(), 0, "there was no project to ask about");
++}
++
++#[gpui::test]
++async fn a_project_that_is_not_jailed_still_installs(cx: &mut TestAppContext) {
++    installs(Jail::NotJailed, cx).await;
++}
++
++#[gpui::test]
++async fn without_a_sandbox_the_install_is_upstream_s(cx: &mut TestAppContext) {
++    installs(Jail::NotInstalled, cx).await;
++}
++
++async fn installs(jail: Jail, cx: &mut TestAppContext) {
++    let (setup, cx) = setup(jail, "venv", true, cx).await;
++    setup.install(cx);
++    wait_until(cx, "the interpreter runs", |_| {
++        setup.ran().is_some_and(|ran| !ran.is_empty())
++    });
++    // The refusal's command is the one the install runs.
++    let python = setup.spec.path.display().to_string();
++    assert_eq!(
++        format!("{python} {}", setup.ran().unwrap().trim()),
++        install_command(&setup.spec)
++    );
++    assert!(!setup.refused(cx));
++}
++
++#[gpui::test]
++async fn the_refusal_names_the_command_and_the_hosts(cx: &mut TestAppContext) {
++    let (setup, _) = setup(Jail::Jailed, "uv", true, cx).await;
++    let mut spec = setup.spec;
++    spec.path = "/p/my env/bin/python".into();
++    let text = refusal_text(&spec, true);
++    assert!(
++        text.ends_with(": uv pip install ipykernel --python '/p/my env/bin/python'"),
++        "{text}"
++    );
++    for host in ["pypi.org", "files.pythonhosted.org"] {
++        assert!(text.contains(host), "{text}");
++    }
++    assert!(!refusal_text(&spec, false).contains("pip install"));
++}
 diff --git a/crates/zed/src/main.rs b/crates/zed/src/main.rs
 index d3585b63..34ac741f 100644
 --- a/crates/zed/src/main.rs
@@ -2470,209 +2915,241 @@ index ab77979f..0006f42f 100644
                      } else {
                          repl::install_ipykernel_and_assign(
 diff --git a/crates/zeo_i18n/locales/cs/zed-core.ftl b/crates/zeo_i18n/locales/cs/zed-core.ftl
-index 0e699103..656047d8 100644
+index 0e699103..76da4b0e 100644
 --- a/crates/zeo_i18n/locales/cs/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/cs/zed-core.ftl
-@@ -3922,6 +3922,8 @@ zed-52b4432c982b4f51 = zpracování se nezdařilo pro %1: %2
+@@ -3922,6 +3922,10 @@ zed-52b4432c982b4f51 = zpracování se nezdařilo pro %1: %2
  zed-ce53ba194491d950 = přerušit
  zed-4bc2f9c8622005e3 = ipykernel nainstalován v %1
  zed-b5aa20382a43e609 = ipykernel není nainstalován
 +zed-7a0998564a81e5ee = ipykernel nebyl ověřen
++zed-f9deb403294a2fa1 = ipykernel nebyl nainstalován: tento projekt běží v jailu a instalace by proběhla mimo něj. Spusťte ji uvnitř jailu (může to udělat agent projektu) a mezi povolenými hostiteli jailu mějte pypi.org a files.pythonhosted.org: %1
++zed-15cfdbfe645fcabe = ipykernel nebyl nainstalován: Zeo nedokázal zjistit, zda tento projekt běží v jailu
 +zed-d75fbc7ede2551c4 = Proces kernelu skončil dříve, než byl připraven
  zed-f91d0062de97f733 = obnovit kernelspecs
  zed-89b2a81960c55a4a = spustit
  zed-ab861c2c3a1c3c2a = spustit na místě
 diff --git a/crates/zeo_i18n/locales/de/zed-core.ftl b/crates/zeo_i18n/locales/de/zed-core.ftl
-index c357bf5b..75d34d3c 100644
+index c357bf5b..bbb46bb5 100644
 --- a/crates/zeo_i18n/locales/de/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/de/zed-core.ftl
-@@ -3854,6 +3854,8 @@ zed-52b4432c982b4f51 = Verarbeitung fehlgeschlagen für %1: %2
+@@ -3854,6 +3854,10 @@ zed-52b4432c982b4f51 = Verarbeitung fehlgeschlagen für %1: %2
  zed-ce53ba194491d950 = unterbrechen
  zed-4bc2f9c8622005e3 = ipykernel in %1 installiert
  zed-b5aa20382a43e609 = ipykernel nicht installiert
 +zed-7a0998564a81e5ee = ipykernel nicht geprüft
++zed-f9deb403294a2fa1 = ipykernel wurde nicht installiert: Dieses Projekt läuft in einem Jail, und die Installation würde außerhalb davon ausgeführt. Führen Sie sie im Jail aus (der Agent des Projekts kann das), mit pypi.org und files.pythonhosted.org unter den erlaubten Hosts des Jails: %1
++zed-15cfdbfe645fcabe = ipykernel wurde nicht installiert: Zeo konnte nicht feststellen, ob dieses Projekt in einem Jail läuft
 +zed-d75fbc7ede2551c4 = Der Prozess des Kernels endete, bevor er bereit war
  zed-f91d0062de97f733 = Kernelspecs aktualisieren
  zed-89b2a81960c55a4a = ausführen
  zed-ab861c2c3a1c3c2a = an Ort und Stelle ausführen
 diff --git a/crates/zeo_i18n/locales/en-US/zed-core.ftl b/crates/zeo_i18n/locales/en-US/zed-core.ftl
-index 34e3c768..78d47975 100644
+index 34e3c768..5ef825a7 100644
 --- a/crates/zeo_i18n/locales/en-US/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/en-US/zed-core.ftl
-@@ -9814,6 +9814,8 @@ zed-ce53ba194491d950 = interrupt
+@@ -9814,6 +9814,10 @@ zed-ce53ba194491d950 = interrupt
  zed-4bc2f9c8622005e3 = ipykernel installed in %1
  # repl
  zed-b5aa20382a43e609 = ipykernel not installed
 +zed-7a0998564a81e5ee = ipykernel not checked
++zed-f9deb403294a2fa1 = ipykernel was not installed: this project is jailed, and the install would run outside the jail. Run it inside the jail (the project's agent can), with pypi.org and files.pythonhosted.org among the jail's allowed hosts: %1
++zed-15cfdbfe645fcabe = ipykernel was not installed: Zeo could not tell whether this project is jailed
 +zed-d75fbc7ede2551c4 = The kernel's process ended before it was ready
  # repl
  zed-3be3cac0a43c7651 = kernel-zed-%1.json
  # repl
 diff --git a/crates/zeo_i18n/locales/es/zed-core.ftl b/crates/zeo_i18n/locales/es/zed-core.ftl
-index a4ef774f..f98bc9e5 100644
+index a4ef774f..feb24913 100644
 --- a/crates/zeo_i18n/locales/es/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/es/zed-core.ftl
-@@ -3898,6 +3898,8 @@ zed-52b4432c982b4f51 = falló el procesamiento de %1: %2
+@@ -3898,6 +3898,10 @@ zed-52b4432c982b4f51 = falló el procesamiento de %1: %2
  zed-ce53ba194491d950 = interrumpir
  zed-4bc2f9c8622005e3 = ipykernel instalado en %1
  zed-b5aa20382a43e609 = ipykernel no está instalado
 +zed-7a0998564a81e5ee = ipykernel sin comprobar
++zed-f9deb403294a2fa1 = ipykernel no se instaló: este proyecto está en un jail y la instalación se ejecutaría fuera de él. Ejecútala dentro del jail (el agente del proyecto puede hacerlo), con pypi.org y files.pythonhosted.org entre los hosts permitidos del jail: %1
++zed-15cfdbfe645fcabe = ipykernel no se instaló: Zeo no pudo determinar si este proyecto está en un jail
 +zed-d75fbc7ede2551c4 = El proceso del kernel terminó antes de estar listo
  zed-f91d0062de97f733 = actualizar los kernelspecs
  zed-89b2a81960c55a4a = ejecutar
  zed-ab861c2c3a1c3c2a = ejecutar en el sitio
 diff --git a/crates/zeo_i18n/locales/fr/zed-core.ftl b/crates/zeo_i18n/locales/fr/zed-core.ftl
-index 150b54da..26ccb053 100644
+index 150b54da..db994eef 100644
 --- a/crates/zeo_i18n/locales/fr/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/fr/zed-core.ftl
-@@ -3885,6 +3885,8 @@ zed-52b4432c982b4f51 = échec du traitement pour %1 : %2
+@@ -3885,6 +3885,10 @@ zed-52b4432c982b4f51 = échec du traitement pour %1 : %2
  zed-ce53ba194491d950 = interrompre
  zed-4bc2f9c8622005e3 = ipykernel installé dans %1
  zed-b5aa20382a43e609 = ipykernel non installé
 +zed-7a0998564a81e5ee = ipykernel non vérifié
++zed-f9deb403294a2fa1 = ipykernel n'a pas été installé : ce projet est dans un jail, et l'installation s'exécuterait en dehors. Exécutez-la dans le jail (l'agent du projet peut le faire), avec pypi.org et files.pythonhosted.org parmi les hôtes autorisés du jail : %1
++zed-15cfdbfe645fcabe = ipykernel n'a pas été installé : Zeo n'a pas pu déterminer si ce projet est dans un jail
 +zed-d75fbc7ede2551c4 = Le processus du noyau s'est terminé avant d'être prêt
  zed-f91d0062de97f733 = actualiser les kernelspecs
  zed-89b2a81960c55a4a = exécuter
  zed-ab861c2c3a1c3c2a = exécuter sur place
 diff --git a/crates/zeo_i18n/locales/it/zed-core.ftl b/crates/zeo_i18n/locales/it/zed-core.ftl
-index e50d1ae8..cd10acc0 100644
+index e50d1ae8..a391fb30 100644
 --- a/crates/zeo_i18n/locales/it/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/it/zed-core.ftl
-@@ -3894,6 +3894,8 @@ zed-52b4432c982b4f51 = gestione non riuscita per %1: %2
+@@ -3894,6 +3894,10 @@ zed-52b4432c982b4f51 = gestione non riuscita per %1: %2
  zed-ce53ba194491d950 = interrompere
  zed-4bc2f9c8622005e3 = ipykernel installato in %1
  zed-b5aa20382a43e609 = ipykernel non installato
 +zed-7a0998564a81e5ee = ipykernel non verificato
++zed-f9deb403294a2fa1 = ipykernel non è stato installato: questo progetto è in un jail e l'installazione verrebbe eseguita all'esterno. Eseguila dentro il jail (può farlo l'agente del progetto), con pypi.org e files.pythonhosted.org tra gli host consentiti del jail: %1
++zed-15cfdbfe645fcabe = ipykernel non è stato installato: Zeo non è riuscito a stabilire se questo progetto è in un jail
 +zed-d75fbc7ede2551c4 = Il processo del kernel è terminato prima di essere pronto
  zed-f91d0062de97f733 = aggiornare specifiche dei kernel
  zed-89b2a81960c55a4a = eseguire
  zed-ab861c2c3a1c3c2a = eseguire sul posto
 diff --git a/crates/zeo_i18n/locales/ja/zed-core.ftl b/crates/zeo_i18n/locales/ja/zed-core.ftl
-index d668b00c..92e06e99 100644
+index d668b00c..acd74629 100644
 --- a/crates/zeo_i18n/locales/ja/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/ja/zed-core.ftl
-@@ -3895,6 +3895,8 @@ zed-52b4432c982b4f51 = %1 の処理に失敗しました: %2
+@@ -3895,6 +3895,10 @@ zed-52b4432c982b4f51 = %1 の処理に失敗しました: %2
  zed-ce53ba194491d950 = 中断
  zed-4bc2f9c8622005e3 = %1 に ipykernel をインストールしました
  zed-b5aa20382a43e609 = ipykernel がインストールされていません
 +zed-7a0998564a81e5ee = ipykernel は未確認です
++zed-f9deb403294a2fa1 = ipykernel はインストールされませんでした。このプロジェクトは jail 内で動作しており、インストールは jail の外で実行されてしまいます。jail の許可ホストに pypi.org と files.pythonhosted.org を加え、jail 内で実行してください（プロジェクトのエージェントが実行できます）: %1
++zed-15cfdbfe645fcabe = ipykernel はインストールされませんでした。このプロジェクトが jail 内で動作しているかどうかを Zeo が判断できませんでした
 +zed-d75fbc7ede2551c4 = カーネルのプロセスは準備が整う前に終了しました
  zed-f91d0062de97f733 = カーネル仕様を更新
  zed-89b2a81960c55a4a = 実行
  zed-ab861c2c3a1c3c2a = その場で実行
 diff --git a/crates/zeo_i18n/locales/ko/zed-core.ftl b/crates/zeo_i18n/locales/ko/zed-core.ftl
-index abf4b2d5..03961567 100644
+index abf4b2d5..ad2fb2be 100644
 --- a/crates/zeo_i18n/locales/ko/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/ko/zed-core.ftl
-@@ -3927,6 +3927,8 @@ zed-52d69cc37a944480 = 커널에 실행 요청을 보내지 못했습니다(커
+@@ -3927,6 +3927,10 @@ zed-52d69cc37a944480 = 커널에 실행 요청을 보내지 못했습니다(커
  zed-52b4432c982b4f51 = %1에 대한 처리 실패: %2
  zed-4bc2f9c8622005e3 = ipykernel이 %1에 설치됨
  zed-b5aa20382a43e609 = ipykernel이 설치되어 있지 않습니다
 +zed-7a0998564a81e5ee = ipykernel을 확인하지 못했습니다
++zed-f9deb403294a2fa1 = ipykernel이 설치되지 않았습니다. 이 프로젝트는 jail에서 실행되며, 설치는 jail 밖에서 실행됩니다. jail의 허용 호스트에 pypi.org와 files.pythonhosted.org를 포함하고 jail 안에서 실행하세요(프로젝트의 에이전트가 실행할 수 있습니다): %1
++zed-15cfdbfe645fcabe = ipykernel이 설치되지 않았습니다. 이 프로젝트가 jail에서 실행되는지 Zeo가 확인할 수 없었습니다
 +zed-d75fbc7ede2551c4 = 커널 프로세스가 준비되기 전에 종료되었습니다
  zed-f91d0062de97f733 = kernelspecs 새로 고침
  zed-89b2a81960c55a4a = 실행
  zed-ab861c2c3a1c3c2a = 현재 위치에서 실행
 diff --git a/crates/zeo_i18n/locales/pl/zed-core.ftl b/crates/zeo_i18n/locales/pl/zed-core.ftl
-index 11cbcff6..a8dfa4c2 100644
+index 11cbcff6..ddad6aca 100644
 --- a/crates/zeo_i18n/locales/pl/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/pl/zed-core.ftl
-@@ -3920,6 +3920,8 @@ zed-52d69cc37a944480 = nie udało się wysłać żądania wykonania do kernela (
+@@ -3920,6 +3920,10 @@ zed-52d69cc37a944480 = nie udało się wysłać żądania wykonania do kernela (
  zed-52b4432c982b4f51 = obsługa nie powiodła się dla %1: %2
  zed-4bc2f9c8622005e3 = ipykernel zainstalowany w %1
  zed-b5aa20382a43e609 = ipykernel nie jest zainstalowany
 +zed-7a0998564a81e5ee = ipykernel nie został sprawdzony
++zed-f9deb403294a2fa1 = Nie zainstalowano ipykernel: ten projekt działa w jailu, a instalacja zostałaby uruchomiona poza nim. Uruchom ją wewnątrz jaila (może to zrobić agent projektu), z pypi.org i files.pythonhosted.org wśród dozwolonych hostów jaila: %1
++zed-15cfdbfe645fcabe = Nie zainstalowano ipykernel: Zeo nie mógł ustalić, czy ten projekt działa w jailu
 +zed-d75fbc7ede2551c4 = Proces kernela zakończył się, zanim był gotowy
  zed-f91d0062de97f733 = odśwież kernelspecs
  zed-89b2a81960c55a4a = uruchom
  zed-ab861c2c3a1c3c2a = uruchom w miejscu
 diff --git a/crates/zeo_i18n/locales/pt-BR/zed-core.ftl b/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
-index 3d7f8c72..eff31b1a 100644
+index 3d7f8c72..98ec5623 100644
 --- a/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
-@@ -3869,6 +3869,8 @@ zed-52b4432c982b4f51 = falha ao processar %1: %2
+@@ -3869,6 +3869,10 @@ zed-52b4432c982b4f51 = falha ao processar %1: %2
  zed-ce53ba194491d950 = interromper
  zed-4bc2f9c8622005e3 = ipykernel instalado em %1
  zed-b5aa20382a43e609 = ipykernel não instalado
 +zed-7a0998564a81e5ee = ipykernel não verificado
++zed-f9deb403294a2fa1 = O ipykernel não foi instalado: este projeto está em um jail, e a instalação rodaria fora dele. Rode-a dentro do jail (o agente do projeto pode fazer isso), com pypi.org e files.pythonhosted.org entre os hosts permitidos do jail: %1
++zed-15cfdbfe645fcabe = O ipykernel não foi instalado: o Zeo não conseguiu determinar se este projeto está em um jail
 +zed-d75fbc7ede2551c4 = O processo do kernel terminou antes de ficar pronto
  zed-f91d0062de97f733 = atualizar kernelspecs
  zed-89b2a81960c55a4a = executar
  zed-ab861c2c3a1c3c2a = executar no local
 diff --git a/crates/zeo_i18n/locales/pt-PT/zed-core.ftl b/crates/zeo_i18n/locales/pt-PT/zed-core.ftl
-index ebabe6e0..25c1b9d3 100644
+index ebabe6e0..804046df 100644
 --- a/crates/zeo_i18n/locales/pt-PT/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/pt-PT/zed-core.ftl
-@@ -3940,6 +3940,8 @@ zed-52b4432c982b4f51 = falha no processamento de %1: %2
+@@ -3940,6 +3940,10 @@ zed-52b4432c982b4f51 = falha no processamento de %1: %2
  zed-ce53ba194491d950 = interromper
  zed-4bc2f9c8622005e3 = ipykernel instalado em %1
  zed-b5aa20382a43e609 = ipykernel não instalado
 +zed-7a0998564a81e5ee = ipykernel não verificado
++zed-f9deb403294a2fa1 = O ipykernel não foi instalado: este projeto está num jail, e a instalação seria executada fora dele. Execute-a dentro do jail (o agente do projeto pode fazê-lo), com pypi.org e files.pythonhosted.org entre os anfitriões permitidos do jail: %1
++zed-15cfdbfe645fcabe = O ipykernel não foi instalado: o Zeo não conseguiu determinar se este projeto está num jail
 +zed-d75fbc7ede2551c4 = O processo do kernel terminou antes de estar pronto
  zed-f91d0062de97f733 = atualizar kernelspecs
  zed-89b2a81960c55a4a = executar
  zed-ab861c2c3a1c3c2a = executar no local
 diff --git a/crates/zeo_i18n/locales/ru/zed-core.ftl b/crates/zeo_i18n/locales/ru/zed-core.ftl
-index a9b28306..e7f207c7 100644
+index a9b28306..b9b7ffa4 100644
 --- a/crates/zeo_i18n/locales/ru/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/ru/zed-core.ftl
-@@ -3894,6 +3894,8 @@ zed-52b4432c982b4f51 = ошибка обработки %1: %2
+@@ -3894,6 +3894,10 @@ zed-52b4432c982b4f51 = ошибка обработки %1: %2
  zed-ce53ba194491d950 = прервать
  zed-4bc2f9c8622005e3 = ipykernel установлен в %1
  zed-b5aa20382a43e609 = ipykernel не установлен
 +zed-7a0998564a81e5ee = ipykernel не проверен
++zed-f9deb403294a2fa1 = ipykernel не установлен: этот проект работает в jail, а установка выполнялась бы вне его. Выполните её внутри jail (это может сделать агент проекта), добавив pypi.org и files.pythonhosted.org в разрешённые хосты jail: %1
++zed-15cfdbfe645fcabe = ipykernel не установлен: Zeo не удалось определить, работает ли этот проект в jail
 +zed-d75fbc7ede2551c4 = Процесс ядра завершился до того, как был готов
  zed-f91d0062de97f733 = обновить спецификации ядер
  zed-89b2a81960c55a4a = выполнить
  zed-ab861c2c3a1c3c2a = выполнить на месте
 diff --git a/crates/zeo_i18n/locales/tr/zed-core.ftl b/crates/zeo_i18n/locales/tr/zed-core.ftl
-index 5a18a491..ba373fa2 100644
+index 5a18a491..848580f4 100644
 --- a/crates/zeo_i18n/locales/tr/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/tr/zed-core.ftl
-@@ -3924,6 +3924,8 @@ zed-52b4432c982b4f51 = %1 için işlem başarısız oldu: %2
+@@ -3924,6 +3924,10 @@ zed-52b4432c982b4f51 = %1 için işlem başarısız oldu: %2
  zed-ce53ba194491d950 = kesme
  zed-4bc2f9c8622005e3 = ipykernel %1 konumuna yüklendi
  zed-b5aa20382a43e609 = ipykernel yüklü değil
 +zed-7a0998564a81e5ee = ipykernel denetlenmedi
++zed-f9deb403294a2fa1 = ipykernel kurulmadı: bu proje bir jail içinde çalışıyor ve kurulum jail dışında çalışırdı. Kurulumu jail içinde çalıştırın (projenin ajanı bunu yapabilir); jail'in izin verilen ana makineleri arasında pypi.org ve files.pythonhosted.org bulunmalı: %1
++zed-15cfdbfe645fcabe = ipykernel kurulmadı: Zeo bu projenin bir jail içinde çalışıp çalışmadığını belirleyemedi
 +zed-d75fbc7ede2551c4 = Kernel işlemi hazır olmadan sona erdi
  zed-f91d0062de97f733 = kernelspec'leri yenile
  zed-89b2a81960c55a4a = çalıştır
  zed-ab861c2c3a1c3c2a = yerinde çalıştır
 diff --git a/crates/zeo_i18n/locales/uk/zed-core.ftl b/crates/zeo_i18n/locales/uk/zed-core.ftl
-index cba9a88e..18b40f57 100644
+index cba9a88e..5dd6bd9b 100644
 --- a/crates/zeo_i18n/locales/uk/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/uk/zed-core.ftl
-@@ -3957,6 +3957,8 @@ zed-52b4432c982b4f51 = помилка обробки для %1: %2
+@@ -3957,6 +3957,10 @@ zed-52b4432c982b4f51 = помилка обробки для %1: %2
  zed-ce53ba194491d950 = переривання
  zed-4bc2f9c8622005e3 = ipykernel встановлено в %1
  zed-b5aa20382a43e609 = ipykernel не встановлено
 +zed-7a0998564a81e5ee = ipykernel не перевірено
++zed-f9deb403294a2fa1 = ipykernel не встановлено: цей проєкт працює в jail, а встановлення виконувалося б поза ним. Виконайте його всередині jail (це може зробити агент проєкту), додавши pypi.org і files.pythonhosted.org до дозволених хостів jail: %1
++zed-15cfdbfe645fcabe = ipykernel не встановлено: Zeo не вдалося визначити, чи працює цей проєкт у jail
 +zed-d75fbc7ede2551c4 = Процес ядра завершився, перш ніж був готовий
  zed-f91d0062de97f733 = оновлення kernelspecs
  zed-89b2a81960c55a4a = виконати
  zed-ab861c2c3a1c3c2a = виконати на місці
 diff --git a/crates/zeo_i18n/locales/zh-CN/zed-core.ftl b/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
-index dc6e8eff..0ff950b9 100644
+index dc6e8eff..4a4725c9 100644
 --- a/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
-@@ -3905,6 +3905,8 @@ zed-52b4432c982b4f51 = 处理%1失败：%2
+@@ -3905,6 +3905,10 @@ zed-52b4432c982b4f51 = 处理%1失败：%2
  zed-ce53ba194491d950 = 中断
  zed-4bc2f9c8622005e3 = ipykernel已安装在%1中
  zed-b5aa20382a43e609 = 未安装ipykernel
 +zed-7a0998564a81e5ee = 未检查ipykernel
++zed-f9deb403294a2fa1 = 未安装 ipykernel：此项目在 jail 中运行，而安装会在 jail 之外执行。请在 jail 内运行以下命令（项目的智能体可以执行），并将 pypi.org 和 files.pythonhosted.org 加入 jail 的允许主机：%1
++zed-15cfdbfe645fcabe = 未安装 ipykernel：Zeo 无法确定此项目是否在 jail 中运行
 +zed-d75fbc7ede2551c4 = 内核进程在就绪之前已结束
  zed-f91d0062de97f733 = 刷新内核规范
  zed-89b2a81960c55a4a = 运行
  zed-ab861c2c3a1c3c2a = 就地运行
 diff --git a/crates/zeo_i18n/locales/zh-TW/zed-core.ftl b/crates/zeo_i18n/locales/zh-TW/zed-core.ftl
-index 44705500..25ed9a44 100644
+index 44705500..ad8f52d9 100644
 --- a/crates/zeo_i18n/locales/zh-TW/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/zh-TW/zed-core.ftl
-@@ -3974,6 +3974,8 @@ zed-52b4432c982b4f51 = %1 的處理失敗：%2
+@@ -3974,6 +3974,10 @@ zed-52b4432c982b4f51 = %1 的處理失敗：%2
  zed-ce53ba194491d950 = 中斷
  zed-4bc2f9c8622005e3 = ipykernel 已安裝於 %1
  zed-b5aa20382a43e609 = 未安裝 ipykernel
 +zed-7a0998564a81e5ee = 未檢查 ipykernel
++zed-f9deb403294a2fa1 = 未安裝 ipykernel：此專案在 jail 中執行，而安裝會在 jail 之外執行。請在 jail 內執行以下命令（專案的代理程式可以執行），並將 pypi.org 和 files.pythonhosted.org 加入 jail 的允許主機：%1
++zed-15cfdbfe645fcabe = 未安裝 ipykernel：Zeo 無法判斷此專案是否在 jail 中執行
 +zed-d75fbc7ede2551c4 = kernel 程序在就緒之前已結束
  zed-f91d0062de97f733 = 重新整理 kernelspecs
  zed-89b2a81960c55a4a = 執行

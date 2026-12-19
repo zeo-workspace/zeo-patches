@@ -62,6 +62,11 @@ escalates, since a SIGKILL by bare pid is exactly what Z10 rules out. Linux is u
 Rebased onto Zed 3eac46f5 (2026-12-11): the unavailable-server answer uses ACP
 SDK 5.8.0's RESOURCE_NOT_FOUND, as 0149 explains.
 
+Amended 2026-12-19: a test build (`settings::ZEO_TEST_BUILD`, 0462) has an ssh-agent folder of
+its own, /tmp/zeo-ssh-test-<pid>: the operator's holds their keys, and the kill switch empties it.
+Test: a_test_never_reaches_the_operator_s_jail_agent.
+Red 2026-12-19 with the guard off, alone: it was the operator's folder.
+
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
@@ -314,7 +319,7 @@ index 42e8b06d..ada493a4 100644
      JailSecret {
          env_name: name.into(),
 diff --git a/crates/agent_sandbox/src/jail_ssh.rs b/crates/agent_sandbox/src/jail_ssh.rs
-index 25bc2c89..8fc8cbc9 100644
+index 25bc2c89..4413d15e 100644
 --- a/crates/agent_sandbox/src/jail_ssh.rs
 +++ b/crates/agent_sandbox/src/jail_ssh.rs
 @@ -1,11 +1,16 @@
@@ -362,7 +367,7 @@ index 25bc2c89..8fc8cbc9 100644
          }
      }
  }
-@@ -83,25 +95,153 @@ pub fn check_socket(
+@@ -83,25 +95,157 @@ pub fn check_socket(
      Ok((socket, folder))
  }
  
@@ -371,8 +376,12 @@ index 25bc2c89..8fc8cbc9 100644
 -pub fn empty_agent(socket: &Path) {
 -    let spawned = smol::process::Command::new("ssh-add")
 +/// The folder of the jails' own agent: one per user, at a fixed place so the operator can
-+/// `ssh-add` to it.
++/// `ssh-add` to it. A test's is its own: the operator's holds their keys, and the kill switch
++/// empties it.
 +pub fn zeo_agent_dir(uid: u32) -> PathBuf {
++    if settings::ZEO_TEST_BUILD {
++        return std::env::temp_dir().join(format!("zeo-ssh-test-{}", std::process::id()));
++    }
 +    std::env::temp_dir().join(format!("zeo-ssh-{uid}"))
 +}
 +
@@ -530,7 +539,7 @@ index 25bc2c89..8fc8cbc9 100644
      }
  }
  
-@@ -153,4 +293,73 @@ mod tests {
+@@ -153,4 +297,82 @@ mod tests {
          // `~/` is the home given.
          assert!(check_socket("~/zeo-ssh/agent.sock", tmp.path(), uid, |_| false).is_ok());
      }
@@ -559,6 +568,15 @@ index 25bc2c89..8fc8cbc9 100644
 +            SshSocketProblem::NotYours,
 +            "a link is not a folder of the user's"
 +        );
++    }
++
++    #[test]
++    fn a_test_never_reaches_the_operator_s_jail_agent() {
++        // SAFETY: getuid(2) cannot fail and touches no memory.
++        let uid = unsafe { libc::getuid() };
++        let real = std::env::temp_dir().join(format!("zeo-ssh-{uid}"));
++        assert_ne!(zeo_agent_dir(uid), real);
++        assert!(!current_user_agent_socket().starts_with(&real));
 +    }
 +
 +    #[test]

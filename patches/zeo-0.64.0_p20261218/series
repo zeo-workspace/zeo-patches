@@ -359,6 +359,10 @@
 0370-agent-native-hooks-tool-input-as-claude-code-sees-it-subagentstop-no-file-read-per-call-background-deny.patch
 # 0371: the en-US catalog follows 0369 (the hook ask prompt), which left it 3 strings behind.
 0371-zeo-i18n-the-catalog-follows-0369-the-hook-ask-prompt-and-its-cancel-message.patch
+# 0462 (operator, 2026-12-19): settings::ZEO_TEST_BUILD, true only in a test build, so no test finds
+# the operator's own kyomei, kekkai, azukari or ssh-agent folder. Ungrouped and before 0398, its first
+# user; the grouped ones (0217, 0223, 0235, 0270, 0393) apply later.
+0462-settings-a-test-build-is-known-at-compile-time-so-no-test-reaches-the-operator-s-programs.patch
 # 0398 (§6.83 step 4): the companions table compiled in (crates/project/companions, held to
 # zeo-patches' `companions` by check-sync.sh) and read against what Zeo finds; Plus or the TUI
 # older than it fails to start as upstream's upgrade panel. Ungrouped: the adapters need no flag,

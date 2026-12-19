@@ -534,10 +534,10 @@ index 3400a79c..93c414b2 100644
      crate::zeo_voice_rows::add_renderers(renderers);
  }
 diff --git a/crates/zeo_i18n/locales/cs/zed-core.ftl b/crates/zeo_i18n/locales/cs/zed-core.ftl
-index 656047d8..31e44323 100644
+index 76da4b0e..d5afba87 100644
 --- a/crates/zeo_i18n/locales/cs/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/cs/zed-core.ftl
-@@ -7188,3 +7188,7 @@ zed-caf4b0394ae5994a = Název proměnné prostředí, která obsahuje klíč API
+@@ -7190,3 +7190,7 @@ zed-caf4b0394ae5994a = Název proměnné prostředí, která obsahuje klíč API
  zed-97cd82e84d3b3fba = Naposledy použitý
  zed-48d78afb300606ab = Nejmenší
  zed-c1a4e2a7a8e20d58 = Základní
@@ -546,10 +546,10 @@ index 656047d8..31e44323 100644
 +zed-38cf5140c834536f = Program kyomei
 +zed-a3ad7d8930538839 = Program kyomei, který uchovává vaše účty AI, jako úplná cesta. Prázdné: Zeo hledá kyomei v PATH. Jakmile je nalezen, zobrazí se stránka AI účty (kyomei).
 diff --git a/crates/zeo_i18n/locales/de/zed-core.ftl b/crates/zeo_i18n/locales/de/zed-core.ftl
-index 0b83ed81..c3373ef6 100644
+index 2a439167..54007abe 100644
 --- a/crates/zeo_i18n/locales/de/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/de/zed-core.ftl
-@@ -7165,3 +7165,7 @@ zed-caf4b0394ae5994a = Der Name der Umgebungsvariablen, die den API-Schlüssel d
+@@ -7167,3 +7167,7 @@ zed-caf4b0394ae5994a = Der Name der Umgebungsvariablen, die den API-Schlüssel d
  zed-97cd82e84d3b3fba = Zuletzt verwendet
  zed-48d78afb300606ab = Winzig
  zed-c1a4e2a7a8e20d58 = Basis
@@ -558,10 +558,10 @@ index 0b83ed81..c3373ef6 100644
 +zed-38cf5140c834536f = kyomei-Programm
 +zed-a3ad7d8930538839 = Das kyomei-Programm, das deine KI-Konten verwaltet, als vollständiger Pfad. Leer: Zeo sucht kyomei im PATH. Sobald es gefunden ist, erscheint die Seite KI-Konten (kyomei).
 diff --git a/crates/zeo_i18n/locales/en-US/zed-core.ftl b/crates/zeo_i18n/locales/en-US/zed-core.ftl
-index 53b06093..01bc02af 100644
+index 4b393deb..50c1c103 100644
 --- a/crates/zeo_i18n/locales/en-US/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/en-US/zed-core.ftl
-@@ -11799,6 +11799,8 @@ zed-90d36441e7cb601c = The icon theme to use when mode is set to dark, or when m
+@@ -11801,6 +11801,8 @@ zed-90d36441e7cb601c = The icon theme to use when mode is set to dark, or when m
  # settings_ui
  zed-b5d9cf4c81f7bb8e = The icon theme to use when mode is set to light, or when mode is set to system and it is in light mode.
  # settings_ui
@@ -570,7 +570,7 @@ index 53b06093..01bc02af 100644
  zed-4bd8e69fa1d9213f = The language of Zeo's interface. System follows your desktop's languages; a screen not translated yet stays in English.
  # settings_ui
  zed-6cf88a691f72caaf = The language you speak, as a two-letter code such as en or pt; auto lets the model detect it.
-@@ -12497,6 +12499,8 @@ zed-5bd2ddb172921f8d = focus previous nav entry
+@@ -12499,6 +12501,8 @@ zed-5bd2ddb172921f8d = focus previous nav entry
  # settings_ui
  zed-a7305fb4bf70f965 = focus previous root nav entry
  # settings_ui
@@ -580,10 +580,10 @@ index 53b06093..01bc02af 100644
  # settings_ui
  zed-ae55d53ba763b5e8 = mcp-configure-btn-%1
 diff --git a/crates/zeo_i18n/locales/es/zed-core.ftl b/crates/zeo_i18n/locales/es/zed-core.ftl
-index a9da0022..a418469a 100644
+index dec0e3d6..c0caa85d 100644
 --- a/crates/zeo_i18n/locales/es/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/es/zed-core.ftl
-@@ -7238,3 +7238,7 @@ zed-caf4b0394ae5994a = El nombre de la variable de entorno que contiene la clave
+@@ -7240,3 +7240,7 @@ zed-caf4b0394ae5994a = El nombre de la variable de entorno que contiene la clave
  zed-97cd82e84d3b3fba = Último usado
  zed-48d78afb300606ab = Mínimo
  zed-c1a4e2a7a8e20d58 = Base
@@ -592,10 +592,10 @@ index a9da0022..a418469a 100644
 +zed-38cf5140c834536f = Programa kyomei
 +zed-a3ad7d8930538839 = El programa kyomei que guarda tus cuentas de IA, como ruta completa. Vacío: Zeo busca kyomei en el PATH. Cuando lo encuentra, aparece la página Cuentas de IA (kyomei).
 diff --git a/crates/zeo_i18n/locales/fr/zed-core.ftl b/crates/zeo_i18n/locales/fr/zed-core.ftl
-index fb78be91..682d204c 100644
+index 351d3f90..6c288617 100644
 --- a/crates/zeo_i18n/locales/fr/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/fr/zed-core.ftl
-@@ -7193,3 +7193,7 @@ zed-caf4b0394ae5994a = Le nom de la variable d'environnement qui contient la cl
+@@ -7195,3 +7195,7 @@ zed-caf4b0394ae5994a = Le nom de la variable d'environnement qui contient la cl
  zed-97cd82e84d3b3fba = Dernier utilisé
  zed-48d78afb300606ab = Minuscule
  zed-c1a4e2a7a8e20d58 = Base
@@ -604,10 +604,10 @@ index fb78be91..682d204c 100644
 +zed-38cf5140c834536f = Programme kyomei
 +zed-a3ad7d8930538839 = Le programme kyomei qui conserve vos comptes d'IA, sous forme de chemin complet. Vide : Zeo cherche kyomei dans le PATH. Une fois trouvé, la page Comptes IA (kyomei) apparaît.
 diff --git a/crates/zeo_i18n/locales/it/zed-core.ftl b/crates/zeo_i18n/locales/it/zed-core.ftl
-index dd9d8618..5d762ed9 100644
+index cd887409..dd789a82 100644
 --- a/crates/zeo_i18n/locales/it/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/it/zed-core.ftl
-@@ -7214,3 +7214,7 @@ zed-caf4b0394ae5994a = Il nome della variabile d'ambiente che contiene la chiave
+@@ -7216,3 +7216,7 @@ zed-caf4b0394ae5994a = Il nome della variabile d'ambiente che contiene la chiave
  zed-97cd82e84d3b3fba = Ultimo usato
  zed-48d78afb300606ab = Minimo
  zed-c1a4e2a7a8e20d58 = Base
@@ -616,10 +616,10 @@ index dd9d8618..5d762ed9 100644
 +zed-38cf5140c834536f = Programma kyomei
 +zed-a3ad7d8930538839 = Il programma kyomei che custodisce i tuoi account IA, come percorso completo. Vuoto: Zeo cerca kyomei nel PATH. Una volta trovato, compare la pagina Account IA (kyomei).
 diff --git a/crates/zeo_i18n/locales/ja/zed-core.ftl b/crates/zeo_i18n/locales/ja/zed-core.ftl
-index 46df7ea9..3e774e4c 100644
+index c61c2a60..90bbf39d 100644
 --- a/crates/zeo_i18n/locales/ja/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/ja/zed-core.ftl
-@@ -7254,3 +7254,7 @@ zed-caf4b0394ae5994a = サービスの API キーを保持する環境変数の
+@@ -7256,3 +7256,7 @@ zed-caf4b0394ae5994a = サービスの API キーを保持する環境変数の
  zed-97cd82e84d3b3fba = 最後に使ったもの
  zed-48d78afb300606ab = 極小
  zed-c1a4e2a7a8e20d58 = 基本
@@ -628,10 +628,10 @@ index 46df7ea9..3e774e4c 100644
 +zed-38cf5140c834536f = kyomei プログラム
 +zed-a3ad7d8930538839 = AI アカウントを保管する kyomei プログラムの完全なパスです。空の場合、Zeo は PATH から kyomei を探します。見つかると AI アカウント (kyomei) ページが表示されます。
 diff --git a/crates/zeo_i18n/locales/ko/zed-core.ftl b/crates/zeo_i18n/locales/ko/zed-core.ftl
-index 03961567..d07343ac 100644
+index ad2fb2be..ea3f01e8 100644
 --- a/crates/zeo_i18n/locales/ko/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/ko/zed-core.ftl
-@@ -7226,3 +7226,7 @@ zed-caf4b0394ae5994a = 서비스의 API 키가 들어 있는 환경 변수의 
+@@ -7228,3 +7228,7 @@ zed-caf4b0394ae5994a = 서비스의 API 키가 들어 있는 환경 변수의 
  zed-97cd82e84d3b3fba = 마지막으로 사용한 항목
  zed-48d78afb300606ab = 초소형
  zed-c1a4e2a7a8e20d58 = 기본
@@ -640,10 +640,10 @@ index 03961567..d07343ac 100644
 +zed-38cf5140c834536f = kyomei 프로그램
 +zed-a3ad7d8930538839 = AI 계정을 보관하는 kyomei 프로그램의 전체 경로입니다. 비어 있으면 Zeo가 PATH에서 kyomei를 찾습니다. 찾으면 AI 계정(kyomei) 페이지가 목록에 나타납니다.
 diff --git a/crates/zeo_i18n/locales/pl/zed-core.ftl b/crates/zeo_i18n/locales/pl/zed-core.ftl
-index a8dfa4c2..5cae4a09 100644
+index ddad6aca..8d789564 100644
 --- a/crates/zeo_i18n/locales/pl/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/pl/zed-core.ftl
-@@ -7187,3 +7187,7 @@ zed-caf4b0394ae5994a = Nazwa zmiennej środowiskowej, która zawiera klucz API u
+@@ -7189,3 +7189,7 @@ zed-caf4b0394ae5994a = Nazwa zmiennej środowiskowej, która zawiera klucz API u
  zed-97cd82e84d3b3fba = Ostatnio używany
  zed-48d78afb300606ab = Najmniejszy
  zed-c1a4e2a7a8e20d58 = Podstawowy
@@ -652,10 +652,10 @@ index a8dfa4c2..5cae4a09 100644
 +zed-38cf5140c834536f = Program kyomei
 +zed-a3ad7d8930538839 = Program kyomei, który przechowuje twoje konta AI, jako pełna ścieżka. Puste: Zeo szuka kyomei w PATH. Gdy go znajdzie, pojawi się strona Konta AI (kyomei).
 diff --git a/crates/zeo_i18n/locales/pt-BR/zed-core.ftl b/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
-index e2708a34..b4ba4f10 100644
+index 77cf99bf..c3458585 100644
 --- a/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
-@@ -7192,3 +7192,7 @@ zed-caf4b0394ae5994a = O nome da variável de ambiente que guarda a chave de API
+@@ -7194,3 +7194,7 @@ zed-caf4b0394ae5994a = O nome da variável de ambiente que guarda a chave de API
  zed-97cd82e84d3b3fba = Último usado
  zed-48d78afb300606ab = Mínimo
  zed-c1a4e2a7a8e20d58 = Base
@@ -664,10 +664,10 @@ index e2708a34..b4ba4f10 100644
 +zed-38cf5140c834536f = Programa kyomei
 +zed-a3ad7d8930538839 = O programa kyomei que guarda suas contas de IA, como caminho completo. Vazio: o Zeo procura o kyomei no PATH. Quando ele é encontrado, a página Contas de IA (kyomei) aparece.
 diff --git a/crates/zeo_i18n/locales/pt-PT/zed-core.ftl b/crates/zeo_i18n/locales/pt-PT/zed-core.ftl
-index 25c1b9d3..372c6dc0 100644
+index 804046df..80ac6850 100644
 --- a/crates/zeo_i18n/locales/pt-PT/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/pt-PT/zed-core.ftl
-@@ -7209,3 +7209,7 @@ zed-caf4b0394ae5994a = O nome da variável de ambiente que contém a chave de AP
+@@ -7211,3 +7211,7 @@ zed-caf4b0394ae5994a = O nome da variável de ambiente que contém a chave de AP
  zed-97cd82e84d3b3fba = Último utilizado
  zed-48d78afb300606ab = Mínimo
  zed-c1a4e2a7a8e20d58 = Base
@@ -676,10 +676,10 @@ index 25c1b9d3..372c6dc0 100644
 +zed-38cf5140c834536f = Programa kyomei
 +zed-a3ad7d8930538839 = O programa kyomei que guarda as suas contas de IA, como caminho completo. Vazio: o Zeo procura o kyomei no PATH. Quando é encontrado, a página Contas de IA (kyomei) aparece.
 diff --git a/crates/zeo_i18n/locales/ru/zed-core.ftl b/crates/zeo_i18n/locales/ru/zed-core.ftl
-index 53e85429..e5493798 100644
+index b8b24906..629c2442 100644
 --- a/crates/zeo_i18n/locales/ru/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/ru/zed-core.ftl
-@@ -7256,3 +7256,7 @@ zed-caf4b0394ae5994a = Имя переменной окружения, в кот
+@@ -7258,3 +7258,7 @@ zed-caf4b0394ae5994a = Имя переменной окружения, в кот
  zed-97cd82e84d3b3fba = Последний использованный
  zed-48d78afb300606ab = Минимальная
  zed-c1a4e2a7a8e20d58 = Базовая
@@ -688,10 +688,10 @@ index 53e85429..e5493798 100644
 +zed-38cf5140c834536f = Программа kyomei
 +zed-a3ad7d8930538839 = Программа kyomei, которая хранит ваши учётные записи ИИ, в виде полного пути. Пусто: Zeo ищет kyomei в PATH. Когда она найдена, появляется страница Учётные записи ИИ (kyomei).
 diff --git a/crates/zeo_i18n/locales/tr/zed-core.ftl b/crates/zeo_i18n/locales/tr/zed-core.ftl
-index ba373fa2..604238af 100644
+index 848580f4..6cebca73 100644
 --- a/crates/zeo_i18n/locales/tr/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/tr/zed-core.ftl
-@@ -7214,3 +7214,7 @@ zed-caf4b0394ae5994a = Hizmetin API anahtarını tutan ortam değişkeninin adı
+@@ -7216,3 +7216,7 @@ zed-caf4b0394ae5994a = Hizmetin API anahtarını tutan ortam değişkeninin adı
  zed-97cd82e84d3b3fba = Son Kullanılan
  zed-48d78afb300606ab = En Küçük
  zed-c1a4e2a7a8e20d58 = Temel
@@ -700,10 +700,10 @@ index ba373fa2..604238af 100644
 +zed-38cf5140c834536f = kyomei programı
 +zed-a3ad7d8930538839 = Yapay zekâ hesaplarınızı tutan kyomei programının tam yolu. Boş: Zeo, kyomei'yi PATH'te arar. Bulunduğunda AI Hesapları (kyomei) sayfası listelenir.
 diff --git a/crates/zeo_i18n/locales/uk/zed-core.ftl b/crates/zeo_i18n/locales/uk/zed-core.ftl
-index 18b40f57..d6c04d28 100644
+index 5dd6bd9b..8d88f69c 100644
 --- a/crates/zeo_i18n/locales/uk/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/uk/zed-core.ftl
-@@ -7278,3 +7278,7 @@ zed-caf4b0394ae5994a = Назва змінної середовища, яка м
+@@ -7280,3 +7280,7 @@ zed-caf4b0394ae5994a = Назва змінної середовища, яка м
  zed-97cd82e84d3b3fba = Останній використаний
  zed-48d78afb300606ab = Найменша
  zed-c1a4e2a7a8e20d58 = Базова
@@ -712,10 +712,10 @@ index 18b40f57..d6c04d28 100644
 +zed-38cf5140c834536f = Програма kyomei
 +zed-a3ad7d8930538839 = Програма kyomei, яка зберігає ваші облікові записи ШІ, у вигляді повного шляху. Порожньо: Zeo шукає kyomei у PATH. Коли її знайдено, з'являється сторінка AI-акаунти (kyomei).
 diff --git a/crates/zeo_i18n/locales/zh-CN/zed-core.ftl b/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
-index 8447ca27..0cbca42c 100644
+index ae83f26a..2a6adb09 100644
 --- a/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
-@@ -7271,3 +7271,7 @@ zed-caf4b0394ae5994a = 保存该服务API密钥的环境变量的名称。请在
+@@ -7273,3 +7273,7 @@ zed-caf4b0394ae5994a = 保存该服务API密钥的环境变量的名称。请在
  zed-97cd82e84d3b3fba = 上次使用的智能体
  zed-48d78afb300606ab = 微型
  zed-c1a4e2a7a8e20d58 = 基础
@@ -724,10 +724,10 @@ index 8447ca27..0cbca42c 100644
 +zed-38cf5140c834536f = kyomei 程序
 +zed-a3ad7d8930538839 = 保管你的 AI 账户的 kyomei 程序的完整路径。留空：Zeo 在 PATH 中查找 kyomei。找到后，会列出 AI 账户 (kyomei) 页面。
 diff --git a/crates/zeo_i18n/locales/zh-TW/zed-core.ftl b/crates/zeo_i18n/locales/zh-TW/zed-core.ftl
-index 25ed9a44..f6dabc2b 100644
+index ad8f52d9..410c7a46 100644
 --- a/crates/zeo_i18n/locales/zh-TW/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/zh-TW/zed-core.ftl
-@@ -7315,3 +7315,7 @@ zed-caf4b0394ae5994a = 儲存該服務 API 金鑰的環境變數名稱。請在
+@@ -7317,3 +7317,7 @@ zed-caf4b0394ae5994a = 儲存該服務 API 金鑰的環境變數名稱。請在
  zed-97cd82e84d3b3fba = 上次使用的 Agent
  zed-48d78afb300606ab = 微型
  zed-c1a4e2a7a8e20d58 = 基礎

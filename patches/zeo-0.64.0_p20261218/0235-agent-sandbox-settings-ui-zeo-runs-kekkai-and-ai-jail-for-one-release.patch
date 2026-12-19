@@ -97,6 +97,12 @@ at /usr/bin/ai-jail". The probe now keeps the name the binary gives itself on
 `--help`'s first line (`JailBinary::name`), and the version line says it in all
 nine locales: "ai-jail 3.7.1 at ..." on the fallback, "kekkai 3.7.1 at ..." once
 renamed.
+
+Amended 2026-12-19: `probe::locate` without a setting finds nothing in a test build
+(`settings::ZEO_TEST_BUILD`, 0462); kekkai keeps its policies in the operator's ~/.config/ai-jail.
+The lookup order stays tested through `locate_with`. Test:
+probe_locate_prefers_the_setting_then_path.
+Red 2026-12-19 with the guard off, alone: it found the kekkai on PATH.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
@@ -715,7 +721,7 @@ index 3bafb8bb..39fe3684 100644
      });
      assert!(result.is_err());
 diff --git a/crates/agent_sandbox/src/probe.rs b/crates/agent_sandbox/src/probe.rs
-index 066e8c7c..0b2753ba 100644
+index 066e8c7c..9c4789fa 100644
 --- a/crates/agent_sandbox/src/probe.rs
 +++ b/crates/agent_sandbox/src/probe.rs
 @@ -29,6 +29,10 @@ const BUSY_BACKOFF: Duration = Duration::from_millis(10);
@@ -795,7 +801,7 @@ index 066e8c7c..0b2753ba 100644
                  path.display()
              ),
          }
-@@ -164,13 +182,50 @@ impl std::error::Error for ProbeError {
+@@ -164,13 +182,56 @@ impl std::error::Error for ProbeError {
      }
  }
  
@@ -807,12 +813,18 @@ index 066e8c7c..0b2753ba 100644
 +
  /// The `ai_jail_path` setting (`~` expanded, returned even when it does not exist, so the
 -/// refusal names it), else `ai-jail` on `PATH`.
-+/// refusal names it), else `kekkai` on `PATH`, else `ai-jail` (with a WARN).
++/// refusal names it), else `kekkai` on `PATH`, else `ai-jail` (with a WARN). A test never gets the
++/// machine's own: kekkai keeps its policies in the operator's `~/.config/ai-jail`.
  pub fn locate(setting: Option<&Path>) -> Option<PathBuf> {
 -    match setting {
 -        Some(path) => Some(expand_home(path)),
 -        None => which::which("ai-jail").ok(),
-+    locate_with(setting, |name| which::which(name).ok())
++    locate_with(setting, |name| {
++        if settings::ZEO_TEST_BUILD {
++            return None;
++        }
++        which::which(name).ok()
++    })
 +}
 +
 +/// [`locate`] with the `PATH` lookup given, so a test hands it a fake one.
@@ -850,7 +862,7 @@ index 066e8c7c..0b2753ba 100644
  }
  
  fn expand_home(path: &Path) -> PathBuf {
-@@ -274,13 +329,12 @@ async fn read_version(
+@@ -274,13 +335,12 @@ async fn read_version(
      }
      let text = String::from_utf8_lossy(&output.stdout);
      let first_line = text.lines().next().unwrap_or_default().trim_end();
@@ -871,23 +883,23 @@ index 066e8c7c..0b2753ba 100644
  
  /// A binary printing 64 KiB without a newline must not flood the settings page or the log.
 diff --git a/crates/agent_sandbox/src/probe_tests.rs b/crates/agent_sandbox/src/probe_tests.rs
-index dfedddf5..71f17733 100644
+index dfedddf5..98f282fc 100644
 --- a/crates/agent_sandbox/src/probe_tests.rs
 +++ b/crates/agent_sandbox/src/probe_tests.rs
-@@ -232,9 +232,12 @@ fn probe_locate_prefers_the_setting_then_path() {
+@@ -232,10 +232,11 @@ fn probe_locate_prefers_the_setting_then_path() {
      let tmp = tempfile::tempdir().expect("tempdir");
      let configured = script(tmp.path(), "ai-jail", "echo 'ai-jail 2.8.1'");
      assert_eq!(locate(Some(&configured)), Some(configured.clone()));
-+    // kekkai first, ai-jail for one release (0235): whichever this machine has on PATH.
++    // `PATH`'s order is kekkai_tests' (`locate_with`); the machine's own is never a test's.
      assert_eq!(
          locate(None),
 -        which::which("ai-jail").ok(),
-+        which::which("kekkai")
-+            .or_else(|_| which::which("ai-jail"))
-+            .ok(),
-         "without a setting, the PATH lookup"
+-        "without a setting, the PATH lookup"
++        None,
++        "a test reached the kekkai installed here"
      );
  }
+ 
 diff --git a/crates/agent_sandbox/src/settings.rs b/crates/agent_sandbox/src/settings.rs
 index faeb7a2d..5f9c545f 100644
 --- a/crates/agent_sandbox/src/settings.rs
