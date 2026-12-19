@@ -49,10 +49,10 @@ SDK 5.8.0's RESOURCE_NOT_FOUND, as 0149 explains.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 62a7f0d7..a57532fc 100644
+index 00e8f5d1..4cbe62f3 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -1460,6 +1460,11 @@
+@@ -1467,6 +1467,11 @@
      //
      // Default: true
      "zeo_lsp": true,

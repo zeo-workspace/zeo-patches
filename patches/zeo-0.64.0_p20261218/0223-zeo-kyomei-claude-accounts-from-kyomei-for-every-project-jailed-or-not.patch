@@ -146,10 +146,10 @@ index d1a23be4..bde6cb60 100644
  anthropic = { path = "crates/anthropic" }
  askpass = { path = "crates/askpass" }
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 168ca893..f425c05f 100644
+index 9877c5ae..e3904cce 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3208,6 +3208,21 @@
+@@ -3215,6 +3215,21 @@
      "claude-agent-acp-plus": { "type": "registry" },
      "claude-agent-tui": { "type": "registry" },
    },
@@ -252,7 +252,7 @@ index e9af2092..4b7c3c07 100644
                          if has_auth_methods {
                              menu = menu.action("Reauthenticate", Box::new(ReauthenticateAgent))
 diff --git a/crates/settings/src/vscode_import.rs b/crates/settings/src/vscode_import.rs
-index 42aaf112..b4b50833 100644
+index f2bcc7fa..6f8569a1 100644
 --- a/crates/settings/src/vscode_import.rs
 +++ b/crates/settings/src/vscode_import.rs
 @@ -183,6 +183,7 @@ impl VsCodeSettings {
@@ -298,7 +298,7 @@ index 00000000..aab2ca74
 +    pub projects: Option<BTreeMap<String, String>>,
 +}
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index 28c4d686..13d141c7 100644
+index 64395ef4..b9727c88 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
 @@ -1,5 +1,6 @@

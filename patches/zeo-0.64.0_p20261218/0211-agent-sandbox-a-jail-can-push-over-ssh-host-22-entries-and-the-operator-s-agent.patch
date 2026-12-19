@@ -592,7 +592,7 @@ index db1985d5..00b0a7af 100644
          })
          .detach();
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index ae7c43e4..35a3707f 100644
+index 434ec717..2ef4f5a7 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
 @@ -602,6 +602,15 @@ pub struct AgentSandboxSettingsContent {

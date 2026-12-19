@@ -467,10 +467,10 @@ index e490d984..d8bfbc89 100644
    {
      "context": "SettingsWindow > NavigationMenu && !search",
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 1e280c4e..f2571697 100644
+index 4b399cd7..75861094 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3276,6 +3276,25 @@
+@@ -3283,6 +3283,25 @@
    // Example: {"log": {"client": "warn"}}
    "log": {},
  
@@ -4768,7 +4768,7 @@ index 00000000..1399f659
 +    );
 +}
 diff --git a/crates/settings/src/vscode_import.rs b/crates/settings/src/vscode_import.rs
-index ff571af4..0d8f7803 100644
+index 6aa910ed..f9c47113 100644
 --- a/crates/settings/src/vscode_import.rs
 +++ b/crates/settings/src/vscode_import.rs
 @@ -248,6 +248,7 @@ impl VsCodeSettings {
@@ -4780,7 +4780,7 @@ index ff571af4..0d8f7803 100644
              which_key: None,
              modeline_lines: None,
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index 81faaf40..7ddd5849 100644
+index 3cf18b55..e0e94294 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
 @@ -546,6 +546,10 @@ pub struct SettingsContent {

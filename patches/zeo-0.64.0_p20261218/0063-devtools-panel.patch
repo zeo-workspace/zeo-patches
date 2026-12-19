@@ -175,10 +175,10 @@ in every selection.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 9ccfa01f..1e280c4e 100644
+index 63789a80..4b399cd7 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3287,6 +3287,24 @@
+@@ -3294,6 +3294,24 @@
        "enabled": false,
      },
    },
@@ -11942,7 +11942,7 @@ index 2e2e088f..e7ac1f0d 100644
      let mut fifth = Client::hello(&bridge.dir);
      let busy = fifth.line().expect("an answer");
 diff --git a/crates/settings/src/vscode_import.rs b/crates/settings/src/vscode_import.rs
-index b4b50833..ff571af4 100644
+index 6f8569a1..6aa910ed 100644
 --- a/crates/settings/src/vscode_import.rs
 +++ b/crates/settings/src/vscode_import.rs
 @@ -558,6 +558,7 @@ impl VsCodeSettings {

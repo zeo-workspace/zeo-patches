@@ -39,10 +39,10 @@ wiring removed, the v1 test fails.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 0b386dc9..204c742e 100644
+index 20195fe4..2110ce3e 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -1443,6 +1443,11 @@
+@@ -1450,6 +1450,11 @@
      //
      // Default: true
      "expand_terminal_card": true,

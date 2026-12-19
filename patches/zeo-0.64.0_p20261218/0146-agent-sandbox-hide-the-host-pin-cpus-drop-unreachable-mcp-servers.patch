@@ -148,10 +148,10 @@ thread without the notices; Plus loads, so it does not reach that path.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index a4da134e..e266b07f 100644
+index 934bcf53..833e662b 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3299,8 +3299,19 @@
+@@ -3306,8 +3306,19 @@
        "max_tasks": 4096,
        // Disk the jail's state and the project may grow by, such as "20G"; past it the
        // agent is paused. `null` measures nothing.
@@ -2395,7 +2395,7 @@ index 90b056fe..a2da961d 100644
                  .into_any_element(),
          )
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index 42d321d3..f7a511aa 100644
+index fff90170..121a42e3 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
 @@ -604,6 +604,19 @@ pub struct AgentSandboxSettingsContent {

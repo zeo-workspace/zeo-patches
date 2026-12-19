@@ -128,7 +128,7 @@ index 1657cd90..17e0ae5b 100644
 +    *[other] { $count } dílčích threadů: dvakrát klikněte na thread a zobrazí se zde
  }
 diff --git a/crates/zeo_i18n/locales/cs/zed-core.ftl b/crates/zeo_i18n/locales/cs/zed-core.ftl
-index 2c6c57a3..277123f8 100644
+index 7e53166e..9046950f 100644
 --- a/crates/zeo_i18n/locales/cs/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/cs/zed-core.ftl
 @@ -1210,6 +1210,7 @@ zed-93d05a63de9ca9c9 = otevírání %1 pro zmínku prvku
@@ -139,7 +139,7 @@ index 2c6c57a3..277123f8 100644
  zed-27e6d63b8dfc31a6 = Odmítnout
  zed-122f9d0a87e67a69 = Odmítnout vše
  zed-3eb85738661b9f67 = odmítnout jednou
-@@ -7100,13 +7101,13 @@ zed-428fb4fe53fbb1ff = Jazyky, ve kterých editor zpráv kontroluje pravopis.
+@@ -7108,13 +7109,13 @@ zed-428fb4fe53fbb1ff = Jazyky, ve kterých editor zpráv kontroluje pravopis.
  # NOT reviewed by a native speaker; and eight enum labels shown verbatim, now collected
  # as written (i18n-extract.py), with their title-cased form's translation.
  zed-eb55426a9da0677a = Dílčí thready v postranním panelu vláken
@@ -170,7 +170,7 @@ index 5815ec78..d94eed2a 100644
 +    *[other] { $count } Sub-Threads: den Thread doppelt anklicken, um sie hier aufzulisten
  }
 diff --git a/crates/zeo_i18n/locales/de/zed-core.ftl b/crates/zeo_i18n/locales/de/zed-core.ftl
-index 1f5305ff..f22d9d86 100644
+index c40d8f8c..12572cab 100644
 --- a/crates/zeo_i18n/locales/de/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/de/zed-core.ftl
 @@ -915,6 +915,7 @@ zed-93d05a63de9ca9c9 = %1 wird für eine Elementerwähnung geöffnet
@@ -181,7 +181,7 @@ index 1f5305ff..f22d9d86 100644
  zed-27e6d63b8dfc31a6 = ablehnen
  zed-122f9d0a87e67a69 = alle ablehnen
  zed-3eb85738661b9f67 = einmal ablehnen
-@@ -7384,13 +7385,13 @@ zed-428fb4fe53fbb1ff = Die Sprachen, in denen das Eingabefeld Ihre Rechtschreibu
+@@ -7392,13 +7393,13 @@ zed-428fb4fe53fbb1ff = Die Sprachen, in denen das Eingabefeld Ihre Rechtschreibu
  # NOT reviewed by a native speaker; and eight enum labels shown verbatim, now collected
  # as written (i18n-extract.py), with their title-cased form's translation.
  zed-eb55426a9da0677a = Sub-Threads in der Thread-Seitenleiste
@@ -199,7 +199,7 @@ index 1f5305ff..f22d9d86 100644
  zed-cc6db689d9a2cd65 = Zum aktuellen Projekt hinzufügen
  zed-3e8735f5d612e1e2 = Zu bestehendem Fenster hinzufügen
 diff --git a/crates/zeo_i18n/locales/en-US/zed-core.ftl b/crates/zeo_i18n/locales/en-US/zed-core.ftl
-index 33d1ce17..21559e46 100644
+index f4aba5cd..2652fc95 100644
 --- a/crates/zeo_i18n/locales/en-US/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/en-US/zed-core.ftl
 @@ -2733,6 +2733,8 @@ zed-0a6e6dcf2ca48e8f = open in browser isolated
@@ -211,7 +211,7 @@ index 33d1ce17..21559e46 100644
  zed-87b275c19fb889f1 = open permission dropdown
  # agent_ui
  zed-9c021582479c10eb = open project memory
-@@ -10117,9 +10119,9 @@ zed-66722bc2ea775e05 = Disabled
+@@ -10129,9 +10131,9 @@ zed-66722bc2ea775e05 = Disabled
  # settings_content
  zed-032c13736048bf35 = Down
  # settings_content
@@ -223,7 +223,7 @@ index 33d1ce17..21559e46 100644
  # settings_content
  zed-38254eb55030a0cb = Eager
  # settings_content
-@@ -11363,7 +11365,7 @@ zed-c3c6559a04fc838f = How much to fade out unused code (0.0 - 0.9).
+@@ -11375,7 +11377,7 @@ zed-c3c6559a04fc838f = How much to fade out unused code (0.0 - 0.9).
  # settings_ui
  zed-6633438074461606 = How projects open from the UI by default.
  # settings_ui
@@ -246,7 +246,7 @@ index 8d691023..bc2994b7 100644
 +    *[other] { $count } subthreads: haz doble clic en el thread para listarlos aquí
  }
 diff --git a/crates/zeo_i18n/locales/es/zed-core.ftl b/crates/zeo_i18n/locales/es/zed-core.ftl
-index 9be0e059..117e5c92 100644
+index ba74f0a6..f910b3e2 100644
 --- a/crates/zeo_i18n/locales/es/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/es/zed-core.ftl
 @@ -922,6 +922,7 @@ zed-93d05a63de9ca9c9 = abriendo %1 para una mención de elemento
@@ -257,7 +257,7 @@ index 9be0e059..117e5c92 100644
  zed-27e6d63b8dfc31a6 = rechazar
  zed-122f9d0a87e67a69 = rechazar todo
  zed-3eb85738661b9f67 = rechazar una vez
-@@ -7458,13 +7459,13 @@ zed-428fb4fe53fbb1ff = Los idiomas en los que el editor de mensajes revisa tu or
+@@ -7466,13 +7467,13 @@ zed-428fb4fe53fbb1ff = Los idiomas en los que el editor de mensajes revisa tu or
  # NOT reviewed by a native speaker; and eight enum labels shown verbatim, now collected
  # as written (i18n-extract.py), with their title-cased form's translation.
  zed-eb55426a9da0677a = Subthreads en la barra lateral de threads
@@ -288,7 +288,7 @@ index eab5f3b3..f2926114 100644
 +    *[other] { $count } sous-threads : double-cliquer sur le thread pour les afficher ici
  }
 diff --git a/crates/zeo_i18n/locales/fr/zed-core.ftl b/crates/zeo_i18n/locales/fr/zed-core.ftl
-index 7ef020f1..9fe7ff64 100644
+index ebdf7889..2d4b791d 100644
 --- a/crates/zeo_i18n/locales/fr/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/fr/zed-core.ftl
 @@ -915,6 +915,7 @@ zed-93d05a63de9ca9c9 = ouverture de %1 pour une mention d'élément
@@ -299,7 +299,7 @@ index 7ef020f1..9fe7ff64 100644
  zed-27e6d63b8dfc31a6 = rejeter
  zed-122f9d0a87e67a69 = tout rejeter
  zed-3eb85738661b9f67 = rejeter une fois
-@@ -7412,13 +7413,13 @@ zed-428fb4fe53fbb1ff = Les langues dans lesquelles l’éditeur de messages vér
+@@ -7420,13 +7421,13 @@ zed-428fb4fe53fbb1ff = Les langues dans lesquelles l’éditeur de messages vér
  # NOT reviewed by a native speaker; and eight enum labels shown verbatim, now collected
  # as written (i18n-extract.py), with their title-cased form's translation.
  zed-eb55426a9da0677a = Sous-threads dans la barre latérale des threads
@@ -330,7 +330,7 @@ index 41195483..01229a6b 100644
 +    *[other] { $count } sotto-thread: fai doppio clic sul thread per elencarli qui
  }
 diff --git a/crates/zeo_i18n/locales/it/zed-core.ftl b/crates/zeo_i18n/locales/it/zed-core.ftl
-index 3e801a9e..64c6ffee 100644
+index b21de2ba..03188540 100644
 --- a/crates/zeo_i18n/locales/it/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/it/zed-core.ftl
 @@ -922,6 +922,7 @@ zed-93d05a63de9ca9c9 = apertura di %1 per la menzione di un elemento
@@ -341,7 +341,7 @@ index 3e801a9e..64c6ffee 100644
  zed-27e6d63b8dfc31a6 = rifiutare
  zed-122f9d0a87e67a69 = rifiutare tutto
  zed-3eb85738661b9f67 = rifiutare una volta
-@@ -7429,13 +7430,13 @@ zed-428fb4fe53fbb1ff = Le lingue in cui l’editor dei messaggi controlla l’or
+@@ -7437,13 +7438,13 @@ zed-428fb4fe53fbb1ff = Le lingue in cui l’editor dei messaggi controlla l’or
  # NOT reviewed by a native speaker; and eight enum labels shown verbatim, now collected
  # as written (i18n-extract.py), with their title-cased form's translation.
  zed-eb55426a9da0677a = Sotto-thread nella barra laterale dei thread
@@ -370,7 +370,7 @@ index d4c0d931..5107e67c 100644
 +    *[other] サブ thread { $count } 件: thread をダブルクリックするとここに一覧表示
  }
 diff --git a/crates/zeo_i18n/locales/ja/zed-core.ftl b/crates/zeo_i18n/locales/ja/zed-core.ftl
-index 43965114..7c3fdaf4 100644
+index 5ec2e7b8..5d27c7cd 100644
 --- a/crates/zeo_i18n/locales/ja/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/ja/zed-core.ftl
 @@ -929,6 +929,7 @@ zed-93d05a63de9ca9c9 = 要素メンションのために %1 を開いていま
@@ -381,7 +381,7 @@ index 43965114..7c3fdaf4 100644
  zed-27e6d63b8dfc31a6 = 拒否する
  zed-122f9d0a87e67a69 = すべて拒否する
  zed-3eb85738661b9f67 = 一度だけ拒否する
-@@ -7472,13 +7473,13 @@ zed-428fb4fe53fbb1ff = 入力欄がスペルをチェックする言語。
+@@ -7480,13 +7481,13 @@ zed-428fb4fe53fbb1ff = 入力欄がスペルをチェックする言語。
  # NOT reviewed by a native speaker; and eight enum labels shown verbatim, now collected
  # as written (i18n-extract.py), with their title-cased form's translation.
  zed-eb55426a9da0677a = Threads サイドバーのサブ thread
@@ -410,7 +410,7 @@ index b865d2a1..60835511 100644
 +    *[other] 하위 thread { $count }개: thread를 두 번 클릭하면 여기에 표시됩니다
  }
 diff --git a/crates/zeo_i18n/locales/ko/zed-core.ftl b/crates/zeo_i18n/locales/ko/zed-core.ftl
-index 50eecf36..8924dfac 100644
+index 71202167..b57249ff 100644
 --- a/crates/zeo_i18n/locales/ko/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/ko/zed-core.ftl
 @@ -1209,6 +1209,7 @@ zed-93d05a63de9ca9c9 = 요소 멘션을 위해 %1 열기
@@ -421,7 +421,7 @@ index 50eecf36..8924dfac 100644
  zed-27e6d63b8dfc31a6 = 거부
  zed-122f9d0a87e67a69 = 모두 거부
  zed-3eb85738661b9f67 = 한 번 거부
-@@ -7138,13 +7139,13 @@ zed-428fb4fe53fbb1ff = 입력창이 맞춤법을 검사하는 언어입니다.
+@@ -7146,13 +7147,13 @@ zed-428fb4fe53fbb1ff = 입력창이 맞춤법을 검사하는 언어입니다.
  # NOT reviewed by a native speaker; and eight enum labels shown verbatim, now collected
  # as written (i18n-extract.py), with their title-cased form's translation.
  zed-eb55426a9da0677a = thread 사이드바의 하위 thread
@@ -456,7 +456,7 @@ index 2e724b3f..dd7e45e0 100644
 +    *[other] { $count } sub-threadu: kliknij dwukrotnie thread, aby je tu wyświetlić
  }
 diff --git a/crates/zeo_i18n/locales/pl/zed-core.ftl b/crates/zeo_i18n/locales/pl/zed-core.ftl
-index 38400e9d..302b9954 100644
+index f2a58dc8..b18c6db9 100644
 --- a/crates/zeo_i18n/locales/pl/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/pl/zed-core.ftl
 @@ -1209,6 +1209,7 @@ zed-93d05a63de9ca9c9 = otwieranie %1 dla wzmianki elementu
@@ -467,7 +467,7 @@ index 38400e9d..302b9954 100644
  zed-27e6d63b8dfc31a6 = odrzuć
  zed-122f9d0a87e67a69 = odrzuć wszystko
  zed-3eb85738661b9f67 = odrzuć jednorazowo
-@@ -7099,13 +7100,13 @@ zed-428fb4fe53fbb1ff = Języki, w których edytor wiadomości sprawdza pisownię
+@@ -7107,13 +7108,13 @@ zed-428fb4fe53fbb1ff = Języki, w których edytor wiadomości sprawdza pisownię
  # NOT reviewed by a native speaker; and eight enum labels shown verbatim, now collected
  # as written (i18n-extract.py), with their title-cased form's translation.
  zed-eb55426a9da0677a = Sub-thready na pasku bocznym wątków
@@ -498,7 +498,7 @@ index 7e33780e..d8078010 100644
 +    *[other] { $count } sub-threads: dê um clique duplo na thread para listá-las aqui
  }
 diff --git a/crates/zeo_i18n/locales/pt-BR/zed-core.ftl b/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
-index a59a582d..381a41c9 100644
+index b177a5a3..5c161596 100644
 --- a/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
 @@ -919,6 +919,7 @@ zed-93d05a63de9ca9c9 = abrindo %1 para uma menção de elemento
@@ -509,7 +509,7 @@ index a59a582d..381a41c9 100644
  zed-27e6d63b8dfc31a6 = rejeitar
  zed-122f9d0a87e67a69 = rejeitar tudo
  zed-3eb85738661b9f67 = rejeitar uma vez
-@@ -7404,13 +7405,13 @@ zed-428fb4fe53fbb1ff = Os idiomas em que o editor de mensagens verifica sua orto
+@@ -7412,13 +7413,13 @@ zed-428fb4fe53fbb1ff = Os idiomas em que o editor de mensagens verifica sua orto
  # NOT reviewed by a native speaker; and eight enum labels shown verbatim, now collected
  # as written (i18n-extract.py), with their title-cased form's translation.
  zed-eb55426a9da0677a = Sub-threads na barra lateral de threads
@@ -540,7 +540,7 @@ index d321eed3..12b78a90 100644
 +    *[other] { $count } sub-threads: faça duplo clique no thread para os listar aqui
  }
 diff --git a/crates/zeo_i18n/locales/pt-PT/zed-core.ftl b/crates/zeo_i18n/locales/pt-PT/zed-core.ftl
-index 931c1c92..568aa97c 100644
+index 0b664b2d..0e67d5bd 100644
 --- a/crates/zeo_i18n/locales/pt-PT/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/pt-PT/zed-core.ftl
 @@ -1213,6 +1213,7 @@ zed-93d05a63de9ca9c9 = a abrir %1 para uma menção de elemento
@@ -551,7 +551,7 @@ index 931c1c92..568aa97c 100644
  zed-27e6d63b8dfc31a6 = rejeitar
  zed-122f9d0a87e67a69 = rejeitar tudo
  zed-3eb85738661b9f67 = rejeitar uma vez
-@@ -7121,13 +7122,13 @@ zed-428fb4fe53fbb1ff = Os idiomas em que o editor de mensagens verifica a sua or
+@@ -7129,13 +7130,13 @@ zed-428fb4fe53fbb1ff = Os idiomas em que o editor de mensagens verifica a sua or
  # NOT reviewed by a native speaker; and eight enum labels shown verbatim, now collected
  # as written (i18n-extract.py), with their title-cased form's translation.
  zed-eb55426a9da0677a = Sub-threads na barra lateral de threads
@@ -586,7 +586,7 @@ index ab9b599d..e249a5f5 100644
 +    *[other] { $count } дочерних threads: дважды нажмите на thread, чтобы показать их здесь
  }
 diff --git a/crates/zeo_i18n/locales/ru/zed-core.ftl b/crates/zeo_i18n/locales/ru/zed-core.ftl
-index 266a0efb..05008aba 100644
+index c761de44..21f5aaa9 100644
 --- a/crates/zeo_i18n/locales/ru/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/ru/zed-core.ftl
 @@ -926,6 +926,7 @@ zed-93d05a63de9ca9c9 = открытие %1 для упоминания элем
@@ -597,7 +597,7 @@ index 266a0efb..05008aba 100644
  zed-27e6d63b8dfc31a6 = отклонить
  zed-122f9d0a87e67a69 = отклонить все
  zed-3eb85738661b9f67 = отклонить один раз
-@@ -7476,13 +7477,13 @@ zed-428fb4fe53fbb1ff = Языки, на которых поле ввода пр
+@@ -7484,13 +7485,13 @@ zed-428fb4fe53fbb1ff = Языки, на которых поле ввода пр
  # NOT reviewed by a native speaker; and eight enum labels shown verbatim, now collected
  # as written (i18n-extract.py), with their title-cased form's translation.
  zed-eb55426a9da0677a = Дочерние threads на боковой панели Threads
@@ -628,7 +628,7 @@ index 392a770a..4ef73acd 100644
 +    *[other] { $count } alt thread: burada listelemek için thread'e çift tıklayın
  }
 diff --git a/crates/zeo_i18n/locales/tr/zed-core.ftl b/crates/zeo_i18n/locales/tr/zed-core.ftl
-index ba49df44..31f0a435 100644
+index fc923fc3..0f42c3d0 100644
 --- a/crates/zeo_i18n/locales/tr/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/tr/zed-core.ftl
 @@ -1209,6 +1209,7 @@ zed-93d05a63de9ca9c9 = bir element mention'ı için %1 açılıyor
@@ -639,7 +639,7 @@ index ba49df44..31f0a435 100644
  zed-27e6d63b8dfc31a6 = reddet
  zed-122f9d0a87e67a69 = tümünü reddet
  zed-3eb85738661b9f67 = bir kez reddet
-@@ -7126,13 +7127,13 @@ zed-428fb4fe53fbb1ff = Mesaj düzenleyicinin yazımınızı denetlediği diller.
+@@ -7134,13 +7135,13 @@ zed-428fb4fe53fbb1ff = Mesaj düzenleyicinin yazımınızı denetlediği diller.
  # NOT reviewed by a native speaker; and eight enum labels shown verbatim, now collected
  # as written (i18n-extract.py), with their title-cased form's translation.
  zed-eb55426a9da0677a = Threads Kenar Çubuğunda Alt Thread'ler
@@ -674,7 +674,7 @@ index be4cae12..611d58cb 100644
 +    *[other] { $count } дочірніх threads: двічі натисніть на thread, щоб показати їх тут
  }
 diff --git a/crates/zeo_i18n/locales/uk/zed-core.ftl b/crates/zeo_i18n/locales/uk/zed-core.ftl
-index 9d51dff3..309d0a08 100644
+index 21fb60d5..2dd7fa9d 100644
 --- a/crates/zeo_i18n/locales/uk/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/uk/zed-core.ftl
 @@ -1219,6 +1219,7 @@ zed-93d05a63de9ca9c9 = відкриття %1 для згадки елемент
@@ -685,7 +685,7 @@ index 9d51dff3..309d0a08 100644
  zed-27e6d63b8dfc31a6 = відхилити
  zed-122f9d0a87e67a69 = відхилити все
  zed-3eb85738661b9f67 = відхилити один раз
-@@ -7190,13 +7191,13 @@ zed-428fb4fe53fbb1ff = Мови, якими поле введення перев
+@@ -7198,13 +7199,13 @@ zed-428fb4fe53fbb1ff = Мови, якими поле введення перев
  # NOT reviewed by a native speaker; and eight enum labels shown verbatim, now collected
  # as written (i18n-extract.py), with their title-cased form's translation.
  zed-eb55426a9da0677a = Дочірні threads на бічній панелі threads
@@ -714,7 +714,7 @@ index 7db0a7fd..08b60723 100644
 +    *[other] { $count } 个子thread：双击该thread即可在此列出
  }
 diff --git a/crates/zeo_i18n/locales/zh-CN/zed-core.ftl b/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
-index 868c6ed2..46f5abdf 100644
+index 53e96a1e..507f7905 100644
 --- a/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
 @@ -943,6 +943,7 @@ zed-93d05a63de9ca9c9 = 正在为元素提及打开%1
@@ -725,7 +725,7 @@ index 868c6ed2..46f5abdf 100644
  zed-27e6d63b8dfc31a6 = 拒绝
  zed-122f9d0a87e67a69 = 全部拒绝
  zed-3eb85738661b9f67 = 拒绝一次
-@@ -7494,13 +7495,13 @@ zed-428fb4fe53fbb1ff = 输入框检查拼写所用的语言。
+@@ -7502,13 +7503,13 @@ zed-428fb4fe53fbb1ff = 输入框检查拼写所用的语言。
  # NOT reviewed by a native speaker; and eight enum labels shown verbatim, now collected
  # as written (i18n-extract.py), with their title-cased form's translation.
  zed-eb55426a9da0677a = Threads侧边栏中的子thread
@@ -754,7 +754,7 @@ index 3ca1105f..d2cc5faf 100644
 +    *[other] { $count } 個子執行緒：按兩下該執行緒即可在此列出
  }
 diff --git a/crates/zeo_i18n/locales/zh-TW/zed-core.ftl b/crates/zeo_i18n/locales/zh-TW/zed-core.ftl
-index 86e58050..1a5c301f 100644
+index c1cf747a..a4c8e9b6 100644
 --- a/crates/zeo_i18n/locales/zh-TW/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/zh-TW/zed-core.ftl
 @@ -1216,6 +1216,7 @@ zed-93d05a63de9ca9c9 = 正在為元素提及開啟 %1
@@ -765,7 +765,7 @@ index 86e58050..1a5c301f 100644
  zed-27e6d63b8dfc31a6 = 拒絕
  zed-122f9d0a87e67a69 = 全部拒絕
  zed-3eb85738661b9f67 = 拒絕一次
-@@ -7227,13 +7228,13 @@ zed-428fb4fe53fbb1ff = 輸入框檢查拼字所用的語言。
+@@ -7235,13 +7236,13 @@ zed-428fb4fe53fbb1ff = 輸入框檢查拼字所用的語言。
  # NOT reviewed by a native speaker; and eight enum labels shown verbatim, now collected
  # as written (i18n-extract.py), with their title-cased form's translation.
  zed-eb55426a9da0677a = Threads 側邊欄中的子執行緒

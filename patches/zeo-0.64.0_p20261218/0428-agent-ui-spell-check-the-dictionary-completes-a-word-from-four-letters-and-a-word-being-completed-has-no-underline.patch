@@ -87,10 +87,10 @@ Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 3c796e49..1b9ca936 100644
+index edea2ab3..4cce6873 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -1510,8 +1510,9 @@
+@@ -1517,8 +1517,9 @@
      "spell_check_autocorrect": false,
      // Zeo: whether the word being typed is completed: from two letters on, the rest of the
      // word shows as grey text after the cursor, and Tab or Right takes it. The word comes from
@@ -725,10 +725,10 @@ index d634d0e4..c2e99c3c 100644
      DictionaryFiles, default_languages, dictionary_search_dirs, find_dictionary, hunspell_name,
      installed_dictionaries, system_dictionary_dirs,
 diff --git a/crates/zeo_i18n/locales/en-US/zed-core.ftl b/crates/zeo_i18n/locales/en-US/zed-core.ftl
-index 6c3fb989..2affbedf 100644
+index 39c95bf1..59ffd1f0 100644
 --- a/crates/zeo_i18n/locales/en-US/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/en-US/zed-core.ftl
-@@ -12791,7 +12791,7 @@ zed-843a65056884ef84 = Whether the terminal panel should use flexible (proportio
+@@ -12803,7 +12803,7 @@ zed-843a65056884ef84 = Whether the terminal panel should use flexible (proportio
  # settings_ui
  zed-07b1f9a408e46934 = Whether the text selection should have rounded corners.
  # settings_ui

@@ -78,10 +78,10 @@ index b07fe394..712855c3 100644
   "parking_lot",
   "paths",
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 83e642f5..a4da134e 100644
+index 307e9f56..934bcf53 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3286,6 +3286,21 @@
+@@ -3293,6 +3293,21 @@
      "rw_maps": [],
      // Hosts every jailed project may reach, before its own.
      "allow_hosts": ["anthropic.com", "platform.claude.com"],
@@ -2753,7 +2753,7 @@ index dd0dcb69..90b056fe 100644
                      }
                  })
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index 601b70f7..42d321d3 100644
+index 33849edd..fff90170 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
 @@ -596,12 +596,44 @@ pub struct AgentSandboxSettingsContent {

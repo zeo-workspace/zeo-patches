@@ -316,10 +316,10 @@ index d5f643f0..4e902018 100644
  agent_settings = { path = "crates/agent_settings" }
  agent_skills = { path = "crates/agent_skills" }
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 3bcd1b3d..83e642f5 100644
+index fd0d75fd..307e9f56 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3273,4 +3273,26 @@
+@@ -3280,4 +3280,26 @@
    "devtools_bridge": {
      "enabled": true,
    },
@@ -14159,7 +14159,7 @@ index 172250e2..dffe11cc 100644
  clock = { workspace = true, features = ["test-support"] }
  ctor.workspace = true
 diff --git a/crates/settings/src/vscode_import.rs b/crates/settings/src/vscode_import.rs
-index eb011f6e..42aaf112 100644
+index 43d3915d..f2bcc7fa 100644
 --- a/crates/settings/src/vscode_import.rs
 +++ b/crates/settings/src/vscode_import.rs
 @@ -253,6 +253,8 @@ impl VsCodeSettings {
@@ -14172,7 +14172,7 @@ index eb011f6e..42aaf112 100644
      }
  
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index 801723da..601b70f7 100644
+index 7f1c9506..33849edd 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
 @@ -265,6 +265,7 @@ macro_rules! settings_overrides {

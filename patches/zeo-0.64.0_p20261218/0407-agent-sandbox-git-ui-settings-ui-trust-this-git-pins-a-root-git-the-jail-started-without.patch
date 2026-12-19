@@ -1268,10 +1268,10 @@ index 00000000..72e44098
 +    assert_eq!(shape.iter().filter(|digit| **digit).count(), 12, "{label}");
 +}
 diff --git a/crates/git_ui/src/git_panel.rs b/crates/git_ui/src/git_panel.rs
-index 94249247..a4c017c5 100644
+index 024dc7be..9cf9e810 100644
 --- a/crates/git_ui/src/git_panel.rs
 +++ b/crates/git_ui/src/git_panel.rs
-@@ -70,7 +70,8 @@ use notifications::status_toast::StatusToast;
+@@ -71,7 +71,8 @@ use notifications::status_toast::StatusToast;
  use project::{
      Fs, Project, ProjectPath,
      git_store::{
@@ -1281,7 +1281,7 @@ index 94249247..a4c017c5 100644
          diff_buffer_list::{BranchDiffEvent, DiffBase, DiffBufferList},
          pending_op,
      },
-@@ -5225,7 +5226,13 @@ impl GitPanel {
+@@ -5283,7 +5284,13 @@ impl GitPanel {
              let result = result.await;
  
              this.update_in(cx, |this, _, cx| match result {
@@ -1296,7 +1296,7 @@ index 94249247..a4c017c5 100644
                  Err(e) => this.show_error_toast("init", e, cx),
              })
              .ok();
-@@ -10194,6 +10201,45 @@ impl GitPanel {
+@@ -10297,6 +10304,45 @@ impl GitPanel {
      }
  }
  
@@ -1342,7 +1342,7 @@ index 94249247..a4c017c5 100644
  impl Render for GitPanel {
      fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
          let project = self.project.read(cx);
-@@ -10299,6 +10345,9 @@ impl Render for GitPanel {
+@@ -10405,6 +10451,9 @@ impl Render for GitPanel {
                      .map(|this| match self.active_tab {
                          GitPanelTab::Changes => this
                              .children(self.render_changes_header(window, cx))
@@ -1352,7 +1352,7 @@ index 94249247..a4c017c5 100644
                              .when(!self.commit_editor_layout.is_expanded(), |this| {
                                  this.map(|this| {
                                      if let Some(repo) = self.active_repository.clone()
-@@ -11950,6 +11999,51 @@ mod tests {
+@@ -12058,6 +12107,51 @@ mod tests {
          );
      }
  

@@ -386,6 +386,22 @@
 # 0412 (§6.61, finding 2, operator 2026-12-18): a REPL session's kernel waits for worktree trust,
 # as 0401's notebook kernel does. On 0401.
 0412-repl-a-repl-session-s-kernel-waits-for-worktree-trust.patch
+# 0440-0442 (r30 stage 8, operator 2026-12-19): three editor features from upstream Zed
+# discussions, as Zeo patches. They change only upstream code every build has (git_ui,
+# workspace, gpui, theme, ui) and need no group, so UNGROUPED, last of the ungrouped block.
+# 0440 (#68292): the git panel's Sort By gains lines_changed, lines_added and lines_removed
+# (git_panel.sort_by, the view-options menu, three actions); path stays the default.
+0440-git-ui-the-git-panel-sorts-by-lines-changed-added-or-removed.patch
+# 0441 (#24435): open_links_with, an argument list in the USER's settings only (a project's
+# file cannot set it), runs that program with an http/https link as its last argument -- no
+# shell. One hook, App::open_url (gpui), policy in workspace::zeo_link_browser.
+0441-workspace-gpui-web-links-open-with-the-program-the-user-s-settings-name.patch
+# 0442 (#46803): the theme tokens tab.active_border and tab.inactive_border, only made
+# available: unset -- as in every shipped theme -- a tab's border is `border`, as before.
+0442-theme-ui-tab-active-border-and-tab-inactive-border-are-theme-tokens.patch
+# 0443: the catalog follows 0440 in sixteen languages (three menu entries, three action names);
+# 0441 and 0442 show no text. Catalog files and one test, ungrouped like 0289.
+0443-zeo-i18n-the-catalog-follows-0440-in-sixteen-languages.patch
 
 # @feature: claude-agent-acp-plus
 0001-force-enable-claude-agent-acp-plus.patch

@@ -72,10 +72,10 @@ switch).
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index c47437c3..30630ff9 100644
+index 10059e05..62abeb43 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3340,6 +3340,25 @@
+@@ -3347,6 +3347,25 @@
        // Zeo's skills, as plugins mapped read-only.
        "skills": true
      },
@@ -1683,7 +1683,7 @@ index 979a48d8..c1a6860e 100644
  mod tests {
      mod elicitation_decline_harness;
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index e8ef9d4a..3da65d28 100644
+index a8d0c3a1..c0e1a3f4 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
 @@ -658,6 +658,11 @@ pub struct AgentSandboxSettingsContent {

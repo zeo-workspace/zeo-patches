@@ -39,10 +39,10 @@ Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 9b4a764a..7d27c1d8 100644
+index c4182c3f..40052065 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -1259,7 +1259,7 @@
+@@ -1266,7 +1266,7 @@
        // How the Threads Sidebar shows sub-threads (Zeo):
        // "nested": under their parent, indented, with a guide line;
        // "hidden": only parents, with a badge that opens the Sub-threads panel;

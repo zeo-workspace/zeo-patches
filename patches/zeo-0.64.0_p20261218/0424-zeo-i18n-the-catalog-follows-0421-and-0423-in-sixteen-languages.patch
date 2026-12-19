@@ -164,10 +164,10 @@ index da8b4e55..00000000
 -agent-suggest-source-correction = oprava
 -agent-suggest-footer = Ctrl-Alt-1 až 3 nebo kliknutí vybere slovo · pište dál a slovo se ignoruje · editor zprávy si ponechá fokus
 diff --git a/crates/zeo_i18n/locales/cs/zed-core.ftl b/crates/zeo_i18n/locales/cs/zed-core.ftl
-index 277123f8..0f42a724 100644
+index 9046950f..8d94650e 100644
 --- a/crates/zeo_i18n/locales/cs/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/cs/zed-core.ftl
-@@ -7079,20 +7079,17 @@ zed-c646b27c982e718d = Zda pole pro zprávu agenta podtrhává chybně napsaná
+@@ -7087,20 +7087,17 @@ zed-c646b27c982e718d = Zda pole pro zprávu agenta podtrhává chybně napsaná
  # Round 0357 (2026-12-13): the composer's automatic accents (0355, 0356); drafted by hand,
  # NOT reviewed by a native speaker.
  zed-d03ec2d291452ca3 = Automatická diakritika
@@ -214,10 +214,10 @@ index 4689f8f7..00000000
 -agent-suggest-source-correction = Korrektur
 -agent-suggest-footer = Strg-Alt-1 bis 3 oder ein Klick übernimmt ein Wort · weitertippen, um es zu ignorieren · der Composer behält den Fokus
 diff --git a/crates/zeo_i18n/locales/de/zed-core.ftl b/crates/zeo_i18n/locales/de/zed-core.ftl
-index f22d9d86..f137c193 100644
+index 12572cab..ada01ca4 100644
 --- a/crates/zeo_i18n/locales/de/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/de/zed-core.ftl
-@@ -7363,20 +7363,17 @@ zed-c646b27c982e718d = Ob das Eingabefeld des Agenten falsch geschriebene Wörte
+@@ -7371,20 +7371,17 @@ zed-c646b27c982e718d = Ob das Eingabefeld des Agenten falsch geschriebene Wörte
  # Round 0357 (2026-12-13): the composer's automatic accents (0355, 0356); drafted by hand,
  # NOT reviewed by a native speaker.
  zed-d03ec2d291452ca3 = Automatische Akzente
@@ -271,7 +271,7 @@ index 7d6585b7..00000000
 -# Under the rows.
 -agent-suggest-footer = Ctrl-Alt-1 to 3 or a click takes a word · keep typing to ignore it · the composer keeps the focus
 diff --git a/crates/zeo_i18n/locales/en-US/zed-core.ftl b/crates/zeo_i18n/locales/en-US/zed-core.ftl
-index 21559e46..6c3fb989 100644
+index 2652fc95..39c95bf1 100644
 --- a/crates/zeo_i18n/locales/en-US/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/en-US/zed-core.ftl
 @@ -2587,12 +2587,6 @@ zed-c9172948c7ea4a18 = Zeo sent a message too large to relay
@@ -287,7 +287,7 @@ index 21559e46..6c3fb989 100644
  zed-58b29915d746f63d = agent-license-%1
  # agent_ui
  zed-bb051ea4d2a661fe = agent-repo-%1
-@@ -12309,8 +12303,6 @@ zed-eb55426a9da0677a = Sub-threads in the Threads Sidebar
+@@ -12321,8 +12315,6 @@ zed-eb55426a9da0677a = Sub-threads in the Threads Sidebar
  # settings_ui
  zed-d7ee277c19b9e721 = Suggest Extensions
  # settings_ui
@@ -296,7 +296,7 @@ index 21559e46..6c3fb989 100644
  zed-4d22e285fb2f4f2e = Supports /chat/completions
  # settings_ui
  zed-26b44e25a3ee45a1 = Supports images
-@@ -12703,15 +12695,13 @@ zed-7acce4d3fad30da6 = Where to show LSP results that can contain multiple locat
+@@ -12715,15 +12707,13 @@ zed-7acce4d3fad30da6 = Where to show LSP results that can contain multiple locat
  # settings_ui
  zed-2be9ee5641a34177 = Where to show the minimap in the editor.
  # settings_ui
@@ -314,7 +314,7 @@ index 21559e46..6c3fb989 100644
  # settings_ui
  zed-07e17be3d4449fd9 = Whether alternate scroll mode is active by default (converts mouse scroll to arrow keys in apps like Vim).
  # settings_ui
-@@ -12789,18 +12779,20 @@ zed-e3fd6e04020eec76 = Whether the hover popover sticks when the mouse moves tow
+@@ -12801,18 +12791,20 @@ zed-e3fd6e04020eec76 = Whether the hover popover sticks when the mouse moves tow
  # settings_ui
  zed-3fd6241f381c27b8 = Whether the microphone should be muted when joining a channel or a call.
  # settings_ui
@@ -337,7 +337,7 @@ index 21559e46..6c3fb989 100644
  zed-99dd2f970fd430b0 = Whether to align detail text in code completions context menus left or right.
  # settings_ui
  zed-4f2bec7c526bed84 = Whether to allow horizontal scrolling in the project panel. When disabled, the view is always locked to the leftmost position and long file names are clipped.
-@@ -12981,6 +12973,8 @@ zed-a8b7ee74b8b6f3f3 = Window & Layout
+@@ -12993,6 +12985,8 @@ zed-a8b7ee74b8b6f3f3 = Window & Layout
  # settings_ui
  zed-d100ed771b6960f6 = Window Decorations
  # settings_ui
@@ -367,10 +367,10 @@ index 8ea56e21..00000000
 -agent-suggest-source-correction = corrección
 -agent-suggest-footer = Ctrl-Alt-1 a 3 o un clic toma una palabra · sigue escribiendo para ignorarla · el compositor conserva el foco
 diff --git a/crates/zeo_i18n/locales/es/zed-core.ftl b/crates/zeo_i18n/locales/es/zed-core.ftl
-index 117e5c92..bf09d3c1 100644
+index f910b3e2..d00df1ed 100644
 --- a/crates/zeo_i18n/locales/es/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/es/zed-core.ftl
-@@ -7437,20 +7437,17 @@ zed-c646b27c982e718d = Si el editor de mensajes del agente subraya las palabras
+@@ -7445,20 +7445,17 @@ zed-c646b27c982e718d = Si el editor de mensajes del agente subraya las palabras
  # Round 0357 (2026-12-13): the composer's automatic accents (0355, 0356); drafted by hand,
  # NOT reviewed by a native speaker.
  zed-d03ec2d291452ca3 = Acentos automáticos
@@ -417,10 +417,10 @@ index 7cd6e659..00000000
 -agent-suggest-source-correction = correction
 -agent-suggest-footer = Ctrl-Alt-1 à 3 ou un clic prend un mot · continuez à taper pour l’ignorer · la zone de saisie garde le focus
 diff --git a/crates/zeo_i18n/locales/fr/zed-core.ftl b/crates/zeo_i18n/locales/fr/zed-core.ftl
-index 9fe7ff64..e28d1f23 100644
+index 2d4b791d..c0d27344 100644
 --- a/crates/zeo_i18n/locales/fr/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/fr/zed-core.ftl
-@@ -7391,20 +7391,17 @@ zed-c646b27c982e718d = Si le compositeur de l'agent souligne les mots mal orthog
+@@ -7399,20 +7399,17 @@ zed-c646b27c982e718d = Si le compositeur de l'agent souligne les mots mal orthog
  # Round 0357 (2026-12-13): the composer's automatic accents (0355, 0356); drafted by hand,
  # NOT reviewed by a native speaker.
  zed-d03ec2d291452ca3 = Accents automatiques
@@ -467,10 +467,10 @@ index af568da5..00000000
 -agent-suggest-source-correction = correzione
 -agent-suggest-footer = Ctrl-Alt-1 a 3 o un clic prende una parola · continua a scrivere per ignorarla · il compositore mantiene il focus
 diff --git a/crates/zeo_i18n/locales/it/zed-core.ftl b/crates/zeo_i18n/locales/it/zed-core.ftl
-index 64c6ffee..ef71b393 100644
+index 03188540..1f790b10 100644
 --- a/crates/zeo_i18n/locales/it/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/it/zed-core.ftl
-@@ -7408,20 +7408,17 @@ zed-c646b27c982e718d = Se il compositore dell'agente sottolinea le parole scritt
+@@ -7416,20 +7416,17 @@ zed-c646b27c982e718d = Se il compositore dell'agente sottolinea le parole scritt
  # Round 0357 (2026-12-13): the composer's automatic accents (0355, 0356); drafted by hand,
  # NOT reviewed by a native speaker.
  zed-d03ec2d291452ca3 = Accenti automatici
@@ -517,10 +517,10 @@ index b613b57a..00000000
 -agent-suggest-source-correction = 修正
 -agent-suggest-footer = Ctrl-Alt-1〜3 またはクリックで単語を採用 · そのまま入力すると無視 · フォーカスは入力欄のまま
 diff --git a/crates/zeo_i18n/locales/ja/zed-core.ftl b/crates/zeo_i18n/locales/ja/zed-core.ftl
-index 7c3fdaf4..bd5df1ab 100644
+index 5d27c7cd..0299cf88 100644
 --- a/crates/zeo_i18n/locales/ja/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/ja/zed-core.ftl
-@@ -7451,20 +7451,17 @@ zed-c646b27c982e718d = エージェントのコンポーザーでスペルミス
+@@ -7459,20 +7459,17 @@ zed-c646b27c982e718d = エージェントのコンポーザーでスペルミス
  # Round 0357 (2026-12-13): the composer's automatic accents (0355, 0356); drafted by hand,
  # NOT reviewed by a native speaker.
  zed-d03ec2d291452ca3 = アクセントの自動補完
@@ -567,10 +567,10 @@ index 74d76a82..00000000
 -agent-suggest-source-correction = 수정
 -agent-suggest-footer = Ctrl-Alt-1~3 또는 클릭으로 단어 선택 · 계속 입력하면 무시 · 포커스는 입력창에 유지
 diff --git a/crates/zeo_i18n/locales/ko/zed-core.ftl b/crates/zeo_i18n/locales/ko/zed-core.ftl
-index 8924dfac..075b6c7f 100644
+index b57249ff..6aabc2d1 100644
 --- a/crates/zeo_i18n/locales/ko/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/ko/zed-core.ftl
-@@ -7117,20 +7117,17 @@ zed-c646b27c982e718d = 에이전트 입력란에서 맞춤법이 틀린 단어
+@@ -7125,20 +7125,17 @@ zed-c646b27c982e718d = 에이전트 입력란에서 맞춤법이 틀린 단어
  # Round 0357 (2026-12-13): the composer's automatic accents (0355, 0356); drafted by hand,
  # NOT reviewed by a native speaker.
  zed-d03ec2d291452ca3 = 자동 악센트
@@ -617,10 +617,10 @@ index 7ff8e197..00000000
 -agent-suggest-source-correction = poprawka
 -agent-suggest-footer = Ctrl-Alt-1 do 3 lub kliknięcie wybiera słowo · pisz dalej, aby je zignorować · edytor zachowuje fokus
 diff --git a/crates/zeo_i18n/locales/pl/zed-core.ftl b/crates/zeo_i18n/locales/pl/zed-core.ftl
-index 302b9954..8d4fd04c 100644
+index b18c6db9..5e5abb3c 100644
 --- a/crates/zeo_i18n/locales/pl/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/pl/zed-core.ftl
-@@ -7078,20 +7078,17 @@ zed-c646b27c982e718d = Czy pole wiadomości agenta podkreśla błędnie napisane
+@@ -7086,20 +7086,17 @@ zed-c646b27c982e718d = Czy pole wiadomości agenta podkreśla błędnie napisane
  # Round 0357 (2026-12-13): the composer's automatic accents (0355, 0356); drafted by hand,
  # NOT reviewed by a native speaker.
  zed-d03ec2d291452ca3 = Automatyczne znaki diakrytyczne
@@ -667,10 +667,10 @@ index 29e8ca32..00000000
 -agent-suggest-source-correction = correção
 -agent-suggest-footer = Ctrl-Alt-1 a 3 ou um clique escolhe uma palavra · continue digitando para ignorar · o compositor mantém o foco
 diff --git a/crates/zeo_i18n/locales/pt-BR/zed-core.ftl b/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
-index 381a41c9..33f9e346 100644
+index 5c161596..6de8f98e 100644
 --- a/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/pt-BR/zed-core.ftl
-@@ -7383,20 +7383,17 @@ zed-c646b27c982e718d = Se o editor de mensagens do agente sublinha palavras com
+@@ -7391,20 +7391,17 @@ zed-c646b27c982e718d = Se o editor de mensagens do agente sublinha palavras com
  # Round 0357 (2026-12-13): the composer's automatic accents (0355, 0356); drafted by hand,
  # NOT reviewed by a native speaker.
  zed-d03ec2d291452ca3 = Acentos automáticos
@@ -717,10 +717,10 @@ index 9ff67b80..00000000
 -agent-suggest-source-correction = correção
 -agent-suggest-footer = Ctrl-Alt-1 a 3 ou um clique escolhe uma palavra · continue a escrever para a ignorar · o compositor mantém o foco
 diff --git a/crates/zeo_i18n/locales/pt-PT/zed-core.ftl b/crates/zeo_i18n/locales/pt-PT/zed-core.ftl
-index 568aa97c..38b34757 100644
+index 0e67d5bd..1ebfb059 100644
 --- a/crates/zeo_i18n/locales/pt-PT/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/pt-PT/zed-core.ftl
-@@ -7100,20 +7100,17 @@ zed-c646b27c982e718d = Se o editor de mensagens do agente sublinha palavras com
+@@ -7108,20 +7108,17 @@ zed-c646b27c982e718d = Se o editor de mensagens do agente sublinha palavras com
  # Round 0357 (2026-12-13): the composer's automatic accents (0355, 0356); drafted by hand,
  # NOT reviewed by a native speaker.
  zed-d03ec2d291452ca3 = Acentos automáticos
@@ -767,10 +767,10 @@ index 5a26fa0d..00000000
 -agent-suggest-source-correction = исправление
 -agent-suggest-footer = Ctrl-Alt-1–3 или щелчок выбирает слово · продолжайте печатать, чтобы пропустить · фокус остаётся в поле ввода
 diff --git a/crates/zeo_i18n/locales/ru/zed-core.ftl b/crates/zeo_i18n/locales/ru/zed-core.ftl
-index 05008aba..37b7d188 100644
+index 21f5aaa9..a4cb6ddc 100644
 --- a/crates/zeo_i18n/locales/ru/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/ru/zed-core.ftl
-@@ -7455,20 +7455,17 @@ zed-c646b27c982e718d = Подчёркивать ли в поле ввода аг
+@@ -7463,20 +7463,17 @@ zed-c646b27c982e718d = Подчёркивать ли в поле ввода аг
  # Round 0357 (2026-12-13): the composer's automatic accents (0355, 0356); drafted by hand,
  # NOT reviewed by a native speaker.
  zed-d03ec2d291452ca3 = Автоматические диакритические знаки
@@ -817,10 +817,10 @@ index 09e3b9f4..00000000
 -agent-suggest-source-correction = düzeltme
 -agent-suggest-footer = Ctrl-Alt-1–3 veya tıklama bir sözcüğü alır · yok saymak için yazmaya devam edin · odak yazma alanında kalır
 diff --git a/crates/zeo_i18n/locales/tr/zed-core.ftl b/crates/zeo_i18n/locales/tr/zed-core.ftl
-index 31f0a435..55caa9b8 100644
+index 0f42c3d0..685d7105 100644
 --- a/crates/zeo_i18n/locales/tr/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/tr/zed-core.ftl
-@@ -7105,20 +7105,17 @@ zed-c646b27c982e718d = Ajanın mesaj alanının yanlış yazılmış sözcükler
+@@ -7113,20 +7113,17 @@ zed-c646b27c982e718d = Ajanın mesaj alanının yanlış yazılmış sözcükler
  # Round 0357 (2026-12-13): the composer's automatic accents (0355, 0356); drafted by hand,
  # NOT reviewed by a native speaker.
  zed-d03ec2d291452ca3 = Otomatik aksanlar
@@ -867,10 +867,10 @@ index 73a4a855..00000000
 -agent-suggest-source-correction = виправлення
 -agent-suggest-footer = Ctrl-Alt-1–3 або клік вибирає слово · друкуйте далі, щоб пропустити · фокус лишається в полі введення
 diff --git a/crates/zeo_i18n/locales/uk/zed-core.ftl b/crates/zeo_i18n/locales/uk/zed-core.ftl
-index 309d0a08..7c99dd4f 100644
+index 2dd7fa9d..8cfa7538 100644
 --- a/crates/zeo_i18n/locales/uk/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/uk/zed-core.ftl
-@@ -7169,20 +7169,17 @@ zed-c646b27c982e718d = Чи підкреслювати в полі введен
+@@ -7177,20 +7177,17 @@ zed-c646b27c982e718d = Чи підкреслювати в полі введен
  # Round 0357 (2026-12-13): the composer's automatic accents (0355, 0356); drafted by hand,
  # NOT reviewed by a native speaker.
  zed-d03ec2d291452ca3 = Автоматичні діакритичні знаки
@@ -917,10 +917,10 @@ index 6c3ca710..00000000
 -agent-suggest-source-correction = 更正
 -agent-suggest-footer = Ctrl-Alt-1 到 3 或点击选取一个词 · 继续输入即忽略 · 焦点保留在输入框
 diff --git a/crates/zeo_i18n/locales/zh-CN/zed-core.ftl b/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
-index 46f5abdf..fa5ec342 100644
+index 507f7905..cfbe3900 100644
 --- a/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/zh-CN/zed-core.ftl
-@@ -7473,20 +7473,17 @@ zed-c646b27c982e718d = 是否在代理输入框中为拼写错误的单词加下
+@@ -7481,20 +7481,17 @@ zed-c646b27c982e718d = 是否在代理输入框中为拼写错误的单词加下
  # Round 0357 (2026-12-13): the composer's automatic accents (0355, 0356); drafted by hand,
  # NOT reviewed by a native speaker.
  zed-d03ec2d291452ca3 = 自动重音符号
@@ -967,10 +967,10 @@ index 782dec01..00000000
 -agent-suggest-source-correction = 更正
 -agent-suggest-footer = Ctrl-Alt-1 到 3 或點擊選取字詞 · 繼續輸入即忽略 · 焦點保留在輸入框
 diff --git a/crates/zeo_i18n/locales/zh-TW/zed-core.ftl b/crates/zeo_i18n/locales/zh-TW/zed-core.ftl
-index 1a5c301f..36d688b6 100644
+index a4c8e9b6..62ff2423 100644
 --- a/crates/zeo_i18n/locales/zh-TW/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/zh-TW/zed-core.ftl
-@@ -7206,20 +7206,17 @@ zed-c646b27c982e718d = 是否在代理輸入框中為拼錯的單字加上底線
+@@ -7214,20 +7214,17 @@ zed-c646b27c982e718d = 是否在代理輸入框中為拼錯的單字加上底線
  # Round 0357 (2026-12-13): the composer's automatic accents (0355, 0356); drafted by hand,
  # NOT reviewed by a native speaker.
  zed-d03ec2d291452ca3 = 自動重音符號

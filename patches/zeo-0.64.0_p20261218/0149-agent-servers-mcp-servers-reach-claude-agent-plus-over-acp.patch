@@ -101,10 +101,10 @@ index fcae5aeb..d4354b74 100644
   "db",
   "env_logger 0.11.8",
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 204c742e..816dfaf1 100644
+index 2110ce3e..6a172e39 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -1448,6 +1448,12 @@
+@@ -1455,6 +1455,12 @@
      //
      // Default: true
      "ask_questions_in_cards": true,

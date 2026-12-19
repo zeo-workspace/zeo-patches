@@ -108,10 +108,10 @@ index 297cbbc7..517b6fe6 100644
      "context": "Elicitation || (Elicitation > Editor)",
      "use_key_equivalents": true,
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 7d27c1d8..2a13213e 100644
+index 40052065..9ec6828f 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -1508,16 +1508,9 @@
+@@ -1515,16 +1515,9 @@
      //
      // Default: false
      "spell_check_autocorrect": false,

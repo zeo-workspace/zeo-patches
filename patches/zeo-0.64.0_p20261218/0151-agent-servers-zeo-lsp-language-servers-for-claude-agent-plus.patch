@@ -77,10 +77,10 @@ index d4354b74..52f2a3a5 100644
   "project",
   "release_channel",
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 816dfaf1..62a7f0d7 100644
+index 6a172e39..00e8f5d1 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -1454,6 +1454,12 @@
+@@ -1461,6 +1461,12 @@
      //
      // Default: true
      "mcp_servers_over_acp": true,

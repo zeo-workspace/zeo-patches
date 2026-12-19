@@ -101,10 +101,10 @@ index 517b6fe6..ec06635a 100644
      "bindings": {
        "tab": "agent::AcceptPredictedWord",
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 2a13213e..3c796e49 100644
+index 9ec6828f..edea2ab3 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -1494,7 +1494,7 @@
+@@ -1501,7 +1501,7 @@
      "spell_check_dictionaries_dir": null,
      // Zeo: whether a word typed without its accents gets them when it ends ("nao " becomes
      // "não "). Only a word wrong in every dictionary with exactly one accented spelling, or,
@@ -113,7 +113,7 @@ index 2a13213e..3c796e49 100644
      // send accented after the word before it ("isto e " becomes "isto é "); Backspace right
      // after puts back what was typed. Needs "spell_check".
      //
-@@ -1502,12 +1502,20 @@
+@@ -1509,12 +1509,20 @@
      "spell_check_accents": true,
      // Zeo: whether a misspelled word is corrected on its own when it ends ("diferetne " becomes
      // "diferente "). Only a word of four letters or more, wrong in every dictionary, with

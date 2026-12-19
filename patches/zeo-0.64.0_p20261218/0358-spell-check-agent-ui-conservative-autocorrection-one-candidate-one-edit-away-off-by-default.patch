@@ -48,10 +48,10 @@ fails.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index f5c6ea01..05947bc2 100644
+index 382eaca6..8fcfdbec 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -1487,6 +1487,13 @@
+@@ -1494,6 +1494,13 @@
      //
      // Default: true
      "spell_check_accents": true,

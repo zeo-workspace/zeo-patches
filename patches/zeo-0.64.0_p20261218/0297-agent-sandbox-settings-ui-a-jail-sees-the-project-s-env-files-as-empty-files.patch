@@ -37,10 +37,10 @@ the switch.
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index f812cd38..168ca893 100644
+index 5c4da1b8..9877c5ae 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3332,6 +3332,10 @@
+@@ -3339,6 +3339,10 @@
      // (kekkai --minimal-etc). On by default since 0.40.0 (operator, 2026-12-01); skipped on a
      // kekkai without the option.
      "minimal_etc": true,
@@ -407,7 +407,7 @@ index 5f9c545f..3c5c4f1e 100644
                          kernel_release: project.kernel_release,
                          claude_ai_connectors: project.claude_ai_connectors,
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index 46568e38..4109419f 100644
+index 3f01bc72..3c5b4eb9 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
 @@ -660,6 +660,12 @@ pub struct AgentSandboxSettingsContent {

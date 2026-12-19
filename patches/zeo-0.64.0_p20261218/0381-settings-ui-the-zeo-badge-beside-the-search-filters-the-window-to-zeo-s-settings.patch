@@ -50,7 +50,7 @@ index cde1f8e3..7cb23865 100644
   "shell_command_parser",
   "strum 0.28.0",
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index d1e0060b..2ea24e51 100644
+index 295179f2..f3e2475f 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
 @@ -375,6 +375,12 @@
@@ -67,7 +67,7 @@ index d1e0060b..2ea24e51 100644
    // for a remote one): it tints the window's title bar and status bar and marks the project in
    // the threads sidebar. Read from these user settings only, never from a project's own.
 diff --git a/crates/settings/src/vscode_import.rs b/crates/settings/src/vscode_import.rs
-index 7f4d92a7..2258771f 100644
+index e3417475..3c201299 100644
 --- a/crates/settings/src/vscode_import.rs
 +++ b/crates/settings/src/vscode_import.rs
 @@ -233,6 +233,7 @@ impl VsCodeSettings {
@@ -79,7 +79,7 @@ index 7f4d92a7..2258771f 100644
              status_bar: self.status_bar_settings_content(),
              svg_preview: None,
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index a9ac4578..ab1b1e25 100644
+index c5221995..0686f889 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
 @@ -334,6 +334,19 @@ pub enum ReduceMotionMode {

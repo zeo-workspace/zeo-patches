@@ -66,10 +66,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 4136bde1..a00f8bbf 100644
+index 3f4c571b..a2e074d9 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -3289,7 +3289,7 @@
+@@ -3296,7 +3296,7 @@
      // Where each jailed project keeps its own home, /tmp and Claude config (its own
      // login): a directory per project under this one. Needs an ai-jail with --state-root;
      // without one, the jail uses `claude_config_dir`.
@@ -1691,7 +1691,7 @@ index 00b0a7af..a63593f6 100644
              PromptLevel::Warning,
              "Stop the agent?",
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index 35a3707f..9e027be9 100644
+index 2ef4f5a7..228db755 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
 @@ -600,17 +600,23 @@ pub struct AgentSandboxSettingsContent {
