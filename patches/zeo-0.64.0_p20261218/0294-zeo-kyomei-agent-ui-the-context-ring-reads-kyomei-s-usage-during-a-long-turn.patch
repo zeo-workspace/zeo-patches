@@ -49,7 +49,7 @@ index f1c4973d..c1effd7a 100644
      pub fn account_usage_refresh_status(&self) -> AccountUsageRefreshStatus {
          if self.running_turn.is_some() {
 diff --git a/crates/agent_ui/src/agent_ui.rs b/crates/agent_ui/src/agent_ui.rs
-index 10f93b63..5b69562f 100644
+index eefc2e23..d05548af 100644
 --- a/crates/agent_ui/src/agent_ui.rs
 +++ b/crates/agent_ui/src/agent_ui.rs
 @@ -36,6 +36,7 @@ mod entry_view_state;

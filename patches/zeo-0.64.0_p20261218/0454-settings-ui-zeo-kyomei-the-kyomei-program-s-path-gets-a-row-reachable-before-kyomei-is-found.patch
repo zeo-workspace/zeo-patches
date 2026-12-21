@@ -76,10 +76,10 @@ index a51f2e73..427e87f8 100644
  pub(crate) use llm_providers_page::{
      LlmProviderForm, render_add_llm_provider_popover, render_llm_providers_page,
 diff --git a/crates/settings_ui/src/pages/kyomei_accounts_page.rs b/crates/settings_ui/src/pages/kyomei_accounts_page.rs
-index c6c89aa1..0ce38c30 100644
+index cbab2d29..69a6edfd 100644
 --- a/crates/settings_ui/src/pages/kyomei_accounts_page.rs
 +++ b/crates/settings_ui/src/pages/kyomei_accounts_page.rs
-@@ -782,6 +782,11 @@ pub(crate) fn render_kyomei_accounts_page(
+@@ -795,6 +795,11 @@ pub(crate) fn render_kyomei_accounts_page(
          window.use_keyed_state("kyomei-accounts-page", cx, move |_, cx| {
              KyomeiAccountsPage::new(workspace_window, cx)
          });
@@ -91,7 +91,7 @@ index c6c89aa1..0ce38c30 100644
      v_flex()
          .id("kyomei-accounts-page")
          .debug_selector(|| "kyomei-accounts-page".into())
-@@ -792,9 +797,21 @@ pub(crate) fn render_kyomei_accounts_page(
+@@ -805,9 +810,21 @@ pub(crate) fn render_kyomei_accounts_page(
          .overflow_y_scroll()
          .track_scroll(scroll_handle)
          .child(page)
@@ -736,7 +736,7 @@ index ad8f52d9..410c7a46 100644
 +zed-38cf5140c834536f = kyomei 程式
 +zed-a3ad7d8930538839 = 保管你的 AI 帳戶的 kyomei 程式的完整路徑。留空：Zeo 在 PATH 中尋找 kyomei。找到後，會列出 AI 帳戶 (kyomei) 頁面。
 diff --git a/crates/zeo_kyomei/src/settings.rs b/crates/zeo_kyomei/src/settings.rs
-index 39739e81..424b62d0 100644
+index cb33fe70..c36b64e1 100644
 --- a/crates/zeo_kyomei/src/settings.rs
 +++ b/crates/zeo_kyomei/src/settings.rs
 @@ -278,7 +278,10 @@ impl Settings for ClaudeAccountsSettings {

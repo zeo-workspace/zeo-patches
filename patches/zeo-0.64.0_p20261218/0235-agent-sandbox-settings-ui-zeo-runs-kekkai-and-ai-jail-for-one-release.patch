@@ -605,7 +605,7 @@ index 00000000..7609c058
 +    );
 +}
 diff --git a/crates/agent_sandbox/src/launch.rs b/crates/agent_sandbox/src/launch.rs
-index f3d7e154..d36fbc8b 100644
+index 51db3328..6198d1e3 100644
 --- a/crates/agent_sandbox/src/launch.rs
 +++ b/crates/agent_sandbox/src/launch.rs
 @@ -6,7 +6,6 @@
@@ -682,7 +682,7 @@ index f3d7e154..d36fbc8b 100644
      sandbox.claude_ai_connectors_for_key(key).hash(&mut hasher);
      sandbox.reserve_cpus_for_key(key).hash(&mut hasher);
      // The skills' maps are made at start; the MCP list is read at each session/new, so a change
-@@ -2335,7 +2352,7 @@ pub fn watch_limits(id: LaunchId, plan: LimitWatchPlan, cx: &mut App) {
+@@ -2339,7 +2356,7 @@ pub fn watch_limits(id: LaunchId, plan: LimitWatchPlan, cx: &mut App) {
                      cx.update(|cx| LaunchRegistry::set_notice(id, JailNotice::DiskGrew { quota }, cx));
                  }
                  crate::disk_watch::DiskStep::Pause => match scope

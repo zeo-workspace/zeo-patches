@@ -8244,10 +8244,10 @@ index 00000000..1cc999c2
 +# (zed-patches 0203). Delete this line once one has; nothing else needs to change.
 +zeo-language-machine-translated = yes
 diff --git a/crates/zeo_i18n/src/catalog_tests.rs b/crates/zeo_i18n/src/catalog_tests.rs
-index 0c0a7384..7f5b3845 100644
+index fc686071..2f90cad4 100644
 --- a/crates/zeo_i18n/src/catalog_tests.rs
 +++ b/crates/zeo_i18n/src/catalog_tests.rs
-@@ -269,5 +269,5 @@ fn the_shipped_drafts_are_marked_and_english_and_pt_br_are_not() {
+@@ -340,5 +340,5 @@ fn the_shipped_drafts_are_marked_and_english_and_pt_br_are_not() {
          .filter(|language| language.machine_translated)
          .map(|language| language.tag)
          .collect();

@@ -21,7 +21,7 @@ At the end of the claude-agent-acp-plus group, after 0181.
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 52f2a3a5..f149ac1b 100644
+index 09952551..4499efe8 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -492,6 +492,7 @@ dependencies = [

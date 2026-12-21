@@ -1441,7 +1441,7 @@ index 16afc91d..ab77979f 100644
              h_flex()
                  .gap(DynamicSpacing::Base06.rems(cx))
 diff --git a/crates/zed/src/zed/windows_only_instance.rs b/crates/zed/src/zed/windows_only_instance.rs
-index 97eaacdc..c1faa1d1 100644
+index 2b54ba7d..956a98b7 100644
 --- a/crates/zed/src/zed/windows_only_instance.rs
 +++ b/crates/zed/src/zed/windows_only_instance.rs
 @@ -140,7 +140,7 @@ fn send_args_to_instance(args: &Args) -> anyhow::Result<()> {

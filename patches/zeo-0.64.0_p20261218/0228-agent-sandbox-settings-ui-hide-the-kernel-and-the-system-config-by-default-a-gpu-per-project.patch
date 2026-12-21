@@ -249,7 +249,7 @@ index 00000000..beb1ab5b
 +    assert!(has(&cmd.args, GPU_OPTION), "{:?}", cmd.args);
 +}
 diff --git a/crates/agent_sandbox/src/launch.rs b/crates/agent_sandbox/src/launch.rs
-index b0c30af9..9d58da34 100644
+index af1d64a8..75d05174 100644
 --- a/crates/agent_sandbox/src/launch.rs
 +++ b/crates/agent_sandbox/src/launch.rs
 @@ -750,6 +750,12 @@ impl LocalLaunch {

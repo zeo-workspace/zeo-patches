@@ -32,7 +32,7 @@ Zeo's own records, registered as a relink feature:
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 2e99295d..d385803a 100644
+index ee39cfd2..578680d8 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -595,6 +595,7 @@ dependencies = [

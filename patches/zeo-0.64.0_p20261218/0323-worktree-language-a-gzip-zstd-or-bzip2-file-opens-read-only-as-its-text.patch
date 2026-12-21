@@ -55,10 +55,10 @@ own 0319 and 0320 (2026-12-12).
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 29764fc5..3f5e2554 100644
+index d89bfc06..b0381bd8 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -22806,11 +22806,13 @@ dependencies = [
+@@ -22807,11 +22807,13 @@ dependencies = [
   "anyhow",
   "async-channel 2.5.0",
   "async-lock",
@@ -72,7 +72,7 @@ index 29764fc5..3f5e2554 100644
   "fs",
   "futures 0.3.34",
   "futures-lite 2.6.1",
-@@ -22835,6 +22837,7 @@ dependencies = [
+@@ -22836,6 +22838,7 @@ dependencies = [
   "util",
   "worktree",
   "zlog",

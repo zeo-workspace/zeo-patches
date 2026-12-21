@@ -78,7 +78,7 @@ index 4b7c3c07..ab9d4b15 100644
                          if let Some(conversation_view) = conversation_view.as_ref() {
                              menu = menu.entry("Reload Agent", None, {
 diff --git a/crates/agent_ui/src/agent_ui.rs b/crates/agent_ui/src/agent_ui.rs
-index 7af60f65..10f93b63 100644
+index 467867c1..eefc2e23 100644
 --- a/crates/agent_ui/src/agent_ui.rs
 +++ b/crates/agent_ui/src/agent_ui.rs
 @@ -44,6 +44,7 @@ mod model_search;

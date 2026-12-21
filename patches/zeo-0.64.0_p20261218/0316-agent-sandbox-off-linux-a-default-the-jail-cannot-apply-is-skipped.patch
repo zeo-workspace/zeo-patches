@@ -72,7 +72,7 @@ index dc6ffc90..7cdf23c0 100644
  }
  
 diff --git a/crates/agent_sandbox/src/launch.rs b/crates/agent_sandbox/src/launch.rs
-index ddf9777b..9aa06959 100644
+index 82b5bda1..a4733ce2 100644
 --- a/crates/agent_sandbox/src/launch.rs
 +++ b/crates/agent_sandbox/src/launch.rs
 @@ -125,6 +125,9 @@ pub struct LaunchRecord {
@@ -363,10 +363,10 @@ index 8bb116e2..0d604a63 100644
  }
  
 diff --git a/crates/agent_servers/src/custom.rs b/crates/agent_servers/src/custom.rs
-index 9694d7d2..5244e25f 100644
+index 4baf29a5..d468bbab 100644
 --- a/crates/agent_servers/src/custom.rs
 +++ b/crates/agent_servers/src/custom.rs
-@@ -407,7 +407,13 @@ impl AgentServer for CustomAgentServer {
+@@ -412,7 +412,13 @@ impl AgentServer for CustomAgentServer {
                      LaunchRegistry::set_jail_pid(launch_id, pid, cx);
                      // Zeo next §6.54, 0.37.0: the disk quota and the memory limit are watched by
                      // Zeo itself, over everything the jail can write.

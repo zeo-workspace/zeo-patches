@@ -187,7 +187,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 9e33600c..b07fe394 100644
+index c05247e5..46d47241 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -374,6 +374,40 @@ dependencies = [
@@ -263,7 +263,7 @@ index 9e33600c..b07fe394 100644
   "agent_servers",
   "agent_settings",
   "agent_skills",
-@@ -17336,6 +17374,7 @@ name = "settings_ui"
+@@ -17337,6 +17375,7 @@ name = "settings_ui"
  version = "0.1.0"
  dependencies = [
   "agent",
@@ -271,7 +271,7 @@ index 9e33600c..b07fe394 100644
   "agent_settings",
   "agent_skills",
   "anyhow",
-@@ -17370,6 +17409,7 @@ dependencies = [
+@@ -17371,6 +17410,7 @@ dependencies = [
   "language_models",
   "log",
   "menu",
@@ -279,7 +279,7 @@ index 9e33600c..b07fe394 100644
   "paths",
   "picker",
   "platform_title_bar",
-@@ -17380,6 +17420,7 @@ dependencies = [
+@@ -17381,6 +17421,7 @@ dependencies = [
   "rodio",
   "schemars 1.0.4",
   "search",
@@ -287,7 +287,7 @@ index 9e33600c..b07fe394 100644
   "serde",
   "serde_json",
   "serde_json_lenient",
-@@ -23450,6 +23491,7 @@ dependencies = [
+@@ -23451,6 +23492,7 @@ dependencies = [
   "activity_indicator",
   "agent",
   "agent-client-protocol",
@@ -11435,7 +11435,7 @@ index e4fe7059..7fe175e5 100644
  pub mod thread_config_store;
  pub mod zeo_skills_plugin;
 diff --git a/crates/agent_servers/src/custom.rs b/crates/agent_servers/src/custom.rs
-index d5e370e3..09dace3a 100644
+index e8ccc5d2..ef9ece7d 100644
 --- a/crates/agent_servers/src/custom.rs
 +++ b/crates/agent_servers/src/custom.rs
 @@ -1,6 +1,8 @@
@@ -11456,7 +11456,7 @@ index d5e370e3..09dace3a 100644
  };
  use settings::{AgentConfigOptionValue, SettingsStore, update_settings_file};
  use std::{rc::Rc, sync::Arc};
-@@ -292,27 +294,82 @@ impl AgentServer for CustomAgentServer {
+@@ -297,27 +299,82 @@ impl AgentServer for CustomAgentServer {
                      extra_env.insert("GEMINI_API_KEY".into(), api_key);
                  }
              }
@@ -11554,7 +11554,7 @@ index d5e370e3..09dace3a 100644
                  cx,
              )
              .await?;
-@@ -325,6 +382,58 @@ impl AgentServer for CustomAgentServer {
+@@ -330,6 +387,58 @@ impl AgentServer for CustomAgentServer {
      }
  }
  

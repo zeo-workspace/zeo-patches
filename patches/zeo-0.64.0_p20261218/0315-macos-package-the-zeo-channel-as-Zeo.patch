@@ -81,7 +81,7 @@ index dba2fb24..d690fc6e 100644
              }
          }
 diff --git a/crates/install_cli/src/install_cli_binary.rs b/crates/install_cli/src/install_cli_binary.rs
-index 18f2c402..5a289338 100644
+index 8c62e001..888edb35 100644
 --- a/crates/install_cli/src/install_cli_binary.rs
 +++ b/crates/install_cli/src/install_cli_binary.rs
 @@ -25,7 +25,8 @@ const CANT_INSTALL_DOCS_URL: &str = "https://zed.dev/docs/macos#cant-install-cli

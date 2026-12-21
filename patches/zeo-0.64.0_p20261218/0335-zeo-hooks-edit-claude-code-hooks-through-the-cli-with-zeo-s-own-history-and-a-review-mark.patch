@@ -49,10 +49,10 @@ build (and which a --locked build refuses).
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index f149ac1b..953d8674 100644
+index 4499efe8..75b046d6 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -23733,6 +23733,19 @@ version = "0.3.3"
+@@ -23734,6 +23734,19 @@ version = "0.3.3"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "6df3dc4292935e51816d896edcd52aa30bc297907c26167fec31e2b0c6a32524"
  

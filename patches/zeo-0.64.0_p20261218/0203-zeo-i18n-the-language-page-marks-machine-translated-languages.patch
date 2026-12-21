@@ -250,7 +250,7 @@ index c6d64fc0..48ca7a43 100644
 +# (zed-patches 0203). Delete this line once one has; nothing else needs to change.
 +zeo-language-machine-translated = yes
 diff --git a/crates/zeo_i18n/src/catalog.rs b/crates/zeo_i18n/src/catalog.rs
-index 22340dbb..57147da4 100644
+index eb7bdf4c..39726fca 100644
 --- a/crates/zeo_i18n/src/catalog.rs
 +++ b/crates/zeo_i18n/src/catalog.rs
 @@ -38,6 +38,12 @@ include!(concat!(env!("OUT_DIR"), "/shipped.rs"));
@@ -290,10 +290,10 @@ index 22340dbb..57147da4 100644
          })
          .collect();
 diff --git a/crates/zeo_i18n/src/catalog_tests.rs b/crates/zeo_i18n/src/catalog_tests.rs
-index 199a54c4..6e592a70 100644
+index 686502ac..7e1fec56 100644
 --- a/crates/zeo_i18n/src/catalog_tests.rs
 +++ b/crates/zeo_i18n/src/catalog_tests.rs
-@@ -229,3 +229,45 @@ fn every_shipped_language_names_itself() {
+@@ -300,3 +300,45 @@ fn every_shipped_language_names_itself() {
          );
      }
  }

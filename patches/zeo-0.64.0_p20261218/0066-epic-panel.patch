@@ -104,10 +104,10 @@ the dev-dependencies, with its Cargo.lock edge).
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index dec0d85d..31f19617 100644
+index 532347a4..c7c5254c 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -5955,6 +5955,31 @@ dependencies = [
+@@ -5956,6 +5956,31 @@ dependencies = [
   "serde",
  ]
  
@@ -139,7 +139,7 @@ index dec0d85d..31f19617 100644
  [[package]]
  name = "equator"
  version = "0.4.2"
-@@ -23562,6 +23587,7 @@ dependencies = [
+@@ -23563,6 +23588,7 @@ dependencies = [
   "editor",
   "encoding_selector",
   "env_logger 0.11.8",
@@ -9441,7 +9441,7 @@ index 00000000..075bd5c9
 +    assert_eq!(probe.failures().len(), 1, "still reported only once");
 +}
 diff --git a/crates/fs/src/fs.rs b/crates/fs/src/fs.rs
-index fd839450..f7ac4263 100644
+index c367fb42..d86cd090 100644
 --- a/crates/fs/src/fs.rs
 +++ b/crates/fs/src/fs.rs
 @@ -1246,8 +1246,11 @@ impl Fs for RealFs {

@@ -181,7 +181,7 @@ needed fuzz 2). Cargo does not need the members or dependencies sorted.
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index d385803a..b8b2610f 100644
+index 578680d8..957e020a 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -3095,6 +3095,35 @@ version = "0.7.6"
@@ -220,7 +220,7 @@ index d385803a..b8b2610f 100644
  [[package]]
  name = "claude_home"
  version = "0.1.0"
-@@ -23412,6 +23441,7 @@ dependencies = [
+@@ -23413,6 +23442,7 @@ dependencies = [
   "channel",
   "chrono",
   "clap",
@@ -5177,10 +5177,10 @@ index fbd7e5e0..141d05e6 100644
                  .action("Cut", Box::new(Cut))
                  .action("Copy", Box::new(Copy))
 diff --git a/crates/project/src/project.rs b/crates/project/src/project.rs
-index a86f6b96..b3f56715 100644
+index c13f4690..bcbd517e 100644
 --- a/crates/project/src/project.rs
 +++ b/crates/project/src/project.rs
-@@ -258,6 +258,10 @@ pub struct Project {
+@@ -259,6 +259,10 @@ pub struct Project {
      agent_location: Option<AgentLocation>,
      downloading_files: Arc<Mutex<HashMap<(WorktreeId, String), DownloadingFile>>>,
      last_worktree_paths: WorktreePaths,
@@ -5191,7 +5191,7 @@ index a86f6b96..b3f56715 100644
  }
  
  struct DownloadingFile {
-@@ -1297,6 +1301,17 @@ impl Project {
+@@ -1298,6 +1302,17 @@ impl Project {
          context_server_store::init(cx);
      }
  
@@ -5209,7 +5209,7 @@ index a86f6b96..b3f56715 100644
      pub fn local(
          client: Arc<Client>,
          node: Entity<ManagedResourceStore>,
-@@ -1499,6 +1514,7 @@ impl Project {
+@@ -1500,6 +1515,7 @@ impl Project {
                  agent_location: None,
                  downloading_files: Default::default(),
                  last_worktree_paths: WorktreePaths::default(),
@@ -5217,7 +5217,7 @@ index a86f6b96..b3f56715 100644
              }
          })
      }
-@@ -1741,6 +1757,7 @@ impl Project {
+@@ -1742,6 +1758,7 @@ impl Project {
                  agent_location: None,
                  downloading_files: Default::default(),
                  last_worktree_paths: WorktreePaths::default(),
@@ -5225,7 +5225,7 @@ index a86f6b96..b3f56715 100644
              };
  
              // remote server -> local machine handlers
-@@ -2035,6 +2052,7 @@ impl Project {
+@@ -2036,6 +2053,7 @@ impl Project {
                  agent_location: None,
                  downloading_files: Default::default(),
                  last_worktree_paths: WorktreePaths::default(),

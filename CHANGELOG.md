@@ -31,6 +31,44 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.64.1_p20261220] — 2026-12-21
+
+Zeo `0.64.1` on Zed `424843ec` (from `82c2690b`); GPUI stays at `ae352876`. Series
+`zeo-0.64.1_p20261220`, 459 patches -- the 0.64.0 series, nothing dropped, plus `0463`-`0467`,
+`0470`-`0481`, `0485`, `0486`. `0468`, `0469` and `0482`-`0484` are not used here.
+
+### Series
+
+- Rebase: three upstream commits, and `refresh.sh` carried the series without a conflict.
+- `0463`-`0465` -- new: files in a folder a jail writes are opened once and checked (one helper,
+  `private_file`); what a jail adds to the Claude folder is moved aside; Zeo's git runs no program
+  that a repository a jailed agent can write names.
+- `0466`, `0467`, `0470`-`0476` -- new: read-only folders a jail would not keep, the trust of a
+  root `.git`, "which files does a jailed agent write" asked in `project` without the jail, a
+  login's own launch, the form of an allowed host, `.env` masks for every folder, one Stop Agent
+  question, references in an extension server's settings, the question before a dev server.
+- `0477`-`0480` -- new: the Claude Code server's clients, starts that wait for kyomei, the account
+  of a jailed folder, a key moved to the vault.
+- `0481` -- new: `serde_json` 1.0.157 and `wasmtime` 48.0.12. `Cargo.lock` differs from Zed's by
+  these; drop the patch when Zed carries them.
+- `0485` -- new (after `0445`): the browser list and `open_links_in_private_window`, a key of the
+  user's settings only. Its Windows half compiles only in `scripts/release-windows.sh`.
+- `0486` -- new (catalog, last): Zed's `search.focus_results_on_confirm` in sixteen languages.
+- Changed in older patches: `0022`, `0098`, `0147`, `0177`, `0221`, `0223`, `0237`, `0239`, `0251`,
+  `0259`, `0277`, `0298`, `0391`, `0398`, `0413`, `0415`. `0454` was regenerated in context only,
+  because `0485` now comes before it. The other patches changed only in offsets, index lines and
+  context.
+- `companions`: kekkai >= 3.10.0 (`0207`) and kyomei >= 0.10.1 (`0478`), in both ebuilds.
+- Gates, on bentoo-lab: full suite 10794 passed on the final series. The variants and clippy ran
+  before the last two layout edits (`0472`, `0473`): without kekkai 10082, without kyomei 10599,
+  without voice 10518, all passed. The Windows build compiled `0485`'s registry code.
+
+### Tooling
+
+- `rebrand/` -- six strings of Zeo's own that name Zed on purpose join the list.
+- `.lab.toml`: builder image `20261221-4c5da67d166b`, built from a local overlay snapshot; rebuild
+  it from the published overlay after the release.
+
 ## [0.64.0_p20261218] — 2026-12-19
 
 Zeo `0.64.0` on Zed `82c2690b` (from `7de85334`); GPUI stays at `ae352876`. Series

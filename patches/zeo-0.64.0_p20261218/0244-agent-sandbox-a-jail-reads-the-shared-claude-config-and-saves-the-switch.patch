@@ -264,7 +264,7 @@ index 6e9c5a6b..f030e5b1 100644
  /// "Reserve CPUs"). Resolves to `true` only when the file was saved; a restart applies it.
  pub fn set_project_reserve_cpus(root: &Path, reserve: bool, cx: &mut App) -> Task<bool> {
 diff --git a/crates/agent_sandbox/src/launch.rs b/crates/agent_sandbox/src/launch.rs
-index f430f83d..ddf9777b 100644
+index d8855845..82b5bda1 100644
 --- a/crates/agent_sandbox/src/launch.rs
 +++ b/crates/agent_sandbox/src/launch.rs
 @@ -716,6 +716,12 @@ struct Checked {

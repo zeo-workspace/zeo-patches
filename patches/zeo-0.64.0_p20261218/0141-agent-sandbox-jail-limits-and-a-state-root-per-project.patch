@@ -66,7 +66,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index b07fe394..712855c3 100644
+index 46d47241..c65bc4e5 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -386,6 +386,7 @@ dependencies = [
@@ -1869,10 +1869,10 @@ index 97fe22d8..bceb3f79 100644
          let status = child.exit_status(installation_lease);
          let stderr_task = cx
 diff --git a/crates/agent_servers/src/custom.rs b/crates/agent_servers/src/custom.rs
-index 09dace3a..814e9c80 100644
+index ef9ece7d..daa448e2 100644
 --- a/crates/agent_servers/src/custom.rs
 +++ b/crates/agent_servers/src/custom.rs
-@@ -348,6 +348,10 @@ impl AgentServer for CustomAgentServer {
+@@ -353,6 +353,10 @@ impl AgentServer for CustomAgentServer {
              };
              log_launch(&record, jailed);
              let launch_id = cx.update(|cx| LaunchRegistry::register(record, cx));
@@ -1883,7 +1883,7 @@ index 09dace3a..814e9c80 100644
              let (io_ended, launch_ended) = futures::channel::oneshot::channel::<()>();
              cx.spawn(async move |cx| {
                  // Fires when the connection's IO task ends or the start fails: the sender is
-@@ -369,10 +373,38 @@ impl AgentServer for CustomAgentServer {
+@@ -374,10 +378,38 @@ impl AgentServer for CustomAgentServer {
                  StdioLaunch {
                      cwd,
                      io_ended: Some(io_ended),

@@ -114,10 +114,10 @@ every selection; this patch keeps only making it pub(crate).
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index b8b2610f..9e33600c 100644
+index 957e020a..c05247e5 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -5051,6 +5051,33 @@ dependencies = [
+@@ -5052,6 +5052,33 @@ dependencies = [
   "yaml-rust2",
  ]
  
@@ -151,7 +151,7 @@ index b8b2610f..9e33600c 100644
  [[package]]
  name = "diagnostics"
  version = "0.1.0"
-@@ -23460,6 +23487,7 @@ dependencies = [
+@@ -23461,6 +23488,7 @@ dependencies = [
   "debugger_tools",
   "debugger_ui",
   "dev_container",

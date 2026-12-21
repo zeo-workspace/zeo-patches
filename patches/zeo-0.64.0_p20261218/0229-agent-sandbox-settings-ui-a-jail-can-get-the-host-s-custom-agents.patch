@@ -462,7 +462,7 @@ index 9224b38b..ad094700 100644
  pub fn set_project_connectors(root: &Path, on: bool, cx: &mut App) -> Task<bool> {
      let write =
 diff --git a/crates/agent_sandbox/src/launch.rs b/crates/agent_sandbox/src/launch.rs
-index 9d58da34..f3d7e154 100644
+index 75d05174..51db3328 100644
 --- a/crates/agent_sandbox/src/launch.rs
 +++ b/crates/agent_sandbox/src/launch.rs
 @@ -20,6 +20,7 @@ use semver::Version;

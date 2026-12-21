@@ -239,6 +239,10 @@
 # jail switch saved before the start; copies on threads of their own; backups 0700; older folders
 # measured and offered for removal. UNGROUPED, on 0237.
 0242-claude-home-every-project-asked-history-by-cwd-one-shared-source.patch
+# 0463 (0.64.1): claude_home -- private_file: files in a folder a jail writes are opened once,
+# checked to be regular files, and written under a new name. UNGROUPED, on 0242: the jail and the
+# accounts both use it.
+0463-claude-home-files-in-a-folder-a-jail-writes-are-opened-once-and-checked.patch
 # 0243 (0.42.0): agent_ui -- the question as three verbs (Continue, Start, Migrate) with a "Run in
 # a jail" switch, and the older folders in "Claude Folder..."; nine locales. UNGROUPED, on 0238/0242.
 0243-agent-ui-the-claude-folder-question-verbs-a-jail-switch-older-folders.patch
@@ -415,6 +419,12 @@
 # 0460 (0.64.0): Escape cancels Zed's prompt by the button's kind, not by the English word, and the
 # question and its detail ask the catalogs. UNGROUPED, on 0195.
 0460-ui-prompt-escape-cancels-a-prompt-and-its-question-is-translated-in-every-language.patch
+# 0470 (0.64.1): which files a jailed agent writes, asked by code that is built with or without
+# the jail. UNGROUPED; 0277 and 0476 use it.
+0470-project-which-files-a-jailed-agent-writes-is-asked-without-the-jail.patch
+# 0481 (0.64.1): the lock moves serde_json and wasmtime to the patch releases that fix published
+# advisories. UNGROUPED; drop it once Zed's own lock has them.
+0481-cargo-serde-json-1-0-157-and-wasmtime-48-0-12-carry-their-published-fixes.patch
 
 # @feature: claude-agent-acp-plus
 0001-force-enable-claude-agent-acp-plus.patch
@@ -1530,6 +1540,18 @@
 # 0415 (§6.61, finding 2, operator 2026-12-18): a jailed project's notebook and REPL kernels and
 # its interpreter probe run inside kekkai, over IPC sockets in a private folder. On 0401, 0412.
 0415-repl-agent-sandbox-a-jailed-project-s-kernels-and-interpreter-probe-run-inside-its-jail.patch
+# 0464 (0.64.1): what a jail adds to the project's Claude folder beside the operator's shared
+# entries is moved aside at the next start, with a toast and Put Back. On 0413, 0417 and 0463.
+0464-claude-home-what-a-jail-adds-to-the-claude-folder-is-moved-aside-and-can-be-put-back.patch
+# 0465 (0.64.1): git run in a repository a jailed agent can write starts no program its config
+# names, stays out of its submodules and is not fetched by itself. On 0190 and 0404.
+0465-git-a-repository-a-jailed-agent-can-write-runs-no-program-its-config-names.patch
+# 0466 (0.64.1): a read-only folder the jail would not keep read-only refuses the start, and the
+# settings page, with both paths. On 0221.
+0466-agent-sandbox-settings-ui-a-read-only-folder-the-jail-would-not-keep-so-is-refused.patch
+# 0467 (0.64.1): the pin of a root .git covers all git runs, waits while a jail that can write the
+# .git runs, and Initialize Repository asks unless the .git is Zeo's alone. On 0380, 0407, 0415.
+0467-agent-sandbox-git-ui-a-root-git-is-trusted-only-when-it-was-checked-whole-and-nothing-can-write-it.patch
 
 # @feature: kyomei
 # @platform: linux
@@ -1638,6 +1660,9 @@
 # 0400 (§6.83 step 4): a kyomei command that fails from a kyomei older than the companions
 # floor says "kyomei 0.6.0 found, 0.10.0 needed" in the message it already reaches. On 0398.
 0400-zeo-kyomei-a-kyomei-older-than-the-series-needs-says-so-when-a-command-fails.patch
+# 0478 (0.64.1): a start waits for kyomei to say the account; a badge kyomei 0.10.1 could not
+# take out is said and starts nothing; a swap that does not apply says so. On 0400. Before the jail's side of kyomei: 0259 hands its policy over through this.
+0478-zeo-kyomei-a-start-waits-for-kyomei-and-a-badge-left-behind-is-said.patch
 
 # @feature: kyomei-kekkai
 # @platform: linux
@@ -1813,3 +1838,43 @@
 # 0304 (0.51.0, §6.74): 0299's interception also covers the top-level key fields of an extension
 # server's settings (resolved by 0303, so no azukari gate for them).
 0304-settings-ui-a-key-left-in-plain-text-in-an-extension-server-s-settings-goes-to-the-vault-too.patch
+
+# @feature: kekkai
+# @platform: linux,macos
+# 0.64.1, last in every group they are in: nothing before them is restacked.
+# 0471 (0.64.1): a jailed agent's login follows the launch its connection was started as, and
+# Stop Agent does not wait for the jails' ssh-agent. On 0211 and 0217.
+0471-agent-sandbox-agent-ui-agent-servers-a-login-follows-its-own-launch-and-stop-waits-for-no-ssh-agent.patch
+# 0472 (0.64.1): the blocked-connection card saves a host in the form the next start accepts and
+# says which names Allow opens. On 0225.
+0472-agent-sandbox-agent-ui-a-blocked-host-is-allowed-in-the-form-a-start-accepts.patch
+# 0473 (0.64.1): the .env masks cover a jail's extra folders and say when they stopped early; a
+# launch records its read-only folders. On 0146, 0297 and 0324.
+0473-agent-sandbox-the-env-files-of-every-folder-a-jail-sees-are-masked-and-its-read-only-folders-are-known.patch
+# 0474 (0.64.1): Stop Agent, from the lock and from the palette, asks one translated question,
+# with Cancel first. On 0165 and 0209.
+0474-agent-sandbox-agent-ui-stop-agent-asks-one-translated-question-everywhere.patch
+# 0475 (0.64.1): the Secrets page finds references in an extension server's settings too. On 0296.
+0475-settings-ui-the-secrets-page-sees-references-in-an-extension-server-s-settings.patch
+
+# @feature: devtools-panel
+# 0476 (0.64.1): where a jailed agent can write the project, the dev server starts after a
+# question that shows its command. On 0063, 0184 and 0470.
+0476-agent-ui-the-dev-server-of-a-project-a-jailed-agent-writes-starts-after-a-question.patch
+
+# @feature: claude-code-ide
+# 0477 (0.64.1): the Claude Code integration keeps accepting after a failed connection and serves
+# only clients that showed the token, in time. On 0002.
+0477-claude-code-ide-the-server-keeps-accepting-and-serves-only-authenticated-clients.patch
+
+# @feature: kyomei-kekkai
+# @platform: linux
+# 0479 (0.64.1): a jail's account goes through the same delivery, checks and record as an
+# unjailed agent's. On 0376 and 0478.
+0479-agent-sandbox-settings-ui-a-jail-s-account-is-delivered-checked-and-recorded-as-an-unjailed-one-s.patch
+
+# @feature: azukari-kekkai
+# @platform: linux
+# 0480 (0.64.1): a key moved to the vault never replaces another, and the files it is moved from
+# are opened checked (0463). On 0271 and 0304.
+0480-settings-ui-secret-vault-a-key-moves-to-the-vault-beside-others-and-files-are-opened-checked.patch

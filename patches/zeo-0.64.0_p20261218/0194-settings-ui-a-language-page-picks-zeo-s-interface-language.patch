@@ -391,7 +391,7 @@ index aeafad1f..08bf5ca5 100644
 +
 +zeo-language-name = Português (Brasil)
 diff --git a/crates/zeo_i18n/src/catalog.rs b/crates/zeo_i18n/src/catalog.rs
-index 67eaaa66..7d224efb 100644
+index 421ea77c..f1f0f90c 100644
 --- a/crates/zeo_i18n/src/catalog.rs
 +++ b/crates/zeo_i18n/src/catalog.rs
 @@ -26,11 +26,56 @@ pub struct LocaleSource {
@@ -455,10 +455,10 @@ index 67eaaa66..7d224efb 100644
      /// The languages actually in use, best first; the last is always `en-US`.
      chain: Vec<String>,
 diff --git a/crates/zeo_i18n/src/catalog_tests.rs b/crates/zeo_i18n/src/catalog_tests.rs
-index 51eb2d5a..199a54c4 100644
+index 934e0f09..686502ac 100644
 --- a/crates/zeo_i18n/src/catalog_tests.rs
 +++ b/crates/zeo_i18n/src/catalog_tests.rs
-@@ -176,3 +176,56 @@ fn the_macro_formats_through_the_global_catalog() {
+@@ -247,3 +247,56 @@ fn the_macro_formats_through_the_global_catalog() {
          "zeo-i18n-test-unknown-id"
      );
  }

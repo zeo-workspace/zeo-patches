@@ -59,7 +59,7 @@ index 87b70708..773fa222 100644
  #[cfg(test)]
  mod memory_watch_tests;
 diff --git a/crates/agent_sandbox/src/launch.rs b/crates/agent_sandbox/src/launch.rs
-index a7fa7800..8bed9b45 100644
+index 289c859d..ebda9274 100644
 --- a/crates/agent_sandbox/src/launch.rs
 +++ b/crates/agent_sandbox/src/launch.rs
 @@ -80,9 +80,16 @@ impl Reason {

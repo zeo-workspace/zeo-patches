@@ -58,10 +58,10 @@ saturation over 0.2) on both themes. Xvfb proof: hub docs/assets/zeo-project-col
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index edbc0215..4ce28e76 100644
+index 7a0f9e02..80b7b86a 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -22795,6 +22795,7 @@ dependencies = [
+@@ -22796,6 +22796,7 @@ dependencies = [
   "util",
   "uuid",
   "zed_actions",

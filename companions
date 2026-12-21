@@ -20,11 +20,12 @@
 # carries every flag 0270 and 0307 pass) and zeo-systray (optional at run time:
 # an absent daemon is a silent no-op, so it is not a dependency).
 
-# 0394: kyomei 0.10.0 restores the host's login (`restore --host`) and moves a
-# folder's records (`move-dir`), which 0394 and 0395 call; before it, 0375 needed
-# 0.9.0 for which account each folder uses (`list --json` folders, `bind`,
+# 0478: kyomei 0.10.1 takes its badge out of a folder that goes back to its own
+# login, and of every folder of a removed account, and its exit code says when it
+# could not. Before it, 0394 needed 0.10.0 for `restore --host` and `move-dir`,
+# 0375 0.9.0 for which account each folder uses (`list --json` folders, `bind`,
 # `deliver` with no REF), and 0292 0.7.0 for --setup-token.
-app-crypt/kyomei                 0.10.0    0394  both
+app-crypt/kyomei                 0.10.1    0478  both
 
 # 0222: one purpose tag that follows the execution is resolved inside the adapter.
 dev-util/claude-agent-acp-plus   0.41.0    0222  both
@@ -33,9 +34,9 @@ dev-util/claude-agent-acp-plus   0.41.0    0222  both
 # the TUI follows for transcripts, agents, commands and plugins from 0.17.9 (#204).
 dev-util/claude-agent-acp-tui    0.17.9    0237  both
 
-# 0244: the shared config is mapped read-only inside the writable Claude folder;
-# before 3.7.1-r1 a read-only map nested in an rw-map dropped the writable parent.
-sys-apps/kekkai                  3.7.1-r1  0244  both
+# 0207: a key given with --secret is cleaned out of every response header from
+# 3.10.0. Before it, 0244 needed 3.7.1-r1 (a read-only map inside an rw-map).
+sys-apps/kekkai                  3.10.0    0207  both
 
 # 0058: the Chrome-only extension and its v2 session protocol (contract test of
 # 2026-12-05). zeo-bin does not install the native-messaging host.

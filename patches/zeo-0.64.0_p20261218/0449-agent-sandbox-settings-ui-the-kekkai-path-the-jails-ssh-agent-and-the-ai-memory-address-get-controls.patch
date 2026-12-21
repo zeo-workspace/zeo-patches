@@ -74,10 +74,10 @@ index 174b26e3..8f06809f 100644
      // Resource limits for every jailed project; a project's own replace them one by one,
      // and 0 (or "0") turns one off. A limit the installed kekkai cannot apply keeps the
 diff --git a/crates/agent_sandbox/src/agent_sandbox.rs b/crates/agent_sandbox/src/agent_sandbox.rs
-index 0dfe6312..a35fb90d 100644
+index 2b9506ec..9af2f647 100644
 --- a/crates/agent_sandbox/src/agent_sandbox.rs
 +++ b/crates/agent_sandbox/src/agent_sandbox.rs
-@@ -40,8 +40,9 @@ pub mod validate;
+@@ -42,8 +42,9 @@ pub mod validate;
  
  pub use crate::launch::LaunchRegistry;
  pub use crate::settings::{
@@ -203,10 +203,10 @@ index 09c4e9ea..7468443f 100644
                  files: USER,
                  render: render_agent_memory_page,
 diff --git a/crates/settings_ui/src/pages/agent_jail_page.rs b/crates/settings_ui/src/pages/agent_jail_page.rs
-index fb1d2216..1c730a88 100644
+index 693155ff..65cca921 100644
 --- a/crates/settings_ui/src/pages/agent_jail_page.rs
 +++ b/crates/settings_ui/src/pages/agent_jail_page.rs
-@@ -663,6 +663,8 @@ struct JailPageState {
+@@ -688,6 +688,8 @@ struct JailPageState {
      rw_map_error: Option<String>,
      ro_map_error: Option<String>,
      host_error: Option<String>,
@@ -215,7 +215,7 @@ index fb1d2216..1c730a88 100644
      /// The last limit refused or not saved, and which (§6.54): shown under that limit's input.
      limit_error: Option<(agent_jail_limits::LimitField, String)>,
      /// A stepper's value shown while its debounced write waits or runs (§6.62).
-@@ -701,6 +703,7 @@ impl JailPageState {
+@@ -726,6 +728,7 @@ impl JailPageState {
              rw_map_error: None,
              ro_map_error: None,
              host_error: None,
@@ -223,7 +223,7 @@ index fb1d2216..1c730a88 100644
              limit_error: None,
              pending_limits: HashMap::default(),
              limit_debounce: HashMap::default(),
-@@ -1231,7 +1234,14 @@ pub(crate) fn render_agent_jail_page(
+@@ -1256,7 +1259,14 @@ pub(crate) fn render_agent_jail_page(
              .into_any_element(),
      };
  
@@ -238,7 +238,7 @@ index fb1d2216..1c730a88 100644
      v_flex()
          .id("agent-jail-page")
          .debug_selector(|| "agent-jail-page".into())
-@@ -1244,11 +1254,14 @@ pub(crate) fn render_agent_jail_page(
+@@ -1269,11 +1279,14 @@ pub(crate) fn render_agent_jail_page(
          .overflow_y_scroll()
          .track_scroll(scroll_handle)
          .child(render_binary(&jail, cx))
@@ -253,7 +253,7 @@ index fb1d2216..1c730a88 100644
          .child(agent_jail_log::render_jail_log_section(
              root.as_deref(),
              &state,
-@@ -1604,6 +1617,8 @@ pub(crate) struct AgentMemorySection {
+@@ -1629,6 +1642,8 @@ pub(crate) struct AgentMemorySection {
      forgetting: Option<String>,
      forget_error: Option<String>,
      write_error: Option<String>,
@@ -262,7 +262,7 @@ index fb1d2216..1c730a88 100644
      /// Built inside the load task, for the endpoint it names, and reused until that changes.
      client: Option<(String, Arc<MemoryClient>)>,
      load_task: Option<Task<()>>,
-@@ -1633,6 +1648,7 @@ impl AgentMemorySection {
+@@ -1658,6 +1673,7 @@ impl AgentMemorySection {
              forgetting: None,
              forget_error: None,
              write_error: None,
@@ -270,7 +270,7 @@ index fb1d2216..1c730a88 100644
              client: None,
              load_task: None,
              forget_task: None,
-@@ -1800,11 +1816,23 @@ impl AgentMemorySection {
+@@ -1825,11 +1841,23 @@ impl AgentMemorySection {
      /// Writes `agent_memory.enabled`. Turning memory off asks nothing: unlike the jail, it only
      /// stops the agents from reading and writing memory, and turning it back on restores them.
      fn set_enabled(&mut self, enabled: bool, cx: &mut Context<Self>) {
@@ -295,7 +295,7 @@ index fb1d2216..1c730a88 100644
              });
          self.write_task = Some(cx.spawn(async move |this, cx| {
              let error = match receiver.await {
-@@ -1815,9 +1843,7 @@ impl AgentMemorySection {
+@@ -1840,9 +1868,7 @@ impl AgentMemorySection {
                  }
              };
              let error = first_line(&error);
@@ -306,7 +306,7 @@ index fb1d2216..1c730a88 100644
              this.update(cx, |this, cx| {
                  this.write_error = Some(t!("agent-memory-save-failed", error = error.to_string()));
                  cx.notify();
-@@ -1987,10 +2013,12 @@ impl Render for AgentMemorySection {
+@@ -2012,10 +2038,12 @@ impl Render for AgentMemorySection {
          )
          .tab_index(0);
          let memory_switch = self.reveal("agent-memory-enabled", memory_switch, cx);
@@ -319,7 +319,7 @@ index fb1d2216..1c730a88 100644
              .child(muted_label(t!("agent-memory-jail-not-forwarded")))
              .when_some(self.endpoint_note(), |this, note| {
                  this.child(
-@@ -2100,6 +2128,10 @@ mod agent_jail_host;
+@@ -2125,6 +2153,10 @@ mod agent_jail_host;
  mod agent_jail_limits;
  #[path = "agent_jail_log.rs"]
  mod agent_jail_log;
@@ -345,7 +345,7 @@ index 9154e977..1f3bf779 100644
          cx,
      )
 diff --git a/crates/settings_ui/src/pages/agent_jail_page_tests.rs b/crates/settings_ui/src/pages/agent_jail_page_tests.rs
-index 5301edde..b03ed888 100644
+index a35564b0..707feafa 100644
 --- a/crates/settings_ui/src/pages/agent_jail_page_tests.rs
 +++ b/crates/settings_ui/src/pages/agent_jail_page_tests.rs
 @@ -52,7 +52,7 @@ use crate::SettingsPageItem;
@@ -357,7 +357,7 @@ index 5301edde..b03ed888 100644
      let fs = FakeFs::new(cx.executor());
      cx.update(|cx| {
          let store = SettingsStore::test(cx);
-@@ -715,7 +715,9 @@ mod page {
+@@ -724,7 +724,9 @@ mod page {
      /// The controls Tab walks through, in page order, with the selectors their bounds are
      /// recorded under: the switches, the list inputs, the Capabilities switches, Copy Command, the
      /// Memory switch, Refresh and one Forget per recent page of the fake ai-memory.
@@ -368,7 +368,7 @@ index 5301edde..b03ed888 100644
          "agent-jail-project-enabled",
          // Operator ask of 2026-11-23 (item 12): writable folders are chosen, never typed.
          "agent-jail-rw-map-choose",
-@@ -737,6 +739,9 @@ mod page {
+@@ -746,6 +748,9 @@ mod page {
          "agent-jail-open-secrets",
          "agent-jail-copy-command",
          "agent-jail-default-enabled",
@@ -378,7 +378,7 @@ index 5301edde..b03ed888 100644
          // Batch 3 (0224): the Jail Log section -- its switch, Open Log File and the four notice
          // switches. The retention - / + buttons have no Tab stop of their own.
          "agent-jail-log-enabled",
-@@ -746,6 +751,7 @@ mod page {
+@@ -755,6 +760,7 @@ mod page {
          "agent-jail-notify-desktop",
          "agent-jail-notify-file",
          "agent-memory-enabled",

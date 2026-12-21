@@ -2073,10 +2073,10 @@ index bceb3f79..9aca2d49 100644
              |path| path_style.is_absolute(path),
          ) {
 diff --git a/crates/agent_servers/src/custom.rs b/crates/agent_servers/src/custom.rs
-index 814e9c80..36aef6a3 100644
+index daa448e2..45f28266 100644
 --- a/crates/agent_servers/src/custom.rs
 +++ b/crates/agent_servers/src/custom.rs
-@@ -330,15 +330,21 @@ impl AgentServer for CustomAgentServer {
+@@ -335,15 +335,21 @@ impl AgentServer for CustomAgentServer {
                  cx,
              )
              .await;
@@ -2101,7 +2101,7 @@ index 814e9c80..36aef6a3 100644
                  LaunchDecision::Refused(error) => {
                      log_refusal(&error);
                      // No context: the thread shows `to_string()`, the outermost layer only, and
-@@ -347,7 +353,14 @@ impl AgentServer for CustomAgentServer {
+@@ -352,7 +358,14 @@ impl AgentServer for CustomAgentServer {
                  }
              };
              log_launch(&record, jailed);
@@ -2117,7 +2117,7 @@ index 814e9c80..36aef6a3 100644
              // Zeo next §6.54: the process the connection spawns, for the kill switch and the
              // disk watchdog; filled in by the spawn, read once the connection stands.
              let jail_pid =
-@@ -374,6 +387,7 @@ impl AgentServer for CustomAgentServer {
+@@ -379,6 +392,7 @@ impl AgentServer for CustomAgentServer {
                      cwd,
                      io_ended: Some(io_ended),
                      jail_pid: jail_pid.clone(),

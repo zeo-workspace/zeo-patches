@@ -736,7 +736,7 @@ index f7bef531..933b4c29 100644
  
  impl JailEvent {
 diff --git a/crates/agent_sandbox/src/launch.rs b/crates/agent_sandbox/src/launch.rs
-index 87fbd220..b0c30af9 100644
+index 14dc5780..af1d64a8 100644
 --- a/crates/agent_sandbox/src/launch.rs
 +++ b/crates/agent_sandbox/src/launch.rs
 @@ -1698,8 +1698,33 @@ pub struct LaunchRegistry {
@@ -856,10 +856,10 @@ index 87fbd220..b0c30af9 100644
              registry.cpu_reservations.remove(&id);
              registry.operator_paused.retain(|launch| *launch != id);
 diff --git a/crates/agent_servers/src/custom.rs b/crates/agent_servers/src/custom.rs
-index 01c15251..9694d7d2 100644
+index de8d3120..4baf29a5 100644
 --- a/crates/agent_servers/src/custom.rs
 +++ b/crates/agent_servers/src/custom.rs
-@@ -361,7 +361,10 @@ impl AgentServer for CustomAgentServer {
+@@ -366,7 +366,10 @@ impl AgentServer for CustomAgentServer {
                  }
                  // Batch 3: the egress log the blocked connections are read back from.
                  if let Some(run_logs) = run_logs {

@@ -795,7 +795,7 @@ index 00000000..81eb2d9d
 +    );
 +}
 diff --git a/crates/agent_sandbox/src/launch.rs b/crates/agent_sandbox/src/launch.rs
-index 9aa06959..6e1f78a6 100644
+index a4733ce2..4329c2ce 100644
 --- a/crates/agent_sandbox/src/launch.rs
 +++ b/crates/agent_sandbox/src/launch.rs
 @@ -725,6 +725,9 @@ struct Checked {

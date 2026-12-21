@@ -22711,7 +22711,7 @@ index 00000000..f9993ce6
 +zed-f4d16e608b763ecb = git config %1 não respondeu a tempo
 +zed-1193d23735899395 = git config não respondeu em %1 s
 diff --git a/crates/zeo_i18n/src/catalog.rs b/crates/zeo_i18n/src/catalog.rs
-index 7d224efb..22340dbb 100644
+index f1f0f90c..eb7bdf4c 100644
 --- a/crates/zeo_i18n/src/catalog.rs
 +++ b/crates/zeo_i18n/src/catalog.rs
 @@ -182,7 +182,7 @@ impl Catalog {

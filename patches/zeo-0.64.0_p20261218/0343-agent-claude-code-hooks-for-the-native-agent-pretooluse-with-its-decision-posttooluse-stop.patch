@@ -78,7 +78,7 @@ the operator's own config; green with it.
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 3f5e2554..ef8c82b7 100644
+index b0381bd8..45043f6c 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -257,6 +257,7 @@ dependencies = [

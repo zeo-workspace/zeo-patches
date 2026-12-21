@@ -34,7 +34,7 @@ without this patch's files: every language falls back to English.
 ---
 
 diff --git a/crates/project/src/zeo_companions_tests.rs b/crates/project/src/zeo_companions_tests.rs
-index ffc06db6..423460ee 100644
+index b95d0768..8124cc98 100644
 --- a/crates/project/src/zeo_companions_tests.rs
 +++ b/crates/project/src/zeo_companions_tests.rs
 @@ -165,3 +165,52 @@ async fn zeo_companions_a_binary_found_is_asked_its_version(cx: &mut TestAppCont

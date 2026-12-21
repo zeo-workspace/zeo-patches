@@ -1800,7 +1800,7 @@ index a61a30f6..2798ea56 100644
 +    assert_ne!(one, other_reason);
 +}
 diff --git a/crates/agent_servers/src/acp/session_meta.rs b/crates/agent_servers/src/acp/session_meta.rs
-index d17869d7..c5e90343 100644
+index 5fa78668..52bc71ca 100644
 --- a/crates/agent_servers/src/acp/session_meta.rs
 +++ b/crates/agent_servers/src/acp/session_meta.rs
 @@ -26,14 +26,16 @@ pub(crate) fn session_request_meta(cx: &App) -> Option<Map<String, Value>> {
@@ -1819,9 +1819,9 @@ index d17869d7..c5e90343 100644
      let mut meta = session_request_meta(cx);
 -    if crate::zeo_skills_plugin::reads_claude_code_options(agent_id.0.as_ref()) {
 +    if skills && crate::zeo_skills_plugin::reads_claude_code_options(agent_id.0.as_ref()) {
-         let root = project
-             .read(cx)
-             .visible_worktrees(cx)
+         if let Some(claude_code) = skill_plugins(
+             project,
+             paths::home_dir(),
 diff --git a/crates/agent_servers/src/acp/v1.rs b/crates/agent_servers/src/acp/v1.rs
 index 5cfd9def..603dc368 100644
 --- a/crates/agent_servers/src/acp/v1.rs

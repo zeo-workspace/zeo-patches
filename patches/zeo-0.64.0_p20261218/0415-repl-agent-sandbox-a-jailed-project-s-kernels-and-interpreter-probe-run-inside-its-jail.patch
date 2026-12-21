@@ -309,7 +309,7 @@ index 00000000..7ba57f3b
 +    assert!(planned.is_err(), "{planned:?}");
 +}
 diff --git a/crates/agent_sandbox/src/launch.rs b/crates/agent_sandbox/src/launch.rs
-index 8bed9b45..5562a427 100644
+index ebda9274..f5ba6f94 100644
 --- a/crates/agent_sandbox/src/launch.rs
 +++ b/crates/agent_sandbox/src/launch.rs
 @@ -650,6 +650,79 @@ pub(crate) async fn plan_in(
@@ -1139,10 +1139,10 @@ index 085feee9..4206f0d5 100644
                      argv: vec![
 diff --git a/crates/repl/src/kernels/zeo_kernel_jail.rs b/crates/repl/src/kernels/zeo_kernel_jail.rs
 new file mode 100644
-index 00000000..d5c5bad7
+index 00000000..27218422
 --- /dev/null
 +++ b/crates/repl/src/kernels/zeo_kernel_jail.rs
-@@ -0,0 +1,472 @@
+@@ -0,0 +1,488 @@
 +//! Zeo (security audit §6.61, finding 5's class for kernels; operator, 2026-12-18): a jailed
 +//! project's notebook kernel, REPL kernel and interpreter probe run inside kekkai, with the
 +//! project's jail settings, as its agent does.
@@ -1307,7 +1307,12 @@ index 00000000..d5c5bad7
 +/// Runs a probe the jail wrapped (`Some`), or `host_probe` -- the caller's own probe of the
 +/// interpreter, with the environment upstream gives it (Zed PR #67002) -- for a project that is
 +/// not jailed. A probe the jail refused is never run on the host: the caller passes `Err` and
-+/// gets [`IpykernelProbe::Unknown`].
++/// gets [`IpykernelProbe::Unknown`]. So does a jailed one that takes longer than
++/// [`JAILED_PROBE_TIMEOUT`]: it is ended, and the project's next probe has its turn.
++#[allow(
++    clippy::disallowed_methods,
++    reason = "bounds a real process, as `git::worktree_config` does"
++)]
 +pub(crate) async fn run_ipykernel_probe(
 +    python_path: &str,
 +    host_probe: util::command::Command,
@@ -1333,14 +1338,25 @@ index 00000000..d5c5bad7
 +    };
 +    let turn = probe_turn(&jailed.cwd);
 +    let turn = turn.lock().await;
-+    let output = util::command::new_command(&jailed.command.path)
++    let mut probe = util::command::new_command(&jailed.command.path);
++    probe
 +        .args(&jailed.command.args)
 +        .env_clear()
 +        .envs(jailed.command.env.iter().flatten())
 +        .current_dir(&jailed.cwd)
-+        .output()
-+        .await;
++        .stdin(util::command::Stdio::null())
++        .stdout(util::command::Stdio::piped())
++        .stderr(util::command::Stdio::piped())
++        .kill_on_drop(true);
++    let output = futures::select_biased! {
++        output = probe.output().fuse() => Some(output),
++        _ = smol::Timer::after(JAILED_PROBE_TIMEOUT).fuse() => None,
++    };
 +    drop(turn);
++    let Some(output) = output else {
++        log::warn!("event=python_kernelspec_probe_timeout jailed=true python={python_path}");
++        return IpykernelProbe::Unknown;
++    };
 +    let output = match output {
 +        Ok(output) => output,
 +        Err(error) => {
@@ -1617,10 +1633,10 @@ index 00000000..d5c5bad7
 +}
 diff --git a/crates/repl/src/kernels/zeo_kernel_jail_start_tests.rs b/crates/repl/src/kernels/zeo_kernel_jail_start_tests.rs
 new file mode 100644
-index 00000000..6c84bb40
+index 00000000..4892aa77
 --- /dev/null
 +++ b/crates/repl/src/kernels/zeo_kernel_jail_start_tests.rs
-@@ -0,0 +1,375 @@
+@@ -0,0 +1,399 @@
 +//! Zeo (operator, 2026-12-19): what a jailed kernel starts with, what a start that fails leaves
 +//! behind and says, and what a probe whose jail failed is taken for. The jail is a `/bin/sh`
 +//! wrapper; the interpreter, where one runs, is the machine's with a stand-in `ipykernel`.
@@ -1995,6 +2011,30 @@ index 00000000..6c84bb40
 +    });
 +    cx.update(|_, _| drop(session));
 +    wait_until(cx, "its folder is gone", |_| kernel_folders(&kernels) == 0);
++}
++
++/// An interpreter that never answers is ended, and the project's next probe has its turn.
++#[test]
++fn test_zeo_kernel_jail_start_a_probe_that_hangs_gives_up_its_turn() {
++    let kernels = TestKernels::new("hangs");
++    let root = kernels.project_root();
++    let probe = |script: &str| {
++        run_ipykernel_probe(
++            "python3",
++            util::command::new_command("/nonexistent/host-probe"),
++            jailed_shell(script, &root),
++        )
++    };
++    let started = std::time::Instant::now();
++    let answers = smol::block_on(futures::future::join(
++        probe("exec sleep 60"),
++        probe("echo ZEO_IPYKERNEL:found"),
++    ));
++    assert_eq!(
++        answers,
++        (IpykernelProbe::Unknown, IpykernelProbe::Installed)
++    );
++    assert!(started.elapsed() < std::time::Duration::from_secs(30));
 +}
 diff --git a/crates/repl/src/kernels/zeo_kernel_jail_tests.rs b/crates/repl/src/kernels/zeo_kernel_jail_tests.rs
 new file mode 100644

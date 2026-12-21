@@ -58,7 +58,7 @@ Cargo.lock: context only.
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index e918c282..cde1f8e3 100644
+index 4367e764..bc97286a 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -577,6 +577,7 @@ dependencies = [

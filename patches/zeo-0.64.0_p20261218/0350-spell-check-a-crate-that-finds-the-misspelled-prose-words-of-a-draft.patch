@@ -70,10 +70,10 @@ hand-written ISO8859-1 one.
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 482bfc73..e918c282 100644
+index 0f95ec34..4367e764 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -17814,6 +17814,26 @@ dependencies = [
+@@ -17815,6 +17815,26 @@ dependencies = [
   "smallvec",
  ]
  

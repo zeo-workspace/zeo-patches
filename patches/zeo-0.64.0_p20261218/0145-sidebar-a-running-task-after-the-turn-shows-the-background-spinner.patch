@@ -46,7 +46,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
 diff --git a/crates/agent_servers/src/custom.rs b/crates/agent_servers/src/custom.rs
-index d4bad5cd..d5e370e3 100644
+index f22ee040..e8ccc5d2 100644
 --- a/crates/agent_servers/src/custom.rs
 +++ b/crates/agent_servers/src/custom.rs
 @@ -22,6 +22,17 @@ pub const CURSOR_ID: &str = "cursor";
@@ -76,7 +76,7 @@ index d4bad5cd..d5e370e3 100644
      }
  
      fn default_mode(&self, cx: &App) -> Option<acp_v2::SessionConfigValueId> {
-@@ -362,6 +373,22 @@ pub fn default_registry_agent_settings() -> settings::CustomAgentServerSettings
+@@ -371,6 +382,22 @@ pub(crate) mod launch_steps_tests;
  #[cfg(test)]
  mod tests {
      use super::*;

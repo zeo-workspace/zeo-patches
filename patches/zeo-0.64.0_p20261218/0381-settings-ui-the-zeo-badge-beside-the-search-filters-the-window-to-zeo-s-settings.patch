@@ -38,10 +38,10 @@ test again.
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index cde1f8e3..7cb23865 100644
+index bc97286a..2123f3a6 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -17325,6 +17325,7 @@ dependencies = [
+@@ -17326,6 +17326,7 @@ dependencies = [
   "search",
   "serde",
   "serde_json",

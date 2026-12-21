@@ -79,7 +79,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 7160a654..3ace8bf6 100644
+index 0c234125..f72cf3cd 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -646,6 +646,7 @@ dependencies = [
@@ -90,7 +90,7 @@ index 7160a654..3ace8bf6 100644
  ]
  
  [[package]]
-@@ -23680,6 +23681,7 @@ dependencies = [
+@@ -23681,6 +23682,7 @@ dependencies = [
   "zed_credentials_provider",
   "zed_env_vars",
   "zeo_i18n",
@@ -98,7 +98,7 @@ index 7160a654..3ace8bf6 100644
   "zlog",
   "zlog_settings",
   "ztracing",
-@@ -23910,6 +23912,32 @@ dependencies = [
+@@ -23911,6 +23913,32 @@ dependencies = [
   "unic-langid",
  ]
  
@@ -1537,10 +1537,10 @@ index 00000000..69d82c85
 +}
 diff --git a/crates/zeo_kyomei/src/seed.rs b/crates/zeo_kyomei/src/seed.rs
 new file mode 100644
-index 00000000..c540e00f
+index 00000000..0ba5ef1e
 --- /dev/null
 +++ b/crates/zeo_kyomei/src/seed.rs
-@@ -0,0 +1,206 @@
+@@ -0,0 +1,192 @@
 +//! The config dir an unjailed project gets is seeded from the operator's own Claude config, so its
 +//! agent keeps the same instructions, rules and settings (§6.70 7.2; operator, 2026-11-29: those
 +//! three, never the sessions or the credentials).
@@ -1555,8 +1555,8 @@ index 00000000..c540e00f
 +
 +use std::collections::{BTreeMap, BTreeSet};
 +use std::fs;
-+use std::io::{self, Write as _};
-+use std::os::unix::fs::{DirBuilderExt as _, OpenOptionsExt as _};
++use std::io;
++use std::os::unix::fs::DirBuilderExt as _;
 +use std::path::{Path, PathBuf};
 +
 +use sha2::{Digest as _, Sha256};
@@ -1731,28 +1731,14 @@ index 00000000..c540e00f
 +        .parent()
 +        .ok_or_else(|| io::Error::other("a seeded path has no parent"))?;
 +    make_private_dir(parent)?;
-+    let name = path
-+        .file_name()
-+        .ok_or_else(|| io::Error::other("a seeded path has no file name"))?;
-+    let temporary = parent.join(format!(".{}.zeo-seed-tmp", name.to_string_lossy()));
-+    {
-+        let mut file = fs::OpenOptions::new()
-+            .write(true)
-+            .create(true)
-+            .truncate(true)
-+            .mode(0o600)
-+            .open(&temporary)?;
-+        file.write_all(bytes)?;
-+        file.sync_all()?;
-+    }
-+    fs::rename(&temporary, path)
++    claude_home::write_private_atomic(path, bytes)
 +}
 diff --git a/crates/zeo_kyomei/src/seed_tests.rs b/crates/zeo_kyomei/src/seed_tests.rs
 new file mode 100644
-index 00000000..64ca1908
+index 00000000..d138261e
 --- /dev/null
 +++ b/crates/zeo_kyomei/src/seed_tests.rs
-@@ -0,0 +1,140 @@
+@@ -0,0 +1,160 @@
 +//! §6.70 7.2: what an unjailed project's config dir is seeded with, and how a re-seed treats a
 +//! file the project edited (operator, 2026-11-30: kept) against one that is merely old (replaced).
 +
@@ -1892,6 +1878,26 @@ index 00000000..64ca1908
 +    let report = seed_config_dir(&tmp.path().join("none"), &tmp.path().join("claude")).unwrap();
 +    assert_eq!(report.copied, 0);
 +    assert!(tmp.path().join("claude").is_dir());
++}
++
++/// The temporary file is always a new one: a link beside the target is left as it is.
++#[test]
++fn a_seed_writes_through_no_link() {
++    let tmp = tempfile::tempdir().unwrap();
++    let (source, dest) = (tmp.path().join("host"), tmp.path().join("proj/claude"));
++    host(&source);
++    fs::create_dir_all(&dest).unwrap();
++    let other = tmp.path().join("other");
++    fs::write(&other, "mine").unwrap();
++    let planted = dest.join(".CLAUDE.md.zeo-seed-tmp");
++    std::os::unix::fs::symlink(&other, &planted).unwrap();
++    seed_config_dir(&source, &dest).unwrap();
++    assert_eq!(fs::read_to_string(&other).unwrap(), "mine");
++    assert_eq!(
++        fs::read_to_string(dest.join("CLAUDE.md")).unwrap(),
++        "be brief"
++    );
++    assert!(planted.symlink_metadata().unwrap().is_symlink());
 +}
 diff --git a/crates/zeo_kyomei/src/settings.rs b/crates/zeo_kyomei/src/settings.rs
 new file mode 100644

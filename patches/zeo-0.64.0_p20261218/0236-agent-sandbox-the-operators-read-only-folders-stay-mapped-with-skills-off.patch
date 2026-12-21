@@ -55,7 +55,7 @@ index 5c0f01b1..3e6bdf25 100644
  #[cfg(test)]
  mod restart_request_tests;
 diff --git a/crates/agent_sandbox/src/launch.rs b/crates/agent_sandbox/src/launch.rs
-index 3040bae7..1a7a4a12 100644
+index 144a9a65..891f2dec 100644
 --- a/crates/agent_sandbox/src/launch.rs
 +++ b/crates/agent_sandbox/src/launch.rs
 @@ -705,8 +705,11 @@ struct Checked {

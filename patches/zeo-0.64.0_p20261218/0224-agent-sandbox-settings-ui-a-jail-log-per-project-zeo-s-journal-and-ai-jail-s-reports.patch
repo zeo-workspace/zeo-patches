@@ -1174,7 +1174,7 @@ index ada493a4..bcdf841f 100644
      let text = format!("{spawn:?}");
      assert!(
 diff --git a/crates/agent_sandbox/src/launch.rs b/crates/agent_sandbox/src/launch.rs
-index 1a1e3dbe..87fbd220 100644
+index 49240538..14dc5780 100644
 --- a/crates/agent_sandbox/src/launch.rs
 +++ b/crates/agent_sandbox/src/launch.rs
 @@ -147,6 +147,9 @@ pub struct JailSpawn {
@@ -1579,10 +1579,10 @@ index 8e5a0635..120e21de 100644
                  .projects
                  .unwrap_or_default()
 diff --git a/crates/agent_servers/src/custom.rs b/crates/agent_servers/src/custom.rs
-index e814c24d..01c15251 100644
+index b25eca29..de8d3120 100644
 --- a/crates/agent_servers/src/custom.rs
 +++ b/crates/agent_servers/src/custom.rs
-@@ -330,7 +330,7 @@ impl AgentServer for CustomAgentServer {
+@@ -335,7 +335,7 @@ impl AgentServer for CustomAgentServer {
                  cx,
              )
              .await;
@@ -1591,7 +1591,7 @@ index e814c24d..01c15251 100644
                  LaunchDecision::Jailed(record, mut jailed_command) => {
                      let Some(spawn) = plan.jail_spawn else {
                          anyhow::bail!("agent sandbox: a jailed start came without its spawn plan");
-@@ -341,10 +341,10 @@ impl AgentServer for CustomAgentServer {
+@@ -346,10 +346,10 @@ impl AgentServer for CustomAgentServer {
                          jailed_command,
                          Some(spawn.cwd),
                          true,
@@ -1604,7 +1604,7 @@ index e814c24d..01c15251 100644
                  LaunchDecision::Refused(error) => {
                      log_refusal(&error);
                      // No context: the thread shows `to_string()`, the outermost layer only, and
-@@ -359,6 +359,10 @@ impl AgentServer for CustomAgentServer {
+@@ -364,6 +364,10 @@ impl AgentServer for CustomAgentServer {
                  if let Some(reservation) = cpu_reservation {
                      LaunchRegistry::set_cpu_reservation(launch_id, reservation, cx);
                  }

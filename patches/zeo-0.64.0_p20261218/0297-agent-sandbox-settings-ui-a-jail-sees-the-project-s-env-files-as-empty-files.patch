@@ -303,7 +303,7 @@ index 00000000..0faa48f6
 +    );
 +}
 diff --git a/crates/agent_sandbox/src/launch.rs b/crates/agent_sandbox/src/launch.rs
-index d36fbc8b..3040bae7 100644
+index 6198d1e3..144a9a65 100644
 --- a/crates/agent_sandbox/src/launch.rs
 +++ b/crates/agent_sandbox/src/launch.rs
 @@ -787,7 +787,12 @@ impl LocalLaunch {

@@ -89,7 +89,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index fcae5aeb..d4354b74 100644
+index 6c741207..9f5e837a 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -387,6 +387,7 @@ dependencies = [

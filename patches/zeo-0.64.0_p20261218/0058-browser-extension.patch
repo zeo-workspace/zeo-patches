@@ -133,7 +133,7 @@ which needs them in every selection.
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index a0e87003..dec0d85d 100644
+index 862c622f..532347a4 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -588,6 +588,7 @@ dependencies = [
@@ -144,7 +144,7 @@ index a0e87003..dec0d85d 100644
   "indoc",
   "itertools 0.14.0",
   "jsonschema",
-@@ -23886,6 +23887,18 @@ version = "0.3.3"
+@@ -23887,6 +23888,18 @@ version = "0.3.3"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "6df3dc4292935e51816d896edcd52aa30bc297907c26167fec31e2b0c6a32524"
  
@@ -639,7 +639,7 @@ index 973f0c1d..f363ab25 100644
  [dev-dependencies]
  acp_thread = { workspace = true, features = ["test-support"] }
 diff --git a/crates/agent_ui/src/agent_ui.rs b/crates/agent_ui/src/agent_ui.rs
-index 5b69562f..c8e6b9e1 100644
+index d05548af..61fc2585 100644
 --- a/crates/agent_ui/src/agent_ui.rs
 +++ b/crates/agent_ui/src/agent_ui.rs
 @@ -13,6 +13,8 @@ mod agent_panel;

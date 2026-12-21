@@ -38,10 +38,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index d987cc77..ca8bbc46 100644
+index e0371e4f..4169e30a 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -23938,6 +23938,7 @@ dependencies = [
+@@ -23939,6 +23939,7 @@ dependencies = [
   "tempfile",
   "which",
   "workspace",

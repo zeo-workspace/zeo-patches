@@ -239,15 +239,114 @@ index f1edfefe..f51521cf 100644
  mod tests {
      use super::*;
 diff --git a/crates/agent_sandbox/src/disk_watch.rs b/crates/agent_sandbox/src/disk_watch.rs
-index 99d6638c..7186539e 100644
+index 99d6638c..741b1b48 100644
 --- a/crates/agent_sandbox/src/disk_watch.rs
 +++ b/crates/agent_sandbox/src/disk_watch.rs
-@@ -59,6 +59,27 @@ pub fn disk_usage(path: &Path) -> u64 {
+@@ -29,49 +29,141 @@ pub fn parse_size(text: &str) -> Option<u64> {
+         .filter(|bytes| *bytes > 0 && bytes >> shift == value)
+ }
+ 
+-/// The space `path` takes on disk, in bytes: allocated blocks, never following a symlink, so a
+-/// link to `/` costs nothing. An unreadable entry is skipped: the watchdog measures, it does not
+-/// fail.
+-pub fn disk_usage(path: &Path) -> u64 {
++/// The space `path` takes on disk, every folder below it included: allocated blocks,
++/// never following a symlink, so a link to `/` costs nothing. What cannot be measured is counted
++/// apart ([`Usage::hidden`]); what another user owns, or is gone by now, is skipped: the watchdog
++/// measures, it does not fail.
++pub fn disk_usage(path: &Path) -> Usage {
+     #[cfg(unix)]
+     use std::os::unix::fs::MetadataExt as _;
+-    let Ok(meta) = path.symlink_metadata() else {
+-        return 0;
+-    };
++    // SAFETY: geteuid(2) cannot fail and touches no memory.
+     #[cfg(unix)]
+-    let own = meta.blocks() * 512;
+-    #[cfg(not(unix))]
+-    let own = meta.len();
+-    if !meta.is_dir() {
+-        return own;
+-    }
+-    let Ok(entries) = std::fs::read_dir(path) else {
+-        return own;
++    let me = unsafe { libc::geteuid() };
++    let hides = |error: &std::io::Error, mine: bool| match error.kind() {
++        std::io::ErrorKind::PermissionDenied => mine,
++        // Nested deeper than a path can say.
++        std::io::ErrorKind::InvalidFilename => true,
++        _ => false,
+     };
+-    entries
+-        .flatten()
+-        .map(|entry| disk_usage(&entry.path()))
+-        .fold(own, u64::saturating_add)
++    let mut usage = Usage::default();
++    // A list, not recursion: the agent decides how deep its folders go. Each with whether the
++    // folder that holds it is the user's own.
++    let mut pending = vec![(path.to_path_buf(), true)];
++    while let Some((path, parent_mine)) = pending.pop() {
++        let meta = match path.symlink_metadata() {
++            Ok(meta) => meta,
++            Err(error) => {
++                usage.hidden += u64::from(hides(&error, parent_mine));
++                continue;
++            }
++        };
++        #[cfg(unix)]
++        let (own, mine) = (meta.blocks().saturating_mul(512), meta.uid() == me);
++        #[cfg(not(unix))]
++        let (own, mine) = (meta.len(), true);
++        usage.bytes = usage.bytes.saturating_add(own);
++        if !meta.is_dir() {
++            continue;
++        }
++        match std::fs::read_dir(&path) {
++            Ok(entries) => pending.extend(entries.flatten().map(|entry| (entry.path(), mine))),
++            Err(error) => usage.hidden += u64::from(hides(&error, mine)),
++        }
++    }
++    usage
++}
++
++/// What the jail's folders take.
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
++pub struct Usage {
++    pub bytes: u64,
++    /// The user's own folders and files that could not be measured: made unreadable, or nested
++    /// deeper than a path can say. The jail runs as the same user, so it can make either.
++    pub hidden: u64,
++}
++
++impl Usage {
++    pub fn and(self, other: Self) -> Self {
++        Self {
++            bytes: self.bytes.saturating_add(other.bytes),
++            hidden: self.hidden.saturating_add(other.hidden),
++        }
++    }
++}
++
++impl std::fmt::Display for Usage {
++    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
++        write!(f, "{}", self.bytes)?;
++        if self.hidden > 0 {
++            write!(f, " hidden={}", self.hidden)?;
++        }
++        Ok(())
++    }
+ }
+ 
+ /// One jail's quota: the usage it started from, and how far it may grow.
+ #[derive(Clone, Copy, Debug, PartialEq, Eq)]
  pub struct DiskWatch {
-     pub baseline: u64,
+-    pub baseline: u64,
++    pub baseline: Usage,
      pub quota: u64,
 +    /// With `limits.grow` (0.37.0): how much a full quota adds, and the quota it stops at.
 +    pub grow: Option<Grow>,
++    /// The last measurement found more that cannot be measured than the start did.
++    pub hidden_before: bool,
 +}
 +
 +/// How a growing quota grows.
@@ -270,13 +369,22 @@ index 99d6638c..7186539e 100644
  }
  
  impl DiskWatch {
-@@ -67,6 +88,21 @@ impl DiskWatch {
-         usage.saturating_sub(self.baseline) > self.quota
-     }
- 
+     /// Whether `usage` is past the quota.
+-    pub fn over(&self, usage: u64) -> bool {
+-        usage.saturating_sub(self.baseline) > self.quota
++    pub fn over(&self, usage: Usage) -> bool {
++        usage.bytes.saturating_sub(self.baseline.bytes) > self.quota
++    }
++
 +    /// The step for a measurement of `usage`: within the quota; past it, a larger quota while the
-+    /// jail grows and is under the ceiling; otherwise a pause.
-+    pub fn decide(&mut self, usage: u64) -> DiskStep {
++    /// jail grows and is under the ceiling; otherwise a pause. More that cannot be measured than
++    /// at the start, twice in a row (a test suite makes such a folder for a moment), is a pause
++    /// too; what was so from the start counts for nothing.
++    pub fn decide(&mut self, usage: Usage) -> DiskStep {
++        let hidden = usage.hidden > self.baseline.hidden;
++        if std::mem::replace(&mut self.hidden_before, hidden) && hidden {
++            return DiskStep::Pause;
++        }
 +        if !self.over(usage) {
 +            return DiskStep::Within;
 +        }
@@ -287,40 +395,53 @@ index 99d6638c..7186539e 100644
 +            }
 +            _ => DiskStep::Pause,
 +        }
-+    }
-+
+     }
+ 
      /// The watch after a Resume at `usage`: the operator saw the pause and let the jail go on, so
      /// it may grow by a whole quota again from here.
-     pub fn resumed_at(self, usage: u64) -> Self {
-@@ -81,6 +117,36 @@ impl DiskWatch {
+-    pub fn resumed_at(self, usage: u64) -> Self {
++    pub fn resumed_at(self, usage: Usage) -> Self {
+         Self {
+             baseline: usage,
++            hidden_before: false,
+             ..self
+         }
+     }
+@@ -81,6 +173,42 @@ impl DiskWatch {
  mod tests {
      use super::*;
  
++    fn bytes(bytes: u64) -> Usage {
++        Usage { bytes, hidden: 0 }
++    }
++
 +    #[test]
 +    fn a_growing_quota_grows_a_step_at_a_time_and_pauses_at_the_ceiling() {
 +        let mut watch = DiskWatch {
-+            baseline: 0,
++            baseline: bytes(0),
 +            quota: 10,
 +            grow: Some(Grow {
 +                step: 10,
 +                ceiling: 25,
 +            }),
++            hidden_before: false,
 +        };
-+        assert_eq!(watch.decide(10), DiskStep::Within);
-+        assert_eq!(watch.decide(11), DiskStep::Grew { quota: 20 });
++        assert_eq!(watch.decide(bytes(10)), DiskStep::Within);
++        assert_eq!(watch.decide(bytes(11)), DiskStep::Grew { quota: 20 });
 +        assert_eq!(
-+            watch.decide(21),
++            watch.decide(bytes(21)),
 +            DiskStep::Grew { quota: 25 },
 +            "stops at the ceiling"
 +        );
-+        assert_eq!(watch.decide(26), DiskStep::Pause);
++        assert_eq!(watch.decide(bytes(26)), DiskStep::Pause);
 +        let mut fixed = DiskWatch {
-+            baseline: 0,
++            baseline: bytes(0),
 +            quota: 10,
 +            grow: None,
++            hidden_before: false,
 +        };
 +        assert_eq!(
-+            fixed.decide(11),
++            fixed.decide(bytes(11)),
 +            DiskStep::Pause,
 +            "without grow, past the quota pauses"
 +        );
@@ -329,16 +450,110 @@ index 99d6638c..7186539e 100644
      #[test]
      fn sizes_parse_with_binary_units() {
          assert_eq!(parse_size("20G"), Some(20 << 30));
-@@ -117,6 +183,7 @@ mod tests {
+@@ -100,11 +228,11 @@ mod tests {
+     #[test]
+     fn usage_counts_files_and_never_follows_a_symlink() {
+         let dir = tempfile::tempdir().unwrap();
+-        let empty = disk_usage(dir.path());
++        let empty = disk_usage(dir.path()).bytes;
+         std::fs::write(dir.path().join("data"), vec![7u8; 64 * 1024]).unwrap();
+         #[cfg(unix)]
+         std::os::unix::fs::symlink("/", dir.path().join("root-link")).unwrap();
+-        let used = disk_usage(dir.path());
++        let used = disk_usage(dir.path()).bytes;
+         assert!(used >= empty + 64 * 1024, "{used} after a 64 KiB file");
+         assert!(
+             used < empty + 1024 * 1024,
+@@ -115,14 +243,80 @@ mod tests {
+     #[test]
+     fn the_quota_counts_growth_and_a_resume_grants_it_again() {
          let watch = DiskWatch {
-             baseline: 1000,
+-            baseline: 1000,
++            baseline: bytes(1000),
              quota: 500,
 +            grow: None,
++            hidden_before: false,
++        };
++        assert!(
++            !watch.over(bytes(1500)),
++            "exactly the quota is still allowed"
++        );
++        assert!(watch.over(bytes(1501)));
++        assert!(!watch.over(bytes(10)), "shrinking is never over");
++        let resumed = watch.resumed_at(bytes(1600));
++        assert!(!resumed.over(bytes(2000)));
++        assert!(resumed.over(bytes(2101)));
++    }
++
++    /// What the agent makes unreadable while it runs is past the quota; what was unreadable from
++    /// the start is not, and a Resume accepts it.
++    #[cfg(unix)]
++    #[test]
++    fn what_becomes_unreadable_is_over_the_quota() {
++        use std::os::unix::fs::PermissionsExt as _;
++        let set = |path: &Path, mode| {
++            std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode)).unwrap()
++        };
++        // SAFETY: geteuid(2) cannot fail and touches no memory.
++        if unsafe { libc::geteuid() } == 0 {
++            return;
++        }
++        let dir = tempfile::tempdir().unwrap();
++        let (before, after) = (dir.path().join("before"), dir.path().join("after"));
++        std::fs::create_dir(&before).unwrap();
++        std::fs::create_dir(&after).unwrap();
++        set(&before, 0);
++        let mut watch = DiskWatch {
++            baseline: disk_usage(dir.path()),
++            quota: 1 << 30,
++            grow: None,
++            hidden_before: false,
          };
-         assert!(!watch.over(1500), "exactly the quota is still allowed");
-         assert!(watch.over(1501));
+-        assert!(!watch.over(1500), "exactly the quota is still allowed");
+-        assert!(watch.over(1501));
+-        assert!(!watch.over(10), "shrinking is never over");
+-        let resumed = watch.resumed_at(1600);
+-        assert!(!resumed.over(2000));
+-        assert!(resumed.over(2101));
++        assert_eq!(watch.baseline.hidden, 1);
++        assert_eq!(watch.decide(disk_usage(dir.path())), DiskStep::Within);
++        set(&after, 0);
++        let usage = disk_usage(dir.path());
++        assert_eq!(
++            watch.decide(usage),
++            DiskStep::Within,
++            "once may be a test's"
++        );
++        assert_eq!(watch.decide(usage), DiskStep::Pause);
++        assert_eq!(watch.resumed_at(usage).decide(usage), DiskStep::Within);
++        set(&before, 0o700);
++        set(&after, 0o700);
++    }
++
++    /// A tree deeper than a path can say is measured as far as it goes, without recursion, and
++    /// what lies below counts as unmeasured.
++    #[cfg(target_os = "linux")]
++    #[test]
++    fn a_tree_deeper_than_a_path_is_over_the_quota() {
++        use std::os::fd::{AsRawFd as _, FromRawFd as _, OwnedFd};
++        let dir = tempfile::tempdir().unwrap();
++        let name = std::ffi::CString::new("d".repeat(200)).unwrap();
++        let mut at: OwnedFd = std::fs::File::open(dir.path()).unwrap().into();
++        for _ in 0..40 {
++            // SAFETY: `at` is an open folder and `name` a valid C string for both calls; the
++            // descriptor returned is checked and owned by nobody else.
++            at = unsafe {
++                assert_eq!(libc::mkdirat(at.as_raw_fd(), name.as_ptr(), 0o700), 0);
++                let next = libc::openat(at.as_raw_fd(), name.as_ptr(), libc::O_DIRECTORY);
++                assert!(next >= 0);
++                OwnedFd::from_raw_fd(next)
++            };
++        }
++        assert_eq!(disk_usage(dir.path()).hidden, 1);
+     }
+ }
 diff --git a/crates/agent_sandbox/src/launch.rs b/crates/agent_sandbox/src/launch.rs
-index 2fa5d377..1a1e3dbe 100644
+index 2fa5d377..49240538 100644
 --- a/crates/agent_sandbox/src/launch.rs
 +++ b/crates/agent_sandbox/src/launch.rs
 @@ -997,6 +997,16 @@ impl LocalLaunch {
@@ -436,7 +651,7 @@ index 2fa5d377..1a1e3dbe 100644
          }
      }
  
-@@ -1800,7 +1853,62 @@ fn thaw_if_paused(record: &LaunchRecord) {
+@@ -1800,23 +1853,99 @@ fn thaw_if_paused(record: &LaunchRecord) {
      }
  }
  
@@ -500,7 +715,13 @@ index 2fa5d377..1a1e3dbe 100644
      let executor = cx.background_executor().clone();
      let measure = move |dirs: Vec<PathBuf>| {
          executor.spawn(async move {
-@@ -1810,13 +1918,30 @@ pub fn watch_disk(id: LaunchId, quota: u64, dirs: Vec<PathBuf>, cx: &mut App) {
+             dirs.iter()
+                 .map(|dir| crate::disk_watch::disk_usage(dir))
+-                .fold(0u64, u64::saturating_add)
++                .fold(
++                    crate::disk_watch::Usage::default(),
++                    crate::disk_watch::Usage::and,
++                )
          })
      };
      cx.spawn(async move |cx| {
@@ -524,6 +745,7 @@ index 2fa5d377..1a1e3dbe 100644
 +                    baseline: start,
 +                    quota,
 +                    grow: grow_disk,
++                    hidden_before: false,
 +                })
 +            }
 +            None => None,
@@ -536,7 +758,7 @@ index 2fa5d377..1a1e3dbe 100644
          loop {
              cx.background_executor()
                  .timer(crate::disk_watch::INTERVAL)
-@@ -1828,33 +1953,152 @@ pub fn watch_disk(id: LaunchId, quota: u64, dirs: Vec<PathBuf>, cx: &mut App) {
+@@ -1828,33 +1957,152 @@ pub fn watch_disk(id: LaunchId, quota: u64, dirs: Vec<PathBuf>, cx: &mut App) {
                  was_paused = true;
                  continue;
              }
@@ -1201,10 +1423,10 @@ index 7c9ee7a1..8e5a0635 100644
                              .unwrap_or_default(),
                          mask_host: project.mask_host,
 diff --git a/crates/agent_servers/src/custom.rs b/crates/agent_servers/src/custom.rs
-index 36aef6a3..e814c24d 100644
+index 45f28266..b25eca29 100644
 --- a/crates/agent_servers/src/custom.rs
 +++ b/crates/agent_servers/src/custom.rs
-@@ -398,23 +398,22 @@ impl AgentServer for CustomAgentServer {
+@@ -403,23 +403,22 @@ impl AgentServer for CustomAgentServer {
              {
                  cx.update(|cx| {
                      LaunchRegistry::set_jail_pid(launch_id, pid, cx);

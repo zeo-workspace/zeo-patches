@@ -132,7 +132,7 @@ selection.
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 3bd18733..3a91a630 100644
+index 12c9716a..604ba4ac 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -569,6 +569,7 @@ dependencies = [
@@ -160,7 +160,7 @@ index 3bd18733..3a91a630 100644
   "proc-macro2",
   "quote",
   "regex",
-@@ -20732,6 +20736,31 @@ dependencies = [
+@@ -20733,6 +20737,31 @@ dependencies = [
   "settings",
  ]
  
@@ -192,7 +192,7 @@ index 3bd18733..3a91a630 100644
  [[package]]
  name = "vscode_theme"
  version = "0.2.0"
-@@ -21825,6 +21854,29 @@ dependencies = [
+@@ -21826,6 +21855,29 @@ dependencies = [
   "zed_actions",
  ]
  
@@ -222,7 +222,7 @@ index 3bd18733..3a91a630 100644
  [[package]]
  name = "whoami"
  version = "1.6.1"
-@@ -23701,6 +23753,7 @@ dependencies = [
+@@ -23702,6 +23754,7 @@ dependencies = [
   "uuid",
   "vim",
   "vim_mode_setting",
@@ -517,10 +517,10 @@ index f363ab25..d93a937c 100644
  db = { workspace = true, features = ["test-support"] }
  editor = { workspace = true, features = ["test-support"] }
 diff --git a/crates/agent_ui/src/agent_ui.rs b/crates/agent_ui/src/agent_ui.rs
-index 8b520aca..763f9c6d 100644
+index d0802059..f4904dc6 100644
 --- a/crates/agent_ui/src/agent_ui.rs
 +++ b/crates/agent_ui/src/agent_ui.rs
-@@ -92,6 +92,8 @@ mod hooks_modal_write;
+@@ -92,6 +92,8 @@ mod tool_card_hook_block;
  pub mod threads_archive_view;
  mod ui;
  mod unicode_confusables;

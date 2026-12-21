@@ -49,10 +49,10 @@ alone (every language "installed", Make Primary appending) failed again.
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 7cb23865..2e99295d 100644
+index 2123f3a6..ee39cfd2 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -17328,8 +17328,10 @@ dependencies = [
+@@ -17329,8 +17329,10 @@ dependencies = [
   "serde_json_lenient",
   "settings",
   "shell_command_parser",

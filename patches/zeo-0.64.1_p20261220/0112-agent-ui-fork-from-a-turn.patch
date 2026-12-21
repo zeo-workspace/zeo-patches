@@ -1,0 +1,1611 @@
+From 29d516e932c5362f271e3cf22a23be700f097e4a Mon Sep 17 00:00:00 2001
+From: lucascouts <lucascs@protonmail.com>
+Date: Sun, 15 Nov 2026 15:45:26 -0300
+Subject: [PATCH] agent_ui: fork to a sub-thread from any turn's controls
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Zeo next proposal §6.33 (ask 55). Story 039's fork (0070) is offered
+from a selection's context menu and copies the whole conversation. The
+operator asked for a fork icon on each turn, after its stats, that keeps
+the conversation only up to that turn.
+
+- acp_thread: AssistantMessage::last_message_id reads the ACP id the
+  agent stamped on its reply chunks, which the thread already keeps in
+  each chunk's MessageIdentity; nothing new is stored. AgentConnection
+  gains supports_fork_at_turn and fork_session_at(.., cut), refusing by
+  default: forking the whole conversation instead would silently keep
+  the turns the user asked to leave out.
+- agent_servers (v1): fork_session's body becomes fork_session_with(..,
+  cut); with a cut, the `session/fork` request carries
+  `_meta["_claude/forkAt"]`, which Claude Agent (Plus) 0.38.0 resolves to
+  its transcript. The cut is offered when the agent advertises
+  session/fork and `_claude/rewind` -- plus ships both in 0.38.0, so that
+  capability is the signal.
+- agent_ui: the controls row under every finished turn (render_thread_
+  controls, which now knows its entry) gains a GitBranchPlus button,
+  "Fork to a Sub-thread from Here", on the root session's view, disabled
+  while a turn runs, as 0070's menu entry is. sub_thread::turn_fork::
+  turn_cut names the turn by its last agent message id ({"messageId"}),
+  or by its 1-based position among the prompts ({"turn"}) when no reply
+  carries one; the id is never taken from an earlier turn.
+  AgentPanel::open_sub_thread_at opens 0070's "with context" sub-thread
+  through fork_session_at; the inherited count covers the kept turns.
+  The click defers the opening past the view's update: the first build
+  panicked there ("already being updated"), found by the Xvfb proof.
+
+Tests: turn_fork::tests (the last reply id names the turn; an earlier
+turn's id is never used; nothing before the first prompt) -- seen
+failing with the search allowed past the turn's user message -- and
+fork_session_tests::a_cut_point_goes_under_the_fork_at_meta_key_only_
+when_given. The sub-thread suites and acp_thread pass. Xvfb proof with a
+stub agent: docs/assets/zeo-6.33-fork-from-turn-2026-11-15/ in the hub
+(the stub received {"_claude/forkAt": {"messageId": "msg_1"}} and the
+sub-thread inherited the first turn's two messages).
+
+Rebased onto Zed 3eac46f5 (2026-12-11): follows 0070's rename -- the whole-
+conversation fork is fork_session_thread, beside upstream's own fork_session.
+
+Parity item 274 (2026-12-16): the fork goes at an ACP session cursor.
+Claude Agent (Plus) now sends cursor_update to a client declaring
+clientCapabilities.session.cursors -- this Zed does under acp-beta,
+which 0001 turns on -- and advertises `_claude/restoreFiles` at
+initialize. acp_thread's cursor store (upstream's) also keeps each
+cursor's fork `_meta`; AcpThread::fork_cursors_after_turn lists the fork
+cursors just before the next prompt (at the end of the thread for the
+last turn), newest first. The cut becomes acp_thread::TurnCut {at,
+cursors, later_turns}: into_fork_session_request sends the newest cursor
+as `cursorId` with no `_meta`, and only a turn without one keeps
+`_meta["_claude/forkAt"]`, so an adapter without cursors forks as
+before. supports_fork_at_turn also accepts `_claude/restoreFiles`. Log:
+zeo_turn_fork event=fork_request via=cursor|fork_at. No visible change.
+Tests: v1::turn_cursor_tests drives the real AcpConnection against a
+scripted plus (the cursor on the wire, forkAt without one, the
+capability, Zeo declaring session.cursors); fork_session_tests' builder
+cases; turn_fork::tests reads the cursors at a turn's end from
+plus-shaped cursor_update. Seen failing, each probe alone: cursors
+ignored by the builder (4 tests), the next-prompt boundary ignored (1),
+the fork `_meta` dropped (1).
+---
+
+diff --git a/crates/acp_thread/src/acp_thread.rs b/crates/acp_thread/src/acp_thread.rs
+index af8c2f2..cf1f895 100644
+--- a/crates/acp_thread/src/acp_thread.rs
++++ b/crates/acp_thread/src/acp_thread.rs
+@@ -25,6 +25,7 @@ use agent_settings::AgentSettings;
+ use anyhow::{Context as _, Result, anyhow};
+ use collections::{HashSet, IndexMap};
+ pub use connection::*;
++pub use cursors::ForkCursor;
+ pub use diff::*;
+ use feature_flags::{AcpBetaFeatureFlag, FeatureFlagAppExt as _};
+ #[cfg(any(test, feature = "test-support"))]
+@@ -448,6 +449,19 @@ pub struct AssistantMessage {
+ }
+ 
+ impl AssistantMessage {
++    /// The ACP id of this message's last reply chunk that carries one (Zeo next proposal
++    /// §6.33): what an agent keys a turn on when the client forks or rewinds from it.
++    /// Thoughts are skipped; a v2 keyed identity is not a v1 message id and is skipped too.
++    pub fn last_message_id(&self) -> Option<String> {
++        self.chunks.iter().rev().find_map(|chunk| match chunk {
++            AssistantMessageChunk::Message {
++                identity: MessageIdentity::Legacy(Some(id)),
++                ..
++            } => Some(id.0.to_string()),
++            _ => None,
++        })
++    }
++
+     pub fn to_markdown(&self, cx: &App) -> String {
+         format!(
+             "## Assistant\n\n{}\n\n",
+@@ -5086,6 +5100,20 @@ impl AcpThread {
+         self.cursors.fork_cursor_at_end(&self.entries)
+     }
+ 
++    /// The fork cursors at the end of the turn that ends at `entry_ix`, newest first (Zeo next
++    /// §6.33): just before the next prompt, or at the end of the thread for the last turn.
++    /// Empty when the agent announced none there.
++    pub fn fork_cursors_after_turn(&self, entry_ix: usize) -> Vec<ForkCursor> {
++        let next_prompt = self
++            .entries
++            .iter()
++            .enumerate()
++            .skip(entry_ix + 1)
++            .find(|(_, entry)| matches!(entry, AgentThreadEntry::UserMessage(_)))
++            .map_or(self.entries.len(), |(index, _)| index);
++        self.cursors.fork_cursors_before(next_prompt, &self.entries)
++    }
++
+     pub fn notices(&self) -> &[(usize, acp_v2::Notice)] {
+         &self.notices
+     }
+diff --git a/crates/acp_thread/src/connection.rs b/crates/acp_thread/src/connection.rs
+index 6e2eae5..273b183 100644
+--- a/crates/acp_thread/src/connection.rs
++++ b/crates/acp_thread/src/connection.rs
+@@ -109,6 +109,21 @@ pub enum ExistingSession {
+     Active(Entity<AcpThread>),
+ }
+ 
++/// Where a fork from a turn (`AgentConnection::fork_session_at`) or a rewind to it cuts the
++/// conversation (Zeo next proposal §6.33): at the end of that turn.
++#[derive(Clone, Debug, PartialEq)]
++pub struct TurnCut {
++    /// The turn as Claude Agent (Plus) 0.38.0 reads `_meta["_claude/forkAt"]`: `{"messageId":
++    /// ..}`, the ACP id of one of the turn's agent messages, or `{"turn": n}`, its 1-based
++    /// position among the user's prompts. Sent only when no cursor below can be used.
++    pub at: serde_json::Value,
++    /// The fork cursors the agent announced at the end of the turn, newest first (ACP session
++    /// cursors); empty when it announced none there.
++    pub cursors: Vec<crate::ForkCursor>,
++    /// The prompts after the turn: what a fork or rewind leaves out.
++    pub later_turns: usize,
++}
++
+ pub trait AgentConnection {
+     fn agent_id(&self) -> AgentId;
+ 
+@@ -209,6 +224,28 @@ pub trait AgentConnection {
+         Task::ready(Err(anyhow::Error::msg("Forking sessions is not supported")))
+     }
+ 
++    /// Whether `fork_session_at` is honoured (Zeo next proposal §6.33).
++    fn supports_fork_at_turn(&self) -> bool {
++        false
++    }
++
++    /// Fork `session_id` keeping its conversation only up to the end of one turn (Zeo next
++    /// proposal §6.33), the one `cut` names: at a session cursor when the agent announced one
++    /// there, else by `cut.at`. The default refuses: forking the whole conversation instead
++    /// would silently keep the turns the user asked to leave out.
++    fn fork_session_at(
++        self: Rc<Self>,
++        _session_id: &acp_v2::SessionId,
++        _project: Entity<Project>,
++        _work_dirs: PathList,
++        _cut: TurnCut,
++        _cx: &mut App,
++    ) -> Task<Result<Entity<AcpThread>>> {
++        Task::ready(Err(anyhow::Error::msg(
++            "Forking from a turn is not supported",
++        )))
++    }
++
+     /// Read the end of one of the session's tasks' output (`_claude/tasks/output`,
+     /// version 2). Unsupported unless the connection overrides it.
+     fn fetch_task_output(
+diff --git a/crates/acp_thread/src/cursors.rs b/crates/acp_thread/src/cursors.rs
+index 8fd6ea6..c73e6c6 100644
+--- a/crates/acp_thread/src/cursors.rs
++++ b/crates/acp_thread/src/cursors.rs
+@@ -16,6 +16,26 @@ struct Cursor {
+     after: bool,
+     fork: bool,
+     rewind: bool,
++    /// The `_meta` of the cursor's `fork` capability: what else the agent offers at this cursor
++    /// (Claude Agent (Plus) puts `_claude/restoreFiles` there). Zeo next §6.33.
++    fork_meta: Option<acp_v2::Meta>,
++}
++
++/// A cursor `session/fork` accepts, as a fork or rewind from a turn names it (Zeo next §6.33).
++#[derive(Clone, Debug, PartialEq)]
++pub struct ForkCursor {
++    pub id: acp_v2::CursorId,
++    /// The `_meta` of the cursor's `fork` capability, as the agent announced it.
++    pub fork_meta: Option<acp_v2::Meta>,
++}
++
++impl ForkCursor {
++    /// Whether the agent lists `key` in the cursor's `fork` capability `_meta`.
++    pub fn offers(&self, key: &str) -> bool {
++        self.fork_meta
++            .as_ref()
++            .is_some_and(|meta| meta.contains_key(key))
++    }
+ }
+ 
+ impl SessionCursors {
+@@ -31,12 +51,14 @@ impl SessionCursors {
+             self.by_id.entry(update.cursor_id).or_insert(cursor)
+         };
+         let was_rewindable = cursor.rewind;
+-        (cursor.fork, cursor.rewind) = match update.capabilities {
++        (cursor.fork, cursor.rewind, cursor.fork_meta) = match update.capabilities {
+             MaybeUndefined::Undefined => return None,
+-            MaybeUndefined::Null => (false, false),
+-            MaybeUndefined::Value(capabilities) => {
+-                (capabilities.fork.is_some(), capabilities.rewind.is_some())
+-            }
++            MaybeUndefined::Null => (false, false, None),
++            MaybeUndefined::Value(capabilities) => (
++                capabilities.fork.is_some(),
++                capabilities.rewind.is_some(),
++                capabilities.fork.and_then(|fork| fork.meta),
++            ),
+         };
+         if was_rewindable != cursor.rewind {
+             return cursor.next_entry(entries);
+@@ -55,6 +77,25 @@ impl SessionCursors {
+             .map(|(id, _)| id.clone())
+     }
+ 
++    /// Every fork cursor whose position is just before entry `index` (`entries.len()` for the
++    /// end), newest first (Zeo next §6.33): the end cursor of a turn and the cursor before the
++    /// next prompt can both lie there.
++    pub(super) fn fork_cursors_before(
++        &self,
++        index: usize,
++        entries: &[AgentThreadEntry],
++    ) -> Vec<ForkCursor> {
++        self.by_id
++            .iter()
++            .rev()
++            .filter(|(_, cursor)| cursor.fork && cursor.next_entry(entries) == Some(index))
++            .map(|(id, cursor)| ForkCursor {
++                id: id.clone(),
++                fork_meta: cursor.fork_meta.clone(),
++            })
++            .collect()
++    }
++
+     pub(super) fn rewind_cursor_before(
+         &self,
+         index: usize,
+@@ -133,6 +174,7 @@ impl Cursor {
+             after,
+             fork: false,
+             rewind: false,
++            fork_meta: None,
+         })
+     }
+ 
+diff --git a/crates/agent_servers/src/acp/v1.rs b/crates/agent_servers/src/acp/v1.rs
+index 24dc0db..900d2f2 100644
+--- a/crates/agent_servers/src/acp/v1.rs
++++ b/crates/agent_servers/src/acp/v1.rs
+@@ -67,6 +67,15 @@ const CLAUDE_USAGE_CAPABILITY: &str = "_claude/usage";
+ /// Asks the agent to publish the account quota now; see `refresh_account_usage`.
+ const CLAUDE_USAGE_REFRESH_METHOD: &str = "_claude/usage/refresh";
+ const CLAUDE_TASKS_OUTPUT_METHOD: &str = "_claude/tasks/output";
++/// Advertised by the plus adapter from 0.38.0, with `session/fork`'s cut point (Zeo next §6.33).
++const CLAUDE_REWIND_CAPABILITY: &str = "_claude/rewind";
++/// Where a `session/fork` names the turn it keeps up to (plus 0.38.0), for an agent that
++/// announced no session cursor there.
++const CLAUDE_FORK_AT_META_KEY: &str = "_claude/forkAt";
++/// Advertised (`agentCapabilities._meta`) by a plus adapter that sends session cursors to a client
++/// declaring them, and set on a `before:` cursor's `fork` capability `_meta`; also the method
++/// that puts the files back to their state at such a cursor (Zeo next §6.33, parity item 274).
++const CLAUDE_RESTORE_FILES_CAPABILITY: &str = "_claude/restoreFiles";
+ /// The most `_claude/tasks/output` serves; the adapter clamps to the same value.
+ const CLAUDE_TASKS_OUTPUT_MAX_BYTES: u64 = 1_048_576;
+ async fn close_session_and_drain(
+@@ -668,6 +677,128 @@ fn client_capabilities_for_agent(agent_id: &AgentId, acp_beta: bool) -> acp::Cli
+ }
+ 
+ impl AcpConnection {
++    /// Sends `session/fork` (still `unstable_` in ACP) for `session_id` with the parent
++    /// thread's directories and the project's MCP servers, and registers the thread of the
++    /// session the agent answers with, marked as forked from the parent.
++    ///
++    /// `cut`, when set, keeps the conversation up to the end of one turn only (Zeo next §6.33):
++    /// see `into_fork_session_request` for how the agent is told.
++    fn fork_session_with(
++        self: Rc<Self>,
++        session_id: &acp_v2::SessionId,
++        project: Entity<Project>,
++        work_dirs: PathList,
++        cut: Option<acp_thread::TurnCut>,
++        cx: &mut App,
++    ) -> Task<Result<Entity<AcpThread>>> {
++        if !self.agent_supports_session_fork() {
++            return Task::ready(Err(anyhow!(LoadError::Other(
++                "Forking sessions is not supported by this agent.".into()
++            ))));
++        }
++        let directories = match self.session_directories_from_work_dirs(&work_dirs) {
++            Ok(directories) => directories,
++            Err(error) => return Task::ready(Err(error)),
++        };
++        let parent = session_id.clone();
++        let mcp_servers = self.mcp_servers_for_project(&project, cx);
++        // Read before the request, as a reopen reads before `session/load`. Keyed by
++        // this entry and the parent, so another entry's record of the same id is not it.
++        let parent_record = thread_config_store::read(&self.id, &parent, cx);
++
++        cx.spawn(async move |cx| {
++            let (response_sender, response_received) = futures::channel::oneshot::channel();
++            let (registered, registration_finished) = futures::channel::oneshot::channel();
++            let request = self
++                .connection
++                .prepare_request(directories.into_fork_session_request(
++                    parent.clone(),
++                    mcp_servers,
++                    cut.as_ref(),
++                ));
++            let cancellation = request.cancellation_handle();
++            request
++                .on_receiving_result({
++                    let connection = self.connection.clone();
++                    let supports_close = self.agent_supports_session_close();
++                    // The same abandoned-session close as `new_session`: a fork nobody
++                    // registered would otherwise stay open in the agent.
++                    async move |result: Result<
++                        acp::ForkSessionResponse,
++                        agent_client_protocol::Error,
++                    >| {
++                        let session_id = result
++                            .as_ref()
++                            .ok()
++                            .map(|response| response.session_id.clone());
++                        let registered = response_sender.send(result).is_ok()
++                            && registration_finished.await.is_ok();
++                        if !registered
++                            && supports_close
++                            && let Some(session_id) = session_id
++                        {
++                            connection
++                                .prepare_request(acp::CloseSessionRequest::new(session_id))
++                                .on_receiving_result(
++                                    async move |result: Result<
++                                        acp::CloseSessionResponse,
++                                        agent_client_protocol::Error,
++                                    >| {
++                                        if let Err(error) = result {
++                                            log::warn!(
++                                                "ACP abandoned-fork close failed with code {}",
++                                                error.code
++                                            );
++                                        }
++                                        Ok(())
++                                    },
++                                )
++                                .log_err();
++                        }
++                        Ok(())
++                    }
++                })
++                .map_err(map_acp_error)?;
++            // Armed after the publishing call returns, as in `new_session`: early SDK
++            // cancellation is not latched.
++            let _request_guard = util::defer(move || {
++                cancellation.cancel().log_err();
++            });
++            let response = response_received
++                .await
++                .context("ACP fork-session response callback was cancelled")?
++                .map_err(map_acp_error)?;
++
++            let inherited = parent_record.map(|record| InheritedConfig {
++                parent: parent.clone(),
++                record,
++            });
++            let thread = self.register_answered_session(
++                response.session_id,
++                response.modes,
++                response.config_options,
++                inherited,
++                project,
++                work_dirs,
++                cx,
++            )?;
++            thread.update(cx, |thread, _| thread.mark_forked_from(parent));
++
++            registered.send(()).map_err(|_| {
++                anyhow!("ACP fork-session ordering callback ended before registration")
++            })?;
++            Ok(thread)
++        })
++    }
++
++    /// Whether the agent lists `capability` in its `agentCapabilities._meta`.
++    fn agent_advertises(&self, capability: &str) -> bool {
++        self.agent_capabilities
++            .meta
++            .as_ref()
++            .is_some_and(|meta| meta.contains_key(capability))
++    }
++
+     /// Binds supported v2 client handlers to the existing foreground owners.
+     /// This does not change the protocol used by the connection's transport.
+     pub fn with_v2_client_ingress<Handler: HandleDispatchFrom<Agent>>(
+@@ -1902,6 +2033,9 @@ mod round_trip_tests;
+ #[cfg(test)]
+ mod fork_session_tests;
+ 
++#[cfg(test)]
++mod turn_cursor_tests;
++
+ #[cfg(test)]
+ mod fork_config_tests;
+ 
+@@ -1939,14 +2073,32 @@ impl SessionDirectories {
+     }
+ 
+     /// `session/fork` is `unstable_` in ACP (feature `unstable_session_fork`).
++    ///
++    /// A `cut` goes to the agent as the newest session cursor it announced at the end of the
++    /// turn (`cursorId`, ACP's own way), or, with none there, as `_meta["_claude/forkAt"]`, which
++    /// plus 0.38.0 resolves to its transcript (Zeo next §6.33). Never both: a cursor is the cut.
+     fn into_fork_session_request(
+         self,
+         session_id: acp_v2::SessionId,
+         mcp_servers: Vec<acp::McpServer>,
++        cut: Option<&acp_thread::TurnCut>,
+     ) -> acp::ForkSessionRequest {
+-        acp::ForkSessionRequest::new(acp::SessionId::new(session_id.0), self.cwd)
++        let mut request = acp::ForkSessionRequest::new(acp::SessionId::new(session_id.0), self.cwd)
+             .additional_directories(self.additional_directories)
+-            .mcp_servers(mcp_servers)
++            .mcp_servers(mcp_servers);
++        if let Some(cut) = cut {
++            match cut.cursors.first() {
++                Some(cursor) => {
++                    request = request.cursor_id(Some(acp::CursorId::new(cursor.id.0.clone())));
++                }
++                None => {
++                    let mut meta = serde_json::Map::new();
++                    meta.insert(CLAUDE_FORK_AT_META_KEY.to_string(), cut.at.clone());
++                    request.meta = Some(meta);
++                }
++            }
++        }
++        request
+     }
+ }
+ 
+@@ -2141,9 +2293,6 @@ impl AgentConnection for AcpConnection {
+             .is_some()
+     }
+ 
+-    /// Sends `session/fork` (still `unstable_` in ACP) for `session_id` with the parent
+-    /// thread's directories and the project's MCP servers, and registers the thread of the
+-    /// session the agent answers with, marked as forked from the parent.
+     fn fork_session_thread(
+         self: Rc<Self>,
+         session_id: &acp_v2::SessionId,
+@@ -2151,100 +2300,41 @@ impl AgentConnection for AcpConnection {
+         work_dirs: PathList,
+         cx: &mut App,
+     ) -> Task<Result<Entity<AcpThread>>> {
+-        if !self.agent_supports_session_fork() {
++        self.fork_session_with(session_id, project, work_dirs, None, cx)
++    }
++
++    /// Zeo next §6.33: the plus adapter takes a cut point on `session/fork` from the release
++    /// that also advertises `_claude/rewind` (0.38.0), so that capability is the signal; one
++    /// that forks at session cursors advertises `_claude/restoreFiles` with them.
++    fn supports_fork_at_turn(&self) -> bool {
++        self.agent_supports_session_fork()
++            && (self.agent_advertises(CLAUDE_REWIND_CAPABILITY)
++                || self.agent_advertises(CLAUDE_RESTORE_FILES_CAPABILITY))
++    }
++
++    fn fork_session_at(
++        self: Rc<Self>,
++        session_id: &acp_v2::SessionId,
++        project: Entity<Project>,
++        work_dirs: PathList,
++        cut: acp_thread::TurnCut,
++        cx: &mut App,
++    ) -> Task<Result<Entity<AcpThread>>> {
++        if !self.supports_fork_at_turn() {
+             return Task::ready(Err(anyhow!(LoadError::Other(
+-                "Forking sessions is not supported by this agent.".into()
++                "Forking from a turn is not supported by this agent.".into()
+             ))));
+         }
+-        let directories = match self.session_directories_from_work_dirs(&work_dirs) {
+-            Ok(directories) => directories,
+-            Err(error) => return Task::ready(Err(error)),
+-        };
+-        let parent = session_id.clone();
+-        let mcp_servers = self.mcp_servers_for_project(&project, cx);
+-        // Read before the request, as a reopen reads before `session/load`. Keyed by
+-        // this entry and the parent, so another entry's record of the same id is not it.
+-        let parent_record = thread_config_store::read(&self.id, &parent, cx);
+-
+-        cx.spawn(async move |cx| {
+-            let (response_sender, response_received) = futures::channel::oneshot::channel();
+-            let (registered, registration_finished) = futures::channel::oneshot::channel();
+-            let request = self.connection.prepare_request(
+-                directories.into_fork_session_request(parent.clone(), mcp_servers),
+-            );
+-            let cancellation = request.cancellation_handle();
+-            request
+-                .on_receiving_result({
+-                    let connection = self.connection.clone();
+-                    let supports_close = self.agent_supports_session_close();
+-                    // The same abandoned-session close as `new_session`: a fork nobody
+-                    // registered would otherwise stay open in the agent.
+-                    async move |result: Result<
+-                        acp::ForkSessionResponse,
+-                        agent_client_protocol::Error,
+-                    >| {
+-                        let session_id = result
+-                            .as_ref()
+-                            .ok()
+-                            .map(|response| response.session_id.clone());
+-                        let registered = response_sender.send(result).is_ok()
+-                            && registration_finished.await.is_ok();
+-                        if !registered
+-                            && supports_close
+-                            && let Some(session_id) = session_id
+-                        {
+-                            connection
+-                                .prepare_request(acp::CloseSessionRequest::new(session_id))
+-                                .on_receiving_result(
+-                                    async move |result: Result<
+-                                        acp::CloseSessionResponse,
+-                                        agent_client_protocol::Error,
+-                                    >| {
+-                                        if let Err(error) = result {
+-                                            log::warn!(
+-                                                "ACP abandoned-fork close failed with code {}",
+-                                                error.code
+-                                            );
+-                                        }
+-                                        Ok(())
+-                                    },
+-                                )
+-                                .log_err();
+-                        }
+-                        Ok(())
+-                    }
+-                })
+-                .map_err(map_acp_error)?;
+-            // Armed after the publishing call returns, as in `new_session`: early SDK
+-            // cancellation is not latched.
+-            let _request_guard = util::defer(move || {
+-                cancellation.cancel().log_err();
+-            });
+-            let response = response_received
+-                .await
+-                .context("ACP fork-session response callback was cancelled")?
+-                .map_err(map_acp_error)?;
+-
+-            let inherited = parent_record.map(|record| InheritedConfig {
+-                parent: parent.clone(),
+-                record,
+-            });
+-            let thread = self.register_answered_session(
+-                response.session_id,
+-                response.modes,
+-                response.config_options,
+-                inherited,
+-                project,
+-                work_dirs,
+-                cx,
+-            )?;
+-            thread.update(cx, |thread, _| thread.mark_forked_from(parent));
+-
+-            registered.send(()).map_err(|_| {
+-                anyhow!("ACP fork-session ordering callback ended before registration")
+-            })?;
+-            Ok(thread)
+-        })
++        log::info!(
++            "zeo_turn_fork event=fork_request session={session_id} via={} later_turns={}",
++            if cut.cursors.is_empty() {
++                "fork_at"
++            } else {
++                "cursor"
++            },
++            cut.later_turns
++        );
++        self.fork_session_with(session_id, project, work_dirs, Some(cut), cx)
+     }
+ 
+     fn supports_session_additional_directories(&self) -> bool {
+diff --git a/crates/agent_servers/src/acp/v1/fork_session_tests.rs b/crates/agent_servers/src/acp/v1/fork_session_tests.rs
+index 8fa665e..57473f6 100644
+--- a/crates/agent_servers/src/acp/v1/fork_session_tests.rs
++++ b/crates/agent_servers/src/acp/v1/fork_session_tests.rs
+@@ -290,8 +290,11 @@ fn fork_request_carries_parent_id_directories_and_mcp_servers() {
+         additional_directories: vec![PathBuf::from(EXTRA)],
+     };
+ 
+-    let request =
+-        directories.into_fork_session_request(acp_v2::SessionId::new(PARENT), servers.clone());
++    let request = directories.into_fork_session_request(
++        acp_v2::SessionId::new(PARENT),
++        servers.clone(),
++        None,
++    );
+ 
+     assert_eq!(request.session_id, acp::SessionId::new(PARENT));
+     assert_eq!(request.cwd, PathBuf::from(CWD));
+@@ -299,6 +302,57 @@ fn fork_request_carries_parent_id_directories_and_mcp_servers() {
+     assert_eq!(request.mcp_servers, servers);
+ }
+ 
++// Zeo next proposal §6.33: a fork from a turn names it under `_meta["_claude/forkAt"]`, and a
++// plain fork sends no `_meta` at all, as before.
++#[test]
++fn a_cut_point_goes_under_the_fork_at_meta_key_only_when_given() {
++    let directories = || SessionDirectories {
++        cwd: PathBuf::from(CWD),
++        additional_directories: vec![],
++    };
++    let cut = acp_thread::TurnCut {
++        at: serde_json::json!({ "messageId": "msg_2" }),
++        cursors: vec![],
++        later_turns: 1,
++    };
++    let request =
++        directories().into_fork_session_request(acp_v2::SessionId::new(PARENT), vec![], Some(&cut));
++    assert_eq!(
++        request
++            .meta
++            .as_ref()
++            .and_then(|meta| meta.get("_claude/forkAt")),
++        Some(&cut.at)
++    );
++    assert_eq!(request.cursor_id, None);
++    let plain =
++        directories().into_fork_session_request(acp_v2::SessionId::new(PARENT), vec![], None);
++    assert_eq!(plain.meta, None);
++    assert_eq!(plain.cursor_id, None);
++}
++
++// Parity item 274: a cut with a session cursor is sent as that cursor, the newest, and never
++// also as `_claude/forkAt` -- the cursor is the cut.
++#[test]
++fn a_cut_at_a_session_cursor_goes_as_the_cursor_only() {
++    let cursor = |id: &str| acp_thread::ForkCursor {
++        id: acp_v2::CursorId::new(id),
++        fork_meta: None,
++    };
++    let cut = acp_thread::TurnCut {
++        at: serde_json::json!({ "messageId": "msg_2" }),
++        cursors: vec![cursor("before:p3"), cursor("after:msg_2")],
++        later_turns: 1,
++    };
++    let request = SessionDirectories {
++        cwd: PathBuf::from(CWD),
++        additional_directories: vec![],
++    }
++    .into_fork_session_request(acp_v2::SessionId::new(PARENT), vec![], Some(&cut));
++    assert_eq!(request.cursor_id, Some(acp::CursorId::new("before:p3")));
++    assert_eq!(request.meta, None);
++}
++
+ // Hostile half (wrong collapse) first — R6.1, R6.3: with the capability, ONE request naming the
+ // PARENT, its directories and the project's MCP servers; the thread returned and registered is
+ // the ANSWERED id's, a new thread beside the parent's, not the parent's.
+diff --git a/crates/agent_servers/src/acp/v1/turn_cursor_tests.rs b/crates/agent_servers/src/acp/v1/turn_cursor_tests.rs
+new file mode 100644
+index 0000000..8601124
+--- /dev/null
++++ b/crates/agent_servers/src/acp/v1/turn_cursor_tests.rs
+@@ -0,0 +1,358 @@
++//! Parity item 274: a fork from a turn (Zeo next §6.33, `0112`) and a rewind to it (`0113`) at
++//! the ACP session cursor Claude Agent (Plus) announced, over the wire -- the real
++//! `AcpConnection` against a scripted agent that advertises cursors as plus does
++//! (`agentCapabilities._meta["_claude/restoreFiles"]`), and records what it is sent.
++//! Filter: `v1::turn_cursor_tests`.
++
++use std::sync::Mutex;
++
++use super::*;
++use agent_client_protocol::UntypedMessage;
++use futures::StreamExt as _;
++use serde_json::json;
++
++const CWD: &str = "/a";
++const PARENT: &str = "parent-1";
++const FORKED: &str = "forked-1";
++
++/// How the scripted agent answers.
++#[derive(Clone)]
++struct Script {
++    /// Adds `_claude/rewind` to the advertised capabilities.
++    rewind: bool,
++    /// Adds `_claude/restoreFiles` to the advertised capabilities.
++    restore_files: bool,
++    /// Answers `session/fork` with an error.
++    refuse_fork: bool,
++    /// The `_claude/restoreFiles` answer.
++    restore_answer: serde_json::Value,
++}
++
++impl Default for Script {
++    fn default() -> Self {
++        Self {
++            rewind: false,
++            restore_files: true,
++            refuse_fork: false,
++            restore_answer: json!({
++                "status": "restored", "filesChanged": ["a.rs"], "insertions": 1, "deletions": 2,
++            }),
++        }
++    }
++}
++
++struct CursorAgent {
++    connection: Rc<AcpConnection>,
++    project: Entity<Project>,
++    /// What the agent was sent, in order: `fork <cursor>`, `fork forkAt=<cut>`,
++    /// `<extension method> <params>`.
++    events: Arc<Mutex<Vec<String>>>,
++    _keep_alive: Task<()>,
++}
++
++impl CursorAgent {
++    async fn connect(script: Script, cx: &mut gpui::TestAppContext) -> Self {
++        cx.update(|cx| {
++            let store = settings::SettingsStore::test(cx);
++            cx.set_global(store);
++            cx.set_global(db::AppDatabase::test_new());
++        });
++        let fs = fs::FakeFs::new(cx.executor());
++        fs.insert_tree("/", json!({ "a": {} })).await;
++        let project = project::Project::test(fs, [std::path::Path::new(CWD)], cx).await;
++        let events: Arc<Mutex<Vec<String>>> = Arc::default();
++
++        let (client_transport, agent_transport) = agent_client_protocol::Channel::duplex();
++        let agent_future = Agent
++            .v1()
++            .name("cursor-agent")
++            .on_receive_request(
++                {
++                    let script = script.clone();
++                    async move |req: acp::InitializeRequest, responder, _cx| {
++                        let mut meta = serde_json::Map::new();
++                        if script.rewind {
++                            meta.insert("_claude/rewind".into(), json!({ "version": 1 }));
++                        }
++                        if script.restore_files {
++                            meta.insert("_claude/restoreFiles".into(), json!({ "version": 1 }));
++                        }
++                        let mut capabilities = acp::AgentCapabilities::default()
++                            .load_session(true)
++                            .session_capabilities(
++                                acp::SessionCapabilities::default()
++                                    .close(acp::SessionCloseCapabilities::new())
++                                    .fork(acp::SessionForkCapabilities::new()),
++                            );
++                        capabilities.meta = Some(meta);
++                        responder.respond(
++                            acp::InitializeResponse::new(req.protocol_version)
++                                .agent_capabilities(capabilities),
++                        )
++                    }
++                },
++                agent_client_protocol::on_receive_request!(),
++            )
++            .on_receive_request(
++                async move |_req: acp::LoadSessionRequest, responder, _cx| {
++                    responder.respond(acp::LoadSessionResponse::new())
++                },
++                agent_client_protocol::on_receive_request!(),
++            )
++            .on_receive_request(
++                {
++                    let events = events.clone();
++                    let refuse = script.refuse_fork;
++                    async move |req: acp::ForkSessionRequest, responder, _cx| {
++                        let event = match (&req.cursor_id, &req.meta) {
++                            (Some(cursor), _) => format!("fork {}", cursor.0),
++                            (None, Some(meta)) => format!("fork forkAt={}", meta["_claude/forkAt"]),
++                            (None, None) => "fork whole".to_string(),
++                        };
++                        events.lock().expect("events").push(event);
++                        if refuse {
++                            return responder
++                                .respond_with_error(agent_client_protocol::Error::invalid_params());
++                        }
++                        responder
++                            .respond(acp::ForkSessionResponse::new(acp::SessionId::new(FORKED)))
++                    }
++                },
++                agent_client_protocol::on_receive_request!(),
++            )
++            .on_receive_request(
++                async move |_req: acp::CloseSessionRequest, responder, _cx| {
++                    responder.respond(acp::CloseSessionResponse::new())
++                },
++                agent_client_protocol::on_receive_request!(),
++            )
++            .on_receive_notification(
++                async move |_notif: acp::CancelNotification, _cx| Ok(()),
++                agent_client_protocol::on_receive_notification!(),
++            )
++            // Registered last: an untyped handler takes every method not matched above.
++            .on_receive_request(
++                {
++                    let events = events.clone();
++                    let restore_answer = script.restore_answer.clone();
++                    async move |req: UntypedMessage, responder, _cx| {
++                        events
++                            .lock()
++                            .expect("events")
++                            .push(format!("{} {}", req.method, req.params));
++                        match req.method.as_str() {
++                            "_claude/restoreFiles" => responder.respond(restore_answer.clone()),
++                            "_claude/rewind" => responder.respond(json!({
++                                "status": "rewound", "sessionId": "rewound-1",
++                                "droppedTurns": 1, "filesRestored": true,
++                            })),
++                            _ => responder.respond_with_error(
++                                agent_client_protocol::Error::method_not_found(),
++                            ),
++                        }
++                    }
++                },
++                agent_client_protocol::on_receive_request!(),
++            )
++            .connect_to(agent_transport);
++        let agent_io_task = cx.background_spawn(agent_future);
++
++        let sessions: Rc<RefCell<HashMap<acp_v2::SessionId, AcpSession>>> =
++            Rc::new(RefCell::new(HashMap::default()));
++        let (dispatch_tx, dispatch_rx) = mpsc::unbounded::<ForegroundWork>();
++        let (connection_tx, connection_rx) = futures::channel::oneshot::channel();
++        let client_future = connect_client_future(
++            "zed-test",
++            client_transport,
++            dispatch_tx.clone(),
++            connection_tx,
++            futures::future::pending(),
++        );
++        let client_io_task = cx.background_spawn(async move {
++            client_future.await.ok();
++        });
++        let client_conn: ConnectionTo<Agent> = connection_rx
++            .await
++            .expect("failed to receive ACP connection handle");
++        let response = client_conn
++            .send_request(acp::InitializeRequest::new(ProtocolVersion::V1))
++            .block_task()
++            .await
++            .expect("failed to initialize ACP connection");
++
++        let request_elicitations = cx.new(|_| ElicitationStore::default());
++        let dispatch_context = ClientContext {
++            auth_status: Default::default(),
++            sessions: sessions.clone(),
++            pending_session_updates: None,
++            accepts_subagent_updates: false,
++            session_list: Rc::new(RefCell::new(None)),
++            request_elicitations: request_elicitations.clone(),
++            active_request_scopes: None,
++        };
++        let dispatch_task = cx.spawn({
++            let mut dispatch_rx = dispatch_rx;
++            move |cx| async move {
++                let mut cx = cx;
++                while let Some(work) = dispatch_rx.next().await {
++                    work.run(&mut cx, &dispatch_context);
++                }
++            }
++        });
++        let agent_server_store =
++            project.read_with(cx, |project, _| project.agent_server_store().downgrade());
++        let connection = cx.update(|cx| {
++            AcpConnection::new_for_test(
++                client_conn,
++                sessions,
++                response.agent_capabilities,
++                false,
++                request_elicitations,
++                agent_server_store,
++                client_io_task,
++                dispatch_tx,
++                dispatch_task,
++                cx,
++            )
++        });
++        let keep_alive = cx.background_spawn(async move {
++            agent_io_task.await.ok();
++        });
++        Self {
++            connection: Rc::new(connection),
++            project,
++            events,
++            _keep_alive: keep_alive,
++        }
++    }
++
++    fn work_dirs() -> PathList {
++        PathList::new(&[std::path::Path::new(CWD)])
++    }
++
++    /// The source session, open on the connection as it is in a thread view: keep it, the
++    /// connection holds it weakly.
++    async fn open_parent(&self, cx: &mut gpui::TestAppContext) -> Entity<AcpThread> {
++        let thread = cx
++            .update(|cx| {
++                self.connection.clone().load_session(
++                    acp_v2::SessionId::new(PARENT),
++                    self.project.clone(),
++                    Self::work_dirs(),
++                    None,
++                    cx,
++                )
++            })
++            .await
++            .expect("the parent session opens");
++        cx.run_until_parked();
++        thread
++    }
++
++    fn events(&self) -> Vec<String> {
++        self.events.lock().expect("events").clone()
++    }
++}
++
++fn cursor(id: &str, restore_files: bool) -> acp_thread::ForkCursor {
++    acp_thread::ForkCursor {
++        id: acp_v2::CursorId::new(id),
++        fork_meta: restore_files.then(|| {
++            serde_json::Map::from_iter([("_claude/restoreFiles".into(), json!({ "version": 1 }))])
++        }),
++    }
++}
++
++fn cut(cursors: Vec<acp_thread::ForkCursor>) -> acp_thread::TurnCut {
++    acp_thread::TurnCut {
++        at: json!({ "messageId": "msg_1" }),
++        cursors,
++        later_turns: 2,
++    }
++}
++
++// Fork from a turn (`0112`).
++
++/// Plus sends cursors only to a client declaring `session.cursors`; this Zed declares it under
++/// acp-beta, which `0001` turns on. Without the declaration every fork falls back to
++/// `_claude/forkAt`, silently: pin it.
++#[test]
++fn zeo_declares_session_cursors_under_acp_beta() {
++    let session = |acp_beta| {
++        serde_json::to_value(client_capabilities_for_agent(
++            &AgentId::new("claude-acp"),
++            acp_beta,
++        ))
++        .expect("capabilities serialize")["session"]
++            .clone()
++    };
++    assert_eq!(session(true)["cursors"], json!({}));
++    assert_eq!(session(false).get("cursors"), None);
++}
++
++#[gpui::test]
++async fn a_plus_with_cursors_offers_the_fork_from_a_turn(cx: &mut gpui::TestAppContext) {
++    let agent = CursorAgent::connect(Script::default(), cx).await;
++    assert!(
++        agent.connection.supports_fork_at_turn(),
++        "`_claude/restoreFiles` alone is the signal"
++    );
++    let neither = CursorAgent::connect(
++        Script {
++            restore_files: false,
++            ..Script::default()
++        },
++        cx,
++    )
++    .await;
++    assert!(!neither.connection.supports_fork_at_turn());
++}
++
++#[gpui::test]
++async fn a_fork_from_a_turn_goes_at_its_cursor(cx: &mut gpui::TestAppContext) {
++    let agent = CursorAgent::connect(Script::default(), cx).await;
++    let _parent = agent.open_parent(cx).await;
++    let fork = |cut, cx: &mut gpui::TestAppContext| {
++        cx.update(|cx| {
++            agent.connection.clone().fork_session_at(
++                &acp_v2::SessionId::new(PARENT),
++                agent.project.clone(),
++                CursorAgent::work_dirs(),
++                cut,
++                cx,
++            )
++        })
++    };
++    let forked = fork(
++        cut(vec![
++            cursor("before:p2", true),
++            cursor("after:msg_1", false),
++        ]),
++        cx,
++    )
++    .await
++    .expect("a fork at the cursor");
++    assert_eq!(
++        forked.read_with(cx, |thread, _| thread.session_id().clone()),
++        acp_v2::SessionId::new(FORKED)
++    );
++    assert_eq!(agent.events(), ["fork before:p2"]);
++}
++
++#[gpui::test]
++async fn a_turn_without_a_cursor_is_forked_by_fork_at(cx: &mut gpui::TestAppContext) {
++    let agent = CursorAgent::connect(Script::default(), cx).await;
++    let _parent = agent.open_parent(cx).await;
++    cx.update(|cx| {
++        agent.connection.clone().fork_session_at(
++            &acp_v2::SessionId::new(PARENT),
++            agent.project.clone(),
++            CursorAgent::work_dirs(),
++            cut(vec![]),
++            cx,
++        )
++    })
++    .await
++    .expect("a fork by name");
++    assert_eq!(agent.events(), [r#"fork forkAt={"messageId":"msg_1"}"#]);
++}
+diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
+index bb24421..2a4addb 100644
+--- a/crates/agent_ui/src/conversation_view/thread_view.rs
++++ b/crates/agent_ui/src/conversation_view/thread_view.rs
+@@ -9120,7 +9120,7 @@ impl ThreadView {
+             v_flex()
+                 .w_full()
+                 .child(primary)
+-                .child(self.render_thread_controls(is_thread_bottom, cx))
++                .child(self.render_thread_controls(is_thread_bottom, entry_ix, cx))
+                 .into_any_element()
+         } else {
+             primary
+@@ -9140,7 +9140,7 @@ impl ThreadView {
+                 .child(primary)
+                 .children(unsent_cards)
+                 .when(!is_assistant, |this| {
+-                    this.child(self.render_thread_controls(true, cx))
++                    this.child(self.render_thread_controls(true, entry_ix, cx))
+                 })
+                 .when_some(comments_editor, |this, editor| {
+                     this.child(Self::render_feedback_feedback_editor(editor, cx))
+@@ -9399,6 +9399,7 @@ impl ThreadView {
+     fn render_thread_controls(
+         &self,
+         is_thread_bottom: bool,
++        entry_ix: usize,
+         cx: &Context<Self>,
+     ) -> impl IntoElement {
+         if is_thread_bottom && self.is_last_turn_in_progress(cx) {
+@@ -9530,7 +9531,11 @@ impl ThreadView {
+         // unavailable, or simply not the last turn. Rendering
+         // the row regardless leaves an invisible band of padding exactly where
+         // the buttons used to be.
++        // Zeo next §6.33: actions on the turn ending here, after the stats on the left.
++        let turn_actions = self.render_fork_turn_button(entry_ix, cx);
++
+         if feedback_buttons.is_none()
++            && turn_actions.is_none()
+             && last_turn_clock.is_none()
+             && last_turn_tokens_label.is_none()
+             && session_clock.is_none()
+@@ -9556,33 +9561,34 @@ impl ThreadView {
+             .justify_between()
+             .opacity(0.4)
+             .hover(|s| s.opacity(1.))
+-            .when(
+-                last_turn_tokens_label.is_some()
+-                    || last_turn_clock.is_some()
+-                    || session_clock.is_some()
+-                    || tool_usage.is_some(),
+-                |this| {
+-                    let stats = [
+-                        last_turn_tokens_label.map(IntoElement::into_any_element),
+-                        last_turn_clock.map(IntoElement::into_any_element),
+-                        session_clock.map(IntoElement::into_any_element),
+-                        tool_usage.map(IntoElement::into_any_element),
+-                    ];
+-                    this.child(
+-                        h_flex().px_1().gap_1().children(
+-                            stats
+-                                .into_iter()
+-                                .flatten()
+-                                .enumerate()
+-                                .flat_map(|(index, stat)| {
+-                                    (index > 0)
+-                                        .then(|| separator_dots().into_any_element())
+-                                        .into_iter()
+-                                        .chain([stat])
+-                                }),
+-                        ),
++            .child(
++                h_flex()
++                    .gap_2()
++                    .when(
++                        last_turn_tokens_label.is_some()
++                            || last_turn_clock.is_some()
++                            || session_clock.is_some()
++                            || tool_usage.is_some(),
++                        |this| {
++                            let stats = [
++                                last_turn_tokens_label.map(IntoElement::into_any_element),
++                                last_turn_clock.map(IntoElement::into_any_element),
++                                session_clock.map(IntoElement::into_any_element),
++                                tool_usage.map(IntoElement::into_any_element),
++                            ];
++                            this.child(h_flex().px_1().gap_1().children(
++                                stats.into_iter().flatten().enumerate().flat_map(
++                                    |(index, stat)| {
++                                        (index > 0)
++                                            .then(|| separator_dots().into_any_element())
++                                            .into_iter()
++                                            .chain([stat])
++                                    },
++                                ),
++                            ))
++                        },
+                     )
+-                },
++                    .children(turn_actions),
+             )
+             .when_some(feedback_buttons, |this, buttons| this.child(buttons))
+             .into_any_element()
+diff --git a/crates/agent_ui/src/sub_thread.rs b/crates/agent_ui/src/sub_thread.rs
+index 5fb89d0..39e8c8a 100644
+--- a/crates/agent_ui/src/sub_thread.rs
++++ b/crates/agent_ui/src/sub_thread.rs
+@@ -3,6 +3,7 @@
+ 
+ mod forked_sub_thread;
+ mod message_menu;
++mod turn_fork;
+ 
+ pub(crate) use message_menu::menu_entries;
+ 
+@@ -97,6 +98,19 @@ impl AgentPanel {
+     /// Opens a sub-thread of `request.parent_thread_id` with the quoted excerpt in its composer,
+     /// unsent, and resolves to its conversation. Takes ids and text rather than a thread view, so
+     /// a caller other than the message menu (a devtools sub-thread) can use it.
++    /// A "with context" sub-thread that keeps the parent's conversation only up to the end of
++    /// one turn (Zeo next §6.33): `cut` as `fork_session_at` takes it.
++    pub fn open_sub_thread_at(
++        &mut self,
++        request: SubThreadRequest,
++        cut: acp_thread::TurnCut,
++        focus: bool,
++        window: &mut Window,
++        cx: &mut Context<Self>,
++    ) -> Task<Result<Entity<ConversationView>>> {
++        self.open_forked_sub_thread_with(request, Some(cut), focus, window, cx)
++    }
++
+     pub fn open_sub_thread(
+         &mut self,
+         request: SubThreadRequest,
+diff --git a/crates/agent_ui/src/sub_thread/forked_sub_thread.rs b/crates/agent_ui/src/sub_thread/forked_sub_thread.rs
+index d43d3cc..ef29581 100644
+--- a/crates/agent_ui/src/sub_thread/forked_sub_thread.rs
++++ b/crates/agent_ui/src/sub_thread/forked_sub_thread.rs
+@@ -26,6 +26,19 @@ impl AgentPanel {
+         focus: bool,
+         window: &mut Window,
+         cx: &mut Context<Self>,
++    ) -> Task<Result<Entity<ConversationView>>> {
++        self.open_forked_sub_thread_with(request, None, focus, window, cx)
++    }
++
++    /// The fork of R3, cut at the end of one turn when `cut` is set (Zeo next §6.33): the
++    /// agent keeps the conversation only up to that turn (`fork_session_at`).
++    pub(super) fn open_forked_sub_thread_with(
++        &mut self,
++        request: SubThreadRequest,
++        cut: Option<acp_thread::TurnCut>,
++        focus: bool,
++        window: &mut Window,
++        cx: &mut Context<Self>,
+     ) -> Task<Result<Entity<ConversationView>>> {
+         // R3.8: without directories the fork request could not say where the session works.
+         let Some(work_dirs) = request.work_dirs.clone() else {
+@@ -49,13 +62,20 @@ impl AgentPanel {
+                     connecting.ok_or_else(|| anyhow!("agent {agent_id} has no connection"))?;
+                 let connection = connecting.await.map_err(anyhow::Error::new)?.connection;
+                 let thread = cx
+-                    .update(|_, cx| {
+-                        connection.clone().fork_session(
++                    .update(|_, cx| match cut {
++                        Some(cut) => connection.clone().fork_session_at(
++                            &parent_session,
++                            project,
++                            work_dirs.clone(),
++                            cut,
++                            cx,
++                        ),
++                        None => connection.clone().fork_session_thread(
+                             &parent_session,
+                             project,
+                             work_dirs.clone(),
+                             cx,
+-                        )
++                        ),
+                     })?
+                     .await?;
+                 Ok((connection, thread))
+diff --git a/crates/agent_ui/src/sub_thread/turn_fork.rs b/crates/agent_ui/src/sub_thread/turn_fork.rs
+new file mode 100644
+index 0000000..a64dc98
+--- /dev/null
++++ b/crates/agent_ui/src/sub_thread/turn_fork.rs
+@@ -0,0 +1,165 @@
++//! Fork from a turn (Zeo next proposal §6.33, ask 55).
++//!
++//! The row of controls under each finished turn gains a fork button: it opens a "with context"
++//! sub-thread (story 039's fork, `0070`) that keeps the conversation only up to the end of that
++//! turn. The fork is made at the session cursor the agent announced at the end of the turn
++//! (ACP session cursors, parity item 274). Where it announced none, the turn is named by the
++//! ACP id of its last agent message, which the plus adapter (0.38.0) translates to its
++//! transcript, or else by its position among the user's prompts. The button shows only when the agent takes a cut point
++//! (`supports_fork_at_turn`), on the root session's view, and waits while a turn runs, as
++//! `0070`'s menu entry does.
++
++use acp_thread::{AcpThread, AgentThreadEntry, ThreadStatus, TurnCut};
++use gpui::{AnyElement, App, Context, Entity, Window};
++use serde_json::json;
++use ui::{IconButton, IconName, IconSize, Tooltip, prelude::*};
++
++use super::{SubThreadRequest, inherited_message_count};
++use crate::AgentPanel;
++use crate::conversation_view::ThreadView;
++use crate::thread_organization::ForkKind;
++
++pub(crate) const FORK_TURN_TOOLTIP: &str = "Fork to a Sub-thread from Here";
++const WAIT_FOR_TURN: &str = "Wait for the turn to end";
++
++/// How the agent is told which turn a fork keeps up to, for the turn that ends at
++/// `entry_ix`: the last agent message id of that turn, or else the turn's 1-based position
++/// among the user's prompts. `None` before the first prompt.
++pub(crate) fn turn_cut(entries: &[AgentThreadEntry], entry_ix: usize) -> Option<serde_json::Value> {
++    let entries = entries.get(..=entry_ix)?;
++    let message_id = entries
++        .iter()
++        .rev()
++        .take_while(|entry| !matches!(entry, AgentThreadEntry::UserMessage(_)))
++        .find_map(|entry| match entry {
++            AgentThreadEntry::AssistantMessage(message) => message.last_message_id(),
++            _ => None,
++        });
++    if let Some(message_id) = message_id {
++        return Some(json!({ "messageId": message_id }));
++    }
++    let turn = entries
++        .iter()
++        .filter(|entry| matches!(entry, AgentThreadEntry::UserMessage(_)))
++        .count();
++    (turn > 0).then(|| json!({ "turn": turn }))
++}
++
++/// The cut a fork or rewind from the turn ending at `entry_ix` sends (parity item 274): the
++/// session cursors the agent announced at the end of that turn, which it is forked at, and
++/// `turn_cut`'s name of the turn for an agent that announced none there.
++pub(crate) fn turn_cut_of(thread: &AcpThread, entry_ix: usize) -> Option<TurnCut> {
++    let entries = thread.entries();
++    let at = turn_cut(entries, entry_ix)?;
++    let later_turns = entries.get(entry_ix + 1..).map_or(0, |later| {
++        later
++            .iter()
++            .filter(|entry| matches!(entry, AgentThreadEntry::UserMessage(_)))
++            .count()
++    });
++    Some(TurnCut {
++        at,
++        cursors: thread.fork_cursors_after_turn(entry_ix),
++        later_turns,
++    })
++}
++
++impl ThreadView {
++    /// The fork button for the turn ending at `entry_ix`, or `None` where it is not offered.
++    pub(crate) fn render_fork_turn_button(
++        &self,
++        entry_ix: usize,
++        cx: &Context<Self>,
++    ) -> Option<AnyElement> {
++        let thread = self.thread.read(cx);
++        let connection = thread.connection();
++        let offered = connection.supports_fork_at_turn()
++            && (connection.supports_load_session() || connection.supports_resume_session())
++            && self.shows_root_session(cx);
++        if !offered {
++            return None;
++        }
++        let cut = turn_cut_of(thread, entry_ix)?;
++        let turn_running = thread.status() != ThreadStatus::Idle;
++        Some(
++            IconButton::new(("fork-turn", entry_ix), IconName::GitBranchPlus)
++                .icon_size(IconSize::Small)
++                .icon_color(Color::Muted)
++                .disabled(turn_running)
++                .tooltip(Tooltip::text(if turn_running {
++                    WAIT_FOR_TURN
++                } else {
++                    FORK_TURN_TOOLTIP
++                }))
++                .on_click(cx.listener(move |_, _, window, cx| {
++                    // The click runs inside this view's update, and opening the fork reads the
++                    // view again through its handle: defer it past the update, or it panics
++                    // ("already being updated", seen on the Xvfb proof).
++                    let thread_view = cx.entity();
++                    let cut = cut.clone();
++                    window.defer(cx, move |window, cx| {
++                        open_fork_at_turn(&thread_view, entry_ix, cut, window, cx);
++                    });
++                }))
++                .into_any_element(),
++        )
++    }
++}
++
++fn open_fork_at_turn(
++    thread_view: &Entity<ThreadView>,
++    entry_ix: usize,
++    cut: TurnCut,
++    window: &mut Window,
++    cx: &mut App,
++) {
++    let view = thread_view.read(cx);
++    let thread = view.thread.read(cx);
++    let parent_session_id = thread.session_id().clone();
++    let Some(agent) = view
++        .server_view
++        .upgrade()
++        .map(|conversation| conversation.read(cx).agent_key().clone())
++    else {
++        log::warn!(
++            "zeo_sub_thread event=open_failed parent_session={parent_session_id} kind=with_context source=turn reason=no_conversation"
++        );
++        return;
++    };
++    let entries = thread.entries();
++    let kept = entries.get(..=entry_ix).unwrap_or(entries);
++    let request = SubThreadRequest {
++        parent_thread_id: view.root_thread_id,
++        parent_session_id: parent_session_id.clone(),
++        agent,
++        work_dirs: thread.work_dirs().cloned(),
++        kind: ForkKind::WithContext,
++        excerpt: "".into(),
++        inherited_messages: Some(inherited_message_count(kept)),
++    };
++    let Some(panel) = view
++        .workspace
++        .upgrade()
++        .and_then(|workspace| workspace.read(cx).panel::<AgentPanel>(cx))
++    else {
++        log::warn!(
++            "zeo_sub_thread event=open_failed parent_session={parent_session_id} kind=with_context source=turn reason=no_agent_panel"
++        );
++        return;
++    };
++    let opening = panel.update(cx, |panel, cx| {
++        panel.open_sub_thread_at(request, cut, true, window, cx)
++    });
++    cx.spawn(async move |_| {
++        if let Err(error) = opening.await {
++            log::warn!(
++                "zeo_sub_thread event=open_failed parent_session={parent_session_id} kind=with_context source=turn: {error:#}"
++            );
++        }
++    })
++    .detach();
++}
++
++#[cfg(test)]
++#[path = "turn_fork_tests.rs"]
++mod tests;
+diff --git a/crates/agent_ui/src/sub_thread/turn_fork_tests.rs b/crates/agent_ui/src/sub_thread/turn_fork_tests.rs
+new file mode 100644
+index 0000000..3254fa7
+--- /dev/null
++++ b/crates/agent_ui/src/sub_thread/turn_fork_tests.rs
+@@ -0,0 +1,210 @@
++// Zeo next proposal §6.33 (ask 55): which turn a fork from the turn's controls names.
++// Filter: `turn_fork::tests`.
++
++use std::path::Path;
++use std::rc::Rc;
++
++use acp_thread::{AcpThread, AgentConnection as _, StubAgentConnection};
++use agent_client_protocol::v1::schema as acp_v1;
++use fs::FakeFs;
++use gpui::{Entity, TestAppContext};
++use project::Project;
++use serde_json::json;
++use util::path_list::PathList;
++
++use super::{turn_cut, turn_cut_of};
++
++fn user(text: &str) -> acp_v1::SessionUpdate {
++    acp_v1::SessionUpdate::UserMessageChunk(acp_v1::ContentChunk::new(text.into()))
++}
++
++fn says(text: &str, id: Option<&str>) -> acp_v1::SessionUpdate {
++    let chunk = acp_v1::ContentChunk::new(text.into());
++    let chunk = match id {
++        Some(id) => chunk.message_id(acp_v1::MessageId::new(id)),
++        None => chunk,
++    };
++    acp_v1::SessionUpdate::AgentMessageChunk(chunk)
++}
++
++fn tool(id: &str) -> acp_v1::SessionUpdate {
++    acp_v1::SessionUpdate::ToolCall(acp_v1::ToolCall::new(
++        acp_v1::ToolCallId::new(id.to_string()),
++        "Read the changelog",
++    ))
++}
++
++async fn thread_of(
++    updates: Vec<acp_v1::SessionUpdate>,
++    cx: &mut TestAppContext,
++) -> Entity<AcpThread> {
++    crate::test_support::init_test(cx);
++    let project = Project::test(FakeFs::new(cx.executor()), [], cx).await;
++    let connection = Rc::new(StubAgentConnection::new());
++    let thread = cx
++        .update(|cx| {
++            connection
++                .clone()
++                .new_session(project, PathList::new(&[Path::new("/project")]), cx)
++        })
++        .await
++        .expect("a stub session");
++    let session_id = thread.read_with(cx, |thread, _| thread.session_id().clone());
++    for update in updates {
++        cx.update(|cx| connection.send_update(session_id.clone(), update, cx));
++    }
++    cx.run_until_parked();
++    thread
++}
++
++fn cut_at(
++    thread: &Entity<AcpThread>,
++    entry_ix: usize,
++    cx: &TestAppContext,
++) -> Option<serde_json::Value> {
++    thread.read_with(cx, |thread, _| turn_cut(thread.entries(), entry_ix))
++}
++
++#[gpui::test]
++async fn names_the_turn_by_its_last_agent_message_id(cx: &mut TestAppContext) {
++    // [user, agent msg_1, tool, agent msg_2, user, agent msg_3]
++    let thread = thread_of(
++        vec![
++            user("first"),
++            says("looking", Some("msg_1")),
++            tool("t1"),
++            says("done", Some("msg_2")),
++            user("second"),
++            says("ok", Some("msg_3")),
++        ],
++        cx,
++    )
++    .await;
++    assert_eq!(
++        cut_at(&thread, 3, cx),
++        Some(json!({ "messageId": "msg_2" }))
++    );
++    assert_eq!(
++        cut_at(&thread, 5, cx),
++        Some(json!({ "messageId": "msg_3" }))
++    );
++}
++
++/// Hostile: the id must come from the turn being forked, never from an earlier turn, even
++/// when that turn's own messages carry none.
++#[gpui::test]
++async fn an_id_from_an_earlier_turn_is_never_used(cx: &mut TestAppContext) {
++    let thread = thread_of(
++        vec![
++            user("first"),
++            says("one", Some("msg_1")),
++            user("second"),
++            says("two", None),
++        ],
++        cx,
++    )
++    .await;
++    assert_eq!(
++        cut_at(&thread, 3, cx),
++        Some(json!({ "turn": 2 })),
++        "no id in this turn: its position, not msg_1"
++    );
++}
++
++#[gpui::test]
++async fn nothing_to_fork_before_the_first_prompt(cx: &mut TestAppContext) {
++    let thread = thread_of(vec![says("hello", Some("msg_0"))], cx).await;
++    assert_eq!(
++        cut_at(&thread, 0, cx),
++        Some(json!({ "messageId": "msg_0" })),
++        "an agent message alone still names itself"
++    );
++    let empty = thread_of(vec![tool("t0")], cx).await;
++    assert_eq!(cut_at(&empty, 0, cx), None);
++    assert_eq!(cut_at(&empty, 9, cx), None, "an index past the entries");
++}
++
++// Session cursors (parity item 274).
++
++/// A `cursor_update` as Claude Agent (Plus) sends it: `fork` capability with the `_meta` given,
++/// anchored after the agent message `after`.
++fn cursor(id: &str, after: &str, fork_meta: serde_json::Value) -> acp_v1::SessionUpdate {
++    serde_json::from_value(json!({
++        "sessionUpdate": "cursor_update",
++        "cursorId": id,
++        "capabilities": { "fork": { "_meta": fork_meta } },
++        "anchor": { "type": "agent_message", "messageId": after, "position": "after" },
++    }))
++    .expect("a cursor_update")
++}
++
++#[gpui::test]
++async fn a_turn_is_cut_at_the_cursors_announced_at_its_end(cx: &mut TestAppContext) {
++    let restore = json!({ "_claude/restoreFiles": { "version": 1 } });
++    // [user, agent msg_1, user, agent msg_2, tool]: plus announces the end cursor of the first
++    // turn, then the cursor before the second prompt, then the second turn's end cursor.
++    let thread = thread_of(
++        vec![
++            user("first"),
++            says("one", Some("msg_1")),
++            cursor("after:msg_1", "msg_1", json!(null)),
++            user("second"),
++            cursor("before:p2", "msg_1", restore.clone()),
++            says("two", Some("msg_2")),
++            tool("t2"),
++            serde_json::from_value(json!({
++                "sessionUpdate": "cursor_update",
++                "cursorId": "after:t2",
++                "capabilities": { "fork": {} },
++                "anchor": { "type": "tool_call", "toolCallId": "t2", "position": "after" },
++            }))
++            .expect("an end cursor"),
++            // Not forkable: never a cut.
++            serde_json::from_value(json!({
++                "sessionUpdate": "cursor_update",
++                "cursorId": "no-fork",
++                "capabilities": {},
++                "anchor": { "type": "agent_message", "messageId": "msg_1", "position": "after" },
++            }))
++            .expect("a cursor without fork"),
++        ],
++        cx,
++    )
++    .await;
++    thread.read_with(cx, |thread, _| {
++        let first = turn_cut_of(thread, 1).expect("the first turn");
++        let ids: Vec<_> = first.cursors.iter().map(|c| c.id.0.to_string()).collect();
++        assert_eq!(
++            ids,
++            ["before:p2", "after:msg_1"],
++            "newest first, forkable only"
++        );
++        assert!(first.cursors[0].offers("_claude/restoreFiles"));
++        assert!(!first.cursors[1].offers("_claude/restoreFiles"));
++        assert_eq!(
++            first.at,
++            json!({ "messageId": "msg_1" }),
++            "kept for an agent without"
++        );
++        assert_eq!(first.later_turns, 1);
++
++        let last = turn_cut_of(thread, 4).expect("the last turn");
++        let ids: Vec<_> = last.cursors.iter().map(|c| c.id.0.to_string()).collect();
++        assert_eq!(ids, ["after:t2"], "the end of the thread");
++        assert_eq!(last.later_turns, 0);
++    });
++}
++
++#[gpui::test]
++async fn a_turn_without_a_cursor_keeps_only_its_name(cx: &mut TestAppContext) {
++    let thread = thread_of(
++        vec![user("first"), says("one", Some("msg_1")), user("second")],
++        cx,
++    )
++    .await;
++    thread.read_with(cx, |thread, _| {
++        let cut = turn_cut_of(thread, 1).expect("the first turn");
++        assert!(cut.cursors.is_empty());
++        assert_eq!(cut.at, json!({ "messageId": "msg_1" }));
++    });
++}

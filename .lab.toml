@@ -27,7 +27,11 @@
 # 23:31 UTC, Rust 1.100.1. Replaces 20261217-73ead101c929 (sha256:2041d48c…), whose tree
 # stopped at zeo-0.62.0; the build pruned 20261210-5fec9b786354. Rebuild from the published
 # overlay once 0.64.0 is released.
-image = "localhost/shidashi-zeo-builder@sha256:9be8bcc0e4b877553c9e4e8e86a3d7ec251ffe08186e15907d4b036fa3856526"
+# 20261221-4c5da67d166b: ::bentoo at a LOCAL snapshot (scratch overlay /var/tmp/ovl-r31b,
+# never pushed) carrying the draft app-editors/zeo-0.64.1_p20261220 (Zed 424843ec, GPUI
+# ae352876) on the published 09c25b5a4 with kekkai 3.10.0. Replaces 20261219-3138a8345d4c
+# (sha256:9be8bcc0…), whose tree stopped at zeo-0.64.0.
+image = "localhost/shidashi-zeo-builder@sha256:6b5d3f8c820dd499f6c2681a9e11b4d4dc4d78739a55dfff484ecb7dbc8f72f0"
 # Zeo's build refuses root (Shidashi, 2026-11-17); uid 1000 is the image's "bentoo", and gid
 # 250 is portage: ebuild unpack chgrps its build dirs to it, as on the desktop.
 user = "1000:250"

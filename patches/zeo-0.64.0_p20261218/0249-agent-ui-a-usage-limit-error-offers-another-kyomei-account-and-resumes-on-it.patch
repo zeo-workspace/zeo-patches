@@ -331,7 +331,7 @@ index 00000000..e0b72747
 +    }
 +}
 diff --git a/crates/agent_ui/src/agent_ui.rs b/crates/agent_ui/src/agent_ui.rs
-index ea388aa7..7af60f65 100644
+index f8340fd5..467867c1 100644
 --- a/crates/agent_ui/src/agent_ui.rs
 +++ b/crates/agent_ui/src/agent_ui.rs
 @@ -1,3 +1,4 @@

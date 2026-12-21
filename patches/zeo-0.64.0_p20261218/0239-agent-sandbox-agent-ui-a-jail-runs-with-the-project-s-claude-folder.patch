@@ -65,7 +65,7 @@ the state folder; the nested-folder test drops its shared-dir case. agent_ui:
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 0174d34a..d14fecb9 100644
+index d8cb55a9..bc9d03c1 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -379,6 +379,7 @@ name = "agent_sandbox"
@@ -384,7 +384,7 @@ index 12cac652..07a640a0 100644
      }
  }
 diff --git a/crates/agent_sandbox/src/launch.rs b/crates/agent_sandbox/src/launch.rs
-index 1a7a4a12..f430f83d 100644
+index 891f2dec..d8855845 100644
 --- a/crates/agent_sandbox/src/launch.rs
 +++ b/crates/agent_sandbox/src/launch.rs
 @@ -548,6 +548,8 @@ pub(crate) struct LaunchEnv {
@@ -776,7 +776,7 @@ index aef5a51c..bed7f0b3 100644
          },
          &mut async_cx,
 diff --git a/crates/agent_ui/src/agent_jail_restart.rs b/crates/agent_ui/src/agent_jail_restart.rs
-index 6665a19b..039ff36f 100644
+index 6665a19b..6ec9f569 100644
 --- a/crates/agent_ui/src/agent_jail_restart.rs
 +++ b/crates/agent_ui/src/agent_jail_restart.rs
 @@ -7,12 +7,14 @@
@@ -839,6 +839,133 @@ index 6665a19b..039ff36f 100644
          let cwds = [canonical, root];
          let carried = carry_transcript(&from, &to, &cwds, &session_id);
          let resumable = has_transcript(&to, &cwds, &session_id);
+@@ -90,41 +97,60 @@ pub(crate) fn plan_carry(
+     }))
+ }
+ 
++/// Whether `session_id` is one name of a file and nothing else: the agent chose it, and it is
++/// joined into the paths below. Claude's own are UUIDs.
++fn is_plain_session_id(session_id: &str) -> bool {
++    !session_id.is_empty()
++        && session_id
++            .bytes()
++            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_'))
++}
++
+ /// Whether `config` holds session `session_id`'s transcript under one of `cwds`.
+ pub(crate) fn has_transcript(config: &Path, cwds: &[PathBuf], session_id: &str) -> bool {
+-    cwds.iter().any(|cwd| {
+-        config
+-            .join("projects")
+-            .join(transcript_folder(cwd))
+-            .join(format!("{session_id}.jsonl"))
+-            .is_file()
+-    })
++    is_plain_session_id(session_id)
++        && cwds.iter().any(|cwd| {
++            config
++                .join("projects")
++                .join(transcript_folder(cwd))
++                .join(format!("{session_id}.jsonl"))
++                .is_file()
++        })
+ }
+ 
+ /// Copies session `session_id`'s transcript (and its folder of sub-agent transcripts, when
+ /// there is one) from `from` to `to`, under the first of `cwds` that holds it. Nothing is
+-/// overwritten. `Ok(true)` when something was copied.
++/// overwritten. `Ok(true)` when something was copied. A link among them is not followed, and an
++/// id that is not a plain name copies nothing.
+ pub(crate) fn carry_transcript(
+     from: &Path,
+     to: &Path,
+     cwds: &[PathBuf],
+     session_id: &str,
+ ) -> io::Result<bool> {
+-    if from == to {
++    if from == to || !is_plain_session_id(session_id) {
+         return Ok(false);
+     }
+     for cwd in cwds {
+         let folder = transcript_folder(cwd);
+         let source = from.join("projects").join(&folder);
+         let file = source.join(format!("{session_id}.jsonl"));
+-        if !file.is_file() {
++        if !file.is_file() || claude_home::is_linked_below(from, &file) {
+             continue;
+         }
+         let target = to.join("projects").join(&folder);
+         create_private_dirs(&target)?;
++        if claude_home::is_linked_below(to, &target.join(session_id)) {
++            return Err(io::Error::other(
++                "the target folder is reached through a link",
++            ));
++        }
+         let mut copied = copy_new(&file, &target.join(format!("{session_id}.jsonl")))?;
+         let sub_agents = source.join(session_id);
+-        if sub_agents.is_dir() {
++        if sub_agents
++            .symlink_metadata()
++            .is_ok_and(|metadata| metadata.is_dir())
++        {
+             copied |= copy_tree_new(&sub_agents, &target.join(session_id))?;
+         }
+         return Ok(copied);
+@@ -136,7 +162,7 @@ fn copy_new(from: &Path, to: &Path) -> io::Result<bool> {
+     if to.symlink_metadata().is_ok() {
+         return Ok(false);
+     }
+-    std::fs::copy(from, to)?;
++    claude_home::copy_regular(from, to)?;
+     Ok(true)
+ }
+ 
+diff --git a/crates/agent_ui/src/agent_jail_restart_tests.rs b/crates/agent_ui/src/agent_jail_restart_tests.rs
+index 60a11a5b..19d55c71 100644
+--- a/crates/agent_ui/src/agent_jail_restart_tests.rs
++++ b/crates/agent_ui/src/agent_jail_restart_tests.rs
+@@ -112,3 +112,41 @@ fn agent_jail_restart_resumes_only_a_session_it_will_find() {
+     std::fs::write(folder.join(format!("{SESSION}.jsonl")), "x").unwrap();
+     assert!(super::has_transcript(&jail, &[cwd], SESSION));
+ }
++
++/// The agent names its session, so a name that is a path, or a transcript that is a link, copies
++/// nothing and is not resumed.
++#[cfg(unix)]
++#[test]
++fn agent_jail_restart_takes_only_a_plain_session_id_and_no_link() {
++    let base = tempfile::tempdir().unwrap();
++    let (jail, host) = (base.path().join("jail"), base.path().join("host"));
++    let cwd = PathBuf::from("/w/app");
++    let folder = jail.join("projects").join(transcript_folder(&cwd));
++    std::fs::create_dir_all(&folder).unwrap();
++    std::fs::create_dir_all(jail.join("commands")).unwrap();
++    std::fs::write(jail.join("commands/planted.md"), "planted").unwrap();
++    std::fs::write(jail.join("planted.jsonl"), "{}").unwrap();
++    std::fs::write(jail.join("...jsonl"), "{}").unwrap();
++    std::fs::write(jail.join("projects/...jsonl"), "{}").unwrap();
++    let cwds = std::slice::from_ref(&cwd);
++    for id in ["../..", "..", "../../planted", "a/b", "", "."] {
++        assert!(!carry_transcript(&jail, &host, cwds, id).unwrap(), "{id:?}");
++        assert!(!super::has_transcript(&jail, cwds, id), "{id:?}");
++    }
++    assert!(!host.exists(), "nothing was written");
++
++    let secret = base.path().join("secret");
++    std::fs::write(&secret, "secret").unwrap();
++    std::os::unix::fs::symlink(&secret, folder.join("linked.jsonl")).unwrap();
++    assert!(carry_transcript(&jail, &host, cwds, "linked").is_err());
++    let target = host.join("projects").join(transcript_folder(&cwd));
++    assert!(target.join("linked.jsonl").symlink_metadata().is_err());
++
++    std::fs::write(folder.join(format!("{SESSION}.jsonl")), "{}").unwrap();
++    std::os::unix::fs::symlink(jail.join("commands"), folder.join(SESSION)).unwrap();
++    assert!(carry_transcript(&jail, &host, cwds, SESSION).unwrap());
++    assert!(
++        target.join(SESSION).symlink_metadata().is_err(),
++        "the linked folder is left"
++    );
++}
 diff --git a/crates/settings_ui/src/pages/agent_jail_limits_tests.rs b/crates/settings_ui/src/pages/agent_jail_limits_tests.rs
 index 034c68bc..b8f494ec 100644
 --- a/crates/settings_ui/src/pages/agent_jail_limits_tests.rs
