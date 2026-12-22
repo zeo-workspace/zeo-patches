@@ -435,6 +435,15 @@
 # 0487 (operator 2026-12-21): an ACP v2 agent (Zed's Claude Agent, Codex) starts when an MCP server
 # is named by a bare program; upstream refused the whole session. UNGROUPED: upstream's refusal.
 0487-agent-servers-project-an-acp-v2-session-starts-with-an-mcp-server-named-by-a-bare-program.patch
+# 0490 (Zed discussion #68126): tabs.auto_close, off by default -- a tab left unused closes by itself,
+# never one with unsaved changes or something running in it. UNGROUPED: upstream files only.
+0490-workspace-settings-tabs-left-unused-close-by-themselves.patch
+# 0491: "Never Close Automatically" in a tab's menu, kept across restarts. UNGROUPED, on 0490.
+0491-workspace-a-tab-can-be-kept-from-closing-by-itself.patch
+# 0492: tabs.auto_close.terminal_tabs, for terminals with nothing running. UNGROUPED, on 0490/0491.
+0492-terminal-terminal-view-workspace-idle-terminals-close-too-when-asked.patch
+# 0493: the catalog follows 0491 in sixteen languages.
+0493-zeo-i18n-the-catalog-follows-the-tab-menu-s-new-entry-in-sixteen-languages.patch
 
 # @feature: claude-agent-acp-plus
 0001-force-enable-claude-agent-acp-plus.patch
@@ -1301,6 +1310,8 @@
 # 0485 (0.64.1): `open_links_with` (0441) is picked from the installed browsers, with a switch that
 # opens links in a private window. Linux and Windows; macOS keeps the text field. On 0445's row.
 0485-settings-ui-workspace-open-links-with-lists-the-installed-browsers-and-opens-private-windows.patch
+# 0494: the Settings rows of tabs.auto_close (0490, 0492). On 0445.
+0494-settings-ui-zeo-i18n-five-rows-for-the-tabs-that-close-by-themselves.patch
 # 0448 (0.64.0): on an empty thread the /btw card stands on the composer's toolbar and grows
 # upwards over the draft's empty part, instead of pushing the draft down.
 0448-agent-ui-on-an-empty-thread-the-btw-card-floats-on-the-composer-s-toolbar.patch
@@ -1884,6 +1895,8 @@
 # 0477 (0.64.1): the Claude Code integration keeps accepting after a failed connection and serves
 # only clients that showed the token, in time. On 0002.
 0477-claude-code-ide-the-server-keeps-accepting-and-serves-only-authenticated-clients.patch
+# 0495: a proposed diff is not closed for going unused, which would reject the edit. On 0490.
+0495-claude-code-ide-a-proposed-diff-does-not-close-for-going-unused.patch
 
 # @feature: kyomei-kekkai
 # @platform: linux

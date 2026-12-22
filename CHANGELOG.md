@@ -31,6 +31,20 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+### Series
+
+- `0490`-`0495`: tabs left unused close by themselves (Zed discussion #68126), off by default.
+  `0490` the setting `tabs.auto_close` and what never closes; `0491` "Never Close Automatically"
+  per tab, kept across restarts; `0492` `terminal_tabs`, for terminals with nothing running;
+  `0493` the catalog of `0491`: these four UNGROUPED. `0494` the Settings rows, in
+  `claude-agent-acp-plus`, after `0485`. `0495` an `openDiff` tab is not closed (it would reject
+  the edit), in `claude-code-ide`, after `0477`. **The ebuild has none of them yet**: they go into
+  `PATCHES+=()` with the release that ships them.
+
+### Tooling
+
+- `test.sh` also tests `terminal` and `terminal_view`, which `0492` changes.
+
 ## [0.65.0_p20261220] — 2026-12-22
 
 Zeo `0.65.0` on Zed `424843ec`, as 0.64.1. Series `zeo-0.65.0_p20261220`, 465 patches: the 0.64.1
