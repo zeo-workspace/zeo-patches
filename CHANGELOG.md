@@ -31,6 +31,25 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.65.0_p20261220] — 2026-12-22
+
+Zeo `0.65.0` on Zed `424843ec`, as 0.64.1. Series `zeo-0.65.0_p20261220`, 465 patches: the 0.64.1
+series, nothing dropped, plus `0482`-`0484` and `0487`-`0489`.
+
+### Series
+
+- `0482`, `0483` -- new, ungrouped, after `0481`: `hooks.json`, the hooks only the native agent runs,
+  the setting `agent.claude_code_hooks` that leaves Claude Code's out, and their catalogs. `0484`
+  (`claude-agent-acp-plus`, after `0445`): that setting's row.
+- `0487` -- new, ungrouped, after `0486`: an ACP v2 session starts with an MCP server named by a bare
+  program (`npx`, `uvx`). `0488` (`azukari`, after `0311`): a server whose env holds `secret://`
+  references is started through azukari in an external agent too.
+- `0306` -- the stand-in server of `remote_server`'s stdio tests keeps its output open. It closed it,
+  which `0306` reads as an exit, so `test_remote_context_server_receives_env_over_stdin` failed
+  now and then. Nothing Zeo runs changed.
+- `0489` -- new, in a group of its own (`containers`, `USE=containers`, on by default): the
+  Containers panel. `test.sh` tests its crate, `containers_panel`.
+
 ## [0.64.1_p20261220] — 2026-12-21
 
 Zeo `0.64.1` on Zed `424843ec` (from `82c2690b`); GPUI stays at `ae352876`. Series

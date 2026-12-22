@@ -98,7 +98,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/series-without.sh"
 # not carry: the --gpui phase, which is the one phase with network.
 GPUI_CRATES=(gpui gpui_platform_linux)
 CRATES=(acp_thread agent agent_sandbox agent_servers agent_settings agent_tasks_panel agent_ui
-	auto_update claude_code_ide claude_home cli client context_server devtools_bridge editor epic_panel extension_host
+	auto_update claude_code_ide claude_home cli client containers_panel context_server devtools_bridge editor epic_panel extension_host
 	feature_flags icons install_cli markdown oauth_callback_server onboarding paths
 	project recent_projects release_channel remote remote_server reqwest_client settings
 	settings_content settings_ui sidebar title_bar ui voice_input workspace zed
