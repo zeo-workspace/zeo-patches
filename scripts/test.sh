@@ -103,8 +103,11 @@ CRATES=(acp_thread agent agent_sandbox agent_servers agent_settings agent_tasks_
 	project recent_projects release_channel remote remote_server reqwest_client settings
 	settings_content settings_ui sidebar terminal terminal_view title_bar ui voice_input workspace zed
 	zed_credentials_provider zeo_browser_host zeo_i18n zeo_kyomei
-	debugger_ui extensions_ui ui_prompt fs git inspector_ui language_model_selector language_models
-	language language_tools node_runtime repl sandbox sandbox_linux secret_vault spell_check util worktree zed_actions zeo_hooks zlog)
+	debugger_ui extensions_ui ui_prompt fs git git_ui git_ui_core inspector_ui language_model_selector language_models
+	language language_tools node_runtime repl sandbox sandbox_linux secret_vault spell_check util worktree zed_actions zeo_hooks zlog
+	# No patch touches vim, but the editor's, the panes' and the keymaps' can break it. Its tests could
+	# not start, unseen, from 0.50.0 (0302) to 0.65.0; 0567 lets them run.
+	vim)
 
 # Tests that fail on this desktop with no patch applied: both fail the same way on
 # unpatched upstream 2f808b3c and f126950f, so they say nothing about the series
