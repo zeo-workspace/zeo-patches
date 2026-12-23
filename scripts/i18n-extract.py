@@ -14,9 +14,15 @@ What is collected, from every crates/**/*.rs outside tests and outside zeo_i18n:
   * the literal handed straight to a constructor that translates (ui's Label::new,
     Button::new's label, the Tooltip titles), whatever it looks like -- "Cancel" too;
   * any other literal that reads as prose: a capitalised word followed by more words, or text
-    ending in a sentence's punctuation -- text kept in a constant or a variable first.
+    ending in a sentence's punctuation -- text kept in a constant or a variable first;
+  * a literal that reaches such a constructor by a detour and reads as text (i18n_indirect.py):
+    the "Unstage" of `let label = if staged { "Unstage" } else { "Stage" }`.
+i18n-reviewed.txt, written by hand, holds what is none of the text these find (a git command, a
+font, an error only a log holds) and the text they cannot find (a sentence in each of the forms
+it takes at run time). A new literal shows up in --check until somebody has read it, and so does
+a text that an element gets as it is (`.child("Thinking")`): no catalog reaches that one.
 A literal Fluent cannot hold as plain text (braces, a newline, a leading `[`, `*` or `.`,
-surrounding spaces) is left out and stays English. So does text built at run time.
+surrounding spaces) is left out and stays English.
 
 Exit: 0 written or up to date · 1 --check found a difference · 2 usage.
 """
@@ -25,11 +31,13 @@ import pathlib
 import re
 import sys
 
-OUT = pathlib.Path("crates/zeo_i18n/locales/en-US/zed-core.ftl")
-# zeo_i18n has its own catalog; the component galleries show sample text nobody translates.
-SKIP_CRATES = {"zeo_i18n", "component_preview", "picker_preview"}
+# `python3 -I` leaves the script's own folder out of the search.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from i18n_indirect import REVIEWED, STRING, bare_texts, indirect_texts  # noqa: E402
+from i18n_indirect import reads_as_text, reviewed  # noqa: E402
+from i18n_sources import rust_files, source_of, sources_of  # noqa: E402
 
-STRING = r'"((?:[^"\\\n]|\\.)*)"'
+OUT = pathlib.Path("crates/zeo_i18n/locales/en-US/zed-core.ftl")
 CONSTRUCTOR = re.compile(
     # ui's constructors that translate (0195), and what feeds them: context-menu rows,
     # app-menu items and names, settings-page titles, headers, placeholders.
@@ -57,57 +65,6 @@ NOT_TEXT_LINE = re.compile(
     r"^\s*reason\s*="
 )
 ESCAPES = {'\\"': '"', "\\\\": "\\", "\\'": "'"}
-
-# An inline test module: `#[cfg(test)]`, maybe more attributes over several lines (remote_server's
-# tcp.rs puts a multi-line `#[expect(..., reason = "...")]` there), then `mod name {`.
-TEST_MODULE = re.compile(
-    # Each repetition takes exactly one line -- a blank one, or an attribute to its line's end --
-    # and never a newline it could also have left to its neighbour: with `\s*` on both sides of
-    # the line break a run of blank lines had exponentially many readings (CodeQL py/redos).
-    r"^#\[cfg\(test\)\][ \t]*\n(?:[ \t]*(?:#\[(?:[^\[\]]|\[[^\[\]]*\])*\][ \t]*)?\n)*"
-    r"[ \t]*(?:pub(?:\([^)]*\))?\s+)?mod \w+\s*\{",
-    re.M,
-)
-# What can hold a brace that is not one: strings (raw ones too), char literals, comments.
-NOT_A_BRACE = re.compile(
-    # An escape may be a line continuation (`\` then a newline): `\\[\s\S]`, not `\\.`, or a
-    # string that wraps flips the quote parity for the rest of the file (acp_thread.rs).
-    r'r(#*)"[\s\S]*?"\1|"(?:[^"\\]|\\[\s\S])*"|\'(?:\\[\s\S]|[^\\\'\n])\'|//[^\n]*|/\*[\s\S]*?\*/'
-)
-
-
-def strip_test_modules(text: str) -> str:
-    """The file without the bodies of its inline test modules.
-
-    Until 2026-12-04 the file was cut at the first such module, on the belief that tests sit
-    at a file's end; thread_view.rs has one at line 614 of 19,446, so almost all of the agent
-    panel's text never reached the catalog. Each module is now removed to its closing brace,
-    and the code after it is scanned like the rest. A module whose brace never closes is cut to
-    the end, as before.
-    """
-    out = []
-    position = 0
-    while True:
-        match = TEST_MODULE.search(text, position)
-        if not match:
-            out.append(text[position:])
-            return "".join(out)
-        out.append(text[position : match.start()])
-        depth, scan = 1, match.end()
-        while depth and scan < len(text):
-            skip = NOT_A_BRACE.match(text, scan)
-            if skip:
-                scan = skip.end()
-                continue
-            char = text[scan]
-            depth += {"{": 1, "}": -1}.get(char, 0)
-            scan += 1
-        if depth:
-            return "".join(out)
-        # Keep the line count, so a later match still knows the line it starts on.
-        out.append("\n" * text.count("\n", match.start(), scan))
-        position = scan
-
 
 # The palette's action names (0195 shows the part after the namespace translated):
 # `actions!(namespace, [A, B])` and `#[action(namespace = n)] struct A`.
@@ -277,6 +234,20 @@ def format_template(raw: str) -> str | None:
     return PLACEHOLDER.sub(lambda _: f"%{next(count)}", raw)
 
 
+def wrapped_templates(text: str):
+    """The templates of the calls that rustfmt gave more than one line: `format!(`, and the text
+    on the next one. An id built that way (`"row-{}"`) has no space, and is none."""
+    for match in FORMAT.finditer(text):
+        if "\n" not in text[match.start() : match.start(1)] or " " not in match.group(1):
+            continue
+        start = text.rfind("\n", 0, match.start())
+        # With the line before: `log::warn!(` has its text behind a line break as well.
+        call = text[text.rfind("\n", 0, max(start, 0)) + 1 : match.start(1)]
+        template = None if NOT_TEXT_LINE.search(call) else format_template(match.group(1))
+        if template:
+            yield template
+
+
 def fnv1a64(text: str) -> int:
     value = 0xCBF29CE484222325
     for byte in text.encode("utf-8"):
@@ -315,28 +286,44 @@ def fluent_safe(text: str) -> bool:
     )
 
 
-def rust_files(tree: pathlib.Path):
-    for rs in sorted((tree / "crates").rglob("*.rs")):
-        rel = rs.relative_to(tree)
-        parts = rel.parts
-        if parts[1] in SKIP_CRATES or "tests" in parts or rs.name.endswith("_tests.rs"):
-            continue
-        # visual_test_runner.rs: the zed crate's macOS screenshot-test binary; its fixtures
-        # ("Main worktree with everything") are scenarios, not UI (2026-12-04).
-        if rs.name in ("tests.rs", "test.rs", "preview.rs", "visual_test_runner.rs") or (
-            "test_support" in rs.name
-        ):
-            continue
-        yield rel, rs
+def gathered(sources: dict[pathlib.PurePath, str]) -> dict[str, tuple[str, str]]:
+    """What the second reading finds, the one of texts that take a detour or a second line."""
+    found: dict[str, tuple[str, str]] = {}
+    candidates = [
+        (template, rel.parts[1]) for rel in sources for template in wrapped_templates(sources[rel])
+    ]
+    # Of a text of several lines each is an entry: core_text.rs looks them up one by one.
+    candidates += [
+        (line, crate)
+        for raw, (crate, _places) in indirect_texts(sources).items()
+        for line in raw.split("\\n")
+        if reads_as_text(line)
+    ]
+    for raw, crate in candidates:
+        value = unescape(raw)
+        if value is not None and fluent_safe(value):
+            found.setdefault(core_id(value), (value, crate))
+    return found
 
 
-def collect(tree: pathlib.Path) -> dict[str, tuple[str, str]]:
+def out_of_reach(tree: pathlib.Path, listed: pathlib.Path = REVIEWED) -> list[str]:
+    """The texts an element gets as they are, where the catalog has no say: `place: text`."""
+    none, _shown = reviewed(listed)
+    found = []
+    for rel, text in sources_of(tree).items():
+        for raw, line in bare_texts(text):
+            count = iter(range(1, 100))
+            value = PLACEHOLDER.sub(lambda _: f"%{next(count)}", raw)
+            if value not in none:
+                found.append(f"{rel}:{line}: {value}")
+    return found
+
+
+def collect(tree: pathlib.Path, listed: pathlib.Path = REVIEWED) -> dict[str, tuple[str, str]]:
     """id -> (text, crate of its first occurrence)."""
     found: dict[str, tuple[str, str]] = {}
     for rel, rs in rust_files(tree):
-        text = rs.read_text(encoding="utf-8", errors="replace")
-        text = strip_test_modules(text)
-        crate = rel.parts[1]
+        text, crate = source_of(rs), rel.parts[1]
         for part in action_parts(text):
             if fluent_safe(part):
                 found.setdefault(core_id(part), (part, crate))
@@ -372,6 +359,12 @@ def collect(tree: pathlib.Path) -> dict[str, tuple[str, str]]:
                 if value is None or not fluent_safe(value):
                     continue
                 found.setdefault(core_id(value), (value, crate))
+    found = gathered(sources_of(tree)) | found
+    none, shown = reviewed(listed)
+    for value in none:
+        found.pop(core_id(value), None)
+    for value, crate in shown.items():
+        found.setdefault(core_id(value), (value, crate))
     return found
 
 
@@ -408,7 +401,10 @@ def main() -> int:
         print(f"i18n-extract: {len(new)} strings; {len(new - old)} new, {len(old - new)} gone")
         for key in sorted(new - old, key=lambda k: found[k][0]):
             print(f"  new   {found[key][1]}: {found[key][0]}")
-        return 0 if rendered == current else 1
+        bare = out_of_reach(tree)
+        for text in bare:
+            print(f"  bare  {text}")
+        return 0 if rendered == current and not bare else 1
     out.write_text(rendered, encoding="utf-8")
     print(f"i18n-extract: wrote {len(found)} strings to {OUT}")
     return 0

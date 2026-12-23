@@ -1,0 +1,450 @@
+# What i18n-extract.py cannot tell by itself, read by a person. One text per line, as the
+# source has it, with %1, %2... for what is filled in:
+#   "- text"         the script takes it for text of the interface, and it is none;
+#   "+ crate: text"  text of the interface the script does not find: a sentence put together
+#                    at run time, in each form it can take.
+# A new literal of the source shows up in `--check` until it is in the catalog or in here.
+
+# Names: of products, protocols, fonts, files, and of consoles on the web.
+- Atom
+- Business
+- Copilot
+- DirectX
+- EPICO.md
+- Emacs
+- IAM Console
+- IBM Plex Sans
+- JetBrains
+- Jupyter
+- Node
+- OpenCode Console
+- PreToolUse
+- Python
+- Student
+- TextMate
+- VS Code
+- Vulkan
+- XHigh
+- Zeo
+- Zeo — Settings
+
+# Names of elements, keys of maps and of settings, names of contexts.
+- %1-%2.mcp.json
+- %1-mimeapps.list
+- %1/worktrees/%2/config.worktree
+- --project-name=%1
+- Added Associations
+- CONTAINERS_HEADER_BUTTON-%1
+- Default Applications
+- Desktop Action %1
+- Desktop Entry
+- GitPanel
+- TestItem
+- WelcomePage
+- agent-jail-private-host-port-%1
+- agent_sandbox.projects[%1].unjailed_agents
+- branch picker
+- close tab
+- command palette
+- compose.
+- config options
+- config.
+- container-logs-%1
+- container-state-%1
+- containers-logs-%1
+- dev.zed.
+- dev.zeo.
+- docker-compose.
+- dot_git:dir
+- dot_git:file
+- dot_git:link
+- encoding selector
+- hook.%1.enabled=false
+- hooks.
+- hooks_path:%1
+- kernel picker
+- kyomei-account-%1
+- language model selector
+- mcp-start-waiting-%1
+- merge.%1.driver=%2
+- mise.
+- model selector
+- picker prompt
+- profile selector
+- repository selector
+- runpy.run_module('%1',
+- semantic token
+- stash picker
+- task/%1/children
+- thread archive project picker
+- tool picker
+- unpin tab
+- www.
+- zeo-git-index-%1
+- zeo-kekkai-policies-%1
+- zeo-ssh-test-%1
+
+# Commands, queries and code.
+- %1 -m pip install ipykernel
+- %1Python %2
+- %1Python %2 %3
+- %1import ipykernel
+- /proc/%1/oom_score_adj
+- <nul set /p zed_init_ready=%1&echo %2%3
+- Compress-Archive -Path '%1' -DestinationPath '%2' -Force
+- DELETE FROM %1 WHERE workspace_id = ? AND item_id NOT IN (%2)
+- DELETE FROM thread_lists WHERE id NOT IN (%1)
+- SELECT COUNT(*) FROM %1 WHERE thread_id = ?
+- SELECT count(*) FROM %1 WHERE %2
+- SSH_AUTH_SOCK=%1 ssh-add -c -t 1h -h github.com ~/.ssh/id_ed25519
+- Set-Location %1; & %2 --printenv
+- UPDATE OR IGNORE %1 SET %2 = ? WHERE %3
+- Write-Output ('%1' + '%2' + '%3')
+- Zed Extension CLI/%1 (%2; %3)
+- Zed/%1 (%2; %3)
+- echo ok > plain.txt; %1
+- git commit%1%2%3
+- git config could not read extensions.worktreeConfig as a boolean: %1
+- git fetch
+- git pull
+- git push
+- git reset
+- git reset HEAD^
+- go test %1 -bench %2
+- go test %1 -fuzz=Fuzz -run %2
+- go test %1 -run %2
+- go test %1 -v -run %2/%3
+- go test %1 -v -run Test%2/%3
+- logs --follow --tail=1000 %1
+- mkdir -p '%1' && echo hello > '%2'
+- npm install %1
+- npm installs
+- set -e; chmod 755 '%1' && mv -f '%2' '%3'
+- set -e; gunzip -f '%1' && chmod 755 '%2' && mv -f '%3' '%4'
+- typeof(%1) = ? AND CAST(%2 AS BLOB) = ?
+- uv pip install ipykernel --python %1
+
+# The name of a task, which is how a keymap calls it.
+- Check (package: %1)
+- Doc test '%1' (package: %2)
+- Run %1 %2 (package: %3)
+- Test '%1' (package: %2)
+- Test (package: %1)
+- Test mod '%1' (package: %2)
+- execute selection %1
+
+# A word of a sentence put together at run time; the sentence is below, whole.
+- MCP Server integrations from installing
+- Node.js executable path lookups
+- its options are read-only
+- local file
+- not responding
+- npm registry version lookups
+- on the remote machine
+- on this machine
+- one folder
+- other npm subcommands
+- process exiting unexpectedly
+- the vim keymap
+- used in this project
+- your base keymap
+- your keymap
+
+# Words an EPICO.md is read for.
+- promote to
+- superseded by
+
+# Data of a test or of a gallery.
+- A stub model for visual testing
+- Error: Prepare rename via rust-analyzer failed: No references found at position
+- Python 3.12.3 (.venv; venv)
+- Start Outside the Jail
+- Test Kernel
+- The agent process ended
+- Won't have entries to render without an active repository in Git Panel
+- kernel %1 starts
+
+# Said to an agent, a page or a program, never to a person.
+- %1 is a directory, not a file. Use the list_directory tool to explore directory contents.
+- Attempting to read beyond the end of the file, line %1:%2
+- Line %1 is past the end of the file (%2 lines)
+- Path is a directory, not a file: %1
+- This agent runs in its project's jail, and Zeo would do this outside it. Do it in the jail.
+- a dev server session only says hello
+- a later subscribe replaced this one
+- a panel cannot bring Zeo forward
+- a panel subscribes to one of its threads by id
+- a session keeps the client kind of its first hello
+- cannot read %1: %2
+- devtools_browser event=%1 root=%2%3%4
+- devtools_projects event=%1 root=%2 %3
+- devtools_run event=%1 root=%2%3%4
+- devtools_threads event=%1 root=%2 %3
+- form property `%1` sets both `enum` and `oneOf`
+- minSeverity must be one of %1, got %2
+- required form property `%1` has an unsupported type
+- run=%1 reason=outside_the_jail
+- terminal %1 is not shared with you (or was closed); list_terminals names the shared ones
+- the command has look-alike characters; allow it in Zeo
+- the panel moved to another project
+
+# Written to the debugger's console, next to what the program prints.
+- Download and unpacking complete
+- Downloading and unpacking
+- Installing %1 for WebAssembly debugging...
+- Session failed to restart with error: %1
+- Tried to launch debugger with: %1
+- Unpacking complete
+- Unpacking debug adapter...
+
+# The cause inside another message, or in the log alone.
+- %1 contains an invalid environment variable name
+- %1 files of %2 are found nowhere else
+- %1 holds %2 bytes, not %3
+- %1 holds more than %2 bytes
+- %1 is not a private folder of this user (a link, another owner, or open to others)
+- %1 is not a regular file
+- %1 is not a shared entry
+- %1 is there already
+- %1 is too large to check
+- %1 skills were dropped from the catalog because they exceeded the %2KB description budget:
+- %1 via %2 failed
+- Archived (%1)%2
+- Cannot create a sandbox for this command: %1
+- Code action '%1' was applied but made no changes.
+- Command blocked by security rule for %1 tool
+- Command cancelled: user denied permission to run outside the sandbox (%1).
+- Command cancelled: user denied the requested sandbox permissions (%1).
+- Command output too long: showing only the first %1 bytes, truncated at the %2-byte limit.
+- Copied %1 to %2
+- Destination path %1 could not be resolved.
+- Destination path %1 was outside the project.
+- Expected model name to begin with %1, got: %2
+- Failed to deserialize response from %1: %2 (body: %3)
+- Index %1 is out of range. There were %2 code action(s) available.
+- Invalid axis value: '%1'
+- Invalid model identifier format: `%1`. Expected `provider_id/model_id`
+- Line %1 is beyond the end of '%2' (file has %3 lines)
+- Moved %1 to %2
+- No changes were made. The language server could not rename '%1'.
+- No code actions available for '%1' at this location.
+- No definition found for '%1'.
+- No references found for '%1'.
+- OCI request to %1 returned HTTP %2: %3
+- PostToolUse hook feedback: %1
+- SKILL.md file exceeds maximum size of %1KB
+- Sent non-successful output; cannot deserialize. StdErr: %1
+- Skill '%1' not found. Available skills: %2
+- Task '%1' uses unknown variables: %2
+- The agent does not say where this turn ends, so the conversation cannot be cut here.
+- Worktree at '%1' does not exist
+- Zeo's database: %1 cells, %2 left (already under the new path)
+- `%1` points outside the project (symlink to `%2`)
+- a folder above %1 is a link
+- a git config file cannot be read near its line %1
+- action_name: %1, context: %2, action_arguments: %3, keystrokes: %4
+- agent_sandbox settings: %1 entries
+- can't build %1 action - it requires input data via [name, input]: %2
+- can't build %1 action from input value %2: %3
+- can't use %1 as an unbind target.
+- cannot copy %1 to %2: %3
+- cannot find the target directory above %1
+- claude_accounts settings: %1 entries
+- could not list an entry of %1/: %2
+- could not watch %1: %2
+- current executable path contains invalid UTF-8: %1
+- didn't find an action named %1.
+- docker image %1 did not have expected configuration for a dev container
+- exceeded the maximum of %1 redirects
+- failed to connect: %1
+- failed to run command %1: %2
+- failure while checking system Node.js from PATH: %1
+- invalid keystroke %1. %2
+- jail state: %1
+- jail state: left at %1 (%2 exists)
+- kekkai policy: %1
+- kekkai policy: left at %1 (%2 exists)
+- max_tokens %1 exceeds the Converse limit of %2
+- rsync is required for auto-updates but is not installed. %1
+- runs outside the jail: %1
+- sandbox path disallowing reads `%1` lies inside path allowing reads `%2`
+- sandbox write grant %1 is a symlink, not a directory
+- sandbox write grant %1 was redirected to %2
+- sub-thread %1 of session %2
+- subagent %1 (task %2) of session %3
+- the %1 file expands past %2, the most opened as text
+- the %1 of sub-thread %2 in session %3
+- the config listing is %1 bytes or larger
+- the end of task %1 in session %2
+- the git config names a path Zeo cannot follow: %1
+- the start of task %1 in session %2
+- the tool call %1 that started task %2 in session %3
+- too many writable binds to validate (%1 > %2)
+- unrecognized chat completion stream chunk: %1
+- version %1 is newer than this Zeo
+- writable sandbox path `%1` overlaps protected path `%2`
+
+# The title of a tool's card, drawn as Markdown.
+- 1 match
+- 1 result
+- Rename `%1` to `%2`
+- Skill
+
+# Not drawn by what translates: the name an element has for assistive technology, the breadcrumb of a log.
+- Last %1 lines in %2
+- Line %1, column %2
+
+# On screens of Zed's own developers.
+- %1 • Trigger: %2
+- - Rendered: %1 rows
+- Bounds: ⌜%1 - %2⌟
+- Building remote binary from source for %1 with Zig
+- Building remote binary from source for %1 with xwin
+- Failed to create buffers for style editing: %1
+- Instance %1
+- No active completion
+- No active connection
+- No messages recorded yet
+- No retrieval runs yet
+- Override for the `%1` feature flag. Default: `%2` (the %3 variant).
+- Overview
+- Performance metrics:
+- Reconnecting to %1
+- Size: %1
+- This is a longer piece of text that should wrap to multiple lines. It demonstrates how text behaves when it exceeds the width of its container.
+- This view lets you preview a range of UI elements across a theme. Use it for testing out changes to the theme.
+- Typography
+- click to change min width
+- notebook controls
+- tab
+
+# Said by the command line, in a terminal.
+- Add to existing Zeo window (%1)
+- Zeo %1%2%3 – %4
+
+# A sentence with a word that changes: each of its forms is below.
+- %1 Changed %2
+- %1 Comment%2
+- %1 is sharing a project with you%2
+- %1 this operation for this resource from any requester.
+- 1 file
+- Add %1
+- All paths except %1
+- Discard %1 to %2 files and trash %3 files?
+- Each entry must be an absolute path and grants write access to the whole subtree, except %1.
+- Editing %1 %2…
+- Failed to set breakpoints for %1%2
+- Found %1 %2 across the codebase
+- Let sandboxed commands write anywhere except %1 without prompting.
+- Linked `%1` at %2.%3
+- Merged %1 file change%2 from %3
+- Received %1 file change%2 from %3
+- Resolve Merge Conflict%1 with Agent
+- Show %1 more%2
+- Show %1 warning%2
+- There %1 %2 %3 with the same keystrokes.
+- Toggle %1 Data Breakpoint
+- WebRTC repaired %1 in %2 %3
+- Your connection to %1 has been lost due to the server %2.%3
+- unrestricted except %1
+
+# The number of something, or the word that changes with it.
++ agent_ui: 1 tool call
++ agent_ui: %1 tool calls
++ agent_ui: %1 tokens
++ agent_ui: %1 total
++ agent_ui: %1 left
++ agent_ui: %1 new
++ agent_ui: %1 threads
++ agent_ui: 1 host
++ agent_ui: %1 hosts
++ agent_ui: 1 path
++ agent_ui: %1 paths
++ agent_ui: Editing 1 file…
++ agent_ui: Editing %1 files…
++ agent_ui: — 1 file changed
++ agent_ui: — %1 files changed
++ collab_ui: WebRTC repaired %1 in 1 event
++ collab_ui: WebRTC repaired %1 in %2 events
++ debugger_ui: Show %1 more
++ debugger_ui: Show %1 more: %2
++ editor: 1 Comment
++ editor: %1 Comments
++ git_ui: %1 entries
++ git_ui: 1 Changed File
++ git_ui: %1 Changed Files
++ git_ui: Diff (1 file)
++ git_ui: Diff (%1 files)
++ git_ui: Found 1 conflict across the codebase
++ git_ui: Found %1 conflicts across the codebase
++ git_ui: Merged 1 file change from %1
++ git_ui: Merged %1 file changes from %2
++ git_ui: Received 1 file change from %1
++ git_ui: Received %1 file changes from %2
++ git_ui: Resolve Merge Conflict with Agent
++ git_ui: Resolve Merge Conflicts with Agent
++ keymap_editor: There is 1 binding with the same keystrokes.
++ keymap_editor: There are %1 bindings with the same keystrokes.
++ language_tools: %1 highlights
++ project: Failed to set breakpoints for %1
++ project: Failed to set breakpoints for %1 and 1 other path
++ project: Failed to set breakpoints for %1 and %2 other paths
++ settings_ui: 1 rule
++ settings_ui: %1 rules
++ settings_ui: %1 invalid
++ settings_ui: 1 rule, %1 invalid
++ settings_ui: %1 rules, %2 invalid
++ settings_ui: 1 tool
++ settings_ui: %1 tools
++ time_format: 1 minute ago
++ time_format: 1 hour ago
++ time_format: 1 week ago
++ time_format: 1 month ago
++ time_format: 1 year ago
++ time_format: 1 year, 1 month ago
++ time_format: 1 year, %1 months ago
++ time_format: %1 years, 1 month ago
++ time_format: %1 years, %2 months ago
++ which_key: +%1 keybinds
+
+# A sentence with a word that depends on what happened.
++ agent_ui: All paths except protected Git metadata and existing project .zed and .agents/skills folders
++ agent_ui: unrestricted except protected Git metadata and existing project .zed and .agents/skills folders
++ collab_ui: %1 is muted
++ collab_ui: %1 is sharing a project with you
++ collab_ui: %1 is sharing a project with you:
++ debugger_ui: Toggle Read Data Breakpoint
++ debugger_ui: Toggle Write Data Breakpoint
++ debugger_ui: Toggle Read/Write Data Breakpoint
++ editor: %1-click to add a bookmark
++ editor: %1-click to add a breakpoint
++ editor: %1-click to disable
++ git_ui: Are you sure you want to discard changes to %1?
++ git_ui: Are you sure you want to discard unstaged changes to %1?
++ git_ui: Are you sure you want to restore %1?
++ git_ui: Trash %1?
++ git_ui: Discard changes to %1 files?
++ git_ui: Discard unstaged changes to %1 files?
++ git_ui: Discard changes to %1 files and trash %2 files?
++ git_ui: Discard unstaged changes to %1 files and trash %2 files?
++ install_cli: Linked `%1` at %2.
++ install_cli: Linked `%1` at %2. Add %3 to your PATH to run it.
++ keymap_editor: This keybinding is overridden by the '%1' binding from the vim keymap.
++ keymap_editor: This keybinding is overridden by the '%1' binding from your base keymap.
++ keymap_editor: This keybinding is overridden by the '%1' binding from your keymap.
++ language_tools: (match)
++ recent_projects: Your connection to %1 has been lost due to the server not responding.
++ recent_projects: Your connection to %1 has been lost due to the server process exiting unexpectedly.
++ settings_ui: Each entry must be an absolute path and grants write access to the whole subtree, except protected Git metadata and existing project .zed and .agents/skills folders.
++ settings_ui: Let sandboxed commands write anywhere except protected Git metadata and existing project .zed and .agents/skills folders without prompting.
++ toolchain_selector: Add Virtual Environment
++ workspace: %1's screen
++ workspace: Allow this operation for this resource from any requester.
++ workspace: Deny this operation for this resource from any requester.
+
+# A name that starts in lower case.
++ settings_ui: kyomei Program
+
+# Written by an agent, in its question before a rewind (claude-agent-acp-plus).
++ agent_ui: Conversation Only
++ agent_ui: Conversation and Files

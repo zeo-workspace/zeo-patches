@@ -35,12 +35,18 @@ mod tests {
 
 
 class ExtractTest(unittest.TestCase):
-    def collect(self, code=CODE, crate="editor"):
+    def tree(self, code, crate="editor", listed=""):
+        """A tree of one file, and the reviewed list that goes with it."""
         root = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory()))
         src = root / "crates" / crate / "src"
         src.mkdir(parents=True)
         (src / "view.rs").write_text(textwrap.dedent(code))
-        return {text for text, _ in i18n_extract.collect(root).values()}
+        (root / "reviewed.txt").write_text(textwrap.dedent(listed))
+        return root, root / "reviewed.txt"
+
+    def collect(self, code=CODE, crate="editor", listed=""):
+        root, reviewed = self.tree(code, crate, listed)
+        return {text for text, _ in i18n_extract.collect(root, reviewed).values()}
 
     def test_ids_match_core_text_rs(self):
         # The same reference vectors core_text_tests.rs asserts in Rust.
@@ -306,6 +312,97 @@ class ExtractTest(unittest.TestCase):
         self.assertIn("Quit %1", found)
         self.assertNotIn("Starting %1", found)
 
+    def test_a_call_with_its_text_on_the_next_line_is_a_template(self):
+        # rustfmt breaks a long call there, and 261 sentences stayed English for it until
+        # 2026-12-23.
+        code = """
+        fn render() {
+            Label::new(format!(
+                "Failed to restore {} workspaces. Check logs for details.",
+                count
+            ));
+            let id = format!(
+                "row-{}",
+                index
+            );
+            log::warn!(
+                "{}", format!(
+                "Skipping the folder {}",
+                name
+            ));
+        }
+        """
+        found = self.collect(code)
+        self.assertIn("Failed to restore %1 workspaces. Check logs for details.", found)
+        self.assertNotIn("row-%1", found)
+
+    def test_the_reviewed_list_refuses_and_adds(self):
+        code = """
+        fn render() { Label::new("Vulkan"); Label::new("Save"); }
+        """
+        listed = """\
+        # Names.
+        - Vulkan
+        - 3 is not found at all
+
+        # Put together at run time.
+        + editor: %1 Comments
+        """
+        self.assertEqual(self.collect(code, listed=listed), {"Save", "%1 Comments"})
+        with self.assertRaisesRegex(ValueError, "neither a comment nor a text: Vulkan"):
+            self.collect(code, listed="Vulkan\n")
+
+    def test_each_line_of_a_text_is_an_entry(self):
+        code = r"""
+        fn render() {
+            let hint = "Limits Reached\nTry a narrower search";
+            Label::new(hint);
+        }
+        """
+        found = self.collect(code)
+        self.assertLessEqual({"Limits Reached", "Try a narrower search"}, found)
+
+    def test_a_character_written_as_an_escape_is_read_as_itself(self):
+        # 0096's "Edit Description\u{2026}" was half English in fifteen languages for this reason.
+        found = self.collect(
+            r"""
+            const EDIT: &str = "Edit Description\u{2026}";
+            fn render() {
+                menu.entry(EDIT, None, act);
+                Label::new(format!("Loading {}\u{2026}", name));
+                Tooltip::text("The agent waits \u{2014} answer it.");
+                Label::new("Zero\u{200b}width");
+                Label::new("Not an \\u{2026} escape");
+            }
+            """
+        )
+        self.assertTrue(
+            {"Edit Description\u2026", "Loading %1\u2026", "The agent waits \u2014 answer it."} <= found,
+            found,
+        )
+        self.assertFalse(any("Zero" in text or "Not an" in text for text in found), found)
+
+    def test_a_text_no_catalog_reaches_is_named_with_its_place(self):
+        code = """
+        fn render() {
+            div().child("Thinking").child(format!("Show {} more", n)).child(name)
+                // .child("In a comment")
+                .child(ui::zeo_text::translate("Loading".into()))
+                .child("tab");
+        }
+        """
+        root, reviewed = self.tree(code, listed="- tab\n")
+        self.assertEqual(
+            i18n_extract.out_of_reach(root, reviewed),
+            [
+                "crates/editor/src/view.rs:3: Thinking",
+                "crates/editor/src/view.rs:3: Show %1 more",
+            ],
+        )
+
+    def test_a_program_without_a_window_is_not_scanned(self):
+        self.assertEqual(self.collect(crate="eval_cli"), set())
+
     def test_zeo_i18n_itself_is_not_scanned(self):
         self.assertEqual(self.collect(crate="zeo_i18n"), set())
 
@@ -315,7 +412,10 @@ class ExtractTest(unittest.TestCase):
         (root / "crates/editor/src/view.rs").write_text('fn f() { Label::new("Cancel"); }\n')
         (root / "crates/zeo_i18n/locales/en-US").mkdir(parents=True)
         out = root / i18n_extract.OUT
-        out.write_text(i18n_extract.render(i18n_extract.collect(root)), encoding="utf-8")
+        nothing_listed = root / "reviewed.txt"
+        nothing_listed.write_text("")
+        found = i18n_extract.collect(root, nothing_listed)
+        out.write_text(i18n_extract.render(found), encoding="utf-8")
         self.assertIn(f"{i18n_extract.core_id('Cancel')} = Cancel", out.read_text())
 
 

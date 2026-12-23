@@ -14,7 +14,9 @@
 # itself is never written to.
 #
 # To act on it: run i18n-extract.py on such a tree (or the test.sh tree), carry the new
-# en-US zed-core.ftl into 0195, translate the new ids, drop the gone ones.
+# en-US zed-core.ftl into the last patch that writes the catalog, translate the new ids, drop
+# the gone ones. A new literal that is no text of the interface goes into i18n-reviewed.txt. A
+# "bare" one is drawn by an element as it is: pass it through ui::zeo_text::translate.
 #
 # Exit: 0 the catalog matches the source · 1 it does not (strings to add or drop) ·
 # 2 environment problem.

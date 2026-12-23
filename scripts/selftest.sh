@@ -3134,6 +3134,20 @@ test_i18n_check_unit_suite() {
 	ok
 }
 
+test_i18n_extract_unit_suites() {
+	case_start "i18n-extract.py: its unit suites pass (i18n_extract_test.py, i18n_indirect_test.py)"
+	local suite out status
+	for suite in i18n_extract_test.py i18n_indirect_test.py; do
+		status=0
+		out="$(python3 -I "${SCRIPTS}/${suite}" 2>&1)" || status=$?
+		assert_status 0 "${status}" || {
+			printf '%s\n' "${out}" | tail -20
+			return
+		}
+	done
+	ok
+}
+
 test_lock_edges_check_unit_suite() {
 	case_start "lock-edges-check.py: its unit suite passes (scripts/lock_edges_check_test.py)"
 	local out status=0
@@ -3154,6 +3168,7 @@ main() {
 
 	local tests=(
 		test_i18n_check_unit_suite
+		test_i18n_extract_unit_suites
 		test_lock_edges_check_unit_suite
 
 		test_lib_resolves_commit
