@@ -31,19 +31,68 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.66.0_p20261222] — 2026-12-23
+
+Zeo `0.66.0` on Zed `f8d55a03` (from `424843ec`); GPUI stays at `ae352876`. Series
+`zeo-0.66.0_p20261222`, 529 patches: the 0.65.0 series, nothing dropped, plus 64: `0490`-`0503`,
+`0506`-`0514`, `0520`-`0532`, `0538`-`0545`, `0548`-`0554`, `0556`-`0564`, `0566`-`0569`.
+
 ### Series
 
-- `0490`-`0495`: tabs left unused close by themselves (Zed discussion #68126), off by default.
-  `0490` the setting `tabs.auto_close` and what never closes; `0491` "Never Close Automatically"
-  per tab, kept across restarts; `0492` `terminal_tabs`, for terminals with nothing running;
-  `0493` the catalog of `0491`: these four UNGROUPED. `0494` the Settings rows, in
-  `claude-agent-acp-plus`, after `0485`. `0495` an `openDiff` tab is not closed (it would reject
-  the edit), in `claude-code-ide`, after `0477`. **The ebuild has none of them yet**: they go into
-  `PATCHES+=()` with the release that ships them.
+- Rebase: `refresh.sh` carried the series without a conflict; three upstream commits, none in the
+  editor.
+- Ports from Zed and GPUI, each read line by line before it entered (what was read, and what we do
+  differently, is in the header): `0496` (Zed #68252), `0498` (first half of #63406), `0500`
+  (#68487), `0501` (#63347), `0503` (#68468), `0506` (#65827), `0512` (#68454), `0513` (#68451),
+  `0520` (#68023), `0521` (GPUI #494), `0522` (GPUI #362), `0523`-`0525` (GPUI `86601094a`,
+  `3adaec0ef`, `4d6992de2`), `0531` (#66535), `0556` (#68371). **Drop each one when Zed carries it.**
+- `0490`-`0495` -- new: tabs left unused close by themselves (Zed discussion #68126), off by default.
+  `0490`-`0493` ungrouped; `0494`, the Settings rows, in `claude-agent-acp-plus` after `0485`; `0495`
+  in `claude-code-ide` after `0477`.
+- `0496`-`0503` -- new, ungrouped, after `0493`: git. `0497` (Zed #52265), `0499` (#61904) and `0502` are
+  ours. `0503` is last and can be left out alone: it makes the project scan the repositories inside
+  ignored folders, up to 4,096 folders, and logs what it cost ("first scan of … took N ms").
+- `0506`-`0514` -- new, ungrouped, except `0508` (tests for `0277`, right after it, in `kekkai`):
+  settings that stop reloading, a login shell without an end, what a language server overwrites,
+  who dies first when memory runs out.
+- `0520`-`0527` -- new, ungrouped: the GPUI ports above, and our `0526` (no control characters typed
+  into a terminal with a file's name) and `0527`.
+- `0528`-`0531` -- new (`claude-agent-acp-plus`, after `0448`): old threads, dead agents, the queue.
+  `0532`, tests only, after `0478` (`kyomei`).
+- `0538`-`0541` -- new (plus, after `0531`): the question before archiving, the keys of the predicted
+  word, their catalogs. `0542`-`0544` (`kyomei`, after `0454`): the active account on screen and in
+  the swap's policy. `0545` (`kyomei-kekkai`, after `0479`): the same from a jail, tests only.
+- `0548`-`0553` -- new (`kekkai`, after `0489`'s group): the question before an agent Zeo cannot jail, EXPOSED
+  PROJECT, the two lists of the jail page (`--allow-private-host`, `--deny-path`). **Security:** `0552`
+  refuses a jailed agent the ACP requests Zeo carried out on the host (`fs/read_text_file`,
+  `fs/write_text_file`, `terminal/create`); `0553` spells the `.env` masks so that kekkai does not read
+  a folder's name as a pattern. `0554`, tests only, after `0479`.
+- `0562` -- new, ungrouped, after `0566`: `assets/hooks/wait-for-github-actions.sh`, the script a Claude
+  Code hook runs (`asyncRewake`), with its bats beside it. `0563` and `0564` (plus, after `0541`): the
+  Hooks view's ready-made hooks, which install it, and their catalog.
+- `0556`-`0561` -- new, ungrouped, after `0562`: notebooks.
+- `0566` -- new, ungrouped, after `0527`: two systemd drop-ins, for the units KDE and GNOME start Zeo
+  in. Text files: the ebuild, `zeo-bin` and the portable packages install them.
+- `0567` -- new (`azukari-kekkai`, after `0480`): the look for plain keys (`0299`, `0302`) no longer needs a
+  file system when it has nothing to move. Tests of other crates failed on it, all of Vim's.
+- `0568`, `0569` -- new (plus, after `0448`): the search of the Settings window compares the text on screen
+  besides the English one; three labels that a pattern left half in English, in the catalogs.
+- Gates, on bentoo-lab, all passed: full suite 12310, GPUI's own tests 844, without kyomei 12091,
+  without kekkai 11512, without any optional group 10326; clippy clean, tests included, in the 27
+  crates touched; each of the 320 USE selections applies. Three tests needed something first, and no
+  shipped code did: `extension_store_test` hid from the full run (the lab project's cargo home has no
+  rustup) and ran apart, 54 of 54; `test_tool_authorization` depended on the order of the scheduler,
+  and now holds over 100 orders; `0529`'s test called a helper of `devtools-bridge`, and did not
+  compile without it. It changed after the other runs, and was seen to fail without its fix again.
 
 ### Tooling
 
-- `test.sh` also tests `terminal` and `terminal_view`, which `0492` changes.
+- `test.sh` also tests `terminal` and `terminal_view`, which `0492` changes, `git_ui` and `git_ui_core`,
+  and `vim`, which no patch touches: its tests could not start from 0.50.0 to 0.65.0 and nothing said
+  so (`0567`).
+- `release/portable/`: the packages stage and list `0566`'s drop-ins.
+- The ebuilds: `app-editors/zeo` always needs `dev-vcs/git`; USE `spell` (on) and `jupyter` (off) only
+  bring programs in; `assets/licenses.md` is written when the source is prepared.
 
 ## [0.65.0_p20261220] — 2026-12-22
 
