@@ -15,6 +15,9 @@
 # exercises (agent_sandbox, devtools_bridge); run bundle-mac for the zeo channel (0315), which
 # signs ad hoc -- D4: unsigned; write the artefacts, build-info.txt and SHA256SUMS.
 #
+# A failed test ends the run at its end, not where it happens: GitHub gave a Mac in one of four
+# tries (2026-12-23), and that one stopped at a kekkai test, before anything of Zeo was compiled.
+#
 # It never publishes: the workflow uploads <out-dir> as an artifact, and promoting it to a release
 # asset is a separate, local, asked-for step. Written for macOS's bash 3.2 as well.
 #
@@ -64,15 +67,16 @@ main() {
 	fetch_inputs "${root}/inputs"
 	install_tools
 
+	local failed=""
 	log "kekkai-build version=${kekkai_version}"
-	(cd kekkai && cargo build --release --locked && cargo test --locked) ||
-		die 1 "kekkai did not build or its tests failed"
+	(cd kekkai && cargo build --release --locked) || die 1 "kekkai did not build"
+	(cd kekkai && cargo test --locked --no-fail-fast) || failed+=" kekkai"
 	local kekkai_tar="kekkai-${kekkai_version}-aarch64-apple-darwin.tar.xz"
 	tar -cJf "${out}/${kekkai_tar}" -C kekkai/target/release kekkai
 
 	log "zeo-tests crates=agent_sandbox,devtools_bridge"
-	(cd src && cargo test --locked -p agent_sandbox -p devtools_bridge) ||
-		die 1 "the macOS tests of agent_sandbox or devtools_bridge failed"
+	(cd src && cargo test --locked --no-fail-fast -p agent_sandbox -p devtools_bridge) ||
+		failed+=" agent_sandbox/devtools_bridge"
 
 	log "bundle version=${pvr}"
 	(cd src && RELEASE_VERSION="${pvr}" LK_CUSTOM_WEBRTC="${root}/inputs/webrtc/mac-arm64-release" \
@@ -94,6 +98,7 @@ main() {
 	(cd "${out}" && shasum -a 256 "${zeo_dmg}" "${kekkai_tar}" build-info.txt >"SHA256SUMS-macos-${pvr}")
 	log "done out=${out}"
 	ls -la "${out}"
+	[[ -z "${failed}" ]] || die 1 "it all built, but tests failed:${failed}"
 }
 
 # select_sdk -- bundle-mac needs a macOS SDK of 26 or newer; pick the newest Xcode 26+ when the
