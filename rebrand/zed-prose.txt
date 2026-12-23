@@ -1,6 +1,5 @@
 crates/acp_thread/src/mention.rs	"invalid zed url: {:?}"
 crates/agent_ui/src/agent_panel.rs	"URI should use the zed merge-conflict scheme, got: {uri}"
-crates/askpass/src/askpass.rs	"Failed to determine current zed executable path."
 crates/dap/src/transport.rs	"zed says boom, zed"
 crates/dev_container/src/devcontainer_json.rs	"Should handle missing zed key in customizations, but got: {:?}"
 crates/extension/src/extension.rs	"extension {extension_id} has no zed:api-version section"

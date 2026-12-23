@@ -31,6 +31,67 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+## [0.67.0_p20261222] — 2026-12-23
+
+Zeo `0.67.0` on Zed `f8d55a03`, as `0.66.0`; GPUI stays at `ae352876`. Series
+`zeo-0.67.0_p20261222`, 613 patches: the 0.66.0 series, nothing dropped, plus 84: `0570`-`0574`,
+`0580`-`0590`, `0592`-`0595`, `0597`-`0610`, `0612`-`0658`, `0660`-`0662`. `0575`-`0579`, `0591`,
+`0596`, `0611` and `0659` were never used.
+
+### Series
+
+- Ports of open PRs of Zed, each read line by line before it entered (what was read, and what we do
+  differently, is in the header): `0580` (#68421; #68375 is the same change), `0581` (#68102), `0582`
+  (#67518), `0583` (#62499), `0584` (#68351), `0587` (#66456), `0592` (#66590), `0597` (#68427), `0600`
+  (#65594), `0601` (#68133), `0602` (#68405), `0603` (#67300), `0612` (first half of #65991), `0617`
+  (#66179), `0618` (#65673), `0619` (#68354), `0620` (#59746), `0621` (#60725), `0622` (#66552), `0623`
+  (#60143), `0624` (#68005), `0630` (#65046); and `0640`, GPUI #715, merged after our GPUI. **Drop each one
+  when Zed carries it.** `0585` does what #66988 asks in another way.
+- Corrections of our own for issues of Zed that have no PR we could take: `0588` (#64697), `0589` (#66217),
+  `0598` (#65026), `0599` (#59279), `0613` (#13838), `0614` (#67786), `0615` (#59909, #64742), `0616`
+  (#57036), `0626` (#64561), `0627` (#56592), `0628` (#64231), `0629` (#65581), `0631` (#68325). Look whether
+  Zed closed the issue at each bump.
+- `0580`-`0590` -- new, ungrouped, after `0561`: git. `0590` closes a hole of ours: `0497` and the
+  checkpoints copied `.git/index` through a link that a jailed agent can put in its place.
+- `0592`-`0594` -- new, ungrouped, after `0590`: the git panel by repository. `0595` (`kekkai`, after
+  `0553`): `0407`'s warning in the section of its repository.
+- `0612`-`0631` and `0660` -- new, ungrouped, after `0594`: editor, terminal, Markdown, window. **`0660`
+  repairs `0284`** (Zed #66837): it touches the lines `0284` added, and has to stay, rewritten, when
+  `0284` goes, because Zed's PR has the defect.
+- `0639`-`0645`, `0650`, `0651` -- new, ungrouped, after `0660`: notebooks.
+- `0599`, `0602`, `0603`, `0606` -- new, ungrouped, after `0651`. `0603` and `0606` are one defect in
+  two places: Linux calls the file of a running program that was replaced "name (deleted)".
+- `0597`, `0598`, `0600`, `0601`, `0604`, `0605` -- new (`claude-agent-acp-plus`, after `0564`): the
+  approve keys, the queue, the focus. `0607`, `0608`, `0610` -- the same group: the limit of threads per
+  project, and a thread archived while it is open. `0609` (`devtools-panel`, after `0476`).
+- `0570` -- new (plus, after `0610`); `0571`-`0574` (`containers`, after `0489`): the containers beside the
+  conversation. The group needs the plus group, as before.
+- `0632`-`0638`, `0649`, `0648`, `0662` -- new (`kekkai`, after `0647`): an exposed project waits for its
+  review. **`project::zeo_review_pause` is the one place that says which folders wait;** a new way to start
+  a program of the project has to ask there. `0662` is the kernels: opening a notebook, or a Python file,
+  ran the project's Python.
+- `0646`, `0647` -- new (`kekkai`, after `0595`): a private host as a local port, `--forward-host`. **It
+  needs `kekkai` 3.10.0-r1**; with an older one the switch is greyed out and says so.
+- `0652`-`0658` -- new, `0652` ungrouped, the others in the group of what they change: `0195` and `0261`
+  translated any text a label was given, the user's names too. **From here on a label, button, tooltip
+  or menu entry whose text is not Zeo's own takes the `verbatim` twin of its constructor.** The stand-in
+  for a missing name goes through `ui::zeo_text::translate` where it is chosen.
+- `0661` -- new, ungrouped, after `0660`: the buttons of a diff's toolbar.
+- Gates, on bentoo-lab, all passed: full suite 12796, GPUI's own tests 854, without kyomei 12575,
+  without containers 12712, without kekkai 11429, every optional group off 10594. One test of Zed,
+  `test_extension_store_with_test_extension`, builds an extension with rustup, which the suite does
+  not find there, and was run by itself. Clippy is clean over the 58 crates touched, tests included;
+  the type check for macOS passes; each of the 320 USE selections applies; the scripts' self-test,
+  130.
+
+### Tooling
+
+- `darwin-check.sh` runs again: GPUI `ae352876` keeps Metal in a crate of its own.
+- `release/macos/build.sh`: a failed test no longer ends the run. Everything after it is still built and
+  tested, and the run fails at its end with the names.
+- `selftest.sh` passes in a container too: a fixture of the protocol check used process 1 as one that
+  cannot be read, and in a container it is the caller's own.
+
 ## [0.66.0_p20261222] — 2026-12-23
 
 Zeo `0.66.0` on Zed `f8d55a03` (from `424843ec`); GPUI stays at `ae352876`. Series
