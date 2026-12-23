@@ -1498,11 +1498,14 @@ while True:
 
 # make_lock <ide-dir> <port> [ideName] [pid|none] — one ~/.claude/ide lock file.
 #
-# The default pid is 1 because its /proc/1/exe is root's and unreadable here, so
-# the script falls back to the ideName label -- the path every case written
-# before the executable check existed was exercising. `none` omits the field.
+# The default pid is one no process can have (the kernel's ceiling is 4194304), so
+# /proc/<pid>/exe never reads and the script falls back to the ideName label -- the
+# path every case written before the executable check existed was exercising. It was
+# pid 1 until 2026-12-23: unreadable on a desktop, where root owns it, and readable
+# in a container, where it is the caller's own shell and four cases went red.
+# `none` omits the field.
 make_lock() {
-	local dir="$1" port="$2" ide="${3:-Zed}" pid="${4:-1}" pid_field
+	local dir="$1" port="$2" ide="${3:-Zed}" pid="${4:-4194305}" pid_field
 	mkdir -p "${dir}"
 	if [[ "${pid}" == none ]]; then pid_field=""; else pid_field="\"pid\":${pid},"; fi
 	printf '{%s"ideName":"%s","transport":"ws","useWebSocket":true,"authToken":"fixture-token","workspaceFolders":["/tmp"]}\n' \
@@ -1792,7 +1795,7 @@ test_protocol_live_lock_without_transport_is_bad() {
 	live="$(dead_port 64000)"
 	pid="$(start_listener "${live}" "${tmp}/ready")"
 	make_raw_lock "${ide}" "${live}" \
-		'{"pid":1,"ideName":"Zed","useWebSocket":true,"authToken":"fixture-token","workspaceFolders":["/tmp"]}'
+		'{"pid":4194305,"ideName":"Zed","useWebSocket":true,"authToken":"fixture-token","workspaceFolders":["/tmp"]}'
 	out="$(run_protocol "${tmp}")"
 	kill "${pid}" 2>/dev/null
 	assert_contains "${out}" "port ${live}: lock file has no transport \"ws\"" &&
@@ -1808,7 +1811,7 @@ test_protocol_live_lock_with_transport_alone_is_ok() {
 	live="$(dead_port 64000)"
 	pid="$(start_listener "${live}" "${tmp}/ready")"
 	make_raw_lock "${ide}" "${live}" \
-		'{"pid":1,"ideName":"Zed","transport":"ws","authToken":"fixture-token","workspaceFolders":["/tmp"]}'
+		'{"pid":4194305,"ideName":"Zed","transport":"ws","authToken":"fixture-token","workspaceFolders":["/tmp"]}'
 	out="$(run_protocol "${tmp}")"
 	kill "${pid}" 2>/dev/null
 	assert_contains "${out}" "port ${live}: lock file selects the websocket transport" && ok
