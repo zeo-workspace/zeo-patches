@@ -250,6 +250,11 @@ install -Dm644 crates/zed/resources/app-icon-zeo.png \
 	"${stage}/usr/share/icons/hicolor/512x512/apps/${APP_ID}.png"
 install -Dm644 crates/zed/resources/app-icon-zeo@2x.png \
 	"${stage}/usr/share/icons/hicolor/1024x1024/apps/${APP_ID}.png"
+# 0566: the units KDE and GNOME start Zeo in keep running when the kernel kills one of
+# their processes for lack of memory. Read by systemd, never by the editor.
+while IFS= read -r -d '' conf; do
+	install -Dm644 "${conf}" "${stage}/usr/lib/systemd/user/${conf#crates/zed/resources/systemd/user/}"
+done < <(find crates/zed/resources/systemd/user -name '*.conf' -print0)
 # Zed's own licence texts and the attribution file, beside the binary as upstream
 # ships them: GPL-3.0 requires the licence to travel with the program.
 for doc in LICENSE-GPL LICENSE-APACHE assets/licenses.md; do

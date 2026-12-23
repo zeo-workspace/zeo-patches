@@ -40,6 +40,11 @@ contents:
     dst: /usr/share/icons/hicolor/1024x1024/apps/dev.zeo.Zeo.png
   - src: ${ZEO_STAGE}/usr/share/metainfo/dev.zeo.Zeo.metainfo.xml
     dst: /usr/share/metainfo/dev.zeo.Zeo.metainfo.xml
+  # Out of memory: the editor outlives a child the kernel killed (patch 0566).
+  - src: ${ZEO_STAGE}/usr/lib/systemd/user/app-dev.zeo.Zeo@.service.d/10-oom.conf
+    dst: /usr/lib/systemd/user/app-dev.zeo.Zeo@.service.d/10-oom.conf
+  - src: ${ZEO_STAGE}/usr/lib/systemd/user/app-gnome-dev.zeo.Zeo-.scope.d/10-oom.conf
+    dst: /usr/lib/systemd/user/app-gnome-dev.zeo.Zeo-.scope.d/10-oom.conf
   # Zed's licence texts and the cargo-about attribution (build-in-container.sh).
   # Plain files, not `type: doc`: nfpm 2.47 left those out of the .deb entirely
   # (kept them only in the .rpm), measured on 0.12.0.
