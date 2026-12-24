@@ -77,30 +77,6 @@ class ExtractTest(unittest.TestCase):
                      "Pick one.", "Execute a command…", "Coming from Neovim? Use our Vim Mode"):
             self.assertIn(text, found)
 
-    def test_code_after_an_inline_test_module_is_still_scanned(self):
-        # Measured 2026-12-04: thread_view.rs has a `#[cfg(test)] mod … { }` at line 614 of
-        # 19,446, and everything after it was cut -- "All items completed" among the rest.
-        code = """
-        fn top() { Label::new("Before The Tests"); }
-
-        #[cfg(test)]
-        mod numbered_tests {
-            fn t() { Label::new("Inside A Test"); let s = "}"; }
-            fn u() { assert!(ok, "a message that wraps \\
-                 over a line"); let c = '{'; }
-        }
-
-        fn render() { Label::new("All items completed"); }
-
-        #[cfg(test)]
-        mod tests {
-            fn t() { Label::new("Only In A Test"); }
-        }
-        """
-        found = self.collect(code)
-        self.assertTrue({"Before The Tests", "All items completed"} <= found)
-        self.assertFalse({"Inside A Test", "Only In A Test"} & found)
-
     def test_a_call_split_over_lines_is_collected(self):
         # Measured 2026-12-04: 144 multi-line menu calls, "Amend" and "Signoff" among them,
         # were missed while the extractor matched one line at a time.
@@ -161,42 +137,6 @@ class ExtractTest(unittest.TestCase):
         found = self.collect()
         for text in ("Hello {name}", "Starting the server now", "open-recent", "Only In A Test"):
             self.assertNotIn(text, found)
-
-    def test_a_public_test_module_and_previews_are_left_out(self):
-        code = """
-        fn render() { Label::new("Kept Here"); }
-
-        #[cfg(test)]
-        pub(crate) mod tests {
-            fn t() { Label::new("Hidden papaya reasoning."); }
-        }
-        """
-        found = self.collect(code)
-        self.assertIn("Kept Here", found)
-        self.assertNotIn("Hidden papaya reasoning.", found)
-        self.assertEqual(self.collect(crate="component_preview"), set())
-
-    def test_a_test_module_behind_more_attributes_is_left_out(self):
-        # remote_server's tcp.rs (Zed 0f009536): `#[cfg(test)]`, then a multi-line
-        # `#[expect(..., reason = "...")]`, then `mod tests`. The cut wanted `mod` on the
-        # very next line, so the module's strings were reported as untranslated UI.
-        code = """
-        fn render() { Label::new("Kept Here"); }
-
-        #[cfg(test)]
-        #[expect(
-            clippy::disallowed_methods,
-            reason = "These tests drive real sockets and processes with smol::block_on"
-        )]
-        #[allow(dead_code)]
-        mod tests {
-            fn t() { Label::new("Hidden mango reasoning."); }
-        }
-        """
-        found = self.collect(code)
-        self.assertIn("Kept Here", found)
-        self.assertNotIn("Hidden mango reasoning.", found)
-        self.assertNotIn("These tests drive real sockets and processes with smol::block_on", found)
 
     def test_attribute_reasons_and_test_only_failures_are_not_text(self):
         code = """
@@ -275,6 +215,19 @@ class ExtractTest(unittest.TestCase):
         found = self.collect(code, crate="settings_content")
         self.assertTrue({"Light", "Dark", "Follow The System", "Custom"} <= found)
 
+    def test_an_enum_named_after_the_variants_of_another_is_collected(self):
+        # `When to save` of the settings: its four choices were in no language until 2026-12-23.
+        code = """
+        #[derive(Clone, Debug, strum::EnumDiscriminants)]
+        #[strum_discriminants(derive(strum::VariantArray, strum::VariantNames, strum::FromRepr))]
+        pub enum AutosaveSetting {
+            Off,
+            AfterDelay { milliseconds: u64 },
+            OnFocusChange,
+        }
+        """
+        self.assertLessEqual({"Off", "After Delay", "On Focus Change"}, self.collect(code))
+
     def test_an_enum_label_shown_verbatim_is_collected_as_written(self):
         # A dropdown with `should_do_titlecase: Some(false)` shows the strum label as written
         # (base_keymap, line_ending, the sub-threads mode), so both forms are collected.
@@ -300,6 +253,12 @@ class ExtractTest(unittest.TestCase):
         t = i18n_extract.format_template
         self.assertEqual(t("About {}"), "About %1")
         self.assertEqual(t("Discard {changes} to {count} files?"), "Discard %1 to %2 files?")
+        # With a quote, a formatted value, a percent sign: 45 sentences until 2026-12-23.
+        self.assertEqual(t(r'Branch \"{name}\" is not merged.'), r'Branch \"%1\" is not merged.')
+        self.assertEqual(t("Could not open the log: {error:#}"), "Could not open the log: %1")
+        self.assertEqual(t("Zoom {percentage}%"), "Zoom %1%")
+        for raw in ("agent-thread-{:?}", "source_branch%5D={} and more", "a {{b}} of {c}", r"a\tb {}"):
+            self.assertIsNone(t(raw), raw)
         for raw in ("{}", "{:?} items", "{}%", "plain text", "{name}.rs", "Error: {e:#}"):
             self.assertIsNone(t(raw), raw)
         code = """
@@ -336,6 +295,18 @@ class ExtractTest(unittest.TestCase):
         self.assertIn("Failed to restore %1 workspaces. Check logs for details.", found)
         self.assertNotIn("row-%1", found)
 
+    def test_a_template_under_the_call_that_only_feeds_an_error_is_left_out(self):
+        code = """
+        fn open() -> Result<()> {
+            File::open(&path).with_context(|| {
+                format!("Failed to open the grammar at {}", path)
+            })?;
+            log::error!("not opened");
+            let shown = format!("Couldn't open {}", name);
+        }
+        """
+        self.assertEqual(self.collect(code), {"Couldn't open %1"})
+
     def test_the_reviewed_list_refuses_and_adds(self):
         code = """
         fn render() { Label::new("Vulkan"); Label::new("Save"); }
@@ -362,25 +333,21 @@ class ExtractTest(unittest.TestCase):
         found = self.collect(code)
         self.assertLessEqual({"Limits Reached", "Try a narrower search"}, found)
 
-    def test_a_character_written_as_an_escape_is_read_as_itself(self):
-        # 0096's "Edit Description\u{2026}" was half English in fifteen languages for this reason.
+    def test_what_the_code_hands_to_the_catalog_need_not_read_as_text(self):
         found = self.collect(
-            r"""
-            const EDIT: &str = "Edit Description\u{2026}";
+            """
+            const RULES: &str =
+                "`rm -rf` commands are always blocked.";
+            const UNUSED: &str = "`ls` is no text of the interface";
             fn render() {
-                menu.entry(EDIT, None, act);
-                Label::new(format!("Loading {}\u{2026}", name));
-                Tooltip::text("The agent waits \u{2014} answer it.");
-                Label::new("Zero\u{200b}width");
-                Label::new("Not an \\u{2026} escape");
+                ui::zeo_text::translate("<no name>".into());
+                ui::zeo_text::translate(SharedString::new_static("(create)"));
+                markdown(&ui::zeo_text::translate(RULES.into()), cx);
+                StyledText::new("<null>");
             }
             """
         )
-        self.assertTrue(
-            {"Edit Description\u2026", "Loading %1\u2026", "The agent waits \u2014 answer it."} <= found,
-            found,
-        )
-        self.assertFalse(any("Zero" in text or "Not an" in text for text in found), found)
+        self.assertEqual(found, {"<no name>", "(create)", "`rm -rf` commands are always blocked."})
 
     def test_a_text_no_catalog_reaches_is_named_with_its_place(self):
         code = """
@@ -400,11 +367,77 @@ class ExtractTest(unittest.TestCase):
             ],
         )
 
-    def test_a_program_without_a_window_is_not_scanned(self):
-        self.assertEqual(self.collect(crate="eval_cli"), set())
+    def test_the_other_ways_to_draw_a_text_as_it_is_are_named_too(self):
+        code = """
+        fn render() {
+            let message = match style {
+                Style::Split if narrow => "Too narrow for two columns".into(),
+                _ => SharedString::from("Split"),
+            };
+            let button = h_flex().id("an-id").child("Open");
+            let shown = if name == "main" { "Main branch" } else { name };
+            div().child(message).child(button).child(shown.clone());
+            table.header(vec!["", "Action", "Source"]);
+            request.header("Accept", "application/json");
+            details.unwrap_or("No commit message".into_any());
+            StyledText::new(format!("{label} (create)"));
+        }
+        """
+        root, reviewed = self.tree(code)
+        self.assertEqual(
+            [line.removeprefix("crates/editor/src/view.rs:") for line in i18n_extract.out_of_reach(root, reviewed)],
+            [
+                "4: Too narrow for two columns",
+                "5: Split",
+                "7: Open",
+                "8: Main branch",
+                "10: Action",
+                "10: Source",
+                "12: No commit message",
+                "13: %1 (create)",
+            ],
+        )
 
-    def test_zeo_i18n_itself_is_not_scanned(self):
-        self.assertEqual(self.collect(crate="zeo_i18n"), set())
+    def test_a_word_of_the_interface_among_names_is_named(self):
+        code = """
+        fn render_match() {
+            let (label, positions) = if here {
+                ("open this directory".to_string(), vec![])
+            } else {
+                (candidate.name.clone(), positions)
+            };
+            let made = format!("Create File: {}", name);
+            let known = name.unwrap_or_else(|| ui::zeo_text::translate("No project".into()));
+            HighlightedLabel::new(label, positions);
+            HighlightedLabel::new(made, vec![]);
+            HighlightedLabel::new(known, vec![]);
+        }
+        """
+        root, reviewed = self.tree(code)
+        self.assertEqual(
+            i18n_extract.out_of_reach(root, reviewed),
+            [
+                "crates/editor/src/view.rs:10: open this directory",
+                "crates/editor/src/view.rs:11: Create File: %1",
+            ],
+        )
+
+    def test_an_action_of_a_macro_and_one_with_a_list_beside_it_are_found(self):
+        code = """
+        #[action(namespace = pane)]
+        #[serde(deny_unknown_fields)]
+        #[action(deprecated_aliases = ["pane::CloseInactiveItems"])]
+        pub struct CloseOtherItems {}
+
+        macro_rules! split_structs {
+            ($($name:ident => $doc:literal),*) => {$(
+                #[action(namespace = pane)]
+                pub struct $name { pub mode: SplitMode }
+            )*};
+        }
+        split_structs!(SplitLeft => "Splits the pane to the left.", SplitUp => "Splits it upward.");
+        """
+        self.assertLessEqual({"close other items", "split left", "split up"}, self.collect(code))
 
     def test_rendered_file_round_trips_through_the_check(self):
         root = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory()))

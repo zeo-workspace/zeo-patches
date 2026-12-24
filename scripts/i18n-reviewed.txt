@@ -59,9 +59,11 @@
 - dot_git:file
 - dot_git:link
 - encoding selector
+- font picker
 - hook.%1.enabled=false
 - hooks.
 - hooks_path:%1
+- icon theme picker
 - kernel picker
 - kyomei-account-%1
 - language model selector
@@ -69,13 +71,16 @@
 - merge.%1.driver=%2
 - mise.
 - model selector
+- ollama model picker
 - picker prompt
 - profile selector
 - repository selector
 - runpy.run_module('%1',
 - semantic token
+- spell language picker
 - stash picker
 - task/%1/children
+- theme picker
 - thread archive project picker
 - tool picker
 - unpin tab
@@ -85,16 +90,28 @@
 - zeo-ssh-test-%1
 
 # Commands, queries and code.
+- "%1" --crash-handler "%2"
+- "%1" shell - fish %2
+- "powershell.exe -E %1"
+- $p = Start-Process -FilePath ping.exe -ArgumentList @('-n','60','127.0.0.1') -PassThru -WindowStyle Hidden; Set-Content -LiteralPath '%1' -Value $p.Id
+- $p = Start-Process -FilePath ping.exe -ArgumentList @('-n','60','127.0.0.1') -PassThru -WindowStyle Hidden; Set-Content -LiteralPath '%1' -Value $p.Id; Wait-Process -Id $p.Id
 - %1 -m pip install ipykernel
 - %1Python %2
 - %1Python %2 %3
 - %1import ipykernel
+- --record-etw-trace%1 --etw-socket "%2"
 - /proc/%1/oom_score_adj
+- <code class="hljs">%1</code>
+- <kbd class="keybinding">%1&#124;%2</kbd>
 - <nul set /p zed_init_ready=%1&echo %2%3
 - Compress-Archive -Path '%1' -DestinationPath '%2' -Force
 - DELETE FROM %1 WHERE workspace_id = ? AND item_id NOT IN (%2)
 - DELETE FROM thread_lists WHERE id NOT IN (%1)
+- EXPORTED_FUNCTIONS=["_tree_sitter_%1"]
+- INSERT INTO agent_task_history(session_id, task_id, thread_title, project, kind, description, background, status, started_at, ended_at, origin, child_session_id) VALUES ('%1', 'acp-subagent:%2', 'Parent', 'project', 'subagent', 'Recorded child', 1, 'completed', 1000, 2000, 'acp_subagent', '%3');
+- POSIX path of (path to application "%1")
 - SELECT COUNT(*) FROM %1 WHERE thread_id = ?
+- SELECT DISTINCT typeof(%1), CAST(%2 AS BLOB) FROM %3 WHERE typeof(%4) IN ('text', 'blob') AND instr(CAST(%5 AS BLOB), ?) > 0
 - SELECT count(*) FROM %1 WHERE %2
 - SSH_AUTH_SOCK=%1 ssh-add -c -t 1h -h github.com ~/.ssh/id_ed25519
 - Set-Location %1; & %2 --printenv
@@ -103,6 +120,7 @@
 - Zed Extension CLI/%1 (%2; %3)
 - Zed/%1 (%2; %3)
 - echo ok > plain.txt; %1
+- for venv_dir in %1; do if [ -f "$venv_dir/pyvenv.cfg" ] || [ -f "$venv_dir/bin/activate" ]; then if [ -x "$venv_dir/bin/python" ]; then echo "$venv_dir/bin/python"; exit 0; elif [ -x "$venv_dir/bin/python3" ]; then echo "$venv_dir/bin/python3"; exit 0; fi; fi; done; if command -v python3 >/dev/null 2>&1; then echo python3; exit 0; elif command -v python >/dev/null 2>&1; then echo python; exit 0; fi; exit 1
 - git commit%1%2%3
 - git config could not read extensions.worktreeConfig as a boolean: %1
 - git fetch
@@ -119,8 +137,10 @@
 - mkdir -p '%1' && echo hello > '%2'
 - npm install %1
 - npm installs
+- set -e; %1%2for venv_dir in %3; do if [ -f "$venv_dir/pyvenv.cfg" ] || [ -f "$venv_dir/bin/activate" ]; then if [ -x "$venv_dir/bin/python" ]; then exec "$venv_dir/bin/python" %4; elif [ -x "$venv_dir/bin/python3" ]; then exec "$venv_dir/bin/python3" %5; fi; fi; done; if command -v python3 >/dev/null 2>&1; then exec python3 %6; elif command -v python >/dev/null 2>&1; then exec python %7; else echo 'Error: Python not found in virtual environment or PATH' >&2; exit 127; fi
 - set -e; chmod 755 '%1' && mv -f '%2' '%3'
 - set -e; gunzip -f '%1' && chmod 755 '%2' && mv -f '%3' '%4'
+- source="browser page" url="%1"
 - typeof(%1) = ? AND CAST(%2 AS BLOB) = ?
 - uv pip install ipykernel --python %1
 
@@ -157,6 +177,7 @@
 # Data of a test or of a gallery.
 - A stub model for visual testing
 - Error: Prepare rename via rust-analyzer failed: No references found at position
+- Output is 2.5 MB long, and to avoid unexpected token usage, only 16 KB was sent back to the agent.
 - Python 3.12.3 (.venv; venv)
 - Start Outside the Jail
 - Test Kernel
@@ -165,11 +186,54 @@
 - kernel %1 starts
 
 # Said to an agent, a page or a program, never to a person.
+- "%1" must be a list
+- "%1": a hook needs "type": "command" and a "command"
+- "%1": an entry has no "hooks" list
 - %1 is a directory, not a file. Use the list_directory tool to explore directory contents.
+- %1 is not on line %2: %3
 - Attempting to read beyond the end of the file, line %1:%2
+- Blocked by built-in security rule. This operation is considered too harmful to be allowed, and cannot be overridden by settings.
+- Cannot request sandbox write access to `%1`: on Linux, write access can only be granted to directories that already exist. To create a new directory to write into, use the `create_directory` tool (which creates it and grants write access to exactly that directory) rather than requesting its parent. To modify existing files, request write access to the existing directory that contains them, not the file path itself.
+- Command "%1" failed with exit code %2.
+- Command "%1" timed out. No output was captured.
+- Command cancelled: the sandbox could not be created (%1) and the user declined to run it without one.
+- Could not find matching text for edit at index %1. The old_text did not match any content in the file.%2 Please read the file again to get the current content.
+- Could not open %1: %2
+- Creating a directory outside the project grants sandboxed terminal commands write access to it, so a `reason` is required: briefly justify why the directory is needed, then try again.
+- Edit %1 matched multiple locations in the file at lines: %2. Please provide more context in old_text to uniquely identify the location.
+- Failed to load global skills from the remote machine: %1
+- Justification for creating a directory **outside** the project, shown to the user (attributed to you) in the approval prompt that grants sandboxed terminal commands write access to it. Required only for out-of-project paths; ignored for paths inside the project or the global skills dir.
 - Line %1 is past the end of the file (%2 lines)
+- MCP server %1: %2
+- No file %1 in the project
+- No sibling-thread host is registered. This usually means the agent panel hasn't been initialized in this workspace.
+- No terminal is shared with you. The user shares one from its tab's context menu (Share with Agent); a shared tab shows the agent's icon.
+- Note: this command ran WITHOUT an OS sandbox because one could not be created (%1).
+- Note: this command ran WITHOUT an OS sandbox because the user allowed unsandboxed execution for the rest of this thread.
 - Path is a directory, not a file: %1
+- Sandboxed commands can already write to the project worktree directories and a per-thread temporary directory (exposed via `$TMPDIR`), so only list paths outside those.
+- Sandboxing is disabled for this thread, so every command runs without an OS sandbox and these fields have no effect: %1. Remove them and rerun the command (it will run unsandboxed), or pass `unsandboxed: true` to acknowledge it runs without a sandbox.
+- Skill '%1' (%2KB description) was dropped from the catalog because the previous skills already used the entire %3KB description budget.
+- Summarize this sub-thread for its parent thread: the question it explored, what was found, and any decision or open item. Reply with the summary only.
+- Summarize this whole session so it can be handed to someone who was not here, or pasted into a new session to carry on. Be precise and organized, in Markdown, with these sections: Goal; What was done (decisions and why); Files changed; Current state; Open items and next steps; Constraints and preferences to keep. Name files, commands and identifiers exactly. Do not invent anything the session did not contain. Answer in the language the user wrote in.
+- Symbol '%1' not found on line %2 of '%3'. Line content: '%4'
+- The %1 shell does not support "always allow" patterns for the terminal tool because Zed cannot parse its command chaining syntax. Please remove the always_allow patterns from your tool_permissions settings, or switch to a POSIX-conforming shell.
+- The %1 tool cannot run because %2 regex %3 failed to compile. Please fix the invalid patterns in your tool_permissions settings.
+- The `ask_user` tool needs at least two `options`, or `allow_free_text` set to true. Ask an open-ended question in prose instead.
+- The agent is nearing the end of its context window and has been stopped. You can prompt the thread again to have the agent wrap up or hand off its work.
+- The language server failed: %1
+- The only supported path outside the project is `~/.agents/skills` or a descendant, for global agent skills.
+- The project contained multiple worktrees backed by the same git repository, so they were consolidated into a single new worktree. The new thread's worktree is based on one of them and may not reflect the exact state of the others.
+- The terminals the user shared with you in Zeo, read-only. `list_terminals` names them; `read_terminal` returns the last lines of one. Only terminals the user shared from their tab are listed; ask the user to share one if you need it.
+- The user chose to keep their unsaved changes; the file overwrite was cancelled. Ask the user how they'd like to proceed before retrying.
+- The user saved their unsaved changes while the prompt was visible; the file overwrite was cancelled to preserve them. Ask the user how they'd like to proceed before retrying.
 - This agent runs in its project's jail, and Zeo would do this outside it. Do it in the jail.
+- This command requests elevated sandbox permissions, so a `reason` is required: briefly justify why the command needs them, then run it again.
+- This file has unsaved changes. Do you want to save or discard them before the agent continues editing?
+- This tool can also create a directory **outside** the project. When agent terminal commands are sandboxed, doing so grants those commands write access to exactly that new directory — so, rather than requesting write access to a broad existing parent (e.g. your home directory) just to create something inside it, create the specific directory here first and then write into it. The only other supported path outside the project is `~/.agents/skills` or a descendant, for global agent skills.
+- Unrestricted filesystem writes are enabled for this thread, so every command can already write anywhere except %1; `fs_write_paths` cannot narrow that. Remove `fs_write_paths`.
+- Zeo's language servers for this project. Lines are 1-based. Name the symbol on its line (`symbol`), or give a 1-based `column`. Paths are relative to the project, or absolute. A file is opened with its language servers when asked about, so the first answer for a file nobody had open can be empty until its server has indexed it.
+- `allow_hosts` contains an invalid pattern '%1': %2. Hostnames only — no IP literals; leading-`*.` wildcards are supported (e.g. `*.example.com`).
 - a dev server session only says hello
 - a later subscribe replaced this one
 - a panel cannot bring Zeo forward
@@ -181,12 +245,16 @@
 - devtools_run event=%1 root=%2%3%4
 - devtools_threads event=%1 root=%2 %3
 - form property `%1` sets both `enum` and `oneOf`
+- gemini /auth
 - minSeverity must be one of %1, got %2
 - required form property `%1` has an unsupported type
 - run=%1 reason=outside_the_jail
 - terminal %1 is not shared with you (or was closed); list_terminals names the shared ones
 - the command has look-alike characters; allow it in Zeo
 - the panel moved to another project
+- this agent has no event "%1"; it runs %2
+- zeo-lsp has no tool %1
+- zeo-terminals has no tool %1
 
 # Written to the debugger's console, next to what the program prints.
 - Download and unpacking complete
@@ -198,7 +266,9 @@
 - Unpacking debug adapter...
 
 # The cause inside another message, or in the log alone.
+- %1 already exists
 - %1 contains an invalid environment variable name
+- %1 error at line %2
 - %1 files of %2 are found nowhere else
 - %1 holds %2 bytes, not %3
 - %1 holds more than %2 bytes
@@ -209,30 +279,49 @@
 - %1 is too large to check
 - %1 skills were dropped from the catalog because they exceeded the %2KB description budget:
 - %1 via %2 failed
+- %1 when creating directories %2
+- %1 when creating directory %2
+- %1. See https://zed.dev/docs/linux for troubleshooting steps.
+- %1: no matching file
+- %1: path is not valid UTF-8
+- , exit_code=%1
+- ; proceeding in current HEAD state.
 - Archived (%1)%2
 - Cannot create a sandbox for this command: %1
 - Code action '%1' was applied but made no changes.
+- Command %1 exited with %2 but environment was captured successfully. stderr: %3
+- Command %1 failed with %2. stdout: %3, stderr: %4
 - Command blocked by security rule for %1 tool
 - Command cancelled: user denied permission to run outside the sandbox (%1).
 - Command cancelled: user denied the requested sandbox permissions (%1).
 - Command output too long: showing only the first %1 bytes, truncated at the %2-byte limit.
+- Companion process exited abnormally with %1
 - Copied %1 to %2
 - Destination path %1 could not be resolved.
 - Destination path %1 was outside the project.
 - Expected model name to begin with %1, got: %2
+- Failed to create desktop capturer. Check that xdg-desktop-portal is installed and running.
 - Failed to deserialize response from %1: %2 (body: %3)
+- Failed to install %1: %2
+- Failed with nested error: %1
+- If that setting is yours, move it to your global git config (`git config --global`); if you don't recognize it, remove it from the repository's config, since a tool or checkout you don't trust may have written it.
 - Index %1 is out of range. There were %2 code action(s) available.
 - Invalid axis value: '%1'
 - Invalid model identifier format: `%1`. Expected `provider_id/model_id`
 - Line %1 is beyond the end of '%2' (file has %3 lines)
 - Moved %1 to %2
+- No accessibility tree has been built yet. The tree is only produced once assistive technology (e.g. a screen reader) is active for this window.
 - No changes were made. The language server could not rename '%1'.
 - No code actions available for '%1' at this location.
 - No definition found for '%1'.
+- No devcontainer-feature.json found in %1, no defaults to apply
 - No references found for '%1'.
 - OCI request to %1 returned HTTP %2: %3
 - PostToolUse hook feedback: %1
+- Request timed out after %1
 - SKILL.md file exceeds maximum size of %1KB
+- Screen sharing timed out waiting for the first frame. Check that xdg-desktop-portal and PipeWire are running, and that your portal backend matches your compositor.
+- Screen sharing was canceled, permission was denied, or the PipeWire connection failed. You can try again from the screen share button.
 - Sent non-successful output; cannot deserialize. StdErr: %1
 - Skill '%1' not found. Available skills: %2
 - Task '%1' uses unknown variables: %2
@@ -250,26 +339,54 @@
 - cannot copy %1 to %2: %3
 - cannot find the target directory above %1
 - claude_accounts settings: %1 entries
+- code action '%1' with title "%2" on server %3
 - could not list an entry of %1/: %2
+- could not parse: %1
 - could not watch %1: %2
 - current executable path contains invalid UTF-8: %1
+- dev container %1
 - didn't find an action named %1.
 - docker image %1 did not have expected configuration for a dev container
+- error opening [%1]: %2
 - exceeded the maximum of %1 redirects
+- expected two-element array of `[name, input]`, but the first element is not a string in %1.
+- expected two-element array of `[name, input]`. Instead found %1.
 - failed to connect: %1
 - failed to run command %1: %2
+- failed to start network proxy: %1
+- failure checking Node.js from `node.path` in settings (%1): %2
 - failure while checking system Node.js from PATH: %1
+- getting parent of %1
+- git command in %1 timed out
+- git config exited with %1: %2
+- hook_event=%1 source=%2 matcher=%3 outcome=%4 duration_ms=%5
 - invalid keystroke %1. %2
+- invalid protected file name %1: %2
 - jail state: %1
 - jail state: left at %1 (%2 exists)
 - kekkai policy: %1
 - kekkai policy: left at %1 (%2 exists)
+- local worktree %1 from directory %2
+- login shell exited with %1 but environment was captured successfully. stderr: %2
+- login shell exited with %1. stdout: %2, stderr: %3
 - max_tokens %1 exceeds the Converse limit of %2
+- not found: %1
+- path already exists: %1
+- paths::APP_NAME_LOWERCASE must match the binary name. Forks: update APP_NAME in crates/paths/src/paths.rs when renaming the binary.
+- program=%1 error=%2
+- project path not found for pasted selection %1
+- reason=%1, paths=%2, recent_paths=%3
+- reason=no_manifest path=%1
 - rsync is required for auto-updates but is not installed. %1
+- run=%1 error=%2
+- run=%1 result=%2
 - runs outside the jail: %1
 - sandbox path disallowing reads `%1` lies inside path allowing reads `%2`
 - sandbox write grant %1 is a symlink, not a directory
 - sandbox write grant %1 was redirected to %2
+- server %1, method %2, registration %3: %4
+- session=%1 reason=%2
+- skipped %1/%2 completions from %3 (server %4) out of expected range%5%6
 - sub-thread %1 of session %2
 - subagent %1 (task %2) of session %3
 - the %1 file expands past %2, the most opened as text
@@ -277,11 +394,14 @@
 - the config listing is %1 bytes or larger
 - the end of task %1 in session %2
 - the git config names a path Zeo cannot follow: %1
+- the input device %1
 - the start of task %1 in session %2
 - the tool call %1 that started task %2 in session %3
 - too many writable binds to validate (%1 > %2)
+- unknown error code %1
 - unrecognized chat completion stream chunk: %1
 - version %1 is newer than this Zeo
+- which took over %1
 - writable sandbox path `%1` overlaps protected path `%2`
 
 # The title of a tool's card, drawn as Markdown.
@@ -300,8 +420,10 @@
 - Bounds: ⌜%1 - %2⌟
 - Building remote binary from source for %1 with Zig
 - Building remote binary from source for %1 with xwin
+- Dev-only section used for debugging purposes.
 - Failed to create buffers for style editing: %1
 - Instance %1
+- Issue
 - No active completion
 - No active connection
 - No messages recorded yet
@@ -310,13 +432,24 @@
 - Overview
 - Performance metrics:
 - Reconnecting to %1
+- Save failed: %1
 - Size: %1
 - This is a longer piece of text that should wrap to multiple lines. It demonstrates how text behaves when it exceeds the width of its container.
 - This view lets you preview a range of UI elements across a theme. Use it for testing out changes to the theme.
+- Total Time
 - Typography
-- click to change min width
+- Will be removed on public release of the tabular data preview feature
 - notebook controls
+- order: %1
+
+# The key, as an action that types it and in the picture of a prediction.
 - tab
+
+# The body of a report to Zed's developers.
+- /sys/module/%1/version
+- Architecture: %1
+- Memory: %1
+- Zed: v%1 (%2) %3%4
 
 # Said by the command line, in a terminal.
 - Add to existing Zeo window (%1)
@@ -330,7 +463,9 @@
 - 1 file
 - Add %1
 - All paths except %1
+- Delete the %1 skill "%2"?
 - Discard %1 to %2 files and trash %3 files?
+- Duplicate %1 "%2".
 - Each entry must be an absolute path and grants write access to the whole subtree, except %1.
 - Editing %1 %2…
 - Failed to set breakpoints for %1%2
@@ -343,8 +478,10 @@
 - Show %1 more%2
 - Show %1 warning%2
 - There %1 %2 %3 with the same keystrokes.
+- This will move %1 to the trash. This skill is shared with other agent tools %2, so it will no longer be available to them either.
 - Toggle %1 Data Breakpoint
 - WebRTC repaired %1 in %2 %3
+- Your %1 file uses deprecated settings which can be automatically updated. A backup will be saved to `%2`
 - Your connection to %1 has been lost due to the server %2.%3
 - unrestricted except %1
 
@@ -441,6 +578,20 @@
 + workspace: %1's screen
 + workspace: Allow this operation for this resource from any requester.
 + workspace: Deny this operation for this resource from any requester.
++ settings_ui: Delete the global skill "%1"?
++ settings_ui: Delete the project skill "%1"?
++ settings_ui: Duplicate environment variable "%1".
++ settings_ui: Duplicate header "%1".
++ settings_ui: This will move %1 to the trash. This skill is shared with other agent tools on this machine, so it will no longer be available to them either.
++ settings_ui: This will move %1 to the trash. This skill is shared with other agent tools on the remote machine, so it will no longer be available to them either.
++ settings_ui: This will move %1 to the trash. This skill is shared with other agent tools used in this project, so it will no longer be available to them either.
++ zed: Your keymap file uses deprecated settings which can be automatically updated. A backup will be saved to `%1`
++ zed: Your settings file uses deprecated settings which can be automatically updated. A backup will be saved to `%1`
+
+# The panels, named after their types by the page that orders their buttons.
++ agent_tasks_panel: Agent Tasks Panel
++ containers_panel: Containers Panel
++ epic_panel: Epic Panel
 
 # A name that starts in lower case.
 + settings_ui: kyomei Program
@@ -448,3 +599,12 @@
 # Written by an agent, in its question before a rewind (claude-agent-acp-plus).
 + agent_ui: Conversation Only
 + agent_ui: Conversation and Files
+
+# Between angle brackets, for what a row does not have. `<null>`, the name of the action, stays.
++ keymap_editor: <global>
++ keymap_editor: <no arguments>
+
+# Why a cell did not run, kept by the notebook until it is drawn.
++ repl: the kernel is still starting
++ repl: the kernel is restarting
++ repl: the kernel is shut down

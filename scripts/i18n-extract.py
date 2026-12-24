@@ -33,8 +33,8 @@ import sys
 
 # `python3 -I` leaves the script's own folder out of the search.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from i18n_indirect import REVIEWED, STRING, bare_texts, indirect_texts  # noqa: E402
-from i18n_indirect import reads_as_text, reviewed  # noqa: E402
+from i18n_indirect import REVIEWED, STRING, bare_texts, closing, indirect_texts  # noqa: E402
+from i18n_indirect import named_texts, reads_as_text, reviewed  # noqa: E402
 from i18n_sources import rust_files, source_of, sources_of  # noqa: E402
 
 OUT = pathlib.Path("crates/zeo_i18n/locales/en-US/zed-core.ftl")
@@ -57,6 +57,11 @@ CONSTRUCTOR = re.compile(
     + r"|\b(?:title|description):\s*" + STRING
     + r"|\bname:\s*" + STRING + r"\.into\(\)"
 )
+# Zeo's own call for a text that no constructor takes to the catalog: whoever wrote it there says
+# that it is one, so "<no name>" and "(create)" need not read as text. A constant of the file too.
+TRANSLATED = re.compile(
+    r"\bzeo_text::translate\(\s*(?:SharedString::\w+\(\s*)?(?:" + STRING + r"|([A-Z][A-Z0-9_]+)\b)"
+)
 PROSE = re.compile(r'"((?:[A-Z][a-z]+(?: [A-Za-z0-9.,:;()\'/~?!-]+)+|[^"\n\\]*[a-z][.…?!]))"')
 NOT_TEXT_LINE = re.compile(
     r"\blog::|event=|anyhow!|\.context\(|\.with_context\(|expect\(|panic!|debug_assert|"
@@ -70,10 +75,13 @@ ESCAPES = {'\\"': '"', "\\\\": "\\", "\\'": "'"}
 # `actions!(namespace, [A, B])` and `#[action(namespace = n)] struct A`.
 ACTIONS_MACRO = re.compile(r"\bactions!\(\s*(\w+)\s*,\s*\[")
 ACTION_ATTR = re.compile(
-    # The attribute right before its item: only other attributes and doc comments between.
-    r"#\[action\(([^)]*)\)\]\s*(?:#\[[^\]]*\]\s*|///[^\n]*\n\s*)*"
-    r"(?:pub(?:\([^)]*\))?\s+)?(?:struct|enum)\s+(\w+)"
+    # The attribute right before its item: only other attributes and doc comments between. One of
+    # them can hold a list: `#[action(deprecated_aliases = ["pane::CloseInactiveItems"])]`.
+    r"#\[action\(([^)]*)\)\]\s*(?:#\[(?:[^\[\]]|\[[^\[\]]*\])*\]\s*|///[^\n]*\n\s*)*"
+    r"(?:pub(?:\([^)]*\))?\s+)?(?:struct|enum)\s+(\$?\w+)"
 )
+# A macro of the same file that declares actions: `split_structs!(SplitLeft => "...", ...)`.
+ACTIONS_OF_ITS_OWN = re.compile(r"\bmacro_rules!\s*(\w+)\s*(?=\{)")
 
 
 def humanize_action_name(name: str) -> str:
@@ -152,8 +160,15 @@ def action_parts(text: str):
     for args, ident in ACTION_ATTR.findall(text):
         namespace = re.search(r"\bnamespace\s*=\s*(\w+)", args)
         renamed = re.search(r'\bname\s*=\s*"([^"]+)"', args)
-        if namespace:
+        if namespace and not ident.startswith("$"):
             names.append(f"{namespace.group(1)}::{renamed.group(1) if renamed else ident}")
+    for macro in ACTIONS_OF_ITS_OWN.finditer(text):
+        declared = ACTION_ATTR.search(text[macro.end() : closing(text, macro.end())])
+        namespace = declared and re.search(r"\bnamespace\s*=\s*(\w+)", declared.group(1))
+        if namespace and declared.group(2).startswith("$"):
+            for call in re.finditer(rf"\b{macro.group(1)}!\s*(?=[(\[{{])", text):
+                body = text[call.end() : closing(text, call.end())]
+                names += [f"{namespace.group(1)}::{name}" for name in re.findall(r"\b([A-Z]\w*)\s*=>", body)]
     for name in names:
         humanized = humanize_action_name(name)
         if ": " in humanized:
@@ -183,7 +198,9 @@ def heck_title_case(text: str) -> str:
 
 
 ENUM_WITH_NAMES = re.compile(
-    r"#\[derive\([^\]]*\bVariantNames\b[^\]]*\)\][\s\S]{0,600}?\benum\s+\w+[^{]*\{"
+    # On the enum itself, or on the one of its variants alone: `strum_discriminants(derive(...))`.
+    r"#\[(?:strum_discriminants\()?derive\([^\]]*\bVariantNames\b[^\]]*\)\]"
+    r"[\s\S]{0,600}?\benum\s+\w+[^{]*\{"
 )
 
 
@@ -218,17 +235,21 @@ def enum_dropdown_labels(text: str):
 # which no id matches. Its template is stored with %1, %2... for the placeholders, in their
 # order, and core_text.rs fits an unknown text into the templates (0195).
 FORMAT = re.compile(r'\bformat!\(\s*"((?:[^"\\\n]|\\.)*)"')
-PLACEHOLDER = re.compile(r"\{[A-Za-z_0-9]*\}")
+PLACEHOLDER = re.compile(r"\{[A-Za-z_0-9]*(?::[^{}]*)?\}")
 
 
 def format_template(raw: str) -> str | None:
-    """`About {}` -> `About %1`; None when it is not prose a person reads, or holds a format
-    spec (`{:?}`), an escape or a literal % that the template syntax could not tell apart."""
-    if not PLACEHOLDER.search(raw) or re.search(r"\{[^}]*:[^}]*\}|\{\{|\}\}|%|\\", raw):
+    """`About {}` -> `About %1`; None when it is not prose a person reads, or holds what the
+    template syntax could not tell apart: a doubled brace, a `%` before a digit, an escape other
+    than a quote's (`Branch \\"{}\\" is not merged` is a sentence)."""
+    if not PLACEHOLDER.search(raw) or re.search(r'\{\{|\}\}|%\d|\\[^"]', raw):
         return None
     literal = PLACEHOLDER.sub("", raw)
     words = re.findall(r"[A-Za-z]{3,}", literal)
     if not words or not re.match(r"^[^A-Za-z]*[A-Z][a-z]", literal) and len(words) < 2:
+        return None
+    # What is formatted (`{error:#}`, `{:?}`) stands in sentences, and in ids: these have no space.
+    if ":" in "".join(PLACEHOLDER.findall(raw)) and " " not in literal.strip():
         return None
     count = iter(range(1, 100))
     return PLACEHOLDER.sub(lambda _: f"%{next(count)}", raw)
@@ -286,6 +307,17 @@ def fluent_safe(text: str) -> bool:
     )
 
 
+def translated_texts(text: str):
+    """The literals, or the constants of the same file, that `zeo_text::translate` is given."""
+    for match in TRANSLATED.finditer(text):
+        if match.group(2):
+            constant = re.search(rf"\b(?:const|static)\s+{match.group(2)}\s*:[^=;]*=\s*{STRING}", text)
+            if constant:
+                yield constant.group(1)
+        else:
+            yield match.group(1)
+
+
 def gathered(sources: dict[pathlib.PurePath, str]) -> dict[str, tuple[str, str]]:
     """What the second reading finds, the one of texts that take a detour or a second line."""
     found: dict[str, tuple[str, str]] = {}
@@ -311,7 +343,7 @@ def out_of_reach(tree: pathlib.Path, listed: pathlib.Path = REVIEWED) -> list[st
     none, _shown = reviewed(listed)
     found = []
     for rel, text in sources_of(tree).items():
-        for raw, line in bare_texts(text):
+        for raw, line in [*bare_texts(text), *named_texts(rel, text)]:
             count = iter(range(1, 100))
             value = PLACEHOLDER.sub(lambda _: f"%{next(count)}", raw)
             if value not in none:
@@ -339,21 +371,23 @@ def collect(tree: pathlib.Path, listed: pathlib.Path = REVIEWED) -> dict[str, tu
             if text[line_start : match.start()].lstrip().startswith("//"):
                 continue
             constructed.append(next(g for g in match.groups() if g is not None))
+        constructed += translated_texts(text)
         for raw in constructed:
             value = unescape(raw)
             if value is not None and fluent_safe(value):
                 found.setdefault(core_id(value), (value, crate))
+        before = ""
         for line in text.splitlines():
-            stripped = line.lstrip()
-            if stripped.startswith("//"):
+            above, before = before, line
+            if line.lstrip().startswith("//"):
                 continue
             candidates = []
             if not NOT_TEXT_LINE.search(line):
                 candidates.extend(match.group(1) for match in PROSE.finditer(line))
-                for match in FORMAT.finditer(line):
-                    template = format_template(match.group(1))
-                    if template:
-                        candidates.append(template)
+                # Where rustfmt broke the call, `.with_context(|| {` stands on the line above.
+                opened = above.rstrip().endswith(("(", "{")) and NOT_TEXT_LINE.search(above)
+                if not (opened and line.lstrip().startswith("format!(")):
+                    candidates.extend(filter(None, map(format_template, FORMAT.findall(line))))
             for raw in candidates:
                 value = unescape(raw)
                 if value is None or not fluent_safe(value):
@@ -396,11 +430,13 @@ def main() -> int:
     out = tree / OUT
     if "--check" in sys.argv:
         current = out.read_text(encoding="utf-8") if out.is_file() else ""
-        old = set(re.findall(r"^(zed-[0-9a-f]{16}) = ", current, re.M))
-        new = set(found)
+        shipped = dict(re.findall(r"^(zed-[0-9a-f]{16}) = (.*)$", current, re.M))
+        old, new = set(shipped), set(found)
         print(f"i18n-extract: {len(new)} strings; {len(new - old)} new, {len(old - new)} gone")
         for key in sorted(new - old, key=lambda k: found[k][0]):
             print(f"  new   {found[key][1]}: {found[key][0]}")
+        for text in sorted(shipped[key] for key in old - new):
+            print(f"  gone  {text}")
         bare = out_of_reach(tree)
         for text in bare:
             print(f"  bare  {text}")

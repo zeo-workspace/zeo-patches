@@ -3135,9 +3135,9 @@ test_i18n_check_unit_suite() {
 }
 
 test_i18n_extract_unit_suites() {
-	case_start "i18n-extract.py: its unit suites pass (i18n_extract_test.py, i18n_indirect_test.py)"
+	case_start "i18n-extract.py: its unit suites pass (i18n_{extract,indirect,sources}_test.py)"
 	local suite out status
-	for suite in i18n_extract_test.py i18n_indirect_test.py; do
+	for suite in i18n_{extract,indirect,sources}_test.py; do
 		status=0
 		out="$(python3 -I "${SCRIPTS}/${suite}" 2>&1)" || status=$?
 		assert_status 0 "${status}" || {

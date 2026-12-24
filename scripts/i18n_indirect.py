@@ -35,17 +35,21 @@ LITERAL = re.compile(STRING)
 FIRST = (
     "Label Headline ListHeader ListSubHeader SectionHeader LoadingLabel SpinnerLabel Chip ButtonLink"
     " ToggleButtonSimple ToggleButtonWithIcon ContextMenuEntry ContextMenuSubmenu ListBulletItem"
-    " StatusToast MessageNotification PromptButton SwitchField"
+    " StatusToast MessageNotification PromptButton"
 )
-SECOND = "Button Toast ConfiguredApiCard"
+SECOND = "Button Toast ConfiguredApiCard DropdownMenu TreeViewItem"
 SHOWS = re.compile(
     rf"\b(?P<first>(?:{'|'.join(FIRST.split())})::(?:new|ok|cancel)"
     r"|Tooltip::(?:text|simple|new|for_action|for_action_in|for_action_title|for_action_title_in)"
-    r"|zeo_text::translate)\s*\("
+    r"|KeybindingHint::with_(?:prefix|suffix)|zeo_text::translate)\s*\("
     rf"|\b(?P<second>(?:{'|'.join(SECOND.split())})::new)\s*\("
+    # An id, then the label and the description.
+    r"|\b(?P<labels>SwitchField::new)\s*\("
     r"|\b(?P<every>Tooltip::(?:with_meta|verbatim_with_meta|with_verbatim_meta)(?:_in)?)\s*\("
-    r"|\.(?P<method>label|tooltip_label|selected_label|title|description|headline|header|action"
-    r"|entry|toggleable_entry|submenu|link|placeholder_text|set_placeholder_text|prompt"
+    r"|\.(?P<method>label|tooltip_label|selected_label|button_label|dismiss_label"
+    r"|primary_action_label|secondary_action_label|title|description|headline|header|meta|suffix"
+    r"|entry|toggleable_entry|submenu(?:_with_icon|_with_colored_icon)?|link(?:_with_handler)?"
+    r"|action(?:_checked(?:_with_disabled)?)?|placeholder_text|set_placeholder_text|prompt"
     r"|primary_message|secondary_message|more_info_message)\s*\("
 )
 # `.header("Accept", "application/json")` belongs to an HTTP request, and it has two.
@@ -94,8 +98,22 @@ COMMON = set(
     " then_some read update new from get color size when child render iter next fmt default len".split()
 )
 DEEPEST = 3
-# Drawn as it is: `.child("Thinking")`, `.child(format!("Show {} more", n))`.
-BARE = re.compile(r"\.child\(\s*(?:SharedString::(?:from|new_static)\(\s*)?(?:format!\(\s*)?" + STRING)
+# Drawn as it is: `.child("Thinking")`, `.child(format!("Show {} more", n))`, a `StyledText` of it,
+# `"No message".into_any()`.
+AS_TEXT = r"\(\s*(?:SharedString::(?:from|new_static)\(\s*)?(?:format!\(\s*)?" + STRING
+BARE = re.compile(
+    rf"(?:\.child|\bStyledText::new){AS_TEXT}"
+    rf"|{STRING}(?:\.(?:into|to_string)\(\))?\.into_any(?:_element)?\(\)"
+)
+# Shows a name, with the letters of it that were searched for, and never asks the catalog.
+NAMES = re.compile(r"\bHighlightedLabel::(?:new|from_ranges)\s*\(")
+TRANSLATE = re.compile(r"\btranslate\s*\(")
+# The head of a table, one text for each column, and a variable: `.child(message)`.
+TABLE_HEAD = re.compile(r"\.header\(\s*vec!\[")
+DRAWN = re.compile(r"\.child\(\s*([a-z_]\w*)(?:\.(?:clone|into|to_string)\(\))*\s*\)")
+CALL = re.compile(r"([\w!]+)\s*\(")
+# What a value that is only a text may call. An element, whose first literal is its id, calls more.
+CONVERSIONS = set("new_static from into to_string to_owned clone format! Some".split())
 
 
 @dataclasses.dataclass(frozen=True)
@@ -155,9 +173,9 @@ def statement(text: str, start: int, until: str = ";") -> str:
     return text[start:at]
 
 
-def shown_literals(expression: str) -> list[str]:
-    """The literals of an expression that can be its value: not the pattern of an arm, not one
-    side of a comparison, not what a call that shows nothing is given."""
+def literals_at(expression: str) -> list[tuple[str, int]]:
+    """The literals of an expression that can be its value, each with its place: not the pattern
+    of an arm, not one side of a comparison, not what a call that shows nothing is given."""
     found, at = [], 0
     while at < len(expression):
         nothing = SHOWS_NOTHING.match(expression, at)
@@ -167,7 +185,7 @@ def shown_literals(expression: str) -> list[str]:
         elif literal:
             before, after = expression[:at].rstrip(), expression[literal.end() :].lstrip()
             if not after.startswith(("=>", "|", "==", "!=")) and not before.endswith(("==", "!=")):
-                found.append(literal.group(1))
+                found.append((literal.group(1), at))
             at = literal.end()
         elif expression.startswith("//", at):
             at = expression.find("\n", at) if "\n" in expression[at:] else len(expression)
@@ -176,11 +194,17 @@ def shown_literals(expression: str) -> list[str]:
     return found
 
 
+def shown_literals(expression: str) -> list[str]:
+    return [literal for literal, _at in literals_at(expression)]
+
+
 class Crate:
     """One crate's sources, and where each of its literals can go."""
 
-    def __init__(self, sources: dict[pathlib.PurePath, str]):
+    def __init__(self, sources: dict[pathlib.PurePath, str], near: bool = False):
         self.sources = sources
+        # Only through the variables of the same function.
+        self.near = near
         self.functions: dict[str, list[Function]] = collections.defaultdict(list)
         self.inside: dict[pathlib.PurePath, list[Function]] = collections.defaultdict(list)
         self.constants: dict[str, list[str]] = collections.defaultdict(list)
@@ -230,6 +254,8 @@ class Crate:
         if depth > DEEPEST:
             return found
         bare = LITERAL.sub('""', expression)
+        if self.near:
+            return found + self.values_in(bare, path, at, depth)
         for match in re.finditer(r"\b([A-Z][A-Z0-9_]{2,})\b(?!::|\()", bare):
             for value in self.constants.get(match[1], []):
                 found += shown_literals(value)
@@ -241,12 +267,13 @@ class Crate:
             found += self.fields.get(match[1], [])
         for match in WRITTEN.finditer(bare):
             found += self.displays.get(match[1], [])
+        return found + self.values_in(bare, path, at, depth)
+
+    def values_in(self, bare: str, path: pathlib.PurePath, at: int, depth: int) -> list[str]:
+        """What the variables of an expression, given without its literals, can hold."""
         function = self.function_at(path, at)
-        if function:
-            for match in NAME.finditer(bare):
-                if match[1] not in KEYWORDS:
-                    found += self.values_of(match[1], function, at, depth)
-        return found
+        names = [name for name in NAME.findall(bare) if name not in KEYWORDS] if function else []
+        return [text for name in names for text in self.values_of(name, function, at, depth)]
 
     def values_of(self, name: str, function: Function, at: int, depth: int) -> list[str]:
         """What the variable or the parameter `name` can hold at `at`."""
@@ -291,8 +318,8 @@ class Crate:
                     # The sample of a component, for the gallery that only a developer opens.
                     continue
                 given = arguments(text, match.end() - 1)
-                if match["second"]:
-                    given = given[1:2]
+                if match["second"] or match["labels"]:
+                    given = given[1 : 3 if match["labels"] else 2]
                 elif match["method"] in ONLY_ARGUMENT and len(given) > 1:
                     given = []
                 elif match["first"] or match["method"] and match["method"] not in EVERY_ARGUMENT:
@@ -361,14 +388,54 @@ def without_marked(text: str) -> str:
     return "\n".join(lines)
 
 
+def drawn_values(text: str):
+    """The literals, by their place, of each variable that is drawn and holds nothing but text."""
+    for match in DRAWN.finditer(text):
+        # The function around it starts at the last `fn` before; a closure is a part of it.
+        function = max(text.rfind("fn ", 0, match.start()), 0)
+        name = rf"\blet\s+(?:mut\s+)?{re.escape(match[1])}\s*(?::[^=;]*)?=(?!=)"
+        bindings = list(re.finditer(name, text[function : match.start()]))
+        if not bindings:
+            continue
+        start = function + bindings[-1].end()
+        value = statement(text, start)
+        if set(CALL.findall(LITERAL.sub('""', value))) <= CONVERSIONS:
+            # What `format!` is given shows as well, here.
+            for literal, at in literals_at(value.replace("format!(", " " * 7 + "(")):
+                yield literal, start + at
+
+
+def named_texts(path: pathlib.PurePath, text: str):
+    """(literal, its line) of each text of the interface's own among the names that a list marks
+    the searched letters of: `HighlightedLabel::new(if here { "open this directory" } ...)`."""
+    asked = [(match.start(), closing(text, match.end() - 1)) for match in TRANSLATE.finditer(text)]
+    for start, end in reversed(asked):
+        text = text[:start] + re.sub(r"[^\n]", " ", text[start:end]) + text[end:]
+    if not NAMES.search(text):
+        return
+    # What `format!` is given shows as well, here.
+    file = Crate({path: text.replace("format!(", " " * 7 + "(")}, near=True)
+    for match in NAMES.finditer(text):
+        for given in arguments(file.sources[path], match.end() - 1)[:1]:
+            for literal in dict.fromkeys(file.literals(given, path, match.start())):
+                if reads_as_text(re.sub(r"\{[^}]*\}", "", literal)):
+                    yield literal, text.count("\n", 0, match.start()) + 1
+
+
 def bare_texts(text: str):
     """(literal, its line) of each text that an element of this file gets as it is."""
-    for match in BARE.finditer(text):
-        start = text.rfind("\n", 0, match.start()) + 1
-        if text[start : match.start()].lstrip().startswith("//"):
+    found = {(match[match.lastindex], match.start()) for match in BARE.finditer(text)}
+    for match in TABLE_HEAD.finditer(text):
+        head = text[match.end() - 1 : closing(text, match.end() - 1)]
+        found |= {(title[1], match.end() - 1 + title.start()) for title in LITERAL.finditer(head)}
+    found |= set(drawn_values(text))
+    for literal, at in sorted(found, key=lambda pair: pair[1]):
+        start = text.rfind("\n", 0, at) + 1
+        if text[start:at].lstrip().startswith("//"):
             continue
-        if re.search(r"[A-Za-z]{3,}", match[1]) and ":" not in "".join(re.findall(r"\{[^}]*\}", match[1])):
-            yield match[1], text.count("\n", 0, match.start(1)) + 1
+        placeholders = "".join(re.findall(r"\{[^}]*\}", literal))
+        if re.search(r"[A-Za-z]{3,}", re.sub(r"\{[^}]*\}", "", literal)) and ":" not in placeholders:
+            yield literal, text.count("\n", 0, at) + 1
 
 
 def reads_as_text(text: str) -> bool:

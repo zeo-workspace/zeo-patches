@@ -124,6 +124,39 @@ class DetourTest(unittest.TestCase):
         """
         self.assertEqual(self.shown(code), {"Shown"})
 
+    def test_a_switch_shows_its_label_and_its_description(self):
+        code = """
+        fn render() {
+            SwitchField::new("the-id", Some("Word Wrap"), Some("Long lines".into()), state, toggle);
+        }
+        """
+        self.assertEqual(self.shown(code), {"Word Wrap", "Long lines"})
+
+    def test_a_label_behind_an_id(self):
+        code = """
+        fn render() {
+            DropdownMenu::new("The Id", "Pick One", menu);
+            TreeViewItem::new("Another Id", name.unwrap_or("Untitled"));
+        }
+        """
+        self.assertEqual(self.shown(code), {"Pick One", "Untitled"})
+
+    def test_what_stands_beside_the_main_text(self):
+        code = """
+        fn render() {
+            KeybindingHint::with_prefix("Next page:", binding, color).suffix("to go on");
+            Tooltip::new(title).meta(if here { "Click to open" } else { "Not here" });
+            AlertModal::new("The Id").dismiss_label("Keep it off");
+            menu.action_checked("Show Hidden", action, checked);
+            menu.submenu_with_icon("More Of It", IconName::Dash, build);
+        }
+        """
+        self.assertEqual(
+            self.shown(code),
+            {"Next page:", "to go on", "Click to open", "Not here", "Keep it off"}
+            | {"Show Hidden", "More Of It"},
+        )
+
     def test_the_sample_of_a_component_is_not_shown(self):
         code = """
         fn preview(_: &mut Window) -> AnyElement { Label::new("Sample") }

@@ -36,8 +36,15 @@ bumps inside a range are summarised rather than listed one by one.
 - **`i18n-extract.py` finds the texts that take a detour.** It saw a text written where it is drawn, and one
   that reads as a sentence; about 300 short ones ("Changes", "Pinned", "Don't Save") came through a
   variable, a constant, a field or a function, and stayed English in fifteen languages. `i18n_indirect.py`
-  follows those, `i18n_sources.py` says which files are read (no tests, no program without a window) and
-  reads `\u{2026}` as the character. A text of several lines gives an entry for each.
+  follows those, `i18n_sources.py` says which files are read (no tests, no program without a window, no
+  words of the component gallery) and reads `\u{2026}` as the character. A text of several lines gives an
+  entry for each.
+- **And the sentences whose code does not look like one.** Four forms, about 150 texts, found by writing down
+  every text a debug build drew in 29 scenes and reading what the catalog had not answered: a literal that
+  goes on in the next line (`\` at the end of this one); a template with a quote or a formatted value
+  (`Branch \"{}\" is not fully merged`, `Could not open the log: {error:#}`); an enum named after the
+  variants of another (`strum_discriminants`); an action that a macro of its own declares. A template under
+  `.with_context(|| {` only feeds an error, and is left out.
 - **`i18n-reviewed.txt`, written by hand:** a literal that is no text of the interface, and a text of the
   interface that no literal holds ("1 hour ago"). `check-strings.sh` is exact now: 0 new, 0 gone and 0 bare,
   or it exits 1 and names each. "bare" is a text an element draws as it is, where the catalog has no say:

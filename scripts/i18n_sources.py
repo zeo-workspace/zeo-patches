@@ -17,11 +17,11 @@ NOT_A_BRACE = re.compile(
 WITHOUT_WINDOW = set(
     "ui_macros benchmarks collab edit_prediction_cli edit_prediction_metrics eval_cli eval_utils"
     " extension_cli http_proxy remote_server sandbox_linux sandbox_linux_test streaming_diff"
-    " system_specs zeo_browser_host ztracing".split()
+    " zeo_browser_host ztracing".split()
 )
 # zeo_i18n has its own catalog; the component galleries show sample text nobody translates; a
 # program of the command line and a measurement have no window.
-SKIP_CRATES = {"zeo_i18n", "component_preview", "picker_preview"} | WITHOUT_WINDOW
+SKIP_CRATES = {"zeo_i18n", "component", "component_preview", "picker_preview"} | WITHOUT_WINDOW
 
 # An inline test module: `#[cfg(test)]`, maybe more attributes over several lines (remote_server's
 # tcp.rs puts a multi-line `#[expect(..., reason = "...")]` there), then `mod name {`.
@@ -33,6 +33,8 @@ TEST_MODULE = re.compile(
     r"[ \t]*(?:pub(?:\([^)]*\))?\s+)?mod \w+\s*\{",
     re.M,
 )
+# `Component::description`: what the gallery says of a component, to who writes the program.
+OF_THE_GALLERY = re.compile(r"\bfn description\(\) -> [^{;]*\{")
 
 
 def strip_test_modules(text: str) -> str:
@@ -44,10 +46,15 @@ def strip_test_modules(text: str) -> str:
     and the code after it is scanned like the rest. A module whose brace never closes is cut to
     the end, as before.
     """
+    return without_blocks(text, TEST_MODULE)
+
+
+def without_blocks(text: str, opening: re.Pattern) -> str:
+    """The file without each block that `opening` starts; it matches to the block's `{`."""
     out = []
     position = 0
     while True:
-        match = TEST_MODULE.search(text, position)
+        match = opening.search(text, position)
         if not match:
             out.append(text[position:])
             return "".join(out)
@@ -68,10 +75,23 @@ def strip_test_modules(text: str) -> str:
         position = scan
 
 
+def on_one_line(text: str) -> str:
+    """The source with each text that goes on in the next line (`\\` at the end of this one) on the
+    line it starts on, as it is read. What follows it keeps its line."""
+
+    def joined(token: re.Match) -> str:
+        lines = token[0].count("\n") if token[0].startswith('"') else 0
+        return re.sub(r"(?<!\\)((?:\\\\)*)\\\n\s*", r"\1", token[0]) + "\n" * lines if lines else token[0]
+
+    return NOT_A_BRACE.sub(joined, text)
+
+
 def source_of(rs: pathlib.Path) -> str:
-    """The file as the patterns read it: without its test modules, and with the character in the
-    place of its escape (`"Edit Description\\u{2026}"`), whose braces would pass for a value's."""
+    """The file as the patterns read it: without its test modules and the words of the gallery, each
+    text on one line, and with the character in the place of its escape
+    (`"Edit Description\\u{2026}"`), whose braces would pass for a value's."""
     text = strip_test_modules(rs.read_text(encoding="utf-8", errors="replace"))
+    text = on_one_line(without_blocks(text, OF_THE_GALLERY))
 
     def character(escape: re.Match) -> str:
         read = chr(int(escape[1], 16))
