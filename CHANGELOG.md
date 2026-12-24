@@ -31,6 +31,24 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+Series `zeo-0.68.0_p20261222` (the number is provisional) on Zed `f8d55a03`, GPUI `ae352876`, as 0.67.0:
+622 patches, the 0.67.0 series, nothing dropped, plus 9: `0663`-`0671`. Next free number: `0672`. Not
+released.
+
+### Series
+
+- `0666` -- new, ungrouped, after `0614`: `App::open_url` is the one place that decides what a link may open.
+  The reading of an address moved from `0614`'s crate to `util`, and `0485` and `0634` meet other lines.
+- `0668`, `0669` -- new, ungrouped, after `0652`: texts that never asked the catalog, and 546 more in each of
+  the sixteen catalogs. `0256`, `0365` and `0415` no longer take away or add texts that the extraction of their
+  time saw wrongly.
+- `0670` -- new, ungrouped, after `0459`: the five ports of a kernel. **A defect of Zed's own, with no issue
+  there** (searched on 2026-12-23); drop it when Zed holds the ports together.
+- `0671` -- new (`kyomei`, after `0657`): the state of an account's login. `0658` uses it.
+- `0663`-`0665` -- new (`containers`, after `0656`).
+- `0667` -- new (`kekkai`, after `0647`): **leaves only after ai-jail has its report.**
+- Corrected in place: `0182`, `0313`, `0658` (a text each), `0590` (an unused `mut` on Windows), `0614`.
+
 ### Tooling
 
 - **`i18n-extract.py` finds the texts that take a detour.** It saw a text written where it is drawn, and one

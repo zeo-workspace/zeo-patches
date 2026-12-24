@@ -28,7 +28,7 @@ description = "unused — the default rule set is what scans"
 regex = '''\$^'''
 
 [allowlist]
-description = "public values: RFC 6455 §1.3's example Sec-WebSocket-Key; Microsoft's generic Windows 11 install keys"
+description = "public values: RFC 6455 §1.3's example Sec-WebSocket-Key; Microsoft's generic Windows 11 install keys; the name of a line in a catalog"
 # A Sec-WebSocket-Key is a handshake nonce: sent in the clear, echoed back
 # hashed, public by construction. This particular one is the specification's own
 # sample value, which is why it appears in a test handshake rather than a
@@ -46,4 +46,8 @@ regexes = [
   # the guest and never reaches this repository.
   '''YTMG3-N6DKC-DKB77-7M9GH-8HVX7''',
   '''VK7JG-NPHTM-C97JM-9MPGT-3V66T''',
+  # The name of a line in the interface's catalogs: a hash of the English text "Exact line match", which stands
+  # beside it. In five languages the line above ends in "tokens:", so in patch 0669, which takes both lines
+  # away, the name reads as the value of a token (2026-12-23).
+  '''zed-cc1a9c5783a6991b''',
 ]
