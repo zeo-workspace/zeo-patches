@@ -1001,7 +1001,7 @@ index 3f4d695..aea4b6b 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/en-US/zed-core.ftl b/crates/zeo_i18n/locales/en-US/zed-core.ftl
-index 928baad..dd5c3ee 100644
+index e4e2cce..7962c60 100644
 --- a/crates/zeo_i18n/locales/en-US/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/en-US/zed-core.ftl
 @@ -111,8 +111,12 @@ zed-901f53d2e4ff9a3f = Terminal (%1 lines)
@@ -1362,9 +1362,9 @@ index 928baad..dd5c3ee 100644
  # agent_ui
  zed-ffc0beb846f80e87 = You can discard this interrupted partial edit and restore the original file content.
  # agent_ui
-@@ -2881,12 +2819,6 @@ zed-c9172948c7ea4a18 = Zeo sent a message too large to relay
+@@ -2883,12 +2821,6 @@ zed-29cfb8b467551403 = accept predicted word
  # agent_ui
- zed-29cfb8b467551403 = accept predicted word
+ zed-f91880e4141b4860 = accept suggested prompt
  # agent_ui
 -zed-58b29915d746f63d = agent-license-%1
 -# agent_ui
@@ -1375,7 +1375,7 @@ index 928baad..dd5c3ee 100644
  zed-6820ce531af6449d = agent_context_menu-%1
  # agent_ui
  zed-68d19fc7b1b8b43a = ai-memory %1 is reachable at %2 · %3: %4 pages
-@@ -2931,10 +2863,6 @@ zed-78aa9339b805b3dd = copy-read-file-output-%1-%2
+@@ -2933,10 +2865,6 @@ zed-78aa9339b805b3dd = copy-read-file-output-%1-%2
  # agent_ui
  zed-a2088bcf2e3efd81 = cycle mode selector
  # agent_ui
@@ -1386,7 +1386,7 @@ index 928baad..dd5c3ee 100644
  zed-a632cf353045357b = cycle response speed
  # agent_ui
  zed-624f86d4e5e64d33 = cycle thinking effort
-@@ -3203,10 +3131,6 @@ zed-c8f8c6c8f1795b45 = thread=%1 reason=%2 ms=%3
+@@ -3205,10 +3133,6 @@ zed-c8f8c6c8f1795b45 = thread=%1 reason=%2 ms=%3
  # agent_ui
  zed-2f154043985f55ad = thread=%1 reason=not_found
  # agent_ui
@@ -1397,7 +1397,7 @@ index 928baad..dd5c3ee 100644
  zed-3ec1008b0c8566c5 = toggle
  # agent_ui
  zed-76f3a15b4dc503e6 = toggle command pattern
-@@ -3409,9 +3333,13 @@ zed-3ac42a753621e534 = view release notes
+@@ -3411,9 +3335,13 @@ zed-3ac42a753621e534 = view release notes
  # auto_update
  zed-2f6690353c8b1a43 = zed%1.app
  # auto_update_helper
@@ -1413,7 +1413,7 @@ index 928baad..dd5c3ee 100644
  # auto_update_ui
  zed-d6adfbed133f1bee = Built on DeltaDB, so your threads and code stay in sync across machines and teammates.
  # auto_update_ui
-@@ -3489,6 +3417,8 @@ zed-a35ad73a3d17f22c = Switch Direction
+@@ -3491,6 +3419,8 @@ zed-a35ad73a3d17f22c = Switch Direction
  # claude_code_ide
  zed-c01c2b4011c50bdf = %1.lock.tmp
  # claude_code_ide
@@ -1422,7 +1422,7 @@ index 928baad..dd5c3ee 100644
  zed-aaf0fede205933dc = Check if a document has unsaved changes (is dirty)
  # claude_code_ide
  zed-334548073d1b7332 = Claude proposes changes to %1
-@@ -3538,6 +3468,8 @@ zed-f825bf4b51a7b4ae = %1 is not a JSON object
+@@ -3540,6 +3470,8 @@ zed-f825bf4b51a7b4ae = %1 is not a JSON object
  zed-9f5de78905264ee4 = %1: mcpServers is not an object
  # claude_home
  zed-ee4319968db32d89 = mcpServers
@@ -1431,7 +1431,7 @@ index 928baad..dd5c3ee 100644
  # cli
  zed-2838324d0a169b17 = %1 --system-specs
  # cli
-@@ -4873,8 +4805,6 @@ zed-af76171907e327bc = Expanding to ancestor reached the top node, so using defa
+@@ -4875,8 +4807,6 @@ zed-af76171907e327bc = Expanding to ancestor reached the top node, so using defa
  # diagnostics
  zed-ad963345615ebc74 = Include Warnings
  # diagnostics
@@ -1440,7 +1440,7 @@ index 928baad..dd5c3ee 100644
  zed-6a2f1d2024e78907 = Next Diagnostic
  # diagnostics
  zed-4a862bd274857950 = No errors in
-@@ -6094,8 +6024,8 @@ zed-b247b2c0e46aee9f = record etw trace with heap tracing
+@@ -6096,8 +6026,8 @@ zed-b247b2c0e46aee9f = record etw trace with heap tracing
  zed-f9c68b695872f233 = save etw trace
  # etw_tracing
  zed-1b9ee2a08843c522 = zed-etw-%1.sock
@@ -1451,7 +1451,7 @@ index 928baad..dd5c3ee 100644
  # extension
  zed-1c6c517c927592d5 = -Wl,--export=tree_sitter_%1
  # extension_api
-@@ -7586,634 +7516,6 @@ zed-1cd68f8b8a092dea = %1/v1beta/models/%2:streamGenerateContent?alt=sse&key=%3
+@@ -7588,634 +7518,6 @@ zed-1cd68f8b8a092dea = %1/v1beta/models/%2:streamGenerateContent?alt=sse&key=%3
  zed-18b9ce48746538cf = API key not valid.
  # google_ai
  zed-ed4e0c95a262336d = Tool responded with an image
@@ -2086,7 +2086,7 @@ index 928baad..dd5c3ee 100644
  # grammars
  zed-73e77b466cc3bf64 = %1/config.toml
  # hang_telemetry
-@@ -8493,8 +7795,6 @@ zed-2ef87d9fdc862c36 = No API key is configured for %1. Add your key in Settings
+@@ -8495,8 +7797,6 @@ zed-2ef87d9fdc862c36 = No API key is configured for %1. Add your key in Settings
  # language_model
  zed-b1a54422f7ac2a19 = Provider and model ids can't be empty: `%1`
  # language_model
@@ -2095,7 +2095,7 @@ index 928baad..dd5c3ee 100644
  zed-794d9e9d90d19d7d = The API key for %1 is invalid or has expired. Update your key in Settings > AI > LLM Providers to continue.
  # language_model_core
  zed-539fe6706c3a3120 = Google AI
-@@ -8521,8 +7821,6 @@ zed-e41e23a4088749bf = Unfavorite Model
+@@ -8523,8 +7823,6 @@ zed-e41e23a4088749bf = Unfavorite Model
  # language_models
  zed-56b4924fb2826ff0 = %1/models?include_mappings=true
  # language_models
@@ -2104,7 +2104,7 @@ index 928baad..dd5c3ee 100644
  zed-1d7e37d704596720 = %1_API_KEY
  # language_models
  zed-9d7ffe12caefa55e = A custom endpoint is configured.
-@@ -9234,12 +8532,6 @@ zed-d80d8ab5e5f667d3 = select first
+@@ -9236,12 +8534,6 @@ zed-d80d8ab5e5f667d3 = select first
  zed-1796480723024ec7 = select last
  # menu
  zed-413acc072e2fc1d7 = select parent
@@ -2117,7 +2117,7 @@ index 928baad..dd5c3ee 100644
  # migrator
  zed-ceba898dd5db45d1 = /* Duplicated key auto-commented: %1 */
  # migrator
-@@ -9779,6 +9071,8 @@ zed-88e227cf305db6db = Switch source header
+@@ -9781,6 +9073,8 @@ zed-88e227cf305db6db = Switch source header
  # project
  zed-7a5abbc7001612a7 = The Claude Code terminal UI in the agent panel (needs the claude CLI installed)
  # project
@@ -2126,7 +2126,7 @@ index 928baad..dd5c3ee 100644
  zed-928e7f17175659d9 = There should not be an existing snapshot for a newly inserted buffer
  # project
  zed-961ac5dc59ebc28d = This should never happen since we passed true into fetch commit data
-@@ -10008,10 +9302,6 @@ zed-defb7ba6c518eee5 = trash
+@@ -10010,10 +9304,6 @@ zed-defb7ba6c518eee5 = trash
  zed-b9712810f0c4ee11 = Search project symbols...
  # prompt_store
  zed-3e178098bb55daf3 = Commit message
@@ -2137,7 +2137,7 @@ index 928baad..dd5c3ee 100644
  # recent_projects
  zed-e0a54d6bf310210c = %1 contains a Dev Container configuration file. Would you like to re-open it in a container?
  # recent_projects
-@@ -10199,10 +9489,14 @@ zed-3012a6a6b94e8900 = Port forwarding is not supported by docker exec
+@@ -10201,10 +9491,14 @@ zed-3012a6a6b94e8900 = Port forwarding is not supported by docker exec
  # remote
  zed-414a32fe89f64147 = Remote Connection Established
  # remote
@@ -2152,7 +2152,7 @@ index 928baad..dd5c3ee 100644
  zed-b0f3f720d81f0e9a = Uploading remote development server
  # remote
  zed-388356df0fd19cf1 = Uploading remote server
-@@ -11089,6 +10383,8 @@ zed-a4823ca45071c742 = ACP Docs
+@@ -11091,6 +10385,8 @@ zed-a4823ca45071c742 = ACP Docs
  # settings_ui
  zed-09085b07b5a0de5f = AI
  # settings_ui
@@ -2161,7 +2161,7 @@ index 928baad..dd5c3ee 100644
  zed-15d0c0657c1ee08c = API Key
  # settings_ui
  zed-63e0e52c8b000c8c = API Key Configured
-@@ -11343,8 +10639,6 @@ zed-ca483c1eee442882 = Choose whether to use the selected light or dark icon the
+@@ -11345,8 +10641,6 @@ zed-ca483c1eee442882 = Choose whether to use the selected light or dark icon the
  # settings_ui
  zed-03965f77b862011d = Choose whether to use the selected light or dark theme or to follow your OS appearance configuration.
  # settings_ui
@@ -2170,7 +2170,7 @@ index 928baad..dd5c3ee 100644
  zed-fcba453085baaffa = Claude Code Hooks For The Zed Agent
  # settings_ui
  zed-e2e79f2333e43ece = Close Idle Terminals
-@@ -12087,6 +11381,8 @@ zed-011fe5b7956b2d9d = If any of these regexes match, the tool action will be de
+@@ -12091,6 +11385,8 @@ zed-011fe5b7956b2d9d = If any of these regexes match, the tool action will be de
  # settings_ui
  zed-250247c40cc85624 = Image Viewer
  # settings_ui
@@ -2179,7 +2179,7 @@ index 928baad..dd5c3ee 100644
  zed-deb6cbedb72e2345 = Import from URL
  # settings_ui
  zed-17a6de587f0c2d5d = Inactive Opacity
-@@ -12507,6 +11803,8 @@ zed-b87fc2c588ca7c33 = Private Files
+@@ -12511,6 +11807,8 @@ zed-b87fc2c588ca7c33 = Private Files
  # settings_ui
  zed-aba3a685c1e2fe18 = Private Window
  # settings_ui
@@ -2188,7 +2188,7 @@ index 928baad..dd5c3ee 100644
  zed-d562ca4f8de7270c = Project Panel Button
  # settings_ui
  zed-a6e01948e9a285a1 = Project Panel Default Width
-@@ -13301,6 +12599,8 @@ zed-916d005c967fec43 = Tool Permissions
+@@ -13307,6 +12605,8 @@ zed-916d005c967fec43 = Tool Permissions
  # settings_ui
  zed-24c4a77adbded558 = Toolbar
  # settings_ui
@@ -2197,7 +2197,7 @@ index 928baad..dd5c3ee 100644
  zed-4b2eb5f0de44ec5a = Tree View
  # settings_ui
  zed-770870a369dccfac = UI Font
-@@ -13907,6 +13207,8 @@ zed-f6097b54daebbd71 = panel-button-order-down-%1
+@@ -13917,6 +13217,8 @@ zed-f6097b54daebbd71 = panel-button-order-down-%1
  # settings_ui
  zed-5fe6adcb53253ad2 = panel-button-order-up-%1
  # settings_ui
@@ -2206,7 +2206,7 @@ index 928baad..dd5c3ee 100644
  zed-480255cd54bd55fb = reasoning-effort-selector-%1
  # settings_ui
  zed-3398b362c9721d68 = reset-api-key-%1
-@@ -13921,6 +13223,10 @@ zed-70b068481e8a32c5 = sandbox-path-delete-%1
+@@ -13931,6 +13233,10 @@ zed-70b068481e8a32c5 = sandbox-path-delete-%1
  # settings_ui
  zed-b6b3bab9a5e1f665 = save skill
  # settings_ui
@@ -2217,7 +2217,7 @@ index 928baad..dd5c3ee 100644
  zed-fb009a86a2190bd1 = to generate an API key.
  # settings_ui
  zed-bf17e41ecb41b72c = toggle focus nav
-@@ -16189,6 +15495,8 @@ zed-1fb51c8ee82ef7f9 = Deny this operation for this resource from any requester.
+@@ -16199,6 +15505,8 @@ zed-1fb51c8ee82ef7f9 = Deny this operation for this resource from any requester.
  # workspace
  zed-355b21b89ce5d9c5 = Details
  # workspace
@@ -2226,7 +2226,7 @@ index 928baad..dd5c3ee 100644
  zed-4c25809a99bd7ce8 = Disabled Text
  # workspace
  zed-9b7a0d122f57f374 = Discard Edits
-@@ -16347,7 +15655,7 @@ zed-21d4479c5e911c88 = Restricted Mode prevents:
+@@ -16357,7 +15665,7 @@ zed-21d4479c5e911c88 = Restricted Mode prevents:
  # workspace
  zed-a966235da92c39f5 = Return to Onboarding
  # workspace
@@ -2235,7 +2235,7 @@ index 928baad..dd5c3ee 100644
  # workspace
  zed-a67bbd19570dac00 = Right dock
  # workspace
-@@ -16675,6 +15983,8 @@ zed-bd21a9e522dff1ba = screen share
+@@ -16685,6 +15993,8 @@ zed-bd21a9e522dff1ba = screen share
  # workspace
  zed-96ceb9da2cf02261 = send keystrokes
  # workspace
@@ -2244,7 +2244,7 @@ index 928baad..dd5c3ee 100644
  zed-b51544eb3cef76dd = share project
  # workspace
  zed-c873a17dc49671d0 = show welcome
-@@ -17261,8 +16571,6 @@ zed-f6864b1452c5e5b3 = increase ui font size
+@@ -17271,8 +16581,6 @@ zed-f6864b1452c5e5b3 = increase ui font size
  # zed_actions
  zed-1f8021bd1d43cd6a = inject fling
  # zed_actions

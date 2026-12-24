@@ -1631,6 +1631,12 @@
 0570-agent-ui-the-sub-threads-panel-closes-with-escape-and-gives-the-focus-back.patch
 # 0653 (0.67.0): 0652 for the lines of the agent's side: titles, tags, tasks and their output, commands. On 0652.
 0653-agent-ui-sidebar-what-a-thread-a-tag-a-task-or-a-command-is-called-is-never-translated.patch
+# 0672 (disc, Zed #65983, operator 2026-12-24): project_panel.double_click_opens_default_app, off by default; a file
+# the editor refuses as binary goes to the system's app on a double click, and a program never does. On 0445.
+0672-project-panel-worktree-settings-ui-a-double-click-opens-a-binary-file-in-the-system-s-app.patch
+# 0673 (disc, Zed #68452, operator 2026-12-24): agent.prompt_suggestions, off by default; the prompt the agent
+# predicts is the empty composer's placeholder, and Tab puts it in. Needs Plus after 0.45.1 to show anything. On 0385.
+0673-acp-thread-agent-servers-agent-ui-the-prompt-the-agent-suggests-in-the-empty-composer.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch
@@ -2229,6 +2235,9 @@
 # 0609 (0.67.0): "Devtools threads only" (0063) is a filter, so the limit of 0607 is off while it is on. On 0063
 # and 0607.
 0609-sidebar-the-devtools-filter-lists-every-devtools-thread-whatever-the-limit-per-project.patch
+# 0674 (disc, Zed #66551, operator 2026-12-24): zeo --threads, --thread and --send, over the bridge's socket; the
+# new kind of client never approves anything. On 0052, 0058 and 0063, whose list of clients it joins, so in this group.
+0674-cli-agent-ui-devtools-bridge-list-follow-and-message-an-agent-thread-from-a-terminal.patch
 
 # @feature: claude-code-ide
 # 0477 (0.64.1): the Claude Code integration keeps accepting after a failed connection and serves

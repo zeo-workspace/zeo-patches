@@ -485,6 +485,14 @@
 - Your connection to %1 has been lost due to the server %2.%3
 - unrestricted except %1
 
+# What the `zeo` command prints in a terminal, and an error of the bridge's protocol (0674).
+- Zeo asks in its window whether the terminal may use your agent threads.
+- The agent asks something in Zeo.
+- The agent is working: Zeo sends the message after this turn.
+- The agent waits for your answer in Zeo.
+- The agent waits for your answer in Zeo: %1
+- a terminal session lists threads, follows one and sends to it
+
 # The number of something, or the word that changes with it.
 + agent_ui: 1 tool call
 + agent_ui: %1 tool calls

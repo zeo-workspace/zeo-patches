@@ -32,7 +32,7 @@ bumps inside a range are summarised rather than listed one by one.
 ## [Unreleased]
 
 Series `zeo-0.68.0_p20261222` (the number is provisional) on Zed `f8d55a03`, GPUI `ae352876`, as 0.67.0:
-622 patches, the 0.67.0 series, nothing dropped, plus 9: `0663`-`0671`. Next free number: `0672`. Not
+625 patches, the 0.67.0 series, nothing dropped, plus 12: `0663`-`0674`. Next free number: `0675`. Not
 released.
 
 ### Series
@@ -47,6 +47,15 @@ released.
 - `0671` -- new (`kyomei`, after `0657`): the state of an account's login. `0658` uses it.
 - `0663`-`0665` -- new (`containers`, after `0656`).
 - `0667` -- new (`kekkai`, after `0647`): **leaves only after ai-jail has its report.**
+- `0672` -- new (`claude-agent-acp-plus`, after `0653`), Zed discussion #65983: a double click in the project panel
+  opens a binary file in the system's app. Off by default.
+- `0673` -- new (`claude-agent-acp-plus`, after `0672`), Zed discussion #68452: the prompt an agent suggests, in the
+  empty composer. Off by default. **Shows nothing with a Plus adapter that does not send one:** the adapter's half is
+  the local branch `feat/prompt-suggestions` (`25b031c`), and needs an adapter release after 0.45.1.
+  It also corrects **a defect of Zed's own**, seen on screen only: an editor that grows with its text did not wrap a
+  placeholder set later (`AutoHeightLayoutKey`). Drop that hunk when Zed holds the placeholder in the key.
+- `0674` -- new (`devtools-panel`, after `0609`), Zed discussion #66551: `zeo --threads`, `--thread` and `--send`. It
+  sits in that group because it extends the list of clients `0063` made; without that `USE` the command is not there.
 - Corrected in place: `0182`, `0313`, `0658` (a text each), `0590` (an unused `mut` on Windows), `0614`.
 
 ### Tooling
