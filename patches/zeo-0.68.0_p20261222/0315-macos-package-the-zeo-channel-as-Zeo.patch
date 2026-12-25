@@ -45,6 +45,11 @@ Not proven here: bundle-mac runs only on macOS. Run on Linux: the version
 and Info.plist steps, extracted from the script, on copies of the real
 files; cli and install_cli type-check for aarch64-apple-darwin
 (darwin-check.sh). The first full proof is the macOS build (P4/P5).
+
+2026-12-25: mac_only_instance.rs knows the channel. It matches on every
+ReleaseChannel, so the zed binary did not compile for macOS since 0021; no
+check had reached that crate until darwin-check.sh did. Zeo gets a port and a
+handshake of its own, so it never takes a running Zed for itself.
 ---
 
 diff --git a/crates/cli/src/main.rs b/crates/cli/src/main.rs
@@ -306,3 +311,23 @@ index 1eddc22..cb395b4 100755
 +    sign_binary "target/$target_triple/release/remote-server"
 +    gzip -f --stdout --best target/$target_triple/release/remote-server > target/zed-remote-server-macos-$arch_suffix.gz
 +fi
+diff --git a/crates/zed/src/zed/mac_only_instance.rs b/crates/zed/src/zed/mac_only_instance.rs
+index eec89de..dac9abc 100644
+--- a/crates/zed/src/zed/mac_only_instance.rs
++++ b/crates/zed/src/zed/mac_only_instance.rs
+@@ -32,6 +32,7 @@ fn address() -> SocketAddr {
+         ReleaseChannel::Preview => 43737 + USER_BLOCK,
+         ReleaseChannel::Stable => 43737 + (2 * USER_BLOCK),
+         ReleaseChannel::Nightly => 43737 + (3 * USER_BLOCK),
++        ReleaseChannel::Zeo => 43737 + (4 * USER_BLOCK),
+     };
+     let uid = getuid().as_raw();
+     // Ensure that the user ID is not too large to avoid overflow when
+@@ -50,6 +51,7 @@ fn instance_handshake() -> &'static str {
+         ReleaseChannel::Nightly => "Zed Editor Nightly Instance Running",
+         ReleaseChannel::Preview => "Zed Editor Preview Instance Running",
+         ReleaseChannel::Stable => "Zed Editor Stable Instance Running",
++        ReleaseChannel::Zeo => "Zeo Instance Running",
+     }
+ }
+ 

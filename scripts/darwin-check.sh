@@ -31,15 +31,22 @@
 #   The check runs on a copy of the tree (${ZP_TEST_ROOT}/darwin-src): the tree test.sh uses is
 #   never edited.
 #
-# What it cannot reach, and leaves to the runner (EXPECTED_BUILD_FAILURES below):
-# bindgen against the macOS SDK headers, the prebuilt macOS WebRTC, CMake builds, and
-# so the crates that depend on them -- among them the `zed` binary.
+#   - Apple's SDK: three build scripts want it, and each gets a stand-in, because cargo
+#     never starts a crate behind a failed build script and does not name it either. Until
+#     2026-12-25 they were left to fail, the check said "held back: none", and
+#     devtools_bridge, agent_ui and the zed binary had not been looked at: the Mac found a
+#     missing import in the first of them.
+#       coreaudio-sys    bindgen over scripts/darwin-sdk-stub/coreaudio.h, our declarations
+#       webrtc-sys       LK_CUSTOM_WEBRTC at a directory with empty ninja files
+#       whisper-rs-sys   a cmake that does nothing; the bindings are the bundled ones
+#
+# So what it cannot see is what those stand-ins hide: a change in Apple's headers, C and
+# Objective-C code, and linking.
 #
 # Environment: ZP_TEST_ROOT (as test.sh), ZP_TEST_WORKDIR (as test.sh),
 # ZP_DARWIN_RUSTUP_HOME (default ${HOME}/.cache/zeo-darwin-rustup).
 #
-# Exit: 0 every reachable crate compiles · 1 a Rust error, or a build script failed that
-# is not expected · 2 environment problem.
+# Exit: 0 every crate compiles · 1 one does not, or was not reached · 2 environment problem.
 
 set -euo pipefail
 
@@ -50,17 +57,13 @@ source "$(dirname "${BASH_SOURCE[0]}")/../release/portable/release-patches.sh"
 
 TARGET=aarch64-apple-darwin
 
-# Crates the series touches that are not part of a macOS build, or that only build with
-# Apple's SDK. Each line says which.
+# Crates the series touches that are not part of a macOS build.
 SKIPPED_CRATES=(
-	zed          # the binary: needs coreaudio-sys, webrtc-sys, whisper-rs-sys
-	voice_input  # whisper-rs-sys (CMake) and coreaudio-sys (bindgen + SDK headers)
 	secret_vault # oo7 (Secret Service), Linux only until M8 (Keychain)
 )
 
-# Build scripts that need what Linux cannot give a macOS target. Any other failing build
-# script fails the check.
-EXPECTED_BUILD_FAILURES=(coreaudio-sys webrtc-sys whisper-rs-sys)
+# The crates release/macos/build.sh tests on the Mac: their test code is checked too.
+TESTED_CRATES=(agent_sandbox devtools_bridge)
 
 usage() {
 	sed -n '2,/^# Exit:/p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
@@ -98,7 +101,36 @@ for arg in "$@"; do
 done
 exit 0
 EOS
-	chmod +x "${dir}/cc" "${dir}/ar"
+	printf '#!/usr/bin/env bash\nexit 0\n' >"${dir}/cmake"
+	chmod +x "${dir}/cc" "${dir}/ar" "${dir}/cmake"
+}
+
+# write_fake_sdk <dir>: what the build scripts read of Apple's SDK and of the prebuilt WebRTC.
+# xcrun goes to a directory of its own, the one that joins PATH: write_fake_tools' cc must not
+# shadow the host's.
+write_fake_sdk() {
+	local dir="$1" header
+	for header in AudioUnit/AudioUnit AudioToolbox/AudioToolbox CoreAudio/CoreAudio OpenAL/al \
+		OpenAL/alc CoreMIDI/CoreMIDI; do
+		mkdir -p "${dir}/usr/include/${header%/*}"
+		printf '#include "../coreaudio.h"\n' >"${dir}/usr/include/${header}.h"
+	done
+	cp "$(dirname "${BASH_SOURCE[0]}")/darwin-sdk-stub/coreaudio.h" "${dir}/usr/include/"
+	mkdir -p "${dir}/webrtc/include" "${dir}/webrtc/lib" "${dir}/path"
+	: >"${dir}/webrtc/webrtc.ninja"
+	: >"${dir}/webrtc/desktop_capture.ninja"
+	printf '#!/usr/bin/env bash\nprintf "%%s\\n" "%s"\n' "${dir}" >"${dir}/path/xcrun"
+	chmod +x "${dir}/path/xcrun"
+}
+
+# not_reached <log> <crate>...: the crates cargo neither checked nor found fresh. Read from the
+# rustc lines: "Compiling <crate>" also appears when only the crate's build script was built.
+not_reached() {
+	local log="$1" crate
+	shift
+	for crate in "$@"; do
+		grep -qE "^ *Fresh ${crate} v|rustc --crate-name [a-z0-9_]+ .*crates/${crate}/src/" "${log}" || printf '%s\n' "${crate}"
+	done
 }
 
 # series_crates <pf> <src>: the crates under crates/ the series touches and the tree has.
@@ -191,60 +223,60 @@ main() {
 	grep -q 'write_placeholder_shaders(&out_dir);' "${copy}/gpui/crates/gpui_renderer_metal/build.rs" ||
 		die 2 "gpui_renderer_metal's build script writes no placeholder shaders any more -- check ${copy}/gpui"
 	write_fake_tools "${root}/darwin-bin"
+	write_fake_sdk "${root}/darwin-sdk"
 	[[ -z "${platform}" ]] || reverse_left_out "${pf}" "${copy}" "${platform}"
 
-	local -a pkgs=()
+	local -a crates=() pkgs=() tested=()
 	local crate
-	while IFS= read -r crate; do pkgs+=(-p "${crate}"); done < <(series_crates "${pf}" "${copy}")
-	((${#pkgs[@]} > 0)) || die 2 "the series touches no crate this tree has"
+	mapfile -t crates < <(series_crates "${pf}" "${copy}")
+	((${#crates[@]} > 0)) || die 2 "the series touches no crate this tree has"
+	for crate in "${crates[@]}"; do pkgs+=(-p "${crate}"); done
+	for crate in "${TESTED_CRATES[@]}"; do
+		[[ " ${crates[*]} " != *" ${crate} "* ]] || tested+=(-p "${crate}")
+	done
 
 	# --- the check ----------------------------------------------------------------
-	step "cargo check --target ${TARGET}: $((${#pkgs[@]} / 2)) crates (log: ${log})"
 	local target_env="${TARGET//-/_}" rc=0
-	(
-		cd "${copy}"
-		env -u RUSTC_WRAPPER PATH="${toolchain_bin}:${PATH}" RUSTC="${toolchain_bin}/rustc" \
-			CARGO_HOME="${workdir}/cargo_home" CARGO_TARGET_DIR="${target_dir}" \
-			"CC_${target_env}=${root}/darwin-bin/cc" "CXX_${target_env}=${root}/darwin-bin/cc" \
-			"AR_${target_env}=${root}/darwin-bin/ar" SDKROOT="${root}/darwin-bin" \
-			MACOSX_DEPLOYMENT_TARGET=11.0 GGML_NATIVE=OFF WHISPER_DONT_GENERATE_BINDINGS=1 \
-			RUSTFLAGS="--cfg tokio_unstable --cap-lints=warn" \
-			"${toolchain_bin}/cargo" check --offline --keep-going --target "${TARGET}" \
-			"${pkgs[@]}" --message-format short "${extra[@]}"
-	) >"${log}" 2>&1 || rc=$?
+	# -v names the crates that were already fresh, which not_reached needs.
+	# RUSTC_WRAPPER is emptied, not unset: a ~/.cargo/config.toml above the tree may name sccache,
+	# and sccache refuses the stub compiler.
+	darwin_cargo_check() {
+		(
+			cd "${copy}"
+			env RUSTC_WRAPPER= PATH="${toolchain_bin}:${root}/darwin-sdk/path:${PATH}" \
+				RUSTC="${toolchain_bin}/rustc" \
+				CARGO_HOME="${workdir}/cargo_home" CARGO_TARGET_DIR="${target_dir}" \
+				"CC_${target_env}=${root}/darwin-bin/cc" "CXX_${target_env}=${root}/darwin-bin/cc" \
+				"AR_${target_env}=${root}/darwin-bin/ar" "CMAKE_${target_env}=${root}/darwin-bin/cmake" \
+				SDKROOT="${root}/darwin-sdk" COREAUDIO_SDK_PATH="${root}/darwin-sdk" \
+				LK_CUSTOM_WEBRTC="${root}/darwin-sdk/webrtc" \
+				MACOSX_DEPLOYMENT_TARGET=11.0 GGML_NATIVE=OFF WHISPER_DONT_GENERATE_BINDINGS=1 \
+				RUSTFLAGS="--cfg tokio_unstable --cap-lints=warn" \
+				"${toolchain_bin}/cargo" check -v --offline --keep-going --target "${TARGET}" \
+				--message-format short "$@"
+		)
+	}
+	rm -f "${log%.log}-tests.log"
+	step "cargo check --target ${TARGET}: ${#crates[@]} crates (log: ${log})"
+	darwin_cargo_check "${pkgs[@]}" "${extra[@]}" >"${log}" 2>&1 || rc=$?
+	if ((${#tested[@]} > 0)); then
+		step "the test code of ${TESTED_CRATES[*]}"
+		darwin_cargo_check "${tested[@]}" --tests "${extra[@]}" >"${log%.log}-tests.log" 2>&1 || rc=$?
+	fi
 
 	# --- the verdict --------------------------------------------------------------
-	local -a errors=() unexpected=()
-	mapfile -t errors < <(grep -E '^[^ ]+\.rs:[0-9]+:[0-9]+: error' "${log}" | sort -u)
-	local failed expected
-	# shellcheck disable=SC2016 # the backticks are cargo's, matched literally
-	while IFS= read -r failed; do
-		for expected in "${EXPECTED_BUILD_FAILURES[@]}"; do
-			[[ "${failed}" == "${expected}" ]] && continue 2
-		done
-		unexpected+=("${failed}")
-	done < <(sed -n 's/.*failed to run custom build command for `\([a-z0-9_-]*\) v.*/\1/p' "${log}" | sort -u)
-
-	if ((${#errors[@]} == 0 && ${#unexpected[@]} == 0)); then
-		if ((rc != 0)); then
-			# A crate held back only by an expected build failure is not a finding, but
-			# it was not checked either: say which, so a pass is never read as full.
-			local blocked
-			# shellcheck disable=SC2016 # the backticks are cargo's, matched literally
-			blocked="$(sed -n 's/^error: could not compile `\([a-z0-9_-]*\)`.*/\1/p' "${log}" | sort -u | tr '\n' ' ')"
-			echo "ok: no Rust error; held back by the SDK-only build scripts: ${blocked:-none}"
-		else
-			echo "ok: every crate compiles for ${TARGET}"
-		fi
+	# cargo's own status decides. The lists only say where to look.
+	local missed
+	missed="$(not_reached "${log}" "${crates[@]}" | tr '\n' ' ')"
+	if ((rc == 0)) && [[ -z "${missed}" ]]; then
+		echo "ok: every crate compiles for ${TARGET}"
 		return 0
 	fi
-	if ((${#unexpected[@]} > 0)); then
-		echo "build scripts that failed and are not expected: ${unexpected[*]}" >&2
-	fi
-	if ((${#errors[@]} > 0)); then
-		echo "Rust errors for ${TARGET}:" >&2
-		printf '  %s\n' "${errors[@]}" >&2
-	fi
+	echo "does not compile for ${TARGET} (cargo exit ${rc}):" >&2
+	# shellcheck disable=SC2016 # the backticks are cargo's, matched literally
+	grep -hE '^[^ ]+\.rs:[0-9]+:[0-9]+: error|^error: failed to run custom build command for `' \
+		"${log}" "${log%.log}-tests.log" 2>/dev/null | sort -u | sed 's/^/  /' >&2 || true
+	[[ -z "${missed}" ]] || echo "not reached, so not checked: ${missed}" >&2
 	return 1
 }
 

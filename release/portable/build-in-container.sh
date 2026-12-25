@@ -121,9 +121,8 @@ fi
 # The script would `cargo install` its pinned cargo-about when the image's differs,
 # an unpinned download at build time, so a mismatch stops the build instead: bump
 # CARGO_ABOUT_VERSION in the Containerfile.
-# Unlicense joins Zed's accepted list only with voice input: whisper-rs and
-# whisper-rs-sys (0067) are the two crates under it, measured on 0.12.0, and the
-# ebuild already declares it for them (LICENSE+=" voice? ( Unlicense )").
+# Unlicense, for whisper-rs and whisper-rs-sys, joins Zed's accepted list in the patch that
+# brings them (0067), and the ebuild declares it (LICENSE+=" voice? ( Unlicense )").
 generate_licenses() {
 	local want have
 	want="$(sed -n 's/^CARGO_ABOUT_VERSION="\(.*\)"$/\1/p' script/generate-licenses)"
@@ -131,13 +130,6 @@ generate_licenses() {
 	if [[ -z "${want}" || "${want}" != "${have}" ]]; then
 		echo "error: script/generate-licenses pins cargo-about '${want}', the image has '${have}'" >&2
 		return 1
-	fi
-	if ((voice)); then
-		sed -i 's/^    "MIT-0",$/&\n    "Unlicense",/' script/licenses/zed-licenses.toml
-		if ! grep -qx '    "Unlicense",' script/licenses/zed-licenses.toml; then
-			echo "error: could not add Unlicense to script/licenses/zed-licenses.toml" >&2
-			return 1
-		fi
 	fi
 	script/generate-licenses "${src}/assets/licenses.md"
 	[[ -s "${src}/assets/licenses.md" ]]

@@ -1302,7 +1302,7 @@ index 9149714..5313cfa 100644
              root,
              app_url,
 diff --git a/crates/devtools_bridge/src/listener.rs b/crates/devtools_bridge/src/listener.rs
-index 181575b..1a26e91 100644
+index 3cae63e..af1b042 100644
 --- a/crates/devtools_bridge/src/listener.rs
 +++ b/crates/devtools_bridge/src/listener.rs
 @@ -995,7 +995,7 @@ enum Peer {

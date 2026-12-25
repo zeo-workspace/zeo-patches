@@ -57,9 +57,20 @@ released.
 - `0674` -- new (`devtools-panel`, after `0609`), Zed discussion #66551: `zeo --threads`, `--thread` and `--send`. It
   sits in that group because it extends the list of clients `0063` made; without that `USE` the command is not there.
 - Corrected in place: `0182`, `0313`, `0658` (a text each), `0590` (an unused `mut` on Windows), `0614`.
+- Corrected for macOS, where 0.67.0 did not compile (first run on a Mac, 2026-12-24): `0058` (a method of
+  `gpui::AppContext`, not imported), `0052` (two tests of the socket), `0315` (`mac_only_instance.rs` did not know the
+  Zeo channel: the next error, which the Mac had not reached), `0067` (`Unlicense` in the accepted licences, so
+  `script/bundle-mac` passes cargo-about). `0063` and `0674` move by lines only.
 
 ### Tooling
 
+- **`darwin-check.sh` reaches every crate, the `zed` binary included, and cargo's exit status decides.** Three build
+  scripts want Apple's SDK and were left to fail. Cargo never starts what depends on them and does not name it, so the
+  check said "held back: none" while `devtools_bridge`, `agent_ui`, `sidebar` and others had not been looked at. They get
+  stand-ins now (`scripts/darwin-sdk-stub/coreaudio.h`, empty WebRTC ninja files, a `cmake` that does nothing), a crate
+  that was not reached fails the run by name, and the test code of `agent_sandbox` and `devtools_bridge`, which the Mac
+  runs, is checked too. It also works on a desktop whose cargo config names `sccache`.
+- `build-in-container.sh` no longer writes `Unlicense` into Zed's list: `0067` carries it.
 - **`i18n-extract.py` finds the texts that take a detour.** It saw a text written where it is drawn, and one
   that reads as a sentence; about 300 short ones ("Changes", "Pinned", "Don't Save") came through a
   variable, a constant, a field or a function, and stayed English in fifteen languages. `i18n_indirect.py`
