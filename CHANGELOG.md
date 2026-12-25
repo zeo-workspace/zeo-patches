@@ -32,8 +32,9 @@ bumps inside a range are summarised rather than listed one by one.
 ## [Unreleased]
 
 Series `zeo-0.68.0_p20261222` (the number is provisional) on Zed `f8d55a03`, GPUI `ae352876`, as 0.67.0:
-625 patches, the 0.67.0 series, nothing dropped, plus 12: `0663`-`0674`. Next free number: `0675`. Not
-released.
+629 patches, the 0.67.0 series, nothing dropped, plus 16: `0663`-`0678`. Next free number: `0679`. Not
+released. **Needs `app-crypt/azukari` 0.4.0 (`0675`-`0678`), which is not released either. The two go out
+together:** azukari 0.4 does not read the `secret://` that 0.67.0 writes, and this series does not write it.
 
 ### Series
 
@@ -65,6 +66,24 @@ released.
   packaged the first binary by name, `zed-visual-test-runner`, which the build never makes). Two tests of what macOS does
   not allow run on Linux alone: `0057` (a folder whose name is not UTF-8), `0551` (a path of 4000 bytes). `0211` moves by
   lines only.
+- `0675` -- new (`claude-agent-acp-plus`, after `0673`): the crates `zeo_azukari` (azukari's client: its commands and
+  the seat where it asks its questions) and `secret_questions` (the window that shows them, and the question before a
+  secret is pasted into a message). For an agent in a jail the question shows the program inside and where the jail
+  sends the value; kekkai's options, forty and more, open with a button. An agent that did not start because the
+  operator said no says so in its panel. In that group because `azukari` and `kekkai` use both crates, each without
+  the other.
+- `0676` -- new (`azukari`, after `0488`): an MCP server's references are `[azukari:VARIABLE:id]`. An entry with
+  `secret://` does not start, and says which command moves it. One whose secret was not released says which and why.
+- `0677` -- new (`kekkai`, last of the group): the Secrets page, a jail's secrets and an extension's are azukari's.
+  The crate `secret_vault` goes; `oo7` stays in the lock file and in `CRATES`, because GPUI uses it. Its hunks in
+  `Cargo.lock` and two sources have one or two lines of context: the usual three include lines only a build with
+  `kyomei` has.
+- `0678` -- new (`azukari-kekkai`, last): a key in plain text moves into azukari's safe, which asks first.
+- **The group `azukari-kekkai` (`0271`, `0299`, `0302`, `0304`, `0480`, `0567`) moved to the end of the series**,
+  after `0677`, which writes the page they change. The ebuild's `PATCHES+=()` has to move with it.
+- Rewritten for those four, with no change in what they do: `0058`, `0162`, `0223`, `0253` (the lock file, or the
+  lines around), `0256` (two element names that were in the catalog as texts), `0271`, `0480`; `0398` holds azukari's
+  row of `companions`.
 
 ### Tooling
 
@@ -77,6 +96,9 @@ released.
 - `release/macos/build.sh` gives the tests a `.git` at the root of the source, by which they find Zed's assets: 237 of
   the 239 failures on that Mac were this.
 - `build-in-container.sh` no longer writes `Unlicense` into Zed's list: `0067` carries it.
+- `test.sh` lists `secret_questions` and `zeo_azukari`, and no `secret_vault`: it is the first crate that one patch
+  of the series makes and a later one deletes, and the run stopped there. `darwin-check.sh` needs no exception for it
+  any more.
 - **`i18n-extract.py` finds the texts that take a detour.** It saw a text written where it is drawn, and one
   that reads as a sentence; about 300 short ones ("Changes", "Pinned", "Don't Save") came through a
   variable, a constant, a field or a function, and stayed English in fifteen languages. `i18n_indirect.py`

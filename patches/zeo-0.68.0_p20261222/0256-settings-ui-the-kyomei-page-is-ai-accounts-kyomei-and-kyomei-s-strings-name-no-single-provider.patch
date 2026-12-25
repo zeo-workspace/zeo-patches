@@ -1001,7 +1001,7 @@ index 3f4d695..aea4b6b 100644
 +# Zeo 0.45.0 (0256): the provider a group of accounts belongs to.
 +kyomei-accounts-provider = { $provider }
 diff --git a/crates/zeo_i18n/locales/en-US/zed-core.ftl b/crates/zeo_i18n/locales/en-US/zed-core.ftl
-index e4e2cce..7962c60 100644
+index fb8ad87..9513915 100644
 --- a/crates/zeo_i18n/locales/en-US/zed-core.ftl
 +++ b/crates/zeo_i18n/locales/en-US/zed-core.ftl
 @@ -111,8 +111,12 @@ zed-901f53d2e4ff9a3f = Terminal (%1 lines)
@@ -1405,10 +1405,10 @@ index e4e2cce..7962c60 100644
 +zed-f31ea9b0ac5c11fb = %1_1.0.0.0_neutral__japxn1gcva8rg
 +# auto_update_helper
 +zed-8ed4f29ce9af8eb5 = Error: Zeo update failed.
++# auto_update_helper
++zed-c8ccf59ccab8b635 = Explorer extension commands take no arguments
  # auto_update_helper
 -zed-b81050606afbf2ca = Updating Zed...
-+zed-c8ccf59ccab8b635 = Explorer extension commands take no arguments
-+# auto_update_helper
 +zed-4cf1a21c2fec6043 = No staged Zeo update
  # auto_update_ui
  zed-d6adfbed133f1bee = Built on DeltaDB, so your threads and code stay in sync across machines and teammates.
@@ -2206,18 +2206,7 @@ index e4e2cce..7962c60 100644
  zed-480255cd54bd55fb = reasoning-effort-selector-%1
  # settings_ui
  zed-3398b362c9721d68 = reset-api-key-%1
-@@ -13931,6 +13233,10 @@ zed-70b068481e8a32c5 = sandbox-path-delete-%1
- # settings_ui
- zed-b6b3bab9a5e1f665 = save skill
- # settings_ui
-+zed-2a0cf39361bb5239 = secrets-vault-pair-key-%1
-+# settings_ui
-+zed-284e21476c8bec93 = secrets-vault-pair-value-%1
-+# settings_ui
- zed-fb009a86a2190bd1 = to generate an API key.
- # settings_ui
- zed-bf17e41ecb41b72c = toggle focus nav
-@@ -16199,6 +15505,8 @@ zed-1fb51c8ee82ef7f9 = Deny this operation for this resource from any requester.
+@@ -16199,6 +15501,8 @@ zed-1fb51c8ee82ef7f9 = Deny this operation for this resource from any requester.
  # workspace
  zed-355b21b89ce5d9c5 = Details
  # workspace
@@ -2226,7 +2215,7 @@ index e4e2cce..7962c60 100644
  zed-4c25809a99bd7ce8 = Disabled Text
  # workspace
  zed-9b7a0d122f57f374 = Discard Edits
-@@ -16357,7 +15665,7 @@ zed-21d4479c5e911c88 = Restricted Mode prevents:
+@@ -16357,7 +15661,7 @@ zed-21d4479c5e911c88 = Restricted Mode prevents:
  # workspace
  zed-a966235da92c39f5 = Return to Onboarding
  # workspace
@@ -2235,7 +2224,7 @@ index e4e2cce..7962c60 100644
  # workspace
  zed-a67bbd19570dac00 = Right dock
  # workspace
-@@ -16685,6 +15993,8 @@ zed-bd21a9e522dff1ba = screen share
+@@ -16685,6 +15989,8 @@ zed-bd21a9e522dff1ba = screen share
  # workspace
  zed-96ceb9da2cf02261 = send keystrokes
  # workspace
@@ -2244,7 +2233,7 @@ index e4e2cce..7962c60 100644
  zed-b51544eb3cef76dd = share project
  # workspace
  zed-c873a17dc49671d0 = show welcome
-@@ -17271,8 +16581,6 @@ zed-f6864b1452c5e5b3 = increase ui font size
+@@ -17271,8 +16577,6 @@ zed-f6864b1452c5e5b3 = increase ui font size
  # zed_actions
  zed-1f8021bd1d43cd6a = inject fling
  # zed_actions

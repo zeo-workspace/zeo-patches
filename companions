@@ -16,9 +16,8 @@
 # whatever a release happened to be tested with. Raising one: change the row,
 # name the patch, and say why in that patch's header.
 #
-# Not listed, on purpose: app-crypt/azukari (0.1.0 is its first version and
-# carries every flag 0270 and 0307 pass) and zeo-systray (optional at run time:
-# an absent daemon is a silent no-op, so it is not a dependency).
+# Not listed, on purpose: zeo-systray (optional at run time: an absent daemon is
+# a silent no-op, so it is not a dependency).
 
 # 0478: kyomei 0.10.1 takes its badge out of a folder that goes back to its own
 # login, and of every folder of a removed account, and its exit code says when it
@@ -41,3 +40,8 @@ sys-apps/kekkai                  3.10.0    0207  both
 # 0058: the Chrome-only extension and its v2 session protocol (contract test of
 # 2026-12-05). zeo-bin does not install the native-messaging host.
 www-plugins/zeo-browser          0.3.0     0058  source
+
+# 0675: azukari 0.4.0 keeps the secrets itself, answers `list`, `add` and `status`
+# in JSON, and resolves [azukari:VARIABLE:ID], the only reference Zeo writes. Up
+# to 0.3 it read the system keyring, which no longer holds what Zeo saves.
+app-crypt/azukari                0.4.0     0675  both

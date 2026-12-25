@@ -138,7 +138,7 @@ the first build on a Mac (2026-12-24) was the first to see it.
 ---
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 862c622..532347a 100644
+index 49f7510..2522a47 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -588,6 +588,7 @@ dependencies = [
@@ -149,9 +149,9 @@ index 862c622..532347a 100644
   "indoc",
   "itertools 0.14.0",
   "jsonschema",
-@@ -23887,6 +23888,18 @@ version = "0.3.3"
- source = "registry+https://github.com/rust-lang/crates.io-index"
- checksum = "6df3dc4292935e51816d896edcd52aa30bc297907c26167fec31e2b0c6a32524"
+@@ -23932,6 +23933,18 @@ dependencies = [
+  "zeroize",
+ ]
  
 +[[package]]
 +name = "zeo_browser_host"

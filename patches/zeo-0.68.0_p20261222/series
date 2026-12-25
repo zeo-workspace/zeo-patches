@@ -1637,6 +1637,10 @@
 # 0673 (disc, Zed #68452, operator 2026-12-24): agent.prompt_suggestions, off by default; the prompt the agent
 # predicts is the empty composer's placeholder, and Tab puts it in. Needs Plus after 0.45.1 to show anything. On 0385.
 0673-acp-thread-agent-servers-agent-ui-the-prompt-the-agent-suggests-in-the-empty-composer.patch
+# 0675 (next, operator 2026-12-24): azukari 0.4 keeps the secrets, not the system keyring. Its client, its questions in
+# a window of Zeo's, and Zeo's own question before a secret is pasted into a message. In this group because the crates
+# are used by the azukari and the kekkai groups, each without the other. Needs app-crypt/azukari 0.4.0.
+0675-zeo-azukari-secret-questions-agent-ui-zeo-asks-azukari-s-questions-and-asks-before-a-secret-is-pasted.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch
@@ -2193,22 +2197,9 @@
 # 0488 (operator 2026-12-21): an external agent's own copy of a server with secret:// references is
 # started through azukari too. Its wire test covers 0487; needs 0149's test support (plus group).
 0488-agent-servers-project-an-external-agent-starts-an-mcp-server-with-secret-references-through-azukari.patch
-
-# @feature: azukari-kekkai
-# @platform: linux
-# The vault's side (secret_vault and the Secrets page live in kekkai's group): applied only with
-# both USE=azukari and USE=kekkai.
-# 0271: the Secrets page finds keys left in plain text and moves them to the vault.
-0271-settings-ui-the-secrets-page-finds-keys-left-in-plain-text-and-moves-them-to-the-vault.patch
-# 0299 (0.50.0): a key saved in plain text in an MCP server's env goes to the vault at once
-# (when azukari is on PATH), as 0271's Move to Vault does. On 0271.
-0299-settings-ui-a-key-saved-in-plain-text-in-an-mcp-server-s-env-goes-to-the-vault-at-once.patch
-# 0302 (0.51.0): 0299's interception also runs once at start -- settings.json is loaded before its
-# observer exists; 0.50.0 reached such a key only through another init's store update.
-0302-settings-ui-a-key-already-in-plain-text-when-zeo-starts-goes-to-the-vault-too.patch
-# 0304 (0.51.0, §6.74): 0299's interception also covers the top-level key fields of an extension
-# server's settings (resolved by 0303, so no azukari gate for them).
-0304-settings-ui-a-key-left-in-plain-text-in-an-extension-server-s-settings-goes-to-the-vault-too.patch
+# 0676 (next): 0270's references are `[azukari:VARIABLE:id]`; an entry with `secret://` does not start and says why; one
+# question for a project's servers. On 0270, 0307, 0311, 0488, 0649 and 0675.
+0676-project-context-server-agent-servers-an-mcp-server-s-references-are-those-of-azukari-0-4.patch
 
 # @feature: kekkai
 # @platform: linux,macos
@@ -2258,15 +2249,6 @@
 0554-agent-sandbox-the-account-tests-let-their-agent-run-outside-the-jail.patch
 # 0658 (0.67.0): 0657 for the account block of the jail's page (0218). On 0652.
 0658-settings-ui-the-jail-s-page-shows-the-project-s-account-by-its-alias-in-every-language.patch
-
-# @feature: azukari-kekkai
-# @platform: linux
-# 0480 (0.64.1): a key moved to the vault never replaces another, and the files it is moved from
-# are opened checked (0463). On 0271 and 0304.
-0480-settings-ui-secret-vault-a-key-moves-to-the-vault-beside-others-and-files-are-opened-checked.patch
-# 0567: the look for plain keys (0299, 0302) asks for the file system only when there is one to move:
-# tests of other crates that start the settings pages have none, and all of Vim's failed. On 0480.
-0567-settings-ui-with-no-key-to-move-to-the-vault-starting-the-settings-pages-needs-no-file-system.patch
 
 # @feature: containers
 # 0489 (operator 2026-12-21): the Containers panel -- the open project's Docker Compose containers as
@@ -2359,3 +2341,31 @@
 0662-repl-workspace-an-exposed-project-s-kernels-wait-for-its-review.patch
 # 0654 (0.67.0): 0652 for the jail's pages in Settings and the warning about an unreviewed run (0549). On 0652.
 0654-settings-ui-agent-ui-the-folders-projects-and-agents-of-the-jail-s-pages-are-shown-as-named.patch
+# 0677 (next): the Secrets page (0162), a jail's secrets (0207) and an extension's (0303) are azukari's; the crate
+# secret_vault is gone (oo7 stays, GPUI uses it). Last of this group: it changes what many of its patches wrote. On 0675.
+0677-settings-ui-agent-sandbox-extension-host-the-secrets-page-and-the-jail-s-secrets-are-azukari-s.patch
+
+# @feature: azukari-kekkai
+# @platform: linux
+# The Secrets page's part about plain text (the page lives in kekkai's group): applied only with both USE=azukari and
+# USE=kekkai. At the end since 0677, which writes the page again.
+# 0271: the Secrets page finds keys left in plain text and moves them to the vault.
+0271-settings-ui-the-secrets-page-finds-keys-left-in-plain-text-and-moves-them-to-the-vault.patch
+# 0299 (0.50.0): a key saved in plain text in an MCP server's env goes to the vault at once
+# (when azukari is on PATH), as 0271's Move to Vault does. On 0271.
+0299-settings-ui-a-key-saved-in-plain-text-in-an-mcp-server-s-env-goes-to-the-vault-at-once.patch
+# 0302 (0.51.0): 0299's interception also runs once at start -- settings.json is loaded before its
+# observer exists; 0.50.0 reached such a key only through another init's store update.
+0302-settings-ui-a-key-already-in-plain-text-when-zeo-starts-goes-to-the-vault-too.patch
+# 0304 (0.51.0, §6.74): 0299's interception also covers the top-level key fields of an extension
+# server's settings (resolved by 0303, so no azukari gate for them).
+0304-settings-ui-a-key-left-in-plain-text-in-an-extension-server-s-settings-goes-to-the-vault-too.patch
+# 0480 (0.64.1): a key moved to the vault never replaces another, and the files it is moved from
+# are opened checked (0463). On 0271 and 0304.
+0480-settings-ui-secret-vault-a-key-moves-to-the-vault-beside-others-and-files-are-opened-checked.patch
+# 0567: the look for plain keys (0299, 0302) asks for the file system only when there is one to move:
+# tests of other crates that start the settings pages have none, and all of Vim's failed. On 0480.
+0567-settings-ui-with-no-key-to-move-to-the-vault-starting-the-settings-pages-needs-no-file-system.patch
+# 0678 (next): a key in plain text moves into azukari's safe, which asks first; the files that still have `secret://`
+# are listed. On 0480 and 0677.
+0678-settings-ui-a-key-in-plain-text-moves-into-azukari-s-safe-which-asks-first.patch

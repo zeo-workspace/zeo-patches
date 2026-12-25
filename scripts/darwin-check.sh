@@ -58,9 +58,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/../release/portable/release-patches.sh"
 TARGET=aarch64-apple-darwin
 
 # Crates the series touches that are not part of a macOS build.
-SKIPPED_CRATES=(
-	secret_vault # oo7 (Secret Service), Linux only until M8 (Keychain)
-)
+SKIPPED_CRATES=()
 
 # The crates release/macos/build.sh tests on the Mac: their test code is checked too.
 TESTED_CRATES=(agent_sandbox devtools_bridge)

@@ -12,6 +12,7 @@
 - DirectX
 - EPICO.md
 - Emacs
+- Hugging Face
 - IAM Console
 - IBM Plex Sans
 - JetBrains
@@ -616,3 +617,9 @@
 + repl: the kernel is still starting
 + repl: the kernel is restarting
 + repl: the kernel is shut down
+
+# What went wrong with azukari, in English after a sentence that is translated (0675). And its command, to copy (0678).
+- %1 does not hold text
+- azukari import --apply %1
+- azukari's answer was not understood (line %1, column %2)
+- cannot run azukari: %1
