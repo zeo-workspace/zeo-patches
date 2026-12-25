@@ -78,6 +78,8 @@ together:** azukari 0.4 does not read the `secret://` that 0.67.0 writes, and th
   The crate `secret_vault` goes; `oo7` stays in the lock file and in `CRATES`, because GPUI uses it. Its hunks in
   `Cargo.lock` and two sources have one or two lines of context: the usual three include lines only a build with
   `kyomei` has.
+  An agent in a jail keeps the value it was started with, so its panel asks for a restart when azukari has another one
+  or other hosts; the crate `agent_sandbox` watches the safe's folder for that, and never asks for the password.
 - `0678` -- new (`azukari-kekkai`, last): a key in plain text moves into azukari's safe, which asks first.
 - **The group `azukari-kekkai` (`0271`, `0299`, `0302`, `0304`, `0480`, `0567`) moved to the end of the series**,
   after `0677`, which writes the page they change. The ebuild's `PATCHES+=()` has to move with it.

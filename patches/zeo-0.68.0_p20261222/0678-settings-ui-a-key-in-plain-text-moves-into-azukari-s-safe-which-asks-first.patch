@@ -1,6 +1,6 @@
-From 5f91a33f0c07795f5bdba09ca997b9fd48aabf22 Mon Sep 17 00:00:00 2001
+From 2f1b09f9d9125b9a19ac1f6ecf07b5cac24ea300 Mon Sep 17 00:00:00 2001
 From: lucascouts <lucascs@protonmail.com>
-Date: Fri, 25 Dec 2026 03:32:49 -0300
+Date: Fri, 25 Dec 2026 05:48:10 -0300
 Subject: [PATCH] settings_ui: a key in plain text moves into azukari's safe,
  which asks first
 
@@ -21,7 +21,7 @@ Tests: plaintext_secrets_tests, plaintext_secrets_panel_tests, plaintext_autovau
 ---
 
 diff --git a/crates/settings_ui/src/pages/plaintext_autovault.rs b/crates/settings_ui/src/pages/plaintext_autovault.rs
-index 338d866..4d458b0 100644
+index 338d866..82c7462 100644
 --- a/crates/settings_ui/src/pages/plaintext_autovault.rs
 +++ b/crates/settings_ui/src/pages/plaintext_autovault.rs
 @@ -4,52 +4,59 @@
@@ -355,8 +355,14 @@ index 338d866..4d458b0 100644
  }
  
  /// Puts `reference` where `plaintext` was in `entry` -- the env variable or the extension
+@@ -256,4 +263,4 @@ pub(crate) fn rewrite_to_reference(
+ 
+ #[cfg(test)]
+ #[path = "plaintext_autovault_tests.rs"]
+-mod plaintext_autovault_tests;
++pub(crate) mod plaintext_autovault_tests;
 diff --git a/crates/settings_ui/src/pages/plaintext_autovault_tests.rs b/crates/settings_ui/src/pages/plaintext_autovault_tests.rs
-index 92e0d9c..875b61e 100644
+index 92e0d9c..98dc368 100644
 --- a/crates/settings_ui/src/pages/plaintext_autovault_tests.rs
 +++ b/crates/settings_ui/src/pages/plaintext_autovault_tests.rs
 @@ -1,44 +1,110 @@
@@ -410,7 +416,7 @@ index 92e0d9c..875b61e 100644
 +    });
 +}
 +
-+fn set_key(value: &str, cx: &mut gpui::App) {
++pub(crate) fn set_key(value: &str, cx: &mut gpui::App) {
 +    let servers = serde_json::json!({
 +        "context_servers": { "figma": {
 +            "command": "npx", "args": [], "env": { "FIGMA_API_KEY": value },
@@ -703,7 +709,7 @@ index 06aff2f..d29523b 100644
  }
  
 diff --git a/crates/settings_ui/src/pages/plaintext_secrets_panel.rs b/crates/settings_ui/src/pages/plaintext_secrets_panel.rs
-index 1eedcb2..a85517d 100644
+index 1eedcb2..099d127 100644
 --- a/crates/settings_ui/src/pages/plaintext_secrets_panel.rs
 +++ b/crates/settings_ui/src/pages/plaintext_secrets_panel.rs
 @@ -2,7 +2,7 @@
@@ -715,7 +721,7 @@ index 1eedcb2..a85517d 100644
  //!   starts the server through azukari);
  //! - a project's `.mcp.json`: store the value, rewrite the entry behind azukari, keep the old
  //!   file in Zeo's state folder, readable by its owner only. An agent may write the project, so
-@@ -12,6 +12,9 @@
+@@ -12,30 +12,40 @@
  //!
  //! Each finding's value is held only until it is stored, and never logged: the log names the
  //! origin, the server and the variable.
@@ -725,7 +731,10 @@ index 1eedcb2..a85517d 100644
  
  use std::path::{Path, PathBuf};
  use std::sync::Arc;
-@@ -21,18 +24,20 @@ use gpui::{ClipboardItem, Task};
+ 
+ use fs::Fs;
+-use gpui::{ClipboardItem, Task};
++use gpui::{ClipboardItem, Subscription, Task, WeakEntity};
  use serde_json::Value;
  use settings::{ContextServerSettingsContent, SettingsStore};
  use ui::{Banner, Severity, prelude::*};
@@ -740,6 +749,7 @@ index 1eedcb2..a85517d 100644
  };
 -use super::secrets_vault_form::VaultBackend;
 +use super::secrets_backend::{VaultBackend, problem_text};
++use super::secrets_vault_form::SecretsVaultForm;
  
  pub(crate) struct PlaintextSecretsPanel {
      backend: Arc<dyn VaultBackend>,
@@ -748,8 +758,16 @@ index 1eedcb2..a85517d 100644
 +    old_files: Vec<PathBuf>,
      scanning: bool,
      status: Option<(Severity, String)>,
-     _task: Option<Task<()>>,
-@@ -105,6 +110,29 @@ fn read_claude_json(path: &Path) -> Option<Value> {
+-    _task: Option<Task<()>>,
++    /// The list above, which a key moved here belongs to.
++    list: WeakEntity<SecretsVaultForm>,
++    _scan: Option<Task<()>>,
++    _move: Option<Task<()>>,
++    _settings: Subscription,
+ }
+ 
+ /// Zeo's own settings.json: each stdio server's env.
+@@ -105,6 +115,29 @@ fn read_claude_json(path: &Path) -> Option<Value> {
      serde_json::from_slice(&bytes).ok()
  }
  
@@ -779,7 +797,7 @@ index 1eedcb2..a85517d 100644
  /// `~/.claude.json`, and `$CLAUDE_CONFIG_DIR/.claude.json` when Claude Code is pointed elsewhere.
  fn claude_files() -> Vec<PathBuf> {
      let mut files = vec![util::paths::home_dir().join(".claude.json")];
-@@ -128,13 +156,12 @@ fn backups_dir() -> PathBuf {
+@@ -128,13 +161,12 @@ fn backups_dir() -> PathBuf {
  fn move_in_mcp_json(
      path: &Path,
      finding: &Finding,
@@ -795,7 +813,7 @@ index 1eedcb2..a85517d 100644
  
      create_private_dir(backups)?;
      let project = path
-@@ -176,9 +203,8 @@ fn claude_snippet(
+@@ -176,9 +208,8 @@ fn claude_snippet(
      path: &Path,
      project: Option<&str>,
      finding: &Finding,
@@ -806,7 +824,7 @@ index 1eedcb2..a85517d 100644
      let root =
          read_claude_json(path).ok_or_else(|| anyhow::anyhow!("{} is not JSON", path.display()))?;
      let holder = match project {
-@@ -191,7 +217,7 @@ fn claude_snippet(
+@@ -191,7 +222,7 @@ fn claude_snippet(
          .and_then(|holder| holder.get("mcpServers"))
          .and_then(|servers| servers.get(&finding.server))
          .ok_or_else(|| anyhow::anyhow!("{} is no longer in {}", finding.server, path.display()))?;
@@ -815,19 +833,38 @@ index 1eedcb2..a85517d 100644
      claude_entry_snippet(&finding.server, &wrapped)
  }
  
-@@ -205,6 +231,7 @@ impl PlaintextSecretsPanel {
+@@ -199,15 +230,23 @@ impl PlaintextSecretsPanel {
+     pub(crate) fn new(
+         backend: Arc<dyn VaultBackend>,
+         project_dirs: Vec<PathBuf>,
++        list: WeakEntity<SecretsVaultForm>,
+         cx: &mut Context<Self>,
+     ) -> Self {
++        // The settings file is written, and read again, only some time after a key was moved; and a
++        // key saved meanwhile moves by itself (`plaintext_autovault`).
++        let settings = cx.observe_global::<SettingsStore>(|panel, cx| panel.scan(cx));
+         let mut panel = Self {
              backend,
              project_dirs,
              findings: Vec::new(),
 +            old_files: Vec::new(),
              scanning: true,
              status: None,
-             _task: None,
-@@ -217,15 +244,25 @@ impl PlaintextSecretsPanel {
+-            _task: None,
++            list,
++            _scan: None,
++            _move: None,
++            _settings: settings,
+         };
+         panel.scan(cx);
+         panel
+@@ -217,16 +256,30 @@ impl PlaintextSecretsPanel {
          self.scanning = true;
          let zeo = zeo_settings_findings(cx);
          let dirs = self.project_dirs.clone();
 -        let read = cx.background_spawn(async move { file_findings(&dirs, &claude_files()) });
+-        self._task = Some(cx.spawn(async move |this, cx| {
+-            let files = read.await;
 +        let read = cx.background_spawn(async move {
 +            let claude = claude_files();
 +            let old = files_with_old_references(
@@ -837,10 +874,10 @@ index 1eedcb2..a85517d 100644
 +            );
 +            (file_findings(&dirs, &claude), old)
 +        });
-         self._task = Some(cx.spawn(async move |this, cx| {
--            let files = read.await;
++        self._scan = Some(cx.spawn(async move |this, cx| {
 +            let (files, old) = read.await;
              this.update(cx, |panel, cx| {
++                let before = panel.findings.len();
                  panel.scanning = false;
                  panel.findings = zeo.into_iter().chain(files).collect();
 +                panel.old_files = old;
@@ -851,11 +888,20 @@ index 1eedcb2..a85517d 100644
 +                    panel.findings.len(),
 +                    panel.old_files.len()
                  );
++                if panel.findings.len() < before {
++                    panel.show_in_list(cx);
++                }
                  cx.notify();
              })
-@@ -235,25 +272,23 @@ impl PlaintextSecretsPanel {
+             .ok();
+@@ -234,26 +287,28 @@ impl PlaintextSecretsPanel {
+         cx.notify();
      }
  
++    fn show_in_list(&self, cx: &mut Context<Self>) {
++        self.list.update(cx, |form, cx| form.look(cx)).ok();
++    }
++
      fn move_finding(&mut self, finding: Finding, cx: &mut Context<Self>) {
 -        let reference = match reference_for(&finding.server, &finding.variable) {
 -            Ok(reference) => reference,
@@ -871,9 +917,10 @@ index 1eedcb2..a85517d 100644
 +                .add(finding.secret(), Zeroizing::new(finding.value.clone())),
 +        );
          let fs = <dyn Fs>::global(cx);
-         self._task = Some(cx.spawn(async move |this, cx| {
+-        self._task = Some(cx.spawn(async move |this, cx| {
 -            let stored = store.await.map(|reference| reference.uri());
 -            let uri = stored.as_deref().unwrap_or_default().to_string();
++        self._move = Some(cx.spawn(async move |this, cx| {
 +            let stored = store.await;
 +            let text = stored.as_ref().map(SecretRef::text).unwrap_or_default();
              let outcome: anyhow::Result<(Severity, String)> = match stored {
@@ -891,7 +938,7 @@ index 1eedcb2..a85517d 100644
                          cx.update(|cx| {
                              settings::update_settings_file(fs, cx, move |content, _| {
                                  if let Some(ContextServerSettingsContent::Stdio { command, .. }) =
-@@ -265,25 +300,25 @@ impl PlaintextSecretsPanel {
+@@ -265,25 +320,25 @@ impl PlaintextSecretsPanel {
                          });
                          Ok((
                              Severity::Success,
@@ -924,7 +971,7 @@ index 1eedcb2..a85517d 100644
                              })
                              .await;
                          snippet.map(|snippet| {
-@@ -300,7 +335,7 @@ impl PlaintextSecretsPanel {
+@@ -300,7 +355,7 @@ impl PlaintextSecretsPanel {
                  panel.status = Some(match outcome {
                      Ok(done) => {
                          log::info!(
@@ -933,7 +980,14 @@ index 1eedcb2..a85517d 100644
                              finding.origin,
                              finding.server,
                              finding.variable
-@@ -322,6 +357,46 @@ impl PlaintextSecretsPanel {
+@@ -316,12 +371,53 @@ impl PlaintextSecretsPanel {
+                         (Severity::Error, format!("{error:#}"))
+                     }
+                 });
++                panel.show_in_list(cx);
+                 panel.scan(cx);
+             })
+             .ok();
          }));
      }
  
@@ -980,7 +1034,7 @@ index 1eedcb2..a85517d 100644
      fn origin_label(origin: &Origin) -> String {
          match origin {
              Origin::ZeoSettings => t!("secrets-plaintext-origin-zeo"),
-@@ -352,23 +427,27 @@ impl Render for PlaintextSecretsPanel {
+@@ -352,23 +448,27 @@ impl Render for PlaintextSecretsPanel {
              let this = this.clone();
              list = list.child(
                  h_flex()
@@ -1022,7 +1076,7 @@ index 1eedcb2..a85517d 100644
                      .child(Button::new(("plaintext-move", ix), action).on_click(
                          move |_, _, cx| {
                              let moved = moved.clone();
-@@ -381,6 +460,7 @@ impl Render for PlaintextSecretsPanel {
+@@ -381,6 +481,7 @@ impl Render for PlaintextSecretsPanel {
              .id("plaintext-secrets")
              .debug_selector(|| "plaintext-secrets".into())
              .gap_2()
@@ -1031,10 +1085,25 @@ index 1eedcb2..a85517d 100644
              .child(
                  Label::new(t!("secrets-plaintext-intro"))
 diff --git a/crates/settings_ui/src/pages/plaintext_secrets_panel_tests.rs b/crates/settings_ui/src/pages/plaintext_secrets_panel_tests.rs
-index 0f5db1a..3035a41 100644
+index 0f5db1a..22b0e8f 100644
 --- a/crates/settings_ui/src/pages/plaintext_secrets_panel_tests.rs
 +++ b/crates/settings_ui/src/pages/plaintext_secrets_panel_tests.rs
-@@ -9,6 +9,14 @@ const MCP_JSON: &str = r#"{
+@@ -1,6 +1,14 @@
+ // The Secrets page's "in plain text" section, on files only (operator, 2026-12-04). Filter:
+ // `plaintext_secrets_panel`.
+ 
++use fs::FakeFs;
++use gpui::{Entity, TestAppContext, VisualTestContext};
++use zeo_azukari::SafeState;
++
++use super::super::secrets_backend::secrets_backend_tests::InMemoryVault;
++use super::super::secrets_vault_form::VaultFormLayout;
++use super::super::secrets_vault_form::secrets_vault_form_tests::init_vault_form_test;
++use super::plaintext_autovault::plaintext_autovault_tests::set_key;
+ use super::*;
+ 
+ const MCP_JSON: &str = r#"{
+@@ -9,6 +17,14 @@ const MCP_JSON: &str = r#"{
    }
  }"#;
  
@@ -1049,7 +1118,7 @@ index 0f5db1a..3035a41 100644
  const CLAUDE_JSON: &str = r#"{
    "mcpServers": { "lara": { "command": "npx", "env": { "LARA_ACCESS_KEY_SECRET": "xxxxxxxxxxxxxxxx" } } }
  }"#;
-@@ -54,8 +62,7 @@ fn moving_in_mcp_json_keeps_a_backup_and_leaves_only_the_reference() {
+@@ -54,8 +70,7 @@ fn moving_in_mcp_json_keeps_a_backup_and_leaves_only_the_reference() {
      std::fs::write(&path, MCP_JSON).unwrap();
      let finding = file_findings(&[dir.path().to_path_buf()], &[]).remove(0);
      std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o640)).unwrap();
@@ -1059,7 +1128,7 @@ index 0f5db1a..3035a41 100644
      let mode = |path: &Path| std::fs::metadata(path).unwrap().permissions().mode() & 0o777;
      assert_eq!(mode(&path), 0o640, "the project file keeps its permissions");
      assert_eq!(mode(&backup), 0o600);
-@@ -63,6 +70,7 @@ fn moving_in_mcp_json_keeps_a_backup_and_leaves_only_the_reference() {
+@@ -63,6 +78,7 @@ fn moving_in_mcp_json_keeps_a_backup_and_leaves_only_the_reference() {
      let rewritten = std::fs::read_to_string(&path).unwrap();
      assert!(!rewritten.contains("figd_"));
      assert!(rewritten.contains("\"azukari\""));
@@ -1067,7 +1136,7 @@ index 0f5db1a..3035a41 100644
      assert_eq!(std::fs::read_to_string(&backup).unwrap(), MCP_JSON);
      assert_eq!(
          std::fs::read_dir(&backups).unwrap().count(),
-@@ -86,15 +94,10 @@ fn the_claude_entry_is_built_from_the_file_without_writing_it() {
+@@ -86,15 +102,10 @@ fn the_claude_entry_is_built_from_the_file_without_writing_it() {
      let path = dir.path().join("claude.json");
      std::fs::write(&path, CLAUDE_JSON).unwrap();
      let finding = file_findings(&[], std::slice::from_ref(&path)).remove(0);
@@ -1086,7 +1155,7 @@ index 0f5db1a..3035a41 100644
      assert_eq!(
          std::fs::read_to_string(&path).unwrap(),
          CLAUDE_JSON,
-@@ -123,8 +126,8 @@ fn the_claude_entry_is_the_one_of_its_project() {
+@@ -123,8 +134,8 @@ fn the_claude_entry_is_the_one_of_its_project() {
          } else {
              "two"
          };
@@ -1097,7 +1166,7 @@ index 0f5db1a..3035a41 100644
          assert!(snippet.contains(&format!("\"{expected}\"")), "{snippet}");
      }
  }
-@@ -143,7 +146,6 @@ fn a_project_file_that_is_not_a_small_regular_one_is_left_alone() {
+@@ -143,7 +154,6 @@ fn a_project_file_that_is_not_a_small_regular_one_is_left_alone() {
          variable: "FIGMA_API_KEY".into(),
          value: "figd_xxxxxxxx123".into(),
      };
@@ -1105,7 +1174,7 @@ index 0f5db1a..3035a41 100644
      let project = |name: &str| {
          let project = dir.path().join(name);
          std::fs::create_dir(&project).unwrap();
-@@ -169,7 +171,7 @@ fn a_project_file_that_is_not_a_small_regular_one_is_left_alone() {
+@@ -169,7 +179,7 @@ fn a_project_file_that_is_not_a_small_regular_one_is_left_alone() {
              "{project:?}"
          );
          assert!(
@@ -1114,7 +1183,7 @@ index 0f5db1a..3035a41 100644
              "{project:?}"
          );
      }
-@@ -187,11 +189,10 @@ fn moving_writes_to_no_name_beside_the_project_file() {
+@@ -187,11 +197,10 @@ fn moving_writes_to_no_name_beside_the_project_file() {
      std::fs::write(project.join(".mcp.json"), MCP_JSON).unwrap();
      std::os::unix::fs::symlink(&elsewhere, project.join(".mcp.json.zeo-bak")).unwrap();
      let finding = file_findings(std::slice::from_ref(&project), &[]).remove(0);
@@ -1127,7 +1196,7 @@ index 0f5db1a..3035a41 100644
          &dir.path().join("backups"),
      )
      .unwrap();
-@@ -208,3 +209,45 @@ fn a_link_of_the_users_to_claude_json_is_followed() {
+@@ -208,3 +217,122 @@ fn a_link_of_the_users_to_claude_json_is_followed() {
      std::os::unix::fs::symlink(&kept, &link).unwrap();
      assert_eq!(file_findings(&[], &[link]).len(), 1);
  }
@@ -1172,6 +1241,83 @@ index 0f5db1a..3035a41 100644
 +        .output()
 +        .unwrap();
 +    assert_eq!(String::from_utf8(read.stdout).unwrap(), odd);
++}
++
++/// The two parts of the Secrets page over `vault`, with a key in plain text in Zeo's settings.
++fn page_with_a_key(
++    vault: Arc<InMemoryVault>,
++    cx: &mut TestAppContext,
++) -> (
++    Entity<SecretsVaultForm>,
++    Entity<PlaintextSecretsPanel>,
++    &mut VisualTestContext,
++) {
++    init_vault_form_test(cx);
++    cx.update(|cx| {
++        <dyn Fs>::set_global(FakeFs::new(cx.background_executor().clone()), cx);
++        set_key("figd_first-key", cx);
++    });
++    let above = vault.clone();
++    let (form, cx) = cx.add_window_view(|window, cx| {
++        SecretsVaultForm::new(above, VaultFormLayout::Page, &[], None, window, cx)
++    });
++    let list = form.downgrade();
++    let panel =
++        cx.update(|_, cx| cx.new(|cx| PlaintextSecretsPanel::new(vault, Vec::new(), list, cx)));
++    cx.run_until_parked();
++    (form, panel, cx)
++}
++
++/// The keys the page offers to move out of Zeo's settings. This machine's own files do not count.
++fn offered(panel: &Entity<PlaintextSecretsPanel>, cx: &mut VisualTestContext) -> Vec<Finding> {
++    panel.read_with(cx, |panel, _| {
++        let ours = |finding: &&Finding| finding.origin == Origin::ZeoSettings;
++        panel.findings.iter().filter(ours).cloned().collect()
++    })
++}
++
++fn listed(form: &Entity<SecretsVaultForm>, cx: &mut VisualTestContext) -> Vec<String> {
++    form.read_with(cx, |form, _| {
++        let secrets = form.view().listing().map(|listing| &listing.secrets);
++        let variable = |entry: &zeo_azukari::VaultEntry| entry.variable.clone();
++        secrets.into_iter().flatten().map(variable).collect()
++    })
++}
++
++/// Seen on the operator's machine on 2026-12-25: the key was moved, and the page went on saying
++/// "no secret yet" above and offering the same key below.
++#[gpui::test]
++async fn plaintext_secrets_panel_a_moved_key_goes_from_here_to_the_list(cx: &mut TestAppContext) {
++    let vault = Arc::new(InMemoryVault::in_state(SafeState::Open));
++    let (form, panel, cx) = page_with_a_key(vault.clone(), cx);
++    assert_eq!(listed(&form, cx), [""; 0]);
++    let key = offered(&panel, cx).remove(0);
++    panel.update(cx, |panel, cx| panel.move_finding(key, cx));
++    cx.run_until_parked();
++    assert_eq!(vault.values(), ["figd_first-key"]);
++    assert_eq!(listed(&form, cx), ["FIGMA_API_KEY"]);
++    // Zeo reads its settings again once the file is written.
++    cx.update(|_, cx| set_key(&vault.secrets()[0].reference.text(), cx));
++    cx.run_until_parked();
++    assert!(offered(&panel, cx).is_empty());
++    let said = panel.read_with(cx, |panel, _| {
++        panel.status.as_ref().map(|(severity, _)| *severity)
++    });
++    assert_eq!(said, Some(Severity::Success), "the scan leaves the outcome");
++}
++
++/// A key that `plaintext_autovault` moved while the page was open.
++#[gpui::test]
++async fn plaintext_secrets_panel_a_key_moved_elsewhere_shows_too(cx: &mut TestAppContext) {
++    let vault = Arc::new(InMemoryVault::in_state(SafeState::Open));
++    let (form, panel, cx) = page_with_a_key(vault.clone(), cx);
++    let key = offered(&panel, cx).remove(0);
++    let add = vault.add(key.secret(), Zeroizing::new(key.value));
++    let reference = cx.background_spawn(add).await.expect("stored");
++    cx.update(|_, cx| set_key(&reference.text(), cx));
++    cx.run_until_parked();
++    assert!(offered(&panel, cx).is_empty());
++    assert_eq!(listed(&form, cx), ["FIGMA_API_KEY"]);
 +}
 diff --git a/crates/settings_ui/src/pages/plaintext_secrets_tests.rs b/crates/settings_ui/src/pages/plaintext_secrets_tests.rs
 index a01239e..3bfe590 100644
@@ -1316,3 +1462,54 @@ index a01239e..3bfe590 100644
      let entry =
          json!({ "command": "npx", "env": { "LARA_ACCESS_KEY_SECRET": "xxxxxxxxxxxxxxxx" } });
      let wrapped = wrap_entry(&entry, "LARA_ACCESS_KEY_SECRET", &reference).unwrap();
+diff --git a/crates/settings_ui/src/pages/secrets_page.rs b/crates/settings_ui/src/pages/secrets_page.rs
+index a07e1a9..846b8b2 100644
+--- a/crates/settings_ui/src/pages/secrets_page.rs
++++ b/crates/settings_ui/src/pages/secrets_page.rs
+@@ -56,7 +56,12 @@ pub(crate) fn render_secrets_page(
+     // project's .mcp.json or Claude Code's ~/.claude.json, each with its move to the vault.
+     let plaintext: Entity<PlaintextSecretsPanel> =
+         window.use_keyed_state("plaintext-secrets", cx, |_, cx| {
+-            PlaintextSecretsPanel::new(Arc::new(AzukariVault), project_folders(cx), cx)
++            PlaintextSecretsPanel::new(
++                Arc::new(AzukariVault),
++                project_folders(cx),
++                form.downgrade(),
++                cx,
++            )
+         });
+     let intro = v_flex()
+         .gap_3()
+diff --git a/crates/settings_ui/src/pages/secrets_vault_form.rs b/crates/settings_ui/src/pages/secrets_vault_form.rs
+index 1389157..21061e2 100644
+--- a/crates/settings_ui/src/pages/secrets_vault_form.rs
++++ b/crates/settings_ui/src/pages/secrets_vault_form.rs
+@@ -134,9 +134,12 @@ impl SecretsVaultForm {
+         cx.notify();
+     }
+ 
+-    /// Shows what can be shown without asking for the password.
+-    fn look(&mut self, cx: &mut Context<Self>) {
+-        self.view = VaultView::Reading;
++    /// Shows what can be shown without asking for the password. While azukari has a question of this
++    /// form on the screen there is nothing to do: the list is read again after the answer.
++    pub(crate) fn look(&mut self, cx: &mut Context<Self>) {
++        if self.asking {
++            return;
++        }
+         let look = cx.background_spawn(peek(self.backend.clone()));
+         self._task = Some(cx.spawn(async move |this, cx| {
+             let view = look.await;
+diff --git a/crates/settings_ui/src/pages/secrets_vault_form_tests.rs b/crates/settings_ui/src/pages/secrets_vault_form_tests.rs
+index 849906b..88ec78b 100644
+--- a/crates/settings_ui/src/pages/secrets_vault_form_tests.rs
++++ b/crates/settings_ui/src/pages/secrets_vault_form_tests.rs
+@@ -184,7 +184,7 @@ async fn secrets_vault_form_a_closed_safe_waits_for_a_click(cx: &mut TestAppCont
+ #[gpui::test]
+ async fn secrets_vault_form_creates_the_first_safe(cx: &mut TestAppContext) {
+     let vault = Arc::new(InMemoryVault::in_state(SafeState::Missing));
+-    let (form, cx) = form_over(vault.clone(), VaultFormLayout::Page, &[], cx);
++    let (form, cx) = form_over(vault, VaultFormLayout::Page, &[], cx);
+     assert_eq!(
+         form.read_with(cx, |form, _| form.view().clone()),
+         VaultView::Problem(VaultProblem::NoSafe)
