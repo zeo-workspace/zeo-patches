@@ -74,9 +74,13 @@ main() {
 	local kekkai_tar="kekkai-${kekkai_version}-aarch64-apple-darwin.tar.xz"
 	tar -cJf "${out}/${kekkai_tar}" -C kekkai/target/release kekkai
 
+	# Tests find Zed's assets from the checkout's root, which they know by its .git. The tarball has
+	# none: without this, 237 tests failed for that alone (2026-12-25). Gone again before the bundle.
 	log "zeo-tests crates=agent_sandbox,devtools_bridge"
+	mkdir -p src/.git
 	(cd src && cargo test --locked --no-fail-fast -p agent_sandbox -p devtools_bridge) ||
 		failed+=" agent_sandbox/devtools_bridge"
+	rm -rf src/.git
 
 	log "bundle version=${pvr}"
 	(cd src && RELEASE_VERSION="${pvr}" LK_CUSTOM_WEBRTC="${root}/inputs/webrtc/mac-arm64-release" \

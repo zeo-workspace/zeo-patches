@@ -61,6 +61,10 @@ released.
   `gpui::AppContext`, not imported), `0052` (two tests of the socket), `0315` (`mac_only_instance.rs` did not know the
   Zeo channel: the next error, which the Mac had not reached), `0067` (`Unlicense` in the accepted licences, so
   `script/bundle-mac` passes cargo-about). `0063` and `0674` move by lines only.
+- Corrected again for macOS, after the first Mac that compiled and linked all of Zeo (2026-12-25): `0315` (`cargo bundle`
+  packaged the first binary by name, `zed-visual-test-runner`, which the build never makes). Two tests of what macOS does
+  not allow run on Linux alone: `0057` (a folder whose name is not UTF-8), `0551` (a path of 4000 bytes). `0211` moves by
+  lines only.
 
 ### Tooling
 
@@ -70,6 +74,8 @@ released.
   stand-ins now (`scripts/darwin-sdk-stub/coreaudio.h`, empty WebRTC ninja files, a `cmake` that does nothing), a crate
   that was not reached fails the run by name, and the test code of `agent_sandbox` and `devtools_bridge`, which the Mac
   runs, is checked too. It also works on a desktop whose cargo config names `sccache`.
+- `release/macos/build.sh` gives the tests a `.git` at the root of the source, by which they find Zed's assets: 237 of
+  the 239 failures on that Mac were this.
 - `build-in-container.sh` no longer writes `Unlicense` into Zed's list: `0067` carries it.
 - **`i18n-extract.py` finds the texts that take a detour.** It saw a text written where it is drawn, and one
   that reads as a sentence; about 300 short ones ("Changes", "Pinned", "Don't Save") came through a
