@@ -103,6 +103,15 @@ EOS
 	chmod +x "${dir}/cc" "${dir}/ar" "${dir}/cmake"
 }
 
+# libclang_dir: where the newest libclang is, for the bindgen of coreaudio-sys. Gentoo keeps it out of
+# the default paths; a desktop's shell has LLVM's bin in PATH, which leads to it, and the lab's container
+# has not (2026-12-26: the check stopped there, and git_ui, title_bar and zed were not reached).
+libclang_dir() {
+	local -a found=(/usr/lib/llvm/*/lib64/libclang.so)
+	[[ -e "${found[0]}" ]] || return 0
+	printf '%s\n' "${found[@]%/libclang.so}" | sort -V | tail -n 1
+}
+
 # write_fake_sdk <dir>: what the build scripts read of Apple's SDK and of the prebuilt WebRTC.
 # xcrun goes to a directory of its own, the one that joins PATH: write_fake_tools' cc must not
 # shadow the host's.
@@ -235,6 +244,9 @@ main() {
 
 	# --- the check ----------------------------------------------------------------
 	local target_env="${TARGET//-/_}" rc=0
+	local libclang="${LIBCLANG_PATH:-$(libclang_dir)}"
+	local -a bindgen_env=()
+	[[ -z "${libclang}" ]] || bindgen_env=("LIBCLANG_PATH=${libclang}")
 	# -v names the crates that were already fresh, which not_reached needs.
 	# RUSTC_WRAPPER is emptied, not unset: a ~/.cargo/config.toml above the tree may name sccache,
 	# and sccache refuses the stub compiler.
@@ -247,7 +259,7 @@ main() {
 				"CC_${target_env}=${root}/darwin-bin/cc" "CXX_${target_env}=${root}/darwin-bin/cc" \
 				"AR_${target_env}=${root}/darwin-bin/ar" "CMAKE_${target_env}=${root}/darwin-bin/cmake" \
 				SDKROOT="${root}/darwin-sdk" COREAUDIO_SDK_PATH="${root}/darwin-sdk" \
-				LK_CUSTOM_WEBRTC="${root}/darwin-sdk/webrtc" \
+				LK_CUSTOM_WEBRTC="${root}/darwin-sdk/webrtc" "${bindgen_env[@]}" \
 				MACOSX_DEPLOYMENT_TARGET=11.0 GGML_NATIVE=OFF WHISPER_DONT_GENERATE_BINDINGS=1 \
 				RUSTFLAGS="--cfg tokio_unstable --cap-lints=warn" \
 				"${toolchain_bin}/cargo" check -v --offline --keep-going --target "${TARGET}" \
