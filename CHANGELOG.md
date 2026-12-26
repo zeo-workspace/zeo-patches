@@ -70,8 +70,8 @@ together:** azukari 0.4 does not read the `secret://` that 0.67.0 writes, and th
   the seat where it asks its questions) and `secret_questions` (the window that shows them, and the question before a
   secret is pasted into a message). For an agent in a jail the question shows the program inside and where the jail
   sends the value; kekkai's options, forty and more, open with a button. An agent that did not start because the
-  operator said no says so in its panel. In that group because `azukari` and `kekkai` use both crates, each without
-  the other.
+  operator said no says so in its panel. A pasted secret may go to the project's jailed agent too. In that group
+  because `azukari` and `kekkai` use both crates, each without the other.
 - `0676` -- new (`azukari`, after `0488`): an MCP server's references are `[azukari:VARIABLE:id]`. An entry with
   `secret://` does not start, and says which command moves it. One whose secret was not released says which and why.
 - `0677` -- new (`kekkai`, last of the group): the Secrets page, a jail's secrets and an extension's are azukari's.
@@ -80,6 +80,9 @@ together:** azukari 0.4 does not read the `secret://` that 0.67.0 writes, and th
   `kyomei` has.
   An agent in a jail keeps the value it was started with, so its panel asks for a restart when azukari has another one
   or other hosts; the crate `agent_sandbox` watches the safe's folder for that, and never asks for the password.
+  **A yes to some of the secrets starts the agent with those only when kekkai has `--secret-if-set`**, which no
+  released kekkai has: it is `4c16531` on the local branch `feat/secret-if-set`, over 3.10.2. With another kekkai it
+  is all or nothing, as Zeo reads from `kekkai --help`.
 - `0678` -- new (`azukari-kekkai`, last): a key in plain text moves into azukari's safe, which asks first.
 - **The group `azukari-kekkai` (`0271`, `0299`, `0302`, `0304`, `0480`, `0567`) moved to the end of the series**,
   after `0677`, which writes the page they change. The ebuild's `PATCHES+=()` has to move with it.

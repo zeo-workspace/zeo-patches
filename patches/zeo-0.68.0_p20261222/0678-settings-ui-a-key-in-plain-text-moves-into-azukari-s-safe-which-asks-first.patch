@@ -1,6 +1,6 @@
-From 2f1b09f9d9125b9a19ac1f6ecf07b5cac24ea300 Mon Sep 17 00:00:00 2001
+From 79c04022fa17b1d7090a5ff6dc0dddaec853bb69 Mon Sep 17 00:00:00 2001
 From: lucascouts <lucascs@protonmail.com>
-Date: Fri, 25 Dec 2026 05:48:10 -0300
+Date: Sat, 26 Dec 2026 18:23:23 -0300
 Subject: [PATCH] settings_ui: a key in plain text moves into azukari's safe,
  which asks first
 
@@ -13,10 +13,13 @@ listed on the Secrets page, as before.
 The section also names the files that still have the references of azukari 0.3, with the command that moves
 them (`azukari import`). Zeo does not run it: it changes files of the operator's.
 
+The section is above the form while it has something to say, and "Moved" goes when azukari is asked something
+else: in green, under a refusal, it read as its answer.
+
 What 0480 changed in the crate `secret_vault` went with the crate (0677). What it says about reading,
 rewriting and keeping the old `.mcp.json` stands.
 
-Tests: plaintext_secrets_tests, plaintext_secrets_panel_tests, plaintext_autovault_tests. On 0271, 0299, 0302,
+Tests: plaintext_secrets_tests, plaintext_files_tests, plaintext_secrets_panel_tests, plaintext_autovault_tests. On 0271, 0299, 0302,
 0304, 0480, 0567 and 0677.
 ---
 
@@ -535,6 +538,441 @@ index 92e0d9c..98dc368 100644
      ));
      assert!(!rewrite_to_reference(
          None,
+diff --git a/crates/settings_ui/src/pages/plaintext_files.rs b/crates/settings_ui/src/pages/plaintext_files.rs
+new file mode 100644
+index 0000000..00e070e
+--- /dev/null
++++ b/crates/settings_ui/src/pages/plaintext_files.rs
+@@ -0,0 +1,171 @@
++//! The files that hold a key in plain text outside Zeo's settings: a project's `.mcp.json` and
++//! Claude Code's `~/.claude.json`. What they hold, and the move out of the first; nothing here
++//! writes the second.
++
++use std::path::{Path, PathBuf};
++
++use serde_json::Value;
++use zeo_azukari::SecretRef;
++
++use super::super::plaintext_secrets::{
++    Finding, Origin, claude_entry_snippet, rewrite_mcp_json, scan_claude_json, scan_servers,
++    wrap_entry,
++};
++
++/// The files outside Zeo's settings, read on the background executor. A file that is missing
++/// or not JSON is skipped: it has nothing this page could move.
++pub(super) fn file_findings(project_dirs: &[PathBuf], claude_files: &[PathBuf]) -> Vec<Finding> {
++    let mut findings = Vec::new();
++    for dir in project_dirs {
++        let path = dir.join(".mcp.json");
++        let Some(root) = read_project_json(&path) else {
++            continue;
++        };
++        if let Some(servers) = root.get("mcpServers").and_then(Value::as_object) {
++            findings.extend(scan_servers(servers, &Origin::McpJson(path)));
++        }
++    }
++    for path in claude_files {
++        if let Some(root) = read_claude_json(path) {
++            findings.extend(scan_claude_json(&root, path));
++        }
++    }
++    findings
++}
++
++/// More than any `.mcp.json` holds.
++const MCP_JSON_MAX: u64 = 1024 * 1024;
++
++/// A project's file: a regular file itself, and of a size such a file has.
++fn read_project_json(path: &Path) -> Option<Value> {
++    let bytes = claude_home::read_regular(path, MCP_JSON_MAX)
++        .inspect_err(|error| {
++            if error.kind() != std::io::ErrorKind::NotFound {
++                log::warn!("settings_ui event=plaintext_secrets_file_skipped error={error}");
++            }
++        })
++        .ok()?;
++    serde_json::from_slice(&bytes).ok()
++}
++
++/// Claude Code's own file, in the user's home: a link there is the user's and is followed.
++fn read_claude_json(path: &Path) -> Option<Value> {
++    let path = path.canonicalize().ok()?;
++    let bytes = claude_home::read_regular(&path, claude_home::SMALL_FILE_MAX).ok()?;
++    serde_json::from_slice(&bytes).ok()
++}
++
++/// Which of `files` hold a reference of azukari 0.3, wherever in the file it is.
++pub(super) fn files_with_old_references(files: impl IntoIterator<Item = PathBuf>) -> Vec<PathBuf> {
++    const OLD: &[u8] = b"secret://";
++    files
++        .into_iter()
++        .filter(|path| {
++            let held = path
++                .canonicalize()
++                .and_then(|path| claude_home::read_regular(&path, claude_home::SMALL_FILE_MAX));
++            held.is_ok_and(|bytes| bytes.windows(OLD.len()).any(|at| at == OLD))
++        })
++        .collect()
++}
++
++/// The command that moves the old references of `file`.
++pub(super) fn import_command(file: &Path) -> String {
++    let path = file.to_string_lossy();
++    let quoted = util::shell::ShellKind::Posix
++        .try_quote(&path)
++        .map_or_else(|| path.to_string(), |quoted| quoted.into_owned());
++    format!("azukari import --apply {quoted}")
++}
++
++/// `~/.claude.json`, and `$CLAUDE_CONFIG_DIR/.claude.json` when Claude Code is pointed elsewhere.
++pub(super) fn claude_files() -> Vec<PathBuf> {
++    let mut files = vec![util::paths::home_dir().join(".claude.json")];
++    if let Some(dir) = std::env::var_os("CLAUDE_CONFIG_DIR") {
++        let path = PathBuf::from(dir).join(".claude.json");
++        if !files.contains(&path) {
++            files.push(path);
++        }
++    }
++    files
++}
++
++/// Where the `.mcp.json` files a move replaced are kept: outside every project, so the key in
++/// them is neither readable from a jail nor committed by accident.
++pub(super) fn backups_dir() -> PathBuf {
++    paths::state_dir().join("mcp-json-backups")
++}
++
++/// Moves one `.mcp.json` variable: the old text to a file of its own in `backups`, the rewritten
++/// one in its place, with the permissions it had. Returns where the old text is.
++pub(super) fn move_in_mcp_json(
++    path: &Path,
++    finding: &Finding,
++    reference: &SecretRef,
++    backups: &Path,
++) -> anyhow::Result<PathBuf> {
++    let permissions = claude_home::open_regular(path)?.metadata()?.permissions();
++    let text = String::from_utf8(claude_home::read_regular(path, MCP_JSON_MAX)?)?;
++    let rewritten = rewrite_mcp_json(&text, &finding.server, &finding.variable, reference)?;
++
++    create_private_dir(backups)?;
++    let project = path
++        .parent()
++        .and_then(Path::file_name)
++        .unwrap_or_default()
++        .to_string_lossy();
++    // The folder is the user's alone, so a name that is free stays free.
++    let backup = (1u32..)
++        .map(|number| backups.join(format!("{project}-{number}.mcp.json")))
++        .find(|backup| backup.symlink_metadata().is_err())
++        .unwrap_or_else(|| backups.join("mcp.json"));
++    claude_home::write_private_atomic(&backup, text.as_bytes())?;
++    // Written here first, so the copy into the project carries the permissions with it.
++    let staged = backup.with_extension("new");
++    claude_home::write_private_atomic(&staged, rewritten.as_bytes())?;
++    let replaced = std::fs::set_permissions(&staged, permissions)
++        .and_then(|()| claude_home::copy_regular(&staged, path));
++    std::fs::remove_file(&staged).ok();
++    replaced?;
++    Ok(backup)
++}
++
++/// `dir` and its missing parents, open to their owner only.
++fn create_private_dir(dir: &Path) -> std::io::Result<()> {
++    let mut builder = std::fs::DirBuilder::new();
++    builder.recursive(true);
++    #[cfg(unix)]
++    {
++        use std::os::unix::fs::DirBuilderExt as _;
++        builder.mode(0o700);
++    }
++    builder.create(dir)
++}
++
++/// The entry to paste into `~/.claude.json`, read again from the file so it is current: the one
++/// of `project`, as a server of the same name may be in several.
++pub(super) fn claude_snippet(
++    path: &Path,
++    project: Option<&str>,
++    finding: &Finding,
++    reference: &SecretRef,
++) -> anyhow::Result<String> {
++    let root =
++        read_claude_json(path).ok_or_else(|| anyhow::anyhow!("{} is not JSON", path.display()))?;
++    let holder = match project {
++        Some(project) => root
++            .get("projects")
++            .and_then(|projects| projects.get(project)),
++        None => Some(&root),
++    };
++    let entry = holder
++        .and_then(|holder| holder.get("mcpServers"))
++        .and_then(|servers| servers.get(&finding.server))
++        .ok_or_else(|| anyhow::anyhow!("{} is no longer in {}", finding.server, path.display()))?;
++    let wrapped = wrap_entry(entry, &finding.variable, reference)?;
++    claude_entry_snippet(&finding.server, &wrapped)
++}
++
++#[cfg(test)]
++#[path = "plaintext_files_tests.rs"]
++mod tests;
+diff --git a/crates/settings_ui/src/pages/plaintext_files_tests.rs b/crates/settings_ui/src/pages/plaintext_files_tests.rs
+new file mode 100644
+index 0000000..f35f011
+--- /dev/null
++++ b/crates/settings_ui/src/pages/plaintext_files_tests.rs
+@@ -0,0 +1,252 @@
++// On files only (operator, 2026-12-04). Filter: `plaintext_files`.
++
++use super::*;
++
++const MCP_JSON: &str = r#"{
++  "mcpServers": {
++    "figma": { "command": "npx", "args": ["figma-developer-mcp"], "env": { "FIGMA_API_KEY": "figd_xxxxxxxx123" } }
++  }
++}"#;
++
++fn reference(text: &str) -> SecretRef {
++    SecretRef::parse(text).unwrap()
++}
++
++fn figma() -> SecretRef {
++    reference("[azukari:FIGMA_API_KEY:f1gmaf1g]")
++}
++
++const CLAUDE_JSON: &str = r#"{
++  "mcpServers": { "lara": { "command": "npx", "env": { "LARA_ACCESS_KEY_SECRET": "xxxxxxxxxxxxxxxx" } } }
++}"#;
++
++#[test]
++fn a_projects_mcp_json_and_claude_json_are_both_scanned() {
++    let dir = tempfile::tempdir().unwrap();
++    std::fs::write(dir.path().join(".mcp.json"), MCP_JSON).unwrap();
++    let claude = dir.path().join("claude.json");
++    std::fs::write(&claude, CLAUDE_JSON).unwrap();
++    let missing = dir.path().join("nowhere");
++    let findings = file_findings(
++        &[dir.path().to_path_buf(), missing],
++        std::slice::from_ref(&claude),
++    );
++    let found: Vec<_> = findings
++        .iter()
++        .map(|f| (f.server.as_str(), f.variable.as_str()))
++        .collect();
++    assert_eq!(
++        found,
++        [
++            ("figma", "FIGMA_API_KEY"),
++            ("lara", "LARA_ACCESS_KEY_SECRET")
++        ]
++    );
++    assert_eq!(
++        findings[1].origin,
++        Origin::ClaudeJson {
++            path: claude,
++            project: None
++        }
++    );
++}
++
++#[test]
++fn moving_in_mcp_json_keeps_a_backup_and_leaves_only_the_reference() {
++    use std::os::unix::fs::PermissionsExt as _;
++    let dir = tempfile::tempdir().unwrap();
++    let state = tempfile::tempdir().unwrap();
++    let backups = state.path().join("backups");
++    let path = dir.path().join(".mcp.json");
++    std::fs::write(&path, MCP_JSON).unwrap();
++    let finding = file_findings(&[dir.path().to_path_buf()], &[]).remove(0);
++    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o640)).unwrap();
++    let backup = move_in_mcp_json(&path, &finding, &figma(), &backups).unwrap();
++    let mode = |path: &Path| std::fs::metadata(path).unwrap().permissions().mode() & 0o777;
++    assert_eq!(mode(&path), 0o640, "the project file keeps its permissions");
++    assert_eq!(mode(&backup), 0o600);
++    assert_eq!(mode(&backups), 0o700);
++    let rewritten = std::fs::read_to_string(&path).unwrap();
++    assert!(!rewritten.contains("figd_"));
++    assert!(rewritten.contains("\"azukari\""));
++    assert!(rewritten.contains(&figma().text()));
++    assert_eq!(std::fs::read_to_string(&backup).unwrap(), MCP_JSON);
++    assert_eq!(
++        std::fs::read_dir(&backups).unwrap().count(),
++        1,
++        "nothing staged is left"
++    );
++    assert_eq!(
++        std::fs::read_dir(dir.path()).unwrap().count(),
++        1,
++        "nothing is left beside the project's file"
++    );
++    assert!(
++        file_findings(&[dir.path().to_path_buf()], &[]).is_empty(),
++        "nothing left to move"
++    );
++}
++
++#[test]
++fn the_claude_entry_is_built_from_the_file_without_writing_it() {
++    let dir = tempfile::tempdir().unwrap();
++    let path = dir.path().join("claude.json");
++    std::fs::write(&path, CLAUDE_JSON).unwrap();
++    let finding = file_findings(&[], std::slice::from_ref(&path)).remove(0);
++    let lara = reference("[azukari:LARA_ACCESS_KEY_SECRET:1ara1ara]");
++    let snippet = claude_snippet(&path, None, &finding, &lara).unwrap();
++    assert!(snippet.starts_with("\"lara\": {"));
++    assert!(snippet.contains(&lara.text()));
++    assert_eq!(
++        std::fs::read_to_string(&path).unwrap(),
++        CLAUDE_JSON,
++        "Claude Code's file is never written"
++    );
++}
++
++/// Two projects with a server of one name: the entry copied is the one that was clicked.
++#[test]
++fn the_claude_entry_is_the_one_of_its_project() {
++    let dir = tempfile::tempdir().unwrap();
++    let path = dir.path().join("claude.json");
++    let server = |command: &str| {
++        serde_json::json!({ "mcpServers": { "gh": {
++            "command": command, "env": { "GH_TOKEN": format!("ghp_xxxxxxxxxx{command}") }
++        } } })
++    };
++    let text = serde_json::json!({ "projects": { "/a": server("one"), "/b": server("two") } });
++    std::fs::write(&path, text.to_string()).unwrap();
++    for finding in file_findings(&[], std::slice::from_ref(&path)) {
++        let Origin::ClaudeJson { project, .. } = &finding.origin else {
++            panic!("{finding:?}");
++        };
++        let expected = if project.as_deref() == Some("/a") {
++            "one"
++        } else {
++            "two"
++        };
++        let github = reference("[azukari:GH_TOKEN:k7m2q9x4]");
++        let snippet = claude_snippet(&path, project.as_deref(), &finding, &github).unwrap();
++        assert!(snippet.contains(&format!("\"{expected}\"")), "{snippet}");
++    }
++}
++
++/// Only a regular file of a project is read or replaced: a link, a pipe and a file far too large
++/// are left alone, and so is what they lead to.
++#[test]
++fn a_project_file_that_is_not_a_small_regular_one_is_left_alone() {
++    let dir = tempfile::tempdir().unwrap();
++    let backups = dir.path().join("backups");
++    let elsewhere = dir.path().join("elsewhere.json");
++    std::fs::write(&elsewhere, MCP_JSON).unwrap();
++    let finding = Finding {
++        origin: Origin::ZeoSettings,
++        server: "figma".into(),
++        variable: "FIGMA_API_KEY".into(),
++        value: "figd_xxxxxxxx123".into(),
++    };
++    let project = |name: &str| {
++        let project = dir.path().join(name);
++        std::fs::create_dir(&project).unwrap();
++        project
++    };
++
++    let linked = project("linked");
++    std::os::unix::fs::symlink(&elsewhere, linked.join(".mcp.json")).unwrap();
++    let piped = project("piped");
++    #[allow(clippy::disallowed_methods)]
++    let made = std::process::Command::new("mkfifo")
++        .arg(piped.join(".mcp.json"))
++        .status()
++        .unwrap();
++    assert!(made.success());
++    let large = project("large");
++    let padding = " ".repeat(MCP_JSON_MAX as usize);
++    std::fs::write(large.join(".mcp.json"), format!("{MCP_JSON}{padding}")).unwrap();
++
++    for project in [linked, piped, large] {
++        assert!(
++            file_findings(std::slice::from_ref(&project), &[]).is_empty(),
++            "{project:?}"
++        );
++        assert!(
++            move_in_mcp_json(&project.join(".mcp.json"), &finding, &figma(), &backups).is_err(),
++            "{project:?}"
++        );
++    }
++    assert_eq!(std::fs::read_to_string(&elsewhere).unwrap(), MCP_JSON);
++}
++
++/// A name that already stands beside the project's file is not written through.
++#[test]
++fn moving_writes_to_no_name_beside_the_project_file() {
++    let dir = tempfile::tempdir().unwrap();
++    let project = dir.path().join("project");
++    std::fs::create_dir(&project).unwrap();
++    let elsewhere = dir.path().join("elsewhere.json");
++    std::fs::write(&elsewhere, "host file").unwrap();
++    std::fs::write(project.join(".mcp.json"), MCP_JSON).unwrap();
++    std::os::unix::fs::symlink(&elsewhere, project.join(".mcp.json.zeo-bak")).unwrap();
++    let finding = file_findings(std::slice::from_ref(&project), &[]).remove(0);
++    move_in_mcp_json(
++        &project.join(".mcp.json"),
++        &finding,
++        &figma(),
++        &dir.path().join("backups"),
++    )
++    .unwrap();
++    assert_eq!(std::fs::read_to_string(&elsewhere).unwrap(), "host file");
++}
++
++/// The user's own `~/.claude.json` may be a link of theirs: still read.
++#[test]
++fn a_link_of_the_users_to_claude_json_is_followed() {
++    let dir = tempfile::tempdir().unwrap();
++    let kept = dir.path().join("dotfiles.json");
++    std::fs::write(&kept, CLAUDE_JSON).unwrap();
++    let link = dir.path().join(".claude.json");
++    std::os::unix::fs::symlink(&kept, &link).unwrap();
++    assert_eq!(file_findings(&[], &[link]).len(), 1);
++}
++
++/// A reference of azukari 0.3 may be anywhere in a file: in an argument, a URL, a header.
++#[test]
++fn the_files_that_still_hold_an_old_reference_are_named() {
++    let dir = tempfile::tempdir().unwrap();
++    let file = |name: &str, text: &str| {
++        let path = dir.path().join(name);
++        std::fs::write(&path, text).unwrap();
++        path
++    };
++    let old = file(
++        "old.json",
++        r#"{ "args": ["--key=secret://figma/api-key"] }"#,
++    );
++    let new = file(
++        "new.json",
++        r#"{ "env": { "KEY": "[azukari:KEY:k7m2q9x4]" } }"#,
++    );
++    let missing = dir.path().join("missing.json");
++    assert_eq!(
++        files_with_old_references([old.clone(), new, missing]),
++        [old]
++    );
++}
++
++/// The command is pasted into a shell, and a project's folder may have any name.
++#[test]
++fn the_import_command_survives_a_shell() {
++    assert_eq!(
++        import_command(Path::new("/w/app/.mcp.json")),
++        "azukari import --apply /w/app/.mcp.json"
++    );
++    let odd = "/w/it's $(id)/.mcp.json";
++    let command = import_command(Path::new(odd));
++    #[allow(clippy::disallowed_methods)]
++    let read = std::process::Command::new("sh")
++        .arg("-c")
++        .arg(command.replacen("azukari import --apply", "printf %s", 1))
++        .output()
++        .unwrap();
++    assert_eq!(String::from_utf8(read.stdout).unwrap(), odd);
++}
 diff --git a/crates/settings_ui/src/pages/plaintext_secrets.rs b/crates/settings_ui/src/pages/plaintext_secrets.rs
 index 06aff2f..d29523b 100644
 --- a/crates/settings_ui/src/pages/plaintext_secrets.rs
@@ -709,7 +1147,7 @@ index 06aff2f..d29523b 100644
  }
  
 diff --git a/crates/settings_ui/src/pages/plaintext_secrets_panel.rs b/crates/settings_ui/src/pages/plaintext_secrets_panel.rs
-index 1eedcb2..099d127 100644
+index 1eedcb2..cf796fb 100644
 --- a/crates/settings_ui/src/pages/plaintext_secrets_panel.rs
 +++ b/crates/settings_ui/src/pages/plaintext_secrets_panel.rs
 @@ -2,7 +2,7 @@
@@ -721,7 +1159,7 @@ index 1eedcb2..099d127 100644
  //!   starts the server through azukari);
  //! - a project's `.mcp.json`: store the value, rewrite the entry behind azukari, keep the old
  //!   file in Zeo's state folder, readable by its owner only. An agent may write the project, so
-@@ -12,30 +12,40 @@
+@@ -12,30 +12,41 @@
  //!
  //! Each finding's value is held only until it is stored, and never logged: the log names the
  //! origin, the server and the variable.
@@ -729,27 +1167,30 @@ index 1eedcb2..099d127 100644
 +//! Above them, the files that still hold a `secret://` reference of azukari 0.3, which nothing
 +//! resolves any more. `azukari import` moves those: it alone reads the keyring they name, once.
  
- use std::path::{Path, PathBuf};
+-use std::path::{Path, PathBuf};
++use std::path::PathBuf;
  use std::sync::Arc;
  
  use fs::Fs;
 -use gpui::{ClipboardItem, Task};
+-use serde_json::Value;
 +use gpui::{ClipboardItem, Subscription, Task, WeakEntity};
- use serde_json::Value;
  use settings::{ContextServerSettingsContent, SettingsStore};
  use ui::{Banner, Severity, prelude::*};
 +use zeo_azukari::{SecretRef, VaultProblem, Zeroizing, looks_like_secret};
  use zeo_i18n::t;
  
- use super::plaintext_secrets::{
+-use super::plaintext_secrets::{
 -    Finding, Origin, claude_entry_snippet, looks_like_secret, reference_for, rewrite_mcp_json,
 -    scan_claude_json, scan_servers, wrap_entry,
-+    Finding, Origin, claude_entry_snippet, rewrite_mcp_json, scan_claude_json, scan_servers,
-+    wrap_entry,
- };
--use super::secrets_vault_form::VaultBackend;
++use super::plaintext_secrets::{Finding, Origin};
 +use super::secrets_backend::{VaultBackend, problem_text};
 +use super::secrets_vault_form::SecretsVaultForm;
++use plaintext_files::{
++    backups_dir, claude_files, claude_snippet, file_findings, files_with_old_references,
++    import_command, move_in_mcp_json,
+ };
+-use super::secrets_vault_form::VaultBackend;
  
  pub(crate) struct PlaintextSecretsPanel {
      backend: Arc<dyn VaultBackend>,
@@ -764,76 +1205,148 @@ index 1eedcb2..099d127 100644
 +    _scan: Option<Task<()>>,
 +    _move: Option<Task<()>>,
 +    _settings: Subscription,
++    _form: Option<Subscription>,
  }
  
  /// Zeo's own settings.json: each stdio server's env.
-@@ -105,6 +115,29 @@ fn read_claude_json(path: &Path) -> Option<Value> {
-     serde_json::from_slice(&bytes).ok()
+@@ -62,152 +73,37 @@ fn zeo_settings_findings(cx: &App) -> Vec<Finding> {
+     findings
  }
  
-+/// Which of `files` hold a reference of azukari 0.3, wherever in the file it is.
-+fn files_with_old_references(files: impl IntoIterator<Item = PathBuf>) -> Vec<PathBuf> {
-+    const OLD: &[u8] = b"secret://";
-+    files
-+        .into_iter()
-+        .filter(|path| {
-+            let held = path
-+                .canonicalize()
-+                .and_then(|path| claude_home::read_regular(&path, claude_home::SMALL_FILE_MAX));
-+            held.is_ok_and(|bytes| bytes.windows(OLD.len()).any(|at| at == OLD))
-+        })
-+        .collect()
-+}
-+
-+/// The command that moves the old references of `file`.
-+fn import_command(file: &Path) -> String {
-+    let path = file.to_string_lossy();
-+    let quoted = util::shell::ShellKind::Posix
-+        .try_quote(&path)
-+        .map_or_else(|| path.to_string(), |quoted| quoted.into_owned());
-+    format!("azukari import --apply {quoted}")
-+}
-+
- /// `~/.claude.json`, and `$CLAUDE_CONFIG_DIR/.claude.json` when Claude Code is pointed elsewhere.
- fn claude_files() -> Vec<PathBuf> {
-     let mut files = vec![util::paths::home_dir().join(".claude.json")];
-@@ -128,13 +161,12 @@ fn backups_dir() -> PathBuf {
- fn move_in_mcp_json(
-     path: &Path,
-     finding: &Finding,
+-/// The files outside Zeo's settings, read on the background executor. A file that is missing
+-/// or not JSON is skipped: it has nothing this page could move.
+-fn file_findings(project_dirs: &[PathBuf], claude_files: &[PathBuf]) -> Vec<Finding> {
+-    let mut findings = Vec::new();
+-    for dir in project_dirs {
+-        let path = dir.join(".mcp.json");
+-        let Some(root) = read_project_json(&path) else {
+-            continue;
+-        };
+-        if let Some(servers) = root.get("mcpServers").and_then(Value::as_object) {
+-            findings.extend(scan_servers(servers, &Origin::McpJson(path)));
+-        }
+-    }
+-    for path in claude_files {
+-        if let Some(root) = read_claude_json(path) {
+-            findings.extend(scan_claude_json(&root, path));
+-        }
+-    }
+-    findings
+-}
+-
+-/// More than any `.mcp.json` holds.
+-const MCP_JSON_MAX: u64 = 1024 * 1024;
+-
+-/// A project's file: a regular file itself, and of a size such a file has.
+-fn read_project_json(path: &Path) -> Option<Value> {
+-    let bytes = claude_home::read_regular(path, MCP_JSON_MAX)
+-        .inspect_err(|error| {
+-            if error.kind() != std::io::ErrorKind::NotFound {
+-                log::warn!("settings_ui event=plaintext_secrets_file_skipped error={error}");
+-            }
+-        })
+-        .ok()?;
+-    serde_json::from_slice(&bytes).ok()
+-}
+-
+-/// Claude Code's own file, in the user's home: a link there is the user's and is followed.
+-fn read_claude_json(path: &Path) -> Option<Value> {
+-    let path = path.canonicalize().ok()?;
+-    let bytes = claude_home::read_regular(&path, claude_home::SMALL_FILE_MAX).ok()?;
+-    serde_json::from_slice(&bytes).ok()
+-}
+-
+-/// `~/.claude.json`, and `$CLAUDE_CONFIG_DIR/.claude.json` when Claude Code is pointed elsewhere.
+-fn claude_files() -> Vec<PathBuf> {
+-    let mut files = vec![util::paths::home_dir().join(".claude.json")];
+-    if let Some(dir) = std::env::var_os("CLAUDE_CONFIG_DIR") {
+-        let path = PathBuf::from(dir).join(".claude.json");
+-        if !files.contains(&path) {
+-            files.push(path);
+-        }
+-    }
+-    files
+-}
+-
+-/// Where the `.mcp.json` files a move replaced are kept: outside every project, so the key in
+-/// them is neither readable from a jail nor committed by accident.
+-fn backups_dir() -> PathBuf {
+-    paths::state_dir().join("mcp-json-backups")
+-}
+-
+-/// Moves one `.mcp.json` variable: the old text to a file of its own in `backups`, the rewritten
+-/// one in its place, with the permissions it had. Returns where the old text is.
+-fn move_in_mcp_json(
+-    path: &Path,
+-    finding: &Finding,
 -    uri: &str,
-+    reference: &SecretRef,
-     backups: &Path,
- ) -> anyhow::Result<PathBuf> {
+-    backups: &Path,
+-) -> anyhow::Result<PathBuf> {
 -    let reference = secret_vault::SecretRef::parse(uri)?;
-     let permissions = claude_home::open_regular(path)?.metadata()?.permissions();
-     let text = String::from_utf8(claude_home::read_regular(path, MCP_JSON_MAX)?)?;
+-    let permissions = claude_home::open_regular(path)?.metadata()?.permissions();
+-    let text = String::from_utf8(claude_home::read_regular(path, MCP_JSON_MAX)?)?;
 -    let rewritten = rewrite_mcp_json(&text, &finding.server, &finding.variable, &reference)?;
-+    let rewritten = rewrite_mcp_json(&text, &finding.server, &finding.variable, reference)?;
- 
-     create_private_dir(backups)?;
-     let project = path
-@@ -176,9 +208,8 @@ fn claude_snippet(
-     path: &Path,
-     project: Option<&str>,
-     finding: &Finding,
+-
+-    create_private_dir(backups)?;
+-    let project = path
+-        .parent()
+-        .and_then(Path::file_name)
+-        .unwrap_or_default()
+-        .to_string_lossy();
+-    // The folder is the user's alone, so a name that is free stays free.
+-    let backup = (1u32..)
+-        .map(|number| backups.join(format!("{project}-{number}.mcp.json")))
+-        .find(|backup| backup.symlink_metadata().is_err())
+-        .unwrap_or_else(|| backups.join("mcp.json"));
+-    claude_home::write_private_atomic(&backup, text.as_bytes())?;
+-    // Written here first, so the copy into the project carries the permissions with it.
+-    let staged = backup.with_extension("new");
+-    claude_home::write_private_atomic(&staged, rewritten.as_bytes())?;
+-    let replaced = std::fs::set_permissions(&staged, permissions)
+-        .and_then(|()| claude_home::copy_regular(&staged, path));
+-    std::fs::remove_file(&staged).ok();
+-    replaced?;
+-    Ok(backup)
+-}
+-
+-/// `dir` and its missing parents, open to their owner only.
+-fn create_private_dir(dir: &Path) -> std::io::Result<()> {
+-    let mut builder = std::fs::DirBuilder::new();
+-    builder.recursive(true);
+-    #[cfg(unix)]
+-    {
+-        use std::os::unix::fs::DirBuilderExt as _;
+-        builder.mode(0o700);
+-    }
+-    builder.create(dir)
+-}
+-
+-/// The entry to paste into `~/.claude.json`, read again from the file so it is current: the one
+-/// of `project`, as a server of the same name may be in several.
+-fn claude_snippet(
+-    path: &Path,
+-    project: Option<&str>,
+-    finding: &Finding,
 -    uri: &str,
-+    reference: &SecretRef,
- ) -> anyhow::Result<String> {
+-) -> anyhow::Result<String> {
 -    let reference = secret_vault::SecretRef::parse(uri)?;
-     let root =
-         read_claude_json(path).ok_or_else(|| anyhow::anyhow!("{} is not JSON", path.display()))?;
-     let holder = match project {
-@@ -191,7 +222,7 @@ fn claude_snippet(
-         .and_then(|holder| holder.get("mcpServers"))
-         .and_then(|servers| servers.get(&finding.server))
-         .ok_or_else(|| anyhow::anyhow!("{} is no longer in {}", finding.server, path.display()))?;
+-    let root =
+-        read_claude_json(path).ok_or_else(|| anyhow::anyhow!("{} is not JSON", path.display()))?;
+-    let holder = match project {
+-        Some(project) => root
+-            .get("projects")
+-            .and_then(|projects| projects.get(project)),
+-        None => Some(&root),
+-    };
+-    let entry = holder
+-        .and_then(|holder| holder.get("mcpServers"))
+-        .and_then(|servers| servers.get(&finding.server))
+-        .ok_or_else(|| anyhow::anyhow!("{} is no longer in {}", finding.server, path.display()))?;
 -    let wrapped = wrap_entry(entry, &finding.variable, &reference)?;
-+    let wrapped = wrap_entry(entry, &finding.variable, reference)?;
-     claude_entry_snippet(&finding.server, &wrapped)
- }
- 
-@@ -199,15 +230,23 @@ impl PlaintextSecretsPanel {
+-    claude_entry_snippet(&finding.server, &wrapped)
+-}
+-
+ impl PlaintextSecretsPanel {
      pub(crate) fn new(
          backend: Arc<dyn VaultBackend>,
          project_dirs: Vec<PathBuf>,
@@ -843,6 +1356,15 @@ index 1eedcb2..099d127 100644
 +        // The settings file is written, and read again, only some time after a key was moved; and a
 +        // key saved meanwhile moves by itself (`plaintext_autovault`).
 +        let settings = cx.observe_global::<SettingsStore>(|panel, cx| panel.scan(cx));
++        // What was moved is old news once azukari is asked something else, and read as its answer.
++        let form = list.upgrade().map(|form| {
++            cx.observe(&form, |panel, form, cx| {
++                if panel.status.is_some() && form.read(cx).is_asking() {
++                    panel.status = None;
++                    cx.notify();
++                }
++            })
++        });
          let mut panel = Self {
              backend,
              project_dirs,
@@ -855,10 +1377,11 @@ index 1eedcb2..099d127 100644
 +            _scan: None,
 +            _move: None,
 +            _settings: settings,
++            _form: form,
          };
          panel.scan(cx);
          panel
-@@ -217,16 +256,30 @@ impl PlaintextSecretsPanel {
+@@ -217,16 +113,30 @@ impl PlaintextSecretsPanel {
          self.scanning = true;
          let zeo = zeo_settings_findings(cx);
          let dirs = self.project_dirs.clone();
@@ -894,10 +1417,15 @@ index 1eedcb2..099d127 100644
                  cx.notify();
              })
              .ok();
-@@ -234,26 +287,28 @@ impl PlaintextSecretsPanel {
+@@ -234,26 +144,34 @@ impl PlaintextSecretsPanel {
          cx.notify();
      }
  
++    /// Whether it asks something of the operator, or has just answered.
++    pub(crate) fn has_news(&self) -> bool {
++        !self.findings.is_empty() || !self.old_files.is_empty() || self.status.is_some()
++    }
++
 +    fn show_in_list(&self, cx: &mut Context<Self>) {
 +        self.list.update(cx, |form, cx| form.look(cx)).ok();
 +    }
@@ -912,6 +1440,7 @@ index 1eedcb2..099d127 100644
 -        };
 -        let store =
 -            cx.background_spawn(self.backend.store_beside(reference, finding.value.clone()));
++        self.status = None;
 +        let store = cx.background_spawn(
 +            self.backend
 +                .add(finding.secret(), Zeroizing::new(finding.value.clone())),
@@ -938,7 +1467,7 @@ index 1eedcb2..099d127 100644
                          cx.update(|cx| {
                              settings::update_settings_file(fs, cx, move |content, _| {
                                  if let Some(ContextServerSettingsContent::Stdio { command, .. }) =
-@@ -265,25 +320,25 @@ impl PlaintextSecretsPanel {
+@@ -265,25 +183,25 @@ impl PlaintextSecretsPanel {
                          });
                          Ok((
                              Severity::Success,
@@ -971,7 +1500,7 @@ index 1eedcb2..099d127 100644
                              })
                              .await;
                          snippet.map(|snippet| {
-@@ -300,7 +355,7 @@ impl PlaintextSecretsPanel {
+@@ -300,7 +218,7 @@ impl PlaintextSecretsPanel {
                  panel.status = Some(match outcome {
                      Ok(done) => {
                          log::info!(
@@ -980,7 +1509,7 @@ index 1eedcb2..099d127 100644
                              finding.origin,
                              finding.server,
                              finding.variable
-@@ -316,12 +371,53 @@ impl PlaintextSecretsPanel {
+@@ -316,12 +234,53 @@ impl PlaintextSecretsPanel {
                          (Severity::Error, format!("{error:#}"))
                      }
                  });
@@ -1034,7 +1563,7 @@ index 1eedcb2..099d127 100644
      fn origin_label(origin: &Origin) -> String {
          match origin {
              Origin::ZeoSettings => t!("secrets-plaintext-origin-zeo"),
-@@ -352,23 +448,27 @@ impl Render for PlaintextSecretsPanel {
+@@ -352,23 +311,27 @@ impl Render for PlaintextSecretsPanel {
              let this = this.clone();
              list = list.child(
                  h_flex()
@@ -1076,7 +1605,7 @@ index 1eedcb2..099d127 100644
                      .child(Button::new(("plaintext-move", ix), action).on_click(
                          move |_, _, cx| {
                              let moved = moved.clone();
-@@ -381,6 +481,7 @@ impl Render for PlaintextSecretsPanel {
+@@ -381,6 +344,7 @@ impl Render for PlaintextSecretsPanel {
              .id("plaintext-secrets")
              .debug_selector(|| "plaintext-secrets".into())
              .gap_2()
@@ -1084,165 +1613,74 @@ index 1eedcb2..099d127 100644
              .child(Label::new(t!("secrets-plaintext-title")).size(LabelSize::Large))
              .child(
                  Label::new(t!("secrets-plaintext-intro"))
+@@ -394,6 +358,9 @@ impl Render for PlaintextSecretsPanel {
+     }
+ }
+ 
++#[path = "plaintext_files.rs"]
++mod plaintext_files;
++
+ /// 0.50.0: the same move, done at every settings change instead of on a click.
+ #[path = "plaintext_autovault.rs"]
+ mod plaintext_autovault;
 diff --git a/crates/settings_ui/src/pages/plaintext_secrets_panel_tests.rs b/crates/settings_ui/src/pages/plaintext_secrets_panel_tests.rs
-index 0f5db1a..22b0e8f 100644
+index 0f5db1a..254db8f 100644
 --- a/crates/settings_ui/src/pages/plaintext_secrets_panel_tests.rs
 +++ b/crates/settings_ui/src/pages/plaintext_secrets_panel_tests.rs
-@@ -1,6 +1,14 @@
- // The Secrets page's "in plain text" section, on files only (operator, 2026-12-04). Filter:
+@@ -1,210 +1,125 @@
+-// The Secrets page's "in plain text" section, on files only (operator, 2026-12-04). Filter:
++// The Secrets page's "in plain text" section (operator, 2026-12-04). Filter:
  // `plaintext_secrets_panel`.
  
+-use super::*;
+-
+-const MCP_JSON: &str = r#"{
+-  "mcpServers": {
+-    "figma": { "command": "npx", "args": ["figma-developer-mcp"], "env": { "FIGMA_API_KEY": "figd_xxxxxxxx123" } }
+-  }
+-}"#;
 +use fs::FakeFs;
 +use gpui::{Entity, TestAppContext, VisualTestContext};
 +use zeo_azukari::SafeState;
-+
+ 
+-const CLAUDE_JSON: &str = r#"{
+-  "mcpServers": { "lara": { "command": "npx", "env": { "LARA_ACCESS_KEY_SECRET": "xxxxxxxxxxxxxxxx" } } }
+-}"#;
 +use super::super::secrets_backend::secrets_backend_tests::InMemoryVault;
 +use super::super::secrets_vault_form::VaultFormLayout;
 +use super::super::secrets_vault_form::secrets_vault_form_tests::init_vault_form_test;
 +use super::plaintext_autovault::plaintext_autovault_tests::set_key;
- use super::*;
++use super::*;
  
- const MCP_JSON: &str = r#"{
-@@ -9,6 +17,14 @@ const MCP_JSON: &str = r#"{
-   }
- }"#;
- 
-+fn reference(text: &str) -> SecretRef {
-+    SecretRef::parse(text).unwrap()
-+}
-+
-+fn figma() -> SecretRef {
-+    reference("[azukari:FIGMA_API_KEY:f1gmaf1g]")
-+}
-+
- const CLAUDE_JSON: &str = r#"{
-   "mcpServers": { "lara": { "command": "npx", "env": { "LARA_ACCESS_KEY_SECRET": "xxxxxxxxxxxxxxxx" } } }
- }"#;
-@@ -54,8 +70,7 @@ fn moving_in_mcp_json_keeps_a_backup_and_leaves_only_the_reference() {
-     std::fs::write(&path, MCP_JSON).unwrap();
-     let finding = file_findings(&[dir.path().to_path_buf()], &[]).remove(0);
-     std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o640)).unwrap();
--    let uri = "secret://zeo-mcp/figma.FIGMA_API_KEY";
--    let backup = move_in_mcp_json(&path, &finding, uri, &backups).unwrap();
-+    let backup = move_in_mcp_json(&path, &finding, &figma(), &backups).unwrap();
-     let mode = |path: &Path| std::fs::metadata(path).unwrap().permissions().mode() & 0o777;
-     assert_eq!(mode(&path), 0o640, "the project file keeps its permissions");
-     assert_eq!(mode(&backup), 0o600);
-@@ -63,6 +78,7 @@ fn moving_in_mcp_json_keeps_a_backup_and_leaves_only_the_reference() {
-     let rewritten = std::fs::read_to_string(&path).unwrap();
-     assert!(!rewritten.contains("figd_"));
-     assert!(rewritten.contains("\"azukari\""));
-+    assert!(rewritten.contains(&figma().text()));
-     assert_eq!(std::fs::read_to_string(&backup).unwrap(), MCP_JSON);
-     assert_eq!(
-         std::fs::read_dir(&backups).unwrap().count(),
-@@ -86,15 +102,10 @@ fn the_claude_entry_is_built_from_the_file_without_writing_it() {
-     let path = dir.path().join("claude.json");
-     std::fs::write(&path, CLAUDE_JSON).unwrap();
-     let finding = file_findings(&[], std::slice::from_ref(&path)).remove(0);
--    let snippet = claude_snippet(
--        &path,
--        None,
--        &finding,
--        "secret://zeo-mcp/lara.LARA_ACCESS_KEY_SECRET",
--    )
--    .unwrap();
-+    let lara = reference("[azukari:LARA_ACCESS_KEY_SECRET:1ara1ara]");
-+    let snippet = claude_snippet(&path, None, &finding, &lara).unwrap();
-     assert!(snippet.starts_with("\"lara\": {"));
--    assert!(snippet.contains("secret://zeo-mcp/lara.LARA_ACCESS_KEY_SECRET"));
-+    assert!(snippet.contains(&lara.text()));
-     assert_eq!(
-         std::fs::read_to_string(&path).unwrap(),
-         CLAUDE_JSON,
-@@ -123,8 +134,8 @@ fn the_claude_entry_is_the_one_of_its_project() {
-         } else {
-             "two"
-         };
--        let uri = "secret://zeo-mcp/gh.GH_TOKEN";
--        let snippet = claude_snippet(&path, project.as_deref(), &finding, uri).unwrap();
-+        let github = reference("[azukari:GH_TOKEN:k7m2q9x4]");
-+        let snippet = claude_snippet(&path, project.as_deref(), &finding, &github).unwrap();
-         assert!(snippet.contains(&format!("\"{expected}\"")), "{snippet}");
-     }
- }
-@@ -143,7 +154,6 @@ fn a_project_file_that_is_not_a_small_regular_one_is_left_alone() {
-         variable: "FIGMA_API_KEY".into(),
-         value: "figd_xxxxxxxx123".into(),
-     };
--    let uri = "secret://zeo-mcp/figma.FIGMA_API_KEY";
-     let project = |name: &str| {
-         let project = dir.path().join(name);
-         std::fs::create_dir(&project).unwrap();
-@@ -169,7 +179,7 @@ fn a_project_file_that_is_not_a_small_regular_one_is_left_alone() {
-             "{project:?}"
-         );
-         assert!(
--            move_in_mcp_json(&project.join(".mcp.json"), &finding, uri, &backups).is_err(),
-+            move_in_mcp_json(&project.join(".mcp.json"), &finding, &figma(), &backups).is_err(),
-             "{project:?}"
-         );
-     }
-@@ -187,11 +197,10 @@ fn moving_writes_to_no_name_beside_the_project_file() {
-     std::fs::write(project.join(".mcp.json"), MCP_JSON).unwrap();
-     std::os::unix::fs::symlink(&elsewhere, project.join(".mcp.json.zeo-bak")).unwrap();
-     let finding = file_findings(std::slice::from_ref(&project), &[]).remove(0);
--    let uri = "secret://zeo-mcp/figma.FIGMA_API_KEY";
-     move_in_mcp_json(
-         &project.join(".mcp.json"),
-         &finding,
--        uri,
-+        &figma(),
-         &dir.path().join("backups"),
-     )
-     .unwrap();
-@@ -208,3 +217,122 @@ fn a_link_of_the_users_to_claude_json_is_followed() {
-     std::os::unix::fs::symlink(&kept, &link).unwrap();
-     assert_eq!(file_findings(&[], &[link]).len(), 1);
- }
-+
-+/// A reference of azukari 0.3 may be anywhere in a file: in an argument, a URL, a header.
-+#[test]
-+fn the_files_that_still_hold_an_old_reference_are_named() {
-+    let dir = tempfile::tempdir().unwrap();
-+    let file = |name: &str, text: &str| {
-+        let path = dir.path().join(name);
-+        std::fs::write(&path, text).unwrap();
-+        path
-+    };
-+    let old = file(
-+        "old.json",
-+        r#"{ "args": ["--key=secret://figma/api-key"] }"#,
-+    );
-+    let new = file(
-+        "new.json",
-+        r#"{ "env": { "KEY": "[azukari:KEY:k7m2q9x4]" } }"#,
-+    );
-+    let missing = dir.path().join("missing.json");
-+    assert_eq!(
-+        files_with_old_references([old.clone(), new, missing]),
-+        [old]
-+    );
-+}
-+
-+/// The command is pasted into a shell, and a project's folder may have any name.
-+#[test]
-+fn the_import_command_survives_a_shell() {
-+    assert_eq!(
-+        import_command(Path::new("/w/app/.mcp.json")),
-+        "azukari import --apply /w/app/.mcp.json"
-+    );
-+    let odd = "/w/it's $(id)/.mcp.json";
-+    let command = import_command(Path::new(odd));
-+    #[allow(clippy::disallowed_methods)]
-+    let read = std::process::Command::new("sh")
-+        .arg("-c")
-+        .arg(command.replacen("azukari import --apply", "printf %s", 1))
-+        .output()
-+        .unwrap();
-+    assert_eq!(String::from_utf8(read.stdout).unwrap(), odd);
-+}
-+
+-#[test]
+-fn a_projects_mcp_json_and_claude_json_are_both_scanned() {
+-    let dir = tempfile::tempdir().unwrap();
+-    std::fs::write(dir.path().join(".mcp.json"), MCP_JSON).unwrap();
+-    let claude = dir.path().join("claude.json");
+-    std::fs::write(&claude, CLAUDE_JSON).unwrap();
+-    let missing = dir.path().join("nowhere");
+-    let findings = file_findings(
+-        &[dir.path().to_path_buf(), missing],
+-        std::slice::from_ref(&claude),
+-    );
+-    let found: Vec<_> = findings
+-        .iter()
+-        .map(|f| (f.server.as_str(), f.variable.as_str()))
+-        .collect();
+-    assert_eq!(
+-        found,
+-        [
+-            ("figma", "FIGMA_API_KEY"),
+-            ("lara", "LARA_ACCESS_KEY_SECRET")
+-        ]
+-    );
+-    assert_eq!(
+-        findings[1].origin,
+-        Origin::ClaudeJson {
+-            path: claude,
+-            project: None
+-        }
+-    );
 +/// The two parts of the Secrets page over `vault`, with a key in plain text in Zeo's settings.
 +fn page_with_a_key(
 +    vault: Arc<InMemoryVault>,
@@ -1259,31 +1697,111 @@ index 0f5db1a..22b0e8f 100644
 +    });
 +    let above = vault.clone();
 +    let (form, cx) = cx.add_window_view(|window, cx| {
-+        SecretsVaultForm::new(above, VaultFormLayout::Page, &[], None, window, cx)
++        let scroll = gpui::ScrollHandle::new();
++        SecretsVaultForm::new(above, VaultFormLayout::Page, &[], None, scroll, window, cx)
 +    });
 +    let list = form.downgrade();
 +    let panel =
 +        cx.update(|_, cx| cx.new(|cx| PlaintextSecretsPanel::new(vault, Vec::new(), list, cx)));
 +    cx.run_until_parked();
 +    (form, panel, cx)
-+}
-+
+ }
+ 
+-#[test]
+-fn moving_in_mcp_json_keeps_a_backup_and_leaves_only_the_reference() {
+-    use std::os::unix::fs::PermissionsExt as _;
+-    let dir = tempfile::tempdir().unwrap();
+-    let state = tempfile::tempdir().unwrap();
+-    let backups = state.path().join("backups");
+-    let path = dir.path().join(".mcp.json");
+-    std::fs::write(&path, MCP_JSON).unwrap();
+-    let finding = file_findings(&[dir.path().to_path_buf()], &[]).remove(0);
+-    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o640)).unwrap();
+-    let uri = "secret://zeo-mcp/figma.FIGMA_API_KEY";
+-    let backup = move_in_mcp_json(&path, &finding, uri, &backups).unwrap();
+-    let mode = |path: &Path| std::fs::metadata(path).unwrap().permissions().mode() & 0o777;
+-    assert_eq!(mode(&path), 0o640, "the project file keeps its permissions");
+-    assert_eq!(mode(&backup), 0o600);
+-    assert_eq!(mode(&backups), 0o700);
+-    let rewritten = std::fs::read_to_string(&path).unwrap();
+-    assert!(!rewritten.contains("figd_"));
+-    assert!(rewritten.contains("\"azukari\""));
+-    assert_eq!(std::fs::read_to_string(&backup).unwrap(), MCP_JSON);
+-    assert_eq!(
+-        std::fs::read_dir(&backups).unwrap().count(),
+-        1,
+-        "nothing staged is left"
+-    );
+-    assert_eq!(
+-        std::fs::read_dir(dir.path()).unwrap().count(),
+-        1,
+-        "nothing is left beside the project's file"
+-    );
+-    assert!(
+-        file_findings(&[dir.path().to_path_buf()], &[]).is_empty(),
+-        "nothing left to move"
+-    );
 +/// The keys the page offers to move out of Zeo's settings. This machine's own files do not count.
 +fn offered(panel: &Entity<PlaintextSecretsPanel>, cx: &mut VisualTestContext) -> Vec<Finding> {
 +    panel.read_with(cx, |panel, _| {
 +        let ours = |finding: &&Finding| finding.origin == Origin::ZeoSettings;
 +        panel.findings.iter().filter(ours).cloned().collect()
 +    })
-+}
-+
+ }
+ 
+-#[test]
+-fn the_claude_entry_is_built_from_the_file_without_writing_it() {
+-    let dir = tempfile::tempdir().unwrap();
+-    let path = dir.path().join("claude.json");
+-    std::fs::write(&path, CLAUDE_JSON).unwrap();
+-    let finding = file_findings(&[], std::slice::from_ref(&path)).remove(0);
+-    let snippet = claude_snippet(
+-        &path,
+-        None,
+-        &finding,
+-        "secret://zeo-mcp/lara.LARA_ACCESS_KEY_SECRET",
+-    )
+-    .unwrap();
+-    assert!(snippet.starts_with("\"lara\": {"));
+-    assert!(snippet.contains("secret://zeo-mcp/lara.LARA_ACCESS_KEY_SECRET"));
+-    assert_eq!(
+-        std::fs::read_to_string(&path).unwrap(),
+-        CLAUDE_JSON,
+-        "Claude Code's file is never written"
+-    );
 +fn listed(form: &Entity<SecretsVaultForm>, cx: &mut VisualTestContext) -> Vec<String> {
 +    form.read_with(cx, |form, _| {
 +        let secrets = form.view().listing().map(|listing| &listing.secrets);
 +        let variable = |entry: &zeo_azukari::VaultEntry| entry.variable.clone();
 +        secrets.into_iter().flatten().map(variable).collect()
 +    })
-+}
-+
+ }
+ 
+-/// Two projects with a server of one name: the entry copied is the one that was clicked.
+-#[test]
+-fn the_claude_entry_is_the_one_of_its_project() {
+-    let dir = tempfile::tempdir().unwrap();
+-    let path = dir.path().join("claude.json");
+-    let server = |command: &str| {
+-        serde_json::json!({ "mcpServers": { "gh": {
+-            "command": command, "env": { "GH_TOKEN": format!("ghp_xxxxxxxxxx{command}") }
+-        } } })
+-    };
+-    let text = serde_json::json!({ "projects": { "/a": server("one"), "/b": server("two") } });
+-    std::fs::write(&path, text.to_string()).unwrap();
+-    for finding in file_findings(&[], std::slice::from_ref(&path)) {
+-        let Origin::ClaudeJson { project, .. } = &finding.origin else {
+-            panic!("{finding:?}");
+-        };
+-        let expected = if project.as_deref() == Some("/a") {
+-            "one"
+-        } else {
+-            "two"
+-        };
+-        let uri = "secret://zeo-mcp/gh.GH_TOKEN";
+-        let snippet = claude_snippet(&path, project.as_deref(), &finding, uri).unwrap();
+-        assert!(snippet.contains(&format!("\"{expected}\"")), "{snippet}");
+-    }
 +/// Seen on the operator's machine on 2026-12-25: the key was moved, and the page went on saying
 +/// "no secret yet" above and offering the same key below.
 +#[gpui::test]
@@ -1304,8 +1822,53 @@ index 0f5db1a..22b0e8f 100644
 +        panel.status.as_ref().map(|(severity, _)| *severity)
 +    });
 +    assert_eq!(said, Some(Severity::Success), "the scan leaves the outcome");
-+}
-+
+ }
+ 
+-/// Only a regular file of a project is read or replaced: a link, a pipe and a file far too large
+-/// are left alone, and so is what they lead to.
+-#[test]
+-fn a_project_file_that_is_not_a_small_regular_one_is_left_alone() {
+-    let dir = tempfile::tempdir().unwrap();
+-    let backups = dir.path().join("backups");
+-    let elsewhere = dir.path().join("elsewhere.json");
+-    std::fs::write(&elsewhere, MCP_JSON).unwrap();
+-    let finding = Finding {
+-        origin: Origin::ZeoSettings,
+-        server: "figma".into(),
+-        variable: "FIGMA_API_KEY".into(),
+-        value: "figd_xxxxxxxx123".into(),
+-    };
+-    let uri = "secret://zeo-mcp/figma.FIGMA_API_KEY";
+-    let project = |name: &str| {
+-        let project = dir.path().join(name);
+-        std::fs::create_dir(&project).unwrap();
+-        project
+-    };
+-
+-    let linked = project("linked");
+-    std::os::unix::fs::symlink(&elsewhere, linked.join(".mcp.json")).unwrap();
+-    let piped = project("piped");
+-    #[allow(clippy::disallowed_methods)]
+-    let made = std::process::Command::new("mkfifo")
+-        .arg(piped.join(".mcp.json"))
+-        .status()
+-        .unwrap();
+-    assert!(made.success());
+-    let large = project("large");
+-    let padding = " ".repeat(MCP_JSON_MAX as usize);
+-    std::fs::write(large.join(".mcp.json"), format!("{MCP_JSON}{padding}")).unwrap();
+-
+-    for project in [linked, piped, large] {
+-        assert!(
+-            file_findings(std::slice::from_ref(&project), &[]).is_empty(),
+-            "{project:?}"
+-        );
+-        assert!(
+-            move_in_mcp_json(&project.join(".mcp.json"), &finding, uri, &backups).is_err(),
+-            "{project:?}"
+-        );
+-    }
+-    assert_eq!(std::fs::read_to_string(&elsewhere).unwrap(), MCP_JSON);
 +/// A key that `plaintext_autovault` moved while the page was open.
 +#[gpui::test]
 +async fn plaintext_secrets_panel_a_key_moved_elsewhere_shows_too(cx: &mut TestAppContext) {
@@ -1318,7 +1881,71 @@ index 0f5db1a..22b0e8f 100644
 +    cx.run_until_parked();
 +    assert!(offered(&panel, cx).is_empty());
 +    assert_eq!(listed(&form, cx), ["FIGMA_API_KEY"]);
-+}
+ }
+ 
+-/// A name that already stands beside the project's file is not written through.
+-#[test]
+-fn moving_writes_to_no_name_beside_the_project_file() {
+-    let dir = tempfile::tempdir().unwrap();
+-    let project = dir.path().join("project");
+-    std::fs::create_dir(&project).unwrap();
+-    let elsewhere = dir.path().join("elsewhere.json");
+-    std::fs::write(&elsewhere, "host file").unwrap();
+-    std::fs::write(project.join(".mcp.json"), MCP_JSON).unwrap();
+-    std::os::unix::fs::symlink(&elsewhere, project.join(".mcp.json.zeo-bak")).unwrap();
+-    let finding = file_findings(std::slice::from_ref(&project), &[]).remove(0);
+-    let uri = "secret://zeo-mcp/figma.FIGMA_API_KEY";
+-    move_in_mcp_json(
+-        &project.join(".mcp.json"),
+-        &finding,
+-        uri,
+-        &dir.path().join("backups"),
+-    )
+-    .unwrap();
+-    assert_eq!(std::fs::read_to_string(&elsewhere).unwrap(), "host file");
++/// Trial of 2026-12-26: "Moved" stayed, in green, under azukari's refusal of something else.
++#[gpui::test]
++async fn plaintext_secrets_panel_says_moved_until_azukari_is_asked_something_else(
++    cx: &mut TestAppContext,
++) {
++    let vault = Arc::new(InMemoryVault::in_state(SafeState::Open));
++    let (form, panel, cx) = page_with_a_key(vault, cx);
++    let key = offered(&panel, cx).remove(0);
++    panel.update(cx, |panel, cx| panel.move_finding(key, cx));
++    cx.run_until_parked();
++    let said = |cx: &mut VisualTestContext| panel.read_with(cx, |panel, _| panel.status.is_some());
++    assert!(said(cx), "the list that is read again is no question");
++    form.update_in(cx, |form, window, cx| form.open_safe(window, cx));
++    cx.run_until_parked();
++    assert!(!said(cx));
+ }
+ 
+-/// The user's own `~/.claude.json` may be a link of theirs: still read.
+-#[test]
+-fn a_link_of_the_users_to_claude_json_is_followed() {
+-    let dir = tempfile::tempdir().unwrap();
+-    let kept = dir.path().join("dotfiles.json");
+-    std::fs::write(&kept, CLAUDE_JSON).unwrap();
+-    let link = dir.path().join(".claude.json");
+-    std::os::unix::fs::symlink(&kept, &link).unwrap();
+-    assert_eq!(file_findings(&[], &[link]).len(), 1);
++/// What puts the section above the form.
++#[gpui::test]
++async fn plaintext_secrets_panel_has_news_only_while_there_is_something_to_do(
++    cx: &mut TestAppContext,
++) {
++    let vault = Arc::new(InMemoryVault::in_state(SafeState::Open));
++    let (_, panel, cx) = page_with_a_key(vault, cx);
++    panel.update(cx, |panel, _| {
++        assert!(panel.has_news(), "a key in plain text");
++        panel.findings.clear();
++        // This machine's own files do not count.
++        panel.old_files.clear();
++        assert!(!panel.has_news());
++        panel.old_files.push("/w/app/.mcp.json".into());
++        assert!(panel.has_news(), "a reference that no longer works");
++    });
+ }
 diff --git a/crates/settings_ui/src/pages/plaintext_secrets_tests.rs b/crates/settings_ui/src/pages/plaintext_secrets_tests.rs
 index a01239e..3bfe590 100644
 --- a/crates/settings_ui/src/pages/plaintext_secrets_tests.rs
@@ -1463,10 +2090,20 @@ index a01239e..3bfe590 100644
          json!({ "command": "npx", "env": { "LARA_ACCESS_KEY_SECRET": "xxxxxxxxxxxxxxxx" } });
      let wrapped = wrap_entry(&entry, "LARA_ACCESS_KEY_SECRET", &reference).unwrap();
 diff --git a/crates/settings_ui/src/pages/secrets_page.rs b/crates/settings_ui/src/pages/secrets_page.rs
-index a07e1a9..846b8b2 100644
+index 7ddecfd..6c31fc4 100644
 --- a/crates/settings_ui/src/pages/secrets_page.rs
 +++ b/crates/settings_ui/src/pages/secrets_page.rs
-@@ -56,7 +56,12 @@ pub(crate) fn render_secrets_page(
+@@ -3,7 +3,8 @@
+ //! the names, the references to copy, and where each is used. A secret may also name the hosts its
+ //! value may be sent to from a jail (proposal §6.53, 2026-11-27).
+ //!
+-//! Below it, the keys that are still in plain text in the MCP servers' files.
++//! Above them when there are any, the keys that are still in plain text in the MCP servers' files,
++//! and the files with references that no longer work.
+ 
+ use std::path::PathBuf;
+ use std::sync::Arc;
+@@ -56,8 +57,19 @@ pub(crate) fn render_secrets_page(
      // project's .mcp.json or Claude Code's ~/.claude.json, each with its move to the vault.
      let plaintext: Entity<PlaintextSecretsPanel> =
          window.use_keyed_state("plaintext-secrets", cx, |_, cx| {
@@ -1478,38 +2115,39 @@ index a07e1a9..846b8b2 100644
 +                cx,
 +            )
          });
++    // Under a form this long nobody sees that a key is still in plain text (trial, 2026-12-26).
++    let (first, last) = if plaintext.read(cx).has_news() {
++        (Some(plaintext), None)
++    } else {
++        (None, Some(plaintext))
++    };
      let intro = v_flex()
          .gap_3()
+         .child(SettingsSectionHeader::new(t!("secrets-title")))
+@@ -77,9 +89,10 @@ pub(crate) fn render_secrets_page(
+         .overflow_y_scroll()
+         .track_scroll(scroll_handle)
+         .child(intro)
++        .children(first)
+         // Or the list reads as more of the plain text above it (trial, 2026-12-26).
+         .child(Label::new(t!("secrets-kept-title")).size(LabelSize::Large))
+         .child(form)
+-        .child(plaintext)
++        .children(last)
+         .into_any_element()
+ }
 diff --git a/crates/settings_ui/src/pages/secrets_vault_form.rs b/crates/settings_ui/src/pages/secrets_vault_form.rs
-index 1389157..21061e2 100644
+index daf6be1..306f8b2 100644
 --- a/crates/settings_ui/src/pages/secrets_vault_form.rs
 +++ b/crates/settings_ui/src/pages/secrets_vault_form.rs
-@@ -134,9 +134,12 @@ impl SecretsVaultForm {
-         cx.notify();
+@@ -166,6 +166,10 @@ impl SecretsVaultForm {
+         &self.view
      }
  
--    /// Shows what can be shown without asking for the password.
--    fn look(&mut self, cx: &mut Context<Self>) {
--        self.view = VaultView::Reading;
-+    /// Shows what can be shown without asking for the password. While azukari has a question of this
-+    /// form on the screen there is nothing to do: the list is read again after the answer.
-+    pub(crate) fn look(&mut self, cx: &mut Context<Self>) {
-+        if self.asking {
-+            return;
-+        }
-         let look = cx.background_spawn(peek(self.backend.clone()));
-         self._task = Some(cx.spawn(async move |this, cx| {
-             let view = look.await;
-diff --git a/crates/settings_ui/src/pages/secrets_vault_form_tests.rs b/crates/settings_ui/src/pages/secrets_vault_form_tests.rs
-index 849906b..88ec78b 100644
---- a/crates/settings_ui/src/pages/secrets_vault_form_tests.rs
-+++ b/crates/settings_ui/src/pages/secrets_vault_form_tests.rs
-@@ -184,7 +184,7 @@ async fn secrets_vault_form_a_closed_safe_waits_for_a_click(cx: &mut TestAppCont
- #[gpui::test]
- async fn secrets_vault_form_creates_the_first_safe(cx: &mut TestAppContext) {
-     let vault = Arc::new(InMemoryVault::in_state(SafeState::Missing));
--    let (form, cx) = form_over(vault.clone(), VaultFormLayout::Page, &[], cx);
-+    let (form, cx) = form_over(vault, VaultFormLayout::Page, &[], cx);
-     assert_eq!(
-         form.read_with(cx, |form, _| form.view().clone()),
-         VaultView::Problem(VaultProblem::NoSafe)
++    pub(crate) fn is_asking(&self) -> bool {
++        self.asking
++    }
++
+     pub(crate) fn toggle_more(&mut self, cx: &mut Context<Self>) {
+         self.typing.more = !self.typing.more;
+         cx.notify();

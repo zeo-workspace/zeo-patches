@@ -68,6 +68,7 @@
 - kernel picker
 - kyomei-account-%1
 - language model selector
+- mcp-retry-%1
 - mcp-start-waiting-%1
 - merge.%1.driver=%2
 - mise.
@@ -233,6 +234,7 @@
 - This file has unsaved changes. Do you want to save or discard them before the agent continues editing?
 - This tool can also create a directory **outside** the project. When agent terminal commands are sandboxed, doing so grants those commands write access to exactly that new directory — so, rather than requesting write access to a broad existing parent (e.g. your home directory) just to create something inside it, create the specific directory here first and then write into it. The only other supported path outside the project is `~/.agents/skills` or a descendant, for global agent skills.
 - Unrestricted filesystem writes are enabled for this thread, so every command can already write anywhere except %1; `fs_write_paths` cannot narrow that. Remove `fs_write_paths`.
+- Zeo Instance Running
 - Zeo's language servers for this project. Lines are 1-based. Name the symbol on its line (`symbol`), or give a 1-based `column`. Paths are relative to the project, or absolute. A file is opened with its language servers when asked about, so the first answer for a file nobody had open can be empty until its server has indexed it.
 - `allow_hosts` contains an invalid pattern '%1': %2. Hostnames only — no IP literals; leading-`*.` wildcards are supported (e.g. `*.example.com`).
 - a dev server session only says hello
