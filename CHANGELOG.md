@@ -31,10 +31,12 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
-Series `zeo-0.68.0_p20261222` (the number is provisional) on Zed `f8d55a03`, GPUI `ae352876`, as 0.67.0:
-629 patches, the 0.67.0 series, nothing dropped, plus 16: `0663`-`0678`. Next free number: `0679`. Not
-released. **Needs `app-crypt/azukari` 0.4.0 (`0675`-`0678`), which is not released either. The two go out
-together:** azukari 0.4 does not read the `secret://` that 0.67.0 writes, and this series does not write it.
+## [0.68.0_p20261222] — 2026-12-27
+
+Series `zeo-0.68.0_p20261222` on Zed `f8d55a03`, GPUI `ae352876`, as 0.67.0: 629 patches, the 0.67.0
+series, nothing dropped, plus 16: `0663`-`0678`. Next free number: `0679`. **Needs `app-crypt/azukari` 0.4.0
+(`0675`-`0678`), and the two go out together:** azukari 0.4 does not read the `secret://` that 0.67.0 writes,
+and this series does not write it. The ebuild asks for `sys-apps/kekkai` 3.10.2-r1 (`0677`).
 
 ### Series
 
@@ -47,7 +49,8 @@ together:** azukari 0.4 does not read the `secret://` that 0.67.0 writes, and th
   there** (searched on 2026-12-23); drop it when Zed holds the ports together.
 - `0671` -- new (`kyomei`, after `0657`): the state of an account's login. `0658` uses it.
 - `0663`-`0665` -- new (`containers`, after `0656`).
-- `0667` -- new (`kekkai`, after `0647`): **leaves only after ai-jail has its report.**
+- `0667` -- new (`kekkai`, after `0647`): three more metadata addresses. The report is public and fixed in ai-jail
+  3.10.2 (`GHSA-g9fx-fm25-7pqp`), so nothing holds it back any more.
 - `0672` -- new (`claude-agent-acp-plus`, after `0653`), Zed discussion #65983: a double click in the project panel
   opens a binary file in the system's app. Off by default.
 - `0673` -- new (`claude-agent-acp-plus`, after `0672`), Zed discussion #68452: the prompt an agent suggests, in the
@@ -82,9 +85,8 @@ together:** azukari 0.4 does not read the `secret://` that 0.67.0 writes, and th
   or other hosts; the crate `agent_sandbox` watches the safe's folder for that, and never asks for the password.
   A bar in the thread says so too, and when a secret was chosen or taken away since the agent started: it names the
   variables and has the button that restarts it.
-  **A yes to some of the secrets starts the agent with those only when kekkai has `--secret-if-set`**, which no
-  released kekkai has: it is `4c16531` on the local branch `feat/secret-if-set`, over 3.10.2. With another kekkai it
-  is all or nothing, as Zeo reads from `kekkai --help`.
+  **A yes to some of the secrets starts the agent with those only when kekkai has `--secret-if-set`** (3.10.2-r1).
+  With an older kekkai it is all or nothing, as Zeo reads from `kekkai --help`.
 - `0678` -- new (`azukari-kekkai`, last): a key in plain text moves into azukari's safe, which asks first.
 - **The group `azukari-kekkai` (`0271`, `0299`, `0302`, `0304`, `0480`, `0567`) moved to the end of the series**,
   after `0677`, which writes the page they change. The ebuild's `PATCHES+=()` has to move with it.
@@ -127,6 +129,21 @@ together:** azukari 0.4 does not read the `secret://` that 0.67.0 writes, and th
   interface that no literal holds ("1 hour ago"). `check-strings.sh` is exact now: 0 new, 0 gone and 0 bare,
   or it exits 1 and names each. "bare" is a text an element draws as it is, where the catalog has no say:
   pass it through `ui::zeo_text::translate`. **Read its list at every bump.**
+
+### Evidence
+
+On the build host, 2026-12-27:
+
+- The whole suite, 12940 tests: all but one pass. That one is Zed's `test_extension_store_with_test_extension`, which wants
+  rustup and passes in the run made for it. One more passed its 60 s limit beside another build and passes by itself.
+- With groups left out, the same one apart: without `containers` 12852, without `azukari` 12890, without `kyomei` 12718,
+  without `kekkai` and what needs it 11537, without any optional group 10689. macOS's selection, on Linux: 2579.
+- The 320 selections of USE that the ebuild allows apply. Clippy passes on the 74 crates this version touches.
+- A real `emerge` of the ebuild with kekkai 3.10.2-r1 and azukari 0.4.0: 627 patches with these flags, none with fuzz.
+- The binary of that package on a virtual screen: a safe made, a key moved out of the settings, released to its server;
+  and forty first openings.
+
+Not tried: macOS and Windows builds of this series, and a conversation with an agent that is logged in.
 
 ## [0.67.0_p20261222] — 2026-12-23
 
