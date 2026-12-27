@@ -4,7 +4,8 @@
 check-sync.sh compared the two lists by name only. In 0.66.0 and 0.67.0 the kekkai group that follows the containers
 group had been written inside `if use containers`: the lists agreed, the default flags built, and USE="kekkai
 -containers" built a jail without twenty of its patches. The order is compared too, since a patch's context comes
-from the ones before it.
+from the ones before it. A name outside `PATCHES+=( )` counts as not applied: 0.50.0 had 0299 on the line after an
+array that closed on its own line.
 
 A group `a-b` that is not one flag of the ebuild's IUSE is both flags. Exit: 0 agrees, 1 differs, 2 cannot be read.
 """
@@ -32,10 +33,12 @@ def conditions(ebuild: str) -> dict[str, frozenset[str]]:
     """What has to be on for each patch. A condition that is no plain `use` counts as itself."""
     open_blocks: list[frozenset[str]] = []
     found = {}
+    in_array = False
     for line in ebuild.splitlines():
         line = line.strip()
         if line.startswith("#"):
             continue
+        in_array = in_array or line.startswith("PATCHES+=(")
         if plain := CONDITION.match(line):
             open_blocks.append(frozenset(re.findall(r"use ([\w+-]+)", plain[1])))
         elif re.match(r"if\b.*\bthen$", line):
@@ -43,7 +46,9 @@ def conditions(ebuild: str) -> dict[str, frozenset[str]]:
         elif line == "fi" and open_blocks:
             open_blocks.pop()
         for patch in LISTED.findall(line):
-            found[patch] = frozenset().union(*open_blocks)
+            if in_array:
+                found[patch] = frozenset().union(*open_blocks)
+        in_array = in_array and not line.endswith(")")
     return found
 
 
@@ -63,6 +68,8 @@ def differences(series: str, ebuild: str) -> list[str]:
     said = []
     for patch, group in wanted.items():
         flags = flags_of(group, iuse)
+        if patch not in have and patch in ebuild:
+            said.append(f"{patch[:4]}: named in the ebuild, but outside PATCHES")
         if patch in have and have[patch] != flags:
             shown = [" and ".join(sorted(each)) or "always" for each in (flags, have[patch])]
             said.append(f"{patch[:4]}: the series has it under {shown[0]}, the ebuild under {shown[1]}")

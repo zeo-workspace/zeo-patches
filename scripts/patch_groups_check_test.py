@@ -73,6 +73,16 @@ class Groups(unittest.TestCase):
         text = ebuild(("use kekkai", "0003-jail.patch"), ("use containers", "0002-panel.patch"))
         self.assertEqual(check.differences(SERIES, text), ["the order differs from 0003 on; the series has 0002 there"])
 
+    def test_a_line_after_an_array_that_is_closed(self) -> None:
+        text = """\
+IUSE="kekkai"
+	if use kekkai; then
+		PATCHES+=( "${FILESDIR}/0003-jail.patch" )
+		"${FILESDIR}/0001-always.patch"
+	fi
+"""
+        self.assertEqual(check.differences(SERIES, text), ["0001: named in the ebuild, but outside PATCHES"])
+
     def test_a_condition_that_is_no_plain_use_is_not_taken_for_one(self) -> None:
         text = ebuild(("! use kekkai", "0003-jail.patch"))
         self.assertEqual(len(check.differences(SERIES, text)), 1)
