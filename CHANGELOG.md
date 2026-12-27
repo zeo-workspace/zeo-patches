@@ -80,6 +80,8 @@ together:** azukari 0.4 does not read the `secret://` that 0.67.0 writes, and th
   `kyomei` has.
   An agent in a jail keeps the value it was started with, so its panel asks for a restart when azukari has another one
   or other hosts; the crate `agent_sandbox` watches the safe's folder for that, and never asks for the password.
+  A bar in the thread says so too, and when a secret was chosen or taken away since the agent started: it names the
+  variables and has the button that restarts it.
   **A yes to some of the secrets starts the agent with those only when kekkai has `--secret-if-set`**, which no
   released kekkai has: it is `4c16531` on the local branch `feat/secret-if-set`, over 3.10.2. With another kekkai it
   is all or nothing, as Zeo reads from `kekkai --help`.
