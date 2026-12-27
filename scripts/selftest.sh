@@ -613,19 +613,21 @@ test_verify_applies_series_cumulatively() {
 
 # --- sync-overlay.sh (R6.1 - R6.5) ------------------------------------------
 
-# add_ebuild_patches <overlay> <name>... — give the fixture ebuild a
+# add_ebuild_patches <overlay> [<flag>:]<name>... — give the fixture ebuild a
 # src_prepare that applies the named patches, so check-sync.sh has an ebuild
-# side to compare the series against.
+# side to compare the series against. With <flag>, under `if use <flag>`.
 add_ebuild_patches() {
 	local overlay="$1"
 	shift
 	local ebuild="${overlay}/app-editors/zeo/${FIXTURE_PV}.ebuild" name
 	{
 		echo 'src_prepare() {'
-		echo '	PATCHES+=('
-		# shellcheck disable=SC2016  # ebuild syntax written verbatim; must not expand here
-		for name in "$@"; do printf '\t\t"${FILESDIR}/%s"\n' "${name}"; done
-		echo '	)'
+		for name in "$@"; do
+			[[ "${name}" != *:* ]] || printf '\tif use %s; then\n' "${name%%:*}"
+			# shellcheck disable=SC2016  # ebuild syntax written verbatim; must not expand here
+			printf '\t\tPATCHES+=( "${FILESDIR}/%s" )\n' "${name#*:}"
+			[[ "${name}" != *:* ]] || printf '\tfi\n'
+		done
 		echo '	default'
 		echo '}'
 	} >>"${ebuild}"
@@ -769,7 +771,7 @@ test_checksync_reports_in_sync() {
 	local tmp out status
 	tmp="$(mktemp -d)"
 	verify_env "${tmp}"
-	add_ebuild_patches "${tmp}/overlay" "0001-first.patch" "0002-second.patch"
+	add_ebuild_patches "${tmp}/overlay" "group-a:0001-first.patch" "group-b:0002-second.patch"
 	run_sync "${tmp}" >/dev/null
 	out="$(run_checksync "${tmp}")"
 	status=$?
@@ -793,7 +795,7 @@ test_checkcompanions_fixtures() {
 companions_env() {
 	local tmp="$1" depend="$2"
 	verify_env "${tmp}"
-	add_ebuild_patches "${tmp}/overlay" "0001-first.patch" "0002-second.patch"
+	add_ebuild_patches "${tmp}/overlay" "group-a:0001-first.patch" "group-b:0002-second.patch"
 	run_sync "${tmp}" >/dev/null
 	printf 'app-crypt/kyomei 0.7.0 0292 both\n' >"${tmp}/repo/companions"
 	printf 'RDEPEND="%s"\n' "${depend}" >>"${tmp}/overlay/app-editors/zeo/${FIXTURE_PV}.ebuild"
@@ -839,7 +841,7 @@ test_checksync_detects_overlay_drift() {
 	local tmp out status
 	tmp="$(mktemp -d)"
 	verify_env "${tmp}"
-	add_ebuild_patches "${tmp}/overlay" "0001-first.patch" "0002-second.patch"
+	add_ebuild_patches "${tmp}/overlay" "group-a:0001-first.patch" "group-b:0002-second.patch"
 	run_sync "${tmp}" >/dev/null
 	printf '\n# edited in the overlay only\n' >>"${tmp}/overlay/app-editors/zeo/files/0001-first.patch"
 	out="$(run_checksync "${tmp}")"
@@ -849,12 +851,26 @@ test_checksync_detects_overlay_drift() {
 	rm -rf "${tmp}"
 }
 
+test_checksync_detects_a_patch_under_another_flag() {
+	case_start "check-sync: a patch under another flag than its group's is drift, though both lists agree"
+	local tmp out status
+	tmp="$(mktemp -d)"
+	verify_env "${tmp}"
+	add_ebuild_patches "${tmp}/overlay" "group-a:0001-first.patch" "group-a:0002-second.patch"
+	run_sync "${tmp}" >/dev/null
+	out="$(run_checksync "${tmp}")"
+	status=$?
+	assert_status 1 "${status}" &&
+		assert_contains "${out}" "0002: the series has it under group-b, the ebuild under group-a" && ok
+	rm -rf "${tmp}"
+}
+
 test_checksync_detects_ebuild_drift() {
 	case_start "check-sync: a patch the ebuild applies but the series omits is reported"
 	local tmp out status
 	tmp="$(mktemp -d)"
 	verify_env "${tmp}"
-	add_ebuild_patches "${tmp}/overlay" "0001-first.patch" "0002-second.patch" "0003-ghost.patch"
+	add_ebuild_patches "${tmp}/overlay" "group-a:0001-first.patch" "group-b:0002-second.patch" "0003-ghost.patch"
 	run_sync "${tmp}" >/dev/null
 	out="$(run_checksync "${tmp}")"
 	status=$?
@@ -2942,7 +2958,7 @@ run_checksync_changelog() {
 checksync_changelog_env() {
 	local tmp="$1"
 	verify_env "${tmp}"
-	add_ebuild_patches "${tmp}/overlay" "0001-first.patch" "0002-second.patch"
+	add_ebuild_patches "${tmp}/overlay" "group-a:0001-first.patch" "group-b:0002-second.patch"
 	run_sync "${tmp}" >/dev/null
 }
 
@@ -3148,6 +3164,17 @@ test_i18n_extract_unit_suites() {
 	ok
 }
 
+test_patch_groups_check_unit_suite() {
+	case_start "patch-groups-check.py: its unit suite passes (scripts/patch_groups_check_test.py)"
+	local out status=0
+	out="$(python3 -I "${SCRIPTS}/patch_groups_check_test.py" 2>&1)" || status=$?
+	assert_status 0 "${status}" || {
+		printf '%s\n' "${out}" | tail -20
+		return
+	}
+	ok
+}
+
 test_lock_edges_check_unit_suite() {
 	case_start "lock-edges-check.py: its unit suite passes (scripts/lock_edges_check_test.py)"
 	local out status=0
@@ -3170,6 +3197,7 @@ main() {
 		test_i18n_check_unit_suite
 		test_i18n_extract_unit_suites
 		test_lock_edges_check_unit_suite
+		test_patch_groups_check_unit_suite
 
 		test_lib_resolves_commit
 		test_lib_rejects_ebuild_without_commit
@@ -3213,6 +3241,7 @@ main() {
 
 		test_checksync_reports_in_sync
 		test_checksync_detects_overlay_drift
+		test_checksync_detects_a_patch_under_another_flag
 		test_checksync_detects_ebuild_drift
 
 		test_check_changelog_ignores_mentions_and_lookalikes

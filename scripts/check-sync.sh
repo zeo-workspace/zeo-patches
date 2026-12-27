@@ -5,7 +5,9 @@
 #
 # Three relations, checked in the order a drift would travel:
 #
-#   1. series  <-> ebuild   the ebuild's PATCHES+=() list against the series
+#   1. series  <-> ebuild   the ebuild's PATCHES+=() list against the series: the
+#                            same patches, in the same order, each under the USE
+#                            condition its group names (patch-groups-check.py)
 #   2. patches <-> overlay  this repository's files against the overlay's files/
 #   3. patches <-> source   every patch still applies to the packaged tree
 #   4. patches, clean       no patch carries a *.orig or *.rej file
@@ -89,7 +91,15 @@ check_ebuild() {
 	only_series="${only_series% }"
 
 	if [[ -z "${only_ebuild}" && -z "${only_series}" ]]; then
-		report "ok" "series <-> ebuild: ${#from_ebuild[@]} patches, both lists agree"
+		local groups status=0
+		groups="$(python3 -I "$(dirname "${BASH_SOURCE[0]}")/patch-groups-check.py" "$2" "${ZP_EBUILD}" 2>&1)" || status=$?
+		if ((status == 0)); then
+			report "ok" "series <-> ebuild: ${#from_ebuild[@]} patches, both lists agree, flags and order too"
+			return 0
+		fi
+		((status == 1)) || die 2 "patch-groups-check.py: ${groups}"
+		report "DRIFT" "series <-> ebuild: the same patches, under other flags or in another order"
+		printf '%s\n' "${groups}" | sed 's/^/           /'
 		return 0
 	fi
 	report "DRIFT" "series <-> ebuild"
@@ -345,7 +355,7 @@ main() {
 	printf '  patches  %s\n' "${dir}"
 	printf '  overlay  %s\n\n' "${ZP_OVERLAY}"
 
-	check_ebuild patches
+	check_ebuild patches "${series}"
 	check_overlay patches "${dir}"
 	check_source "${ZP_PV}"
 	check_litter "${dir}"

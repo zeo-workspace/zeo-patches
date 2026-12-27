@@ -94,6 +94,11 @@ together:** azukari 0.4 does not read the `secret://` that 0.67.0 writes, and th
 
 ### Tooling
 
+- **`check-sync.sh` also compares where the ebuild has each patch** (`patch-groups-check.py`): the USE condition its
+  group names, and the order. It compared names only. In 0.66.0 and 0.67.0 the ebuild has the `kekkai` group that
+  follows the `containers` group (`0548`-`0553`; in 0.67.0 also `0595`, `0632`-`0638`, `0646`-`0649`, `0654`, `0662`)
+  inside `if use containers`. With the default flags nothing changes. `USE="kekkai -containers"` builds a jail without
+  them, and `USE="containers -kekkai"` stops at the first. The ebuild of 0.68.0 has them where they belong.
 - **`darwin-check.sh` reaches every crate, the `zed` binary included, and cargo's exit status decides.** Three build
   scripts want Apple's SDK and were left to fail. Cargo never starts what depends on them and does not name it, so the
   check said "held back: none" while `devtools_bridge`, `agent_ui`, `sidebar` and others had not been looked at. They get

@@ -65,6 +65,7 @@ isolation — the default run applies **every** patch, which is the strictest ca
 | `scripts/sync-overlay.sh <PF> [--dry-run]` | copy the verified series into the overlay's `files/`, reporting orphans |
 | `scripts/refresh.sh --from <PF_old> --to <PF_new>` | carry the series onto a new packaged commit, regenerating each patch |
 | `scripts/check-sync.sh [<PF>]` | verify the series against the ebuild, the overlay and the packaged source, in one pass |
+| `scripts/patch-groups-check.py <series> <ebuild>` | verify each patch sits in the ebuild under the USE condition its group names, and in the series' order; `check-sync.sh` runs it |
 | `scripts/check-companions.sh --table companions --ebuild <file> --kind source\|binary` | verify an ebuild requires the workspace's own packages at the versions the `companions` table names; `check-sync.sh` runs it for `zeo` and `zeo-bin` |
 | `scripts/release-portable.sh <PF> [--skip-build] [--no-flatpak]` | the release build since `-r2`: compile the series in a Debian 12 container and package `zeo-bin`, `.deb`, `.rpm`, AppImage, Flatpak and a tarball; never uploads — see [Releasing zeo-bin](#releasing-zeo-bin) |
 | `scripts/release-zeo-bin.sh <PF> [--fresh]` | the Gentoo-host `zeo-bin` build used up to `-r1`, unprivileged: compile and install under `release/configroot`, then `make-bin-release.sh` |

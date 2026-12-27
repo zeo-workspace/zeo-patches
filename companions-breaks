@@ -22,7 +22,7 @@
 #
 # Say why above each row, as in `companions`: which change, and where it is told.
 #
-# No rows yet. The case the proposal names, kyomei 0.3.0 -> 0.4.0, is NOT one:
+# The case the proposal names, kyomei 0.3.0 -> 0.4.0, is NOT one:
 # kyomei's CHANGELOG ([0.4.0] "Upgrade notes") says "Zeo is unaffected by the new
 # `list --json` fields" -- what 0.4.0 broke was a kyomei 0.3.0 still WRITING the
 # vault (it drops `epoch`, `members`, `exportedAt`). Had it broken Zeo, say every
@@ -33,3 +33,7 @@
 # The Zeo-side case this table is for is a change of kyomei's `--json` contract:
 # zeo_kyomei reads exactly one `schemaVersion` (SCHEMA_VERSION = 1), so a kyomei
 # that writes 2 breaks every Zeo before the one that reads it.
+
+# azukari 0.4.0 reads neither secret://SERVICE/ACCOUNT nor any keyring. A Zeo before 0.68.0
+# writes that reference, so its MCP servers and jails would not start (0675-0678).
+app-crypt/azukari   0.4.0   0.68.0
