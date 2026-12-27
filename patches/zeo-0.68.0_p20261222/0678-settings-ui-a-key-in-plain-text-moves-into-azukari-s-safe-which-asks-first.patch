@@ -1,6 +1,6 @@
-From 274917b14050d061343bd812d0e71250919d6d54 Mon Sep 17 00:00:00 2001
+From ab83812cf4c85abd47dd8ff5ee8ef9f92ffc8760 Mon Sep 17 00:00:00 2001
 From: lucascouts <lucascs@protonmail.com>
-Date: Sat, 26 Dec 2026 21:20:16 -0300
+Date: Sat, 26 Dec 2026 23:05:06 -0300
 Subject: [PATCH] settings_ui: a key in plain text moves into azukari's safe,
  which asks first
 

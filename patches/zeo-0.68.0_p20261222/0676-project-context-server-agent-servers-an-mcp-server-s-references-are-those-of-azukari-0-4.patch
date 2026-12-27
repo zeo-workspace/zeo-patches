@@ -1,6 +1,6 @@
-From 6fefffa8e927c1cad11fee5e83d45c40960a9c1a Mon Sep 17 00:00:00 2001
+From 93262c48a0bdf42cbec686f3d5d428e8632a3786 Mon Sep 17 00:00:00 2001
 From: lucascouts <lucascs@protonmail.com>
-Date: Sat, 26 Dec 2026 21:20:15 -0300
+Date: Sat, 26 Dec 2026 23:05:05 -0300
 Subject: [PATCH] project, context_server, agent_servers: an MCP server's
  references are those of azukari 0.4
 
