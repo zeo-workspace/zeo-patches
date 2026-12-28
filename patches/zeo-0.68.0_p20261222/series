@@ -1641,6 +1641,9 @@
 # a window of Zeo's, and Zeo's own question before a secret is pasted into a message. In this group because the crates
 # are used by the azukari and the kekkai groups, each without the other. Needs app-crypt/azukari 0.4.0.
 0675-zeo-azukari-secret-questions-agent-ui-zeo-asks-azukari-s-questions-and-asks-before-a-secret-is-pasted.patch
+# 0679 (next, operator 2026-12-27): nine projects open and the same keys were nine windows. azukari 0.5 asks once for all
+# of them, and Zeo's window has a tick for each project. With azukari 0.4 it is as before. On 0675.
+0679-secret-questions-zeo-azukari-projects-that-ask-at-the-same-time-share-one-question.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch

@@ -31,6 +31,14 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+Next free number: `0680`.
+
+### Series
+
+- `0679` -- new (`claude-agent-acp-plus`, after `0675`, the only patch that touches the same files): one window
+  for the projects that ask azukari at the same time. It shows something new only with `app-crypt/azukari` 0.5.0,
+  which is asked for its version first, so the ebuild's minimum stays at 0.4.0.
+
 ## [0.68.0_p20261222] — 2026-12-27
 
 Series `zeo-0.68.0_p20261222` on Zed `f8d55a03`, GPUI `ae352876`, as 0.67.0: 629 patches, the 0.67.0
