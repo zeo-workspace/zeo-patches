@@ -2369,3 +2369,18 @@
 # 0678 (next): a key in plain text moves into azukari's safe, which asks first; the files that still have `secret://`
 # are listed. On 0480 and 0677.
 0678-settings-ui-a-key-in-plain-text-moves-into-azukari-s-safe-which-asks-first.patch
+
+# @feature: remote-access
+# @needs: kekkai, browser-extension
+# @platform: linux
+# @default: off
+# 0679 (next, operator 2026-12-29): the threads of the panel on the person's own phone, through a relay of their own.
+# Its own group, last: it reads a thread as the browser's sidebar does (0058) and tells whether it is in a jail from
+# kekkai's launches (0057). Off by default while no package brings the program `zeo-remote`, without which it says that
+# the program is missing. The ebuild's USE flag is added with the release that ships it. Here, the part without screens.
+0679-zeo-access-zeo-remote-core-who-is-paired-and-what-each-phone-sees-and-may-do.patch
+# 0680 (next): what 0679 keeps is in the list of what no jail may be given. On 0057 and 0472.
+0680-agent-sandbox-no-jail-is-given-what-the-remote-access-keeps.patch
+# 0681 (next, operator 2026-12-29): the button beside the lock, the relay, the QR, what each phone sees, and the release
+# of a thread outside the jail, in two steps. On 0057, 0058, 0177, 0679 and 0680.
+0681-agent-ui-zed-the-threads-of-the-panel-on-the-person-s-own-phone.patch

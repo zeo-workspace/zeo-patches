@@ -31,6 +31,44 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
+Next free number: `0682`.
+
+### Series
+
+- `0679`-`0681` -- new, in a group of their own (`remote-access`, last): the threads of the agent panel on the person's
+  own phone, through a relay of their own. `0679` is the two crates, `zeo_access` and `zeo_remote_core`; `0680` puts
+  what they keep in the list of what no jail may be given; `0681` is the screens.
+  **The group needs `kekkai` and `browser-extension`**: the ebuild's `REQUIRED_USE` has to say
+  `remote-access? ( browser-extension kekkai )`. Every other group can be left out.
+  **It ships nothing yet:** it is `@default: off`, because no package brings the program `zeo-remote` (0.4.0 or later;
+  Zeo looks for it beside its own binary and then in `PATH`). With that package come the USE flag, `qrcodegen-1.8.0` in
+  `CRATES`, and a row in `companions`.
+  `crates/zeo_remote_core` is a copy of `crates/core` of `zeo-remote`, under Apache-2.0. A fix goes there first.
+
+### Tooling
+
+- **A group can say which others it needs**, with a line `# @needs: <group>, <group>` under its `@feature`.
+  `series_without`, and so `test.sh --without=kekkai`, leaves it out with them. Until now only a name like
+  `kyomei-kekkai` said so, and `remote-access` is one flag. A name that the series does not have is refused.
+- `test.sh` tests `zeo_access` and `zeo_remote_core`. Its `--ignored` phase runs `whole_tests` (`0681`) only when
+  `ZEO_REMOTE_REPOSITORY` says where `zeo-remote` is built, and says that it skipped it otherwise.
+- `.gitignore` has `.epic` beside `.epico`.
+
+### Evidence
+
+- On a desktop, with 6 cores and 12 GB of memory: the whole series applied from nothing gives, byte for byte, the tree
+  these were run on. `cargo check` of Zeo; Clippy with `-D warnings` on `agent_ui`, `zeo_access`, `zeo_remote_core`,
+  `agent_sandbox`, `paths` and `icons`; 38 tests of `remote_access`, and those of the two crates. `whole_tests` with the
+  real `zeo-remote` and `zeo-relay` and a simulated phone, from the first click to a command allowed there:
+  `ZEO_REMOTE_REPOSITORY=<zeo-remote> cargo test -p agent_ui --lib remote_access -- --ignored`.
+- Zeo and the tests of `agent_ui` compile with the group and only what it needs (without `containers`, `voice`,
+  `epic`, `kyomei`, `azukari`, `test`, `claude-code-ide` and `devtools-panel`).
+- Seen in a real window on a private X display, in Portuguese, English and German, light and dark.
+- A real phone, against a debug build on a Wayland desktop: it paired by the QR and answered a question of an agent outside
+  its jail. **Not tried there yet:** a release, an agent in its jail, and a command allowed with the finger.
+- `scripts/test.sh` was not run as a whole.
+- How to try it: "With Zeo" in the README of `zeo-remote`.
+
 ## [0.68.0_p20261222] — 2026-12-27
 
 Series `zeo-0.68.0_p20261222` on Zed `f8d55a03`, GPUI `ae352876`, as 0.67.0: 629 patches, the 0.67.0

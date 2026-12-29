@@ -11,8 +11,8 @@
 #   --from-tree   the prepared tree's working copy as it stands -- for a fix in
 #                 progress on a branch there, before it is a series
 #   --without=<groups>
-#                 the series minus those groups and the combined groups that need
-#                 them (kyomei-kekkai goes with kekkai; scripts/series-without.sh):
+#                 the series minus those groups and the groups that need them
+#                 (kyomei-kekkai goes with kekkai; scripts/series-without.sh):
 #                 a USE selection without a flag. Every group applied at once hides
 #                 a group that needs another -- USE="kyomei -kekkai" did not compile
 #                 from Zeo 0.50.0 to 0.59.0 and the full suite passed throughout.
@@ -37,7 +37,8 @@
 #               Building with rustup on PATH would swap rustc and rebuild all.
 #   --doc       `cargo test --doc` for the same crates (nextest runs no doctests).
 #   --ignored   the upstream-ignored tests, minus the e2e suites (keyless they can
-#               only fail on authentication).
+#               only fail on authentication). 0681's, with a phone, runs only with
+#               ZEO_REMOTE_REPOSITORY=<a checkout of zeo-remote with its programs built>.
 #   --gpui      GPUI's own tests (gpui, gpui_platform_linux), run from <tree>/gpui WITH
 #               network. Since Zed 2b464f8ca GPUI is a workspace of its own
 #               (patch 0314): cargo refuses to test its crates from Zed's, and
@@ -102,7 +103,7 @@ CRATES=(acp_thread agent agent_sandbox agent_servers agent_settings agent_tasks_
 	feature_flags icons install_cli markdown oauth_callback_server onboarding paths
 	project recent_projects release_channel remote remote_server reqwest_client settings
 	settings_content settings_ui sidebar terminal terminal_view title_bar ui voice_input workspace zed
-	zed_credentials_provider zeo_browser_host zeo_i18n zeo_kyomei
+	zed_credentials_provider zeo_access zeo_browser_host zeo_i18n zeo_kyomei zeo_remote_core
 	debugger_ui extensions_ui ui_prompt fs git git_ui git_ui_core inspector_ui language_model_selector language_models
 	language language_tools node_runtime repl sandbox sandbox_linux secret_questions spell_check util worktree zed_actions zeo_azukari zeo_hooks zlog
 	# No patch touches vim, but the editor's, the panes' and the keymaps' can break it. Its tests could
@@ -125,6 +126,9 @@ HOST_SKIP=(
 E2E_PLUS_FILTER='test(/^zeo_plus_e2e_tests::/)'
 
 E2E_FILTER='test(common_e2e) | test(=tests::test_basic_tool_calls) | test(=tests::test_cancellation) | test(=tests::test_concurrent_tool_calls) | test(=tests::test_streaming_tool_calls)'
+
+# 0681's test from the first click to a command allowed at the phone: real zeo-remote and zeo-relay, a simulated phone.
+REMOTE_E2E_FILTER='test(/^remote_access::tests::whole_tests::/)'
 
 usage() {
 	sed -n '2,/^# Exit:/p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
@@ -336,8 +340,13 @@ main() {
 	fi
 
 	if ((ignored)); then
+		local elsewhere="${E2E_FILTER}"
+		if [[ -z "${ZEO_REMOTE_REPOSITORY:-}" ]]; then
+			printf 'skipped %s: ZEO_REMOTE_REPOSITORY does not say where zeo-remote is built\n' "${REMOTE_E2E_FILTER}"
+			elsewhere+=" | ${REMOTE_E2E_FILTER}"
+		fi
 		nextest_phase "upstream-ignored tests, e2e excluded" "${pkgs[@]}" -- \
-			--run-ignored only -E "not (${E2E_FILTER})"
+			--run-ignored only -E "not (${elsewhere})"
 	fi
 
 	if ((e2e)); then

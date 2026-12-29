@@ -1,0 +1,104 @@
+From bda210b695d3f87ed7848a6e23a85899beb91e6e Mon Sep 17 00:00:00 2001
+From: neirochap <neirochap@proton.me>
+Date: Tue, 29 Dec 2026 11:53:31 -0300
+Subject: [PATCH] agent_sandbox: no jail is given what the remote access keeps
+
+Who writes in that directory lets a phone of their own in, and who reads it can say that it is this PC. It is in the
+list of what no jail may be given, neither to write nor to read, nor as a project, as `~/.ssh` is. A jail did not see
+it before either: this is for the person who adds a folder around it. The folders of each project, beside it, go on
+being mapped.
+
+Tests: validate_tests. On 0019, 0057 and 0472; what is kept there is 0679's.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ crates/agent_sandbox/src/validate.rs       |  6 +++++-
+ crates/agent_sandbox/src/validate_tests.rs | 22 +++++++++++++++++++++-
+ crates/paths/src/paths.rs                  |  7 +++++++
+ 3 files changed, 33 insertions(+), 2 deletions(-)
+
+diff --git a/crates/agent_sandbox/src/validate.rs b/crates/agent_sandbox/src/validate.rs
+index 1e89c9b..2d27a3b 100644
+--- a/crates/agent_sandbox/src/validate.rs
++++ b/crates/agent_sandbox/src/validate.rs
+@@ -169,7 +169,8 @@ struct ProtectedPath {
+ 
+ /// The paths no writable folder and no project root may be, lie inside, or contain: Zeo's config
+ /// directory, `~/.claude`, `~/.claude.json`, `~/.ssh`, `~/.gnupg`, the target of every symlink
+-/// found inside them, and `$XDG_RUNTIME_DIR` (R2.11). `/` and the home directory are refused by
++/// found inside them, `$XDG_RUNTIME_DIR` (R2.11), and what the remote access keeps, because an
++/// agent that writes there could let a phone in. `/` and the home directory are refused by
+ /// equality, and the home directory's ancestors by their own rule. Build it once per launch: it
+ /// scans the protected folders.
+ #[derive(Clone, Debug)]
+@@ -221,6 +222,9 @@ impl ProtectedSet {
+             set.insert(resolved.clone(), ProtectedKind::Listed);
+             walk_roots.push(resolved);
+         }
++        let remote_access = paths::remote_access_dir();
++        set.insert(lexical_anchor(remote_access), ProtectedKind::Listed);
++        set.insert(resolve_lenient(remote_access), ProtectedKind::Listed);
+         if let Some(runtime_dir) = runtime_dir {
+             // Sockets and FUSE mounts live here: protected in full, never walked.
+             set.insert(lexical_anchor(runtime_dir), ProtectedKind::RuntimeDir);
+diff --git a/crates/agent_sandbox/src/validate_tests.rs b/crates/agent_sandbox/src/validate_tests.rs
+index f932ea2..6129a89 100644
+--- a/crates/agent_sandbox/src/validate_tests.rs
++++ b/crates/agent_sandbox/src/validate_tests.rs
+@@ -32,7 +32,9 @@
+ use std::os::unix::fs::symlink;
+ use std::path::PathBuf;
+ 
+-use crate::validate::{RwMapError, check_limits, validate_host, validate_rw_map};
++use crate::validate::{
++    ForbiddenRule, ProtectedSet, RwMapError, check_limits, validate_host, validate_rw_map,
++};
+ 
+ struct Home {
+     _tmp: tempfile::TempDir,
+@@ -129,6 +131,24 @@ fn validate_rw_map_refuses_ancestors_of_the_protected_set() {
+     refused(&h, "/");
+ }
+ 
++/// Who writes there lets a phone in, and who reads there can say that it is this PC. Beside it are the folders of
++/// each project, which a jail does get.
++#[test]
++fn what_the_remote_access_keeps_is_in_no_jail() {
++    let home = home();
++    let set = ProtectedSet::new(&home.home, &home.config, None);
++    let directory = paths::remote_access_dir();
++    let data = directory.parent().expect("it is in Zeo's data");
++    for path in [data, directory, &directory.join("program/key")] {
++        let rule = set.rule_for(path);
++        assert!(
++            matches!(rule, Some(ForbiddenRule::Protected { .. })),
++            "{path:?}: {rule:?}"
++        );
++    }
++    assert_eq!(set.rule_for(&data.join("projects/app/claude")), None);
++}
++
+ #[test]
+ fn validate_rw_map_refuses_a_symlink_into_the_protected_set() {
+     let h = home();
+diff --git a/crates/paths/src/paths.rs b/crates/paths/src/paths.rs
+index 9bb778a..c9c9d6b 100644
+--- a/crates/paths/src/paths.rs
++++ b/crates/paths/src/paths.rs
+@@ -393,6 +393,13 @@ pub fn external_agents_dir() -> &'static PathBuf {
+     EXTERNAL_AGENTS_DIR.get_or_init(|| data_dir().join("external_agents"))
+ }
+ 
++/// Returns the path to the directory of the remote access: the relay, the phones that may come, and this PC's key.
++/// Whoever writes in it can let a phone of their own in, so no jail may ever be given it.
++pub fn remote_access_dir() -> &'static PathBuf {
++    static REMOTE_ACCESS_DIR: OnceLock<PathBuf> = OnceLock::new();
++    REMOTE_ACCESS_DIR.get_or_init(|| data_dir().join("remote_access"))
++}
++
+ /// Returns the path to the Copilot directory.
+ pub fn copilot_dir() -> &'static PathBuf {
+     static COPILOT_DIR: OnceLock<PathBuf> = OnceLock::new();
+-- 
+2.98.0
+
