@@ -31,7 +31,7 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
-Next free number: `0682`.
+Next free number: `0683`.
 
 ### Series
 
@@ -47,7 +47,11 @@ Next free number: `0682`.
   tui refuses a mode once a turn starts.
 - `0324` -- outside the jail the bypass default of Codex and Gemini is dropped too. **The rule itself did not hold:**
   the connection read its defaults from the settings again as it opened, which brought a dropped bypass back outside
-  the jail and lost Start in Bypass inside it. It is applied to that reading now.
+  the jail and lost Start in Bypass inside it. It is applied to that reading now, and to a connection over ACP
+  version 2, which reads them by itself.
+- `0682` -- new, ungrouped, after `0481`: `zbus` 5.19.2 and 6.10.0 and `zvariant` 5.15.2 in the lock (item 321:
+  RUSTSEC-2026-0724, -0740, -0741). **The ebuild's `CRATES` change with it**, four of them new, `libc` among the
+  others. The crates are a day old: the seven-day wait is waived in this workspace.
 - `0450` -- `session/rewind` over ACP v1 has its own messages, which the ACP crate drops from version 1 in 5.10.0
   (item 313). The JSON is the same, and the crate stays at 5.9.0.
 - `0070` -- header only: the tui no longer lists `session/fork` (item 308).

@@ -87,7 +87,7 @@ index 0000000..a49cbe5
 +    Ok(())
 +}
 diff --git a/crates/agent_servers/src/acp/v1.rs b/crates/agent_servers/src/acp/v1.rs
-index f049757..8d639f0 100644
+index cd07513..f3b81cd 100644
 --- a/crates/agent_servers/src/acp/v1.rs
 +++ b/crates/agent_servers/src/acp/v1.rs
 @@ -1368,6 +1368,7 @@ impl AcpConnection {
@@ -100,7 +100,7 @@ index f049757..8d639f0 100644
          let auth_status = ConnectionAuthStatus::new();
 @@ -2752,6 +2753,9 @@ mod zeo_lsp_tests;
  #[cfg(test)]
- mod mcp_over_acp_jail_tests;
+ pub(super) mod mcp_over_acp_jail_tests;
  
 +#[cfg(test)]
 +mod jail_requests_tests;
@@ -238,7 +238,7 @@ index 0000000..9a5ecd2
 +    assert!(fs.is_file(std::path::Path::new("/a/new")).await);
 +}
 diff --git a/crates/agent_servers/src/acp/v1/mcp_over_acp_jail_tests.rs b/crates/agent_servers/src/acp/v1/mcp_over_acp_jail_tests.rs
-index b5b607f..36562a7 100644
+index 982155b..1e0f24f 100644
 --- a/crates/agent_servers/src/acp/v1/mcp_over_acp_jail_tests.rs
 +++ b/crates/agent_servers/src/acp/v1/mcp_over_acp_jail_tests.rs
 @@ -75,7 +75,7 @@ fn own_capabilities(

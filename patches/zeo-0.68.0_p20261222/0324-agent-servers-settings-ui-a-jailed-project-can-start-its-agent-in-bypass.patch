@@ -30,6 +30,9 @@ did not hold (found by reading, not seen live): the connection reads its default
 opens, and on every change of them, which brought a dropped bypass back outside
 the jail and lost Start in Bypass inside it.
 
+A connection over ACP version 2 reads them in two places of its own, and follows
+the rule in both (2026-12-30; no agent Zeo ships speaks version 2 yet).
+
 Codex and Gemini have bypass under their own names (0680), and outside the jail
 such a default is dropped like Claude's (operator, 2026-12-30). Start in Bypass
 is as it was, for the agents the jail runs.
@@ -40,7 +43,8 @@ there the thread has its bypass again, before its first prompt (0681)
 (2026-12-30; `restore_bypass_jail`, three tests).
 
 jail_bypass::start_mode_defaults decides it (five tests, and two over the
-settings in `start_mode_jail_tests`); custom.rs
+settings in `start_mode_jail_tests`; two over ACP version 2, and one that starts
+a whole agent over each version); custom.rs
 applies it after the launch is logged and logs agent_sandbox
 event=start_mode agent= jailed= outcome= when it changed anything.
 
@@ -108,7 +112,7 @@ index 0966b5d..7502929 100644
                              .capabilities
                              .map(|own| ProjectCapabilities {
 diff --git a/crates/agent_servers/src/acp/v1.rs b/crates/agent_servers/src/acp/v1.rs
-index bd84c56..06b4598 100644
+index bd84c56..e30b21b 100644
 --- a/crates/agent_servers/src/acp/v1.rs
 +++ b/crates/agent_servers/src/acp/v1.rs
 @@ -498,6 +498,8 @@ pub struct AcpConnection {
@@ -185,8 +189,17 @@ index bd84c56..06b4598 100644
  #[cfg(test)]
  mod restore_mode_tests;
  
+@@ -2730,7 +2746,7 @@ mod mcp_over_acp_tests;
+ mod zeo_lsp_tests;
+ 
+ #[cfg(test)]
+-mod mcp_over_acp_jail_tests;
++pub(super) mod mcp_over_acp_jail_tests;
+ 
+ #[derive(Clone, Debug, PartialEq, Eq)]
+ struct SessionDirectories {
 diff --git a/crates/agent_servers/src/acp/v1/mcp_over_acp_jail_tests.rs b/crates/agent_servers/src/acp/v1/mcp_over_acp_jail_tests.rs
-index 0d604a6..534c921 100644
+index 0d604a6..c5c5b92 100644
 --- a/crates/agent_servers/src/acp/v1/mcp_over_acp_jail_tests.rs
 +++ b/crates/agent_servers/src/acp/v1/mcp_over_acp_jail_tests.rs
 @@ -8,7 +8,7 @@ use super::mcp_over_acp_harness::{ProxyAgent, SERVER};
@@ -194,7 +207,7 @@ index 0d604a6..534c921 100644
  use agent_sandbox::launch::{LaunchRecord, LaunchRegistry, MemoryPort, Reason};
  
 -fn record(reason: Reason) -> LaunchRecord {
-+pub(super) fn record(reason: Reason) -> LaunchRecord {
++pub(in crate::acp) fn record(reason: Reason) -> LaunchRecord {
      LaunchRecord {
          agent_id: AgentId::new("Test"),
          project_root: PathBuf::from("/a"),
@@ -307,10 +320,10 @@ index 0000000..4a3e3ad
 +}
 diff --git a/crates/agent_servers/src/acp/v1/start_mode_jail_tests.rs b/crates/agent_servers/src/acp/v1/start_mode_jail_tests.rs
 new file mode 100644
-index 0000000..b7c5c5a
+index 0000000..a255e7d
 --- /dev/null
 +++ b/crates/agent_servers/src/acp/v1/start_mode_jail_tests.rs
-@@ -0,0 +1,86 @@
+@@ -0,0 +1,93 @@
 +//! Zeo 0324: a connection reads its defaults from the settings as it opens and whenever they change,
 +//! and each time only what the launch allows is given to a new thread. Filter: `start_mode_jail`.
 +
@@ -362,6 +375,13 @@ index 0000000..b7c5c5a
 +    })
 +}
 +
++impl AcpConnection {
++    /// The mode this connection gives a new thread, for the tests that start a whole agent.
++    pub(crate) fn start_mode_for_test(&self) -> Option<String> {
++        self.defaults.mode().map(|mode| mode.0.to_string())
++    }
++}
++
 +fn both(mode: &str) -> [Option<String>; 2] {
 +    [Some(mode.to_string()), Some(mode.to_string())]
 +}
@@ -396,6 +416,208 @@ index 0000000..b7c5c5a
 +    }
 +    let given = start_mode(claude, Some("plan"), false, Reason::On, cx);
 +    assert_eq!(given, both("plan"));
++}
+diff --git a/crates/agent_servers/src/acp/v2.rs b/crates/agent_servers/src/acp/v2.rs
+index 801127c..febc29f 100644
+--- a/crates/agent_servers/src/acp/v2.rs
++++ b/crates/agent_servers/src/acp/v2.rs
+@@ -922,17 +922,30 @@ impl AcpV2Connection {
+                 .is_some_and(|session| session.options.is_some())
+     }
+ 
+-    fn initial_config_options(&self, cx: &App) -> Vec<acp::InitialSessionConfigOption> {
++    /// The options a new session is given, as the settings have them now and the launch allows
++    /// (Zeo 0324): v2 has no other word for the mode than the option `mode`.
++    fn default_config_options(&self, cx: &App) -> HashMap<String, AgentConfigOptionValue> {
+         let Some(settings_store) = cx.try_global::<SettingsStore>() else {
+-            return Vec::new();
++            return HashMap::default();
+         };
+-        let Some(defaults) = settings_store
++        let config_options = settings_store
+             .get::<AllAgentServersSettings>(None)
+             .get(self.id.as_ref())
+-        else {
+-            return Vec::new();
+-        };
+-        let mut entries = defaults.default_config_options().iter().collect::<Vec<_>>();
++            .map(|settings| settings.default_config_options().clone())
++            .unwrap_or_default();
++        let (_, config_options) = crate::jail_bypass::defaults_of_launch(
++            &self.id,
++            self.launch_id,
++            None,
++            config_options,
++            cx,
++        );
++        config_options
++    }
++
++    fn initial_config_options(&self, cx: &App) -> Vec<acp::InitialSessionConfigOption> {
++        let defaults = self.default_config_options(cx);
++        let mut entries = defaults.iter().collect::<Vec<_>>();
+         entries.sort_by_key(|(config_id, _)| *config_id);
+         entries
+             .into_iter()
+@@ -961,10 +974,7 @@ impl AcpV2Connection {
+         let mut attempted = Vec::new();
+         loop {
+             let next = cx.update(|cx| {
+-                let settings = cx
+-                    .try_global::<SettingsStore>()?
+-                    .get::<AllAgentServersSettings>(None);
+-                let defaults = settings.get(self.id.as_ref())?;
++                let defaults = self.default_config_options(cx);
+                 config_options
+                     .config_options()
+                     .into_iter()
+@@ -972,8 +982,7 @@ impl AcpV2Connection {
+                         if attempted.contains(&option.config_id) {
+                             return None;
+                         }
+-                        let default =
+-                            defaults.default_config_option(option.config_id.0.as_ref())?;
++                        let default = defaults.get(option.config_id.0.as_ref())?;
+                         let value = match &option.kind {
+                             acp::SessionConfigKind::Boolean(boolean) => default
+                                 .as_bool()
+@@ -2307,6 +2316,7 @@ impl ReceiptSessionSubmissions for V2SessionSubmissions {
+ mod tests {
+     mod closed_connection_tests;
+     mod replayed_locations_tests;
++    mod start_mode_jail_v2_tests;
+ 
+     use super::*;
+     use acp_thread::ElicitationStatus;
+diff --git a/crates/agent_servers/src/acp/v2/tests/start_mode_jail_v2_tests.rs b/crates/agent_servers/src/acp/v2/tests/start_mode_jail_v2_tests.rs
+new file mode 100644
+index 0000000..94e9e8e
+--- /dev/null
++++ b/crates/agent_servers/src/acp/v2/tests/start_mode_jail_v2_tests.rs
+@@ -0,0 +1,124 @@
++//! Zeo 0324: a v2 agent gets the same rule as a v1 one: a new session starts in bypass only
++//! inside the jail, whatever the settings ask for. Filter: `start_mode_jail`.
++
++use super::*;
++use crate::acp::v1::mcp_over_acp_jail_tests::record;
++use crate::recorded_bypass::BYPASS_MODE_ID;
++use agent_sandbox::launch::{LaunchRegistry, Reason};
++use settings::AgentConfigOptionValue::{Boolean, ValueId};
++
++impl AcpV2Connection {
++    /// The mode this connection gives a new session, for the tests that start a whole agent.
++    pub(crate) fn start_mode_for_test(&self, cx: &App) -> Option<String> {
++        self.default_config_options(cx)
++            .get("mode")
++            .and_then(|mode| mode.as_value_id().map(str::to_string))
++    }
++}
++
++/// An agent started by a launch with `reason` for the project `/a`, which starts in bypass when
++/// `start_in_bypass`, and whose settings name `defaults` for its options.
++async fn launched(
++    reason: Reason,
++    start_in_bypass: bool,
++    defaults: HashMap<String, settings::AgentConfigOptionValue>,
++    cx: &mut TestAppContext,
++) -> SessionHarness {
++    let mut harness = SessionHarness::new(
++        acp::AgentCapabilities::new().session(
++            acp::SessionCapabilities::new().options(acp::SessionOptionsCapabilities::new()),
++        ),
++        vec![],
++        vec![],
++        cx,
++    )
++    .await;
++    let launch = cx.update(|cx| {
++        crate::acp::set_acp_beta(true, cx);
++        <SettingsStore as gpui::UpdateGlobal>::update_global(cx, |store, cx| {
++            store.update_user_settings(cx, |settings| {
++                settings
++                    .agent_sandbox
++                    .get_or_insert_default()
++                    .projects
++                    .get_or_insert_default()
++                    .entry("/a".to_string())
++                    .or_default()
++                    .start_in_bypass = Some(start_in_bypass);
++            });
++        });
++        LaunchRegistry::register(record(reason), cx)
++    });
++    // Last: a change of the user's settings drops the overridden ones.
++    set_startup_defaults(defaults, cx);
++    Rc::get_mut(&mut harness.client)
++        .expect("no session holds the connection yet")
++        .launch_id = Some(launch);
++    harness
++}
++
++/// The options the agent is given with `session/new`. It answers with its mode at `current`, and
++/// the session must then open with nothing more asked of it.
++async fn given(
++    harness: &SessionHarness,
++    current: &str,
++    cx: &mut TestAppContext,
++) -> Vec<acp::InitialSessionConfigOption> {
++    let mut creation = harness.create(cx);
++    let (request, _) = harness.new_request(&mut creation, cx).await;
++    harness
++        .new_responses
++        .try_send(Ok(initial_response().config_options(vec![
++            acp::SessionConfigOption::select(
++                "mode",
++                "Mode",
++                current.to_string(),
++                vec![
++                    acp::SessionConfigSelectOption::new("default", "Default"),
++                    acp::SessionConfigSelectOption::new(BYPASS_MODE_ID, "Bypass"),
++                ],
++            ),
++            acp::SessionConfigOption::boolean("enabled", "Enabled", true),
++        ])))
++        .expect("new response");
++    harness.drain_updates(cx).await;
++    assert!(
++        harness.config_requests.is_empty(),
++        "no option is set once the session is open"
++    );
++    bounded(creation, cx).await.expect("initialized");
++    request.config_options
++}
++
++#[gpui::test]
++async fn v2_start_mode_jail_settings_do_not_bring_bypass_outside(cx: &mut TestAppContext) {
++    for reason in [Reason::Off, Reason::Outside, Reason::Remote] {
++        let defaults = HashMap::from_iter([
++            ("mode".into(), ValueId(BYPASS_MODE_ID.into())),
++            ("enabled".into(), Boolean(true)),
++        ]);
++        let harness = launched(reason, true, defaults, cx).await;
++
++        assert_eq!(
++            given(&harness, "default", cx).await,
++            vec![acp::InitialSessionConfigOption::new(
++                "enabled",
++                acp::SessionConfigOptionValue::boolean(true),
++            )],
++            "the other options are still given"
++        );
++    }
++}
++
++#[gpui::test]
++async fn v2_start_mode_jail_settings_start_a_jailed_project_in_bypass(cx: &mut TestAppContext) {
++    let harness = launched(Reason::On, true, HashMap::default(), cx).await;
++
++    assert_eq!(
++        given(&harness, BYPASS_MODE_ID, cx).await,
++        vec![acp::InitialSessionConfigOption::new(
++            "mode",
++            acp::SessionConfigOptionValue::id(BYPASS_MODE_ID),
++        )]
++    );
 +}
 diff --git a/crates/agent_servers/src/agent_servers.rs b/crates/agent_servers/src/agent_servers.rs
 index 22c0f5d..b465f07 100644
@@ -703,6 +925,41 @@ index 0000000..747821a
 +            start_mode_defaults(&agent, mode(other), HashMap::default(), false, false);
 +        assert_eq!(outcome, StartModeOutcome::Unchanged);
 +        assert_eq!(mode_out, mode(other));
++    }
++}
+diff --git a/crates/agent_servers/src/sandbox_hook_v2_tests.rs b/crates/agent_servers/src/sandbox_hook_v2_tests.rs
+index bd818f1..ccf630d 100644
+--- a/crates/agent_servers/src/sandbox_hook_v2_tests.rs
++++ b/crates/agent_servers/src/sandbox_hook_v2_tests.rs
+@@ -294,3 +294,30 @@ async fn jailed_v1_fallback_replaces_the_v2_attempt_and_keeps_the_record(cx: &mu
+     })
+     .await;
+ }
++
++/// Zeo 0324: a connection reads its defaults again as it opens, so it must know which launch it is
++/// of. The settings name no mode here; only the project's `start_in_bypass` does.
++#[gpui::test]
++async fn start_mode_jail_the_connection_knows_its_launch(cx: &mut TestAppContext) {
++    for result in [V1_RESULT, V2_RESULT] {
++        let f = JailFixture::new(result);
++        let path = f.base.join("settings.json");
++        let mut settings: serde_json::Value =
++            serde_json::from_slice(&std::fs::read(&path).expect("settings")).expect("json");
++        settings["agent_sandbox"]["projects"] =
++            json!({ f.root.display().to_string(): { "start_in_bypass": true } });
++        std::fs::write(&path, settings.to_string()).expect("settings");
++        init(&f, cx);
++
++        let connection = start(&f, cx).await;
++
++        let mode = match connection.clone().downcast::<AcpConnection>() {
++            Some(v1) => v1.start_mode_for_test(),
++            None => {
++                let v2 = connection.downcast::<AcpV2Connection>().expect("v2");
++                cx.read(|cx| v2.start_mode_for_test(cx))
++            }
++        };
++        assert_eq!(mode.as_deref(), Some("bypassPermissions"), "{result}");
 +    }
 +}
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
