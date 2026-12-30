@@ -1148,7 +1148,7 @@ index a6741c2..b6912d8 100644
                      (root, project)
                  })
 diff --git a/crates/agent_servers/src/acp.rs b/crates/agent_servers/src/acp.rs
-index 916dbdc..06265d5 100644
+index 401e703..3bcec93 100644
 --- a/crates/agent_servers/src/acp.rs
 +++ b/crates/agent_servers/src/acp.rs
 @@ -65,27 +65,58 @@ use crate::thread_config_store;
@@ -1823,10 +1823,10 @@ index 5fa7866..52bc71c 100644
              project,
              paths::home_dir(),
 diff --git a/crates/agent_servers/src/acp/v1.rs b/crates/agent_servers/src/acp/v1.rs
-index fcc3351..60520c1 100644
+index 3a9b405..4843cce 100644
 --- a/crates/agent_servers/src/acp/v1.rs
 +++ b/crates/agent_servers/src/acp/v1.rs
-@@ -1152,15 +1152,20 @@ impl AcpConnection {
+@@ -1156,15 +1156,20 @@ impl AcpConnection {
      /// narrows to its own opt-in list, since a proxied server runs outside the jail (§6.64).
      fn mcp_proxy_policy(&self, cx: &App) -> McpProxyPolicy {
          // A proxied server runs on the host with Zeo's files and network, so a jail reaches only
@@ -1853,7 +1853,7 @@ index fcc3351..60520c1 100644
      /// Whether the agent lists `capability` in its `agentCapabilities._meta`.
      fn agent_advertises(&self, capability: &str) -> bool {
          self.agent_capabilities
-@@ -1623,7 +1628,7 @@ impl AcpConnection {
+@@ -1627,7 +1632,7 @@ impl AcpConnection {
      fn mcp_servers_for_project(&self, project: &Entity<Project>, cx: &App) -> Vec<acp::McpServer> {
          let capabilities = &self.agent_capabilities.mcp_capabilities;
          // Zeo §6.64 step 1: the launch decides which servers the jail can reach.
@@ -1862,7 +1862,7 @@ index fcc3351..60520c1 100644
              .into_iter()
              .filter_map(|(name, configuration)| mcp_server(name, &configuration, capabilities))
              .collect()
-@@ -1801,7 +1806,9 @@ impl AcpConnection {
+@@ -1811,7 +1816,9 @@ impl AcpConnection {
          });
  
          // Zeo §6.64 step 1: what the session's servers left out, said in the thread.
@@ -1873,7 +1873,7 @@ index fcc3351..60520c1 100644
          let thread = cx.update(|cx| {
              self.create_session_thread(session_id.clone(), project, work_dirs, None, cx)
          });
-@@ -2122,7 +2129,7 @@ impl AcpConnection {
+@@ -2132,7 +2139,7 @@ impl AcpConnection {
          };
  
          // Zeo §6.64 step 1: what the session's servers left out, said in the thread.
@@ -1882,7 +1882,7 @@ index fcc3351..60520c1 100644
          let thread = self.create_session_thread(session_id.clone(), project, work_dirs, title, cx);
          let replay =
              replays_history.then(|| Rc::new(RefCell::new(super::SessionReplay::default())));
-@@ -2873,7 +2880,12 @@ impl AgentConnection for AcpConnection {
+@@ -2883,7 +2890,12 @@ impl AgentConnection for AcpConnection {
          let mcp_servers = self.mcp_servers_for_project(&project, cx);
          let mcp_servers = self.declare_mcp_servers(&project, mcp_servers, cx);
          let sends_initial_config_options = self.agent_supports_initial_config_options(cx);
@@ -1896,7 +1896,7 @@ index fcc3351..60520c1 100644
  
          cx.spawn(async move |cx| {
              let (response_sender, response_received) = futures::channel::oneshot::channel();
-@@ -3262,7 +3274,12 @@ impl AgentConnection for AcpConnection {
+@@ -3272,7 +3284,12 @@ impl AgentConnection for AcpConnection {
  
          let mcp_servers = self.mcp_servers_for_project(&project, cx);
          let mcp_servers = self.declare_mcp_servers(&project, mcp_servers, cx);
@@ -1910,7 +1910,7 @@ index fcc3351..60520c1 100644
          self.open_or_create_session(
              session_id,
              project,
-@@ -3305,7 +3322,12 @@ impl AgentConnection for AcpConnection {
+@@ -3315,7 +3332,12 @@ impl AgentConnection for AcpConnection {
  
          let mcp_servers = self.mcp_servers_for_project(&project, cx);
          let mcp_servers = self.declare_mcp_servers(&project, mcp_servers, cx);
@@ -2233,7 +2233,7 @@ index 0a390a1..dd46e62 100644
 +    );
 +}
 diff --git a/crates/agent_servers/src/acp/v2.rs b/crates/agent_servers/src/acp/v2.rs
-index f4caf2d..7264438 100644
+index d4dc178..63a25fd 100644
 --- a/crates/agent_servers/src/acp/v2.rs
 +++ b/crates/agent_servers/src/acp/v2.rs
 @@ -810,7 +810,7 @@ impl AcpV2Connection {

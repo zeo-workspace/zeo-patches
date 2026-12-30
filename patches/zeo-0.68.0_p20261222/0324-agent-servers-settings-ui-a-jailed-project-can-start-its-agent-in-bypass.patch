@@ -24,12 +24,23 @@ written by hand (operator, 2026-12-12): an unjailed agent never starts
 in bypass. The operator can still pick it in a running thread, as
 before.
 
+The rule is applied to what the running connection reads from the settings,
+too (`jail_bypass::defaults_of_launch`, 2026-12-30). Decided at launch only, it
+did not hold (found by reading, not seen live): the connection reads its defaults from the settings again as it
+opens, and on every change of them, which brought a dropped bypass back outside
+the jail and lost Start in Bypass inside it.
+
+Codex and Gemini have bypass under their own names (0680), and outside the jail
+such a default is dropped like Claude's (operator, 2026-12-30). Start in Bypass
+is as it was, for the agents the jail runs.
+
 A thread that comes back follows 0680, which holds a recorded bypass back;
 this patch tells it whether the running agent was started in the jail, and
 there the thread has its bypass again, before its first prompt (0681)
 (2026-12-30; `restore_bypass_jail`, three tests).
 
-jail_bypass::start_mode_defaults decides it (four tests); custom.rs
+jail_bypass::start_mode_defaults decides it (five tests, and two over the
+settings in `start_mode_jail_tests`); custom.rs
 applies it after the launch is logged and logs agent_sandbox
 event=start_mode agent= jailed= outcome= when it changed anything.
 
@@ -97,15 +108,79 @@ index 0966b5d..7502929 100644
                              .capabilities
                              .map(|own| ProjectCapabilities {
 diff --git a/crates/agent_servers/src/acp/v1.rs b/crates/agent_servers/src/acp/v1.rs
-index ddf3f5c..2da8a8e 100644
+index bd84c56..06b4598 100644
 --- a/crates/agent_servers/src/acp/v1.rs
 +++ b/crates/agent_servers/src/acp/v1.rs
-@@ -2662,6 +2662,9 @@ mod restore_options_tests;
+@@ -498,6 +498,8 @@ pub struct AcpConnection {
+ struct AcpConnectionDefaults {
+     mode: Rc<RefCell<Option<acp_v2::SessionConfigValueId>>>,
+     config_options: Rc<RefCell<HashMap<String, AgentConfigOptionValue>>>,
++    /// Zeo 0324: whether a bypass default may be given depends on where the agent runs.
++    launch_id: Option<agent_sandbox::launch::LaunchId>,
+ }
+ 
+ impl AcpConnectionDefaults {
+@@ -508,6 +510,7 @@ impl AcpConnectionDefaults {
+         Self {
+             mode: Rc::new(RefCell::new(mode)),
+             config_options: Rc::new(RefCell::new(config_options)),
++            launch_id: None,
+         }
+     }
+ 
+@@ -558,17 +561,21 @@ impl AcpConnectionDefaults {
+             return;
+         };
+         let settings = settings_store.get::<AllAgentServersSettings>(None);
+-        let Some(agent_settings) = settings.get(agent_id.as_ref()) else {
+-            self.set(None, HashMap::default());
+-            return;
+-        };
+-
+-        self.set(
+-            agent_settings
+-                .default_mode()
+-                .map(acp_v2::SessionConfigValueId::new),
+-            agent_settings.default_config_options().clone(),
++        let agent_settings = settings.get(agent_id.as_ref());
++        let mode = agent_settings
++            .and_then(|settings| settings.default_mode())
++            .map(acp_v2::SessionConfigValueId::new);
++        let config_options = agent_settings
++            .map(|settings| settings.default_config_options().clone())
++            .unwrap_or_default();
++        let (mode, config_options) = crate::jail_bypass::defaults_of_launch(
++            agent_id,
++            self.launch_id,
++            mode,
++            config_options,
++            cx,
+         );
++        self.set(mode, config_options);
+     }
+ 
+     fn observe_settings(&self, agent_id: AgentId, cx: &mut App) -> Subscription {
+@@ -1515,7 +1522,10 @@ impl AcpConnection {
+         } else {
+             acp_thread::auth_methods::from_v1(response.auth_methods)?
+         };
+-        let defaults = AcpConnectionDefaults::new(default_mode, default_config_options);
++        let defaults = AcpConnectionDefaults {
++            launch_id,
++            ..AcpConnectionDefaults::new(default_mode, default_config_options)
++        };
+         let settings_subscription = cx.update({
+             let agent_id = agent_id.clone();
+             let defaults = defaults.clone();
+@@ -2672,6 +2682,12 @@ mod restore_options_tests;
  #[cfg(test)]
  mod restore_bypass_tests;
  
 +#[cfg(test)]
 +mod restore_bypass_jail_tests;
++
++#[cfg(test)]
++mod start_mode_jail_tests;
 +
  #[cfg(test)]
  mod restore_mode_tests;
@@ -124,10 +199,10 @@ index 0d604a6..534c921 100644
          agent_id: AgentId::new("Test"),
          project_root: PathBuf::from("/a"),
 diff --git a/crates/agent_servers/src/acp/v1/reopened_config.rs b/crates/agent_servers/src/acp/v1/reopened_config.rs
-index 4b30215..c9e7354 100644
+index 734589e..bf6f44d 100644
 --- a/crates/agent_servers/src/acp/v1/reopened_config.rs
 +++ b/crates/agent_servers/src/acp/v1/reopened_config.rs
-@@ -6,8 +6,9 @@ use crate::recorded_bypass::{HeldBypass, hold_bypass};
+@@ -6,8 +6,9 @@ use crate::recorded_bypass::{BypassMode, HeldBypass, hold_bypass};
  impl AcpConnection {
      /// Whether this connection's agent was started in the jail.
      fn runs_in_jail(&self) -> bool {
@@ -230,6 +305,98 @@ index 0000000..4a3e3ad
 +    prompt.await.expect("the prompt is answered");
 +    assert_eq!(agent.changes_and_prompts(), ["mode", PROMPT]);
 +}
+diff --git a/crates/agent_servers/src/acp/v1/start_mode_jail_tests.rs b/crates/agent_servers/src/acp/v1/start_mode_jail_tests.rs
+new file mode 100644
+index 0000000..b7c5c5a
+--- /dev/null
++++ b/crates/agent_servers/src/acp/v1/start_mode_jail_tests.rs
+@@ -0,0 +1,86 @@
++//! Zeo 0324: a connection reads its defaults from the settings as it opens and whenever they change,
++//! and each time only what the launch allows is given to a new thread. Filter: `start_mode_jail`.
++
++use super::mcp_over_acp_jail_tests::record;
++use super::*;
++use crate::recorded_bypass::BYPASS_MODE_ID;
++use agent_sandbox::launch::{LaunchRegistry, Reason};
++
++/// The mode a new thread of `agent` is given, as a session mode and as the option `mode`, with
++/// `default` in its settings; the project (`/a`) starts in bypass when `start_in_bypass`.
++fn start_mode(
++    agent: &str,
++    default: Option<&str>,
++    start_in_bypass: bool,
++    reason: Reason,
++    cx: &mut gpui::TestAppContext,
++) -> [Option<String>; 2] {
++    let mut entry = serde_json::json!({ "type": "custom", "command": "agent" });
++    if let Some(default) = default {
++        entry["default_mode"] = serde_json::json!(default);
++        entry["default_config_options"] = serde_json::json!({ "mode": default });
++    }
++    let user = serde_json::json!({
++        "agent_servers": { agent: entry },
++        "agent_sandbox": { "projects": { "/a": { "start_in_bypass": start_in_bypass } } },
++    });
++    cx.update(|cx| {
++        let store = SettingsStore::test(cx);
++        cx.set_global(store);
++        <SettingsStore as gpui::UpdateGlobal>::update_global(cx, |store, cx| {
++            store
++                .set_user_settings(&user.to_string(), cx)
++                .result()
++                .expect("the settings are valid");
++        });
++
++        let launch = LaunchRegistry::register(record(reason), cx);
++        let defaults = AcpConnectionDefaults {
++            launch_id: Some(launch),
++            ..Default::default()
++        };
++        defaults.refresh_from_settings(&AgentId::new(agent.to_string()), cx);
++        [
++            defaults.mode().map(|mode| mode.0.to_string()),
++            defaults
++                .config_option("mode")
++                .and_then(|value| value.as_value_id().map(str::to_string)),
++        ]
++    })
++}
++
++fn both(mode: &str) -> [Option<String>; 2] {
++    [Some(mode.to_string()), Some(mode.to_string())]
++}
++
++#[gpui::test]
++fn start_mode_jail_settings_do_not_bring_bypass_back_outside(cx: &mut gpui::TestAppContext) {
++    for (agent, bypass) in [
++        ("claude-agent-acp-plus", BYPASS_MODE_ID),
++        (crate::CODEX_ID, "agent-full-access"),
++        (crate::GEMINI_ID, "yolo"),
++    ] {
++        for reason in [
++            Reason::Off,
++            Reason::NotClaude,
++            Reason::Outside,
++            Reason::Remote,
++        ] {
++            let given = start_mode(agent, Some(bypass), true, reason, cx);
++            assert_eq!(given, [None, None], "{agent}");
++        }
++        let given = start_mode(agent, Some("plan"), false, Reason::Off, cx);
++        assert_eq!(given, both("plan"), "{agent}");
++    }
++}
++
++#[gpui::test]
++fn start_mode_jail_settings_keep_start_in_bypass(cx: &mut gpui::TestAppContext) {
++    let claude = "claude-agent-acp-plus";
++    for default in [None, Some("plan")] {
++        let given = start_mode(claude, default, true, Reason::On, cx);
++        assert_eq!(given, both(BYPASS_MODE_ID));
++    }
++    let given = start_mode(claude, Some("plan"), false, Reason::On, cx);
++    assert_eq!(given, both("plan"));
++}
 diff --git a/crates/agent_servers/src/agent_servers.rs b/crates/agent_servers/src/agent_servers.rs
 index 22c0f5d..b465f07 100644
 --- a/crates/agent_servers/src/agent_servers.rs
@@ -243,7 +410,7 @@ index 22c0f5d..b465f07 100644
  mod sandbox_hook_lifecycle_tests;
  #[cfg(test)]
 diff --git a/crates/agent_servers/src/custom.rs b/crates/agent_servers/src/custom.rs
-index d468bba..fcbda33 100644
+index d468bba..d0b530d 100644
 --- a/crates/agent_servers/src/custom.rs
 +++ b/crates/agent_servers/src/custom.rs
 @@ -2,6 +2,7 @@ use crate::acp::StdioLaunch;
@@ -254,7 +421,7 @@ index d468bba..fcbda33 100644
  use agent_sandbox::launch::{self, LaunchDecision, LaunchError, LaunchRecord, LaunchRegistry};
  use anyhow::{Context as _, Result};
  use collections::HashSet;
-@@ -358,6 +359,24 @@ impl AgentServer for CustomAgentServer {
+@@ -358,6 +359,25 @@ impl AgentServer for CustomAgentServer {
                  }
              };
              log_launch(&record, jailed);
@@ -265,6 +432,7 @@ index d468bba..fcbda33 100644
 +            });
 +            let (default_mode, default_config_options, start_mode) =
 +                crate::jail_bypass::start_mode_defaults(
++                    &agent_id,
 +                    default_mode,
 +                    default_config_options,
 +                    jailed,
@@ -281,10 +449,10 @@ index d468bba..fcbda33 100644
                  // Zeo §6.63: held until the launch ends, so the next jail reserves around it.
 diff --git a/crates/agent_servers/src/jail_bypass.rs b/crates/agent_servers/src/jail_bypass.rs
 new file mode 100644
-index 0000000..89c66f0
+index 0000000..871bae4
 --- /dev/null
 +++ b/crates/agent_servers/src/jail_bypass.rs
-@@ -0,0 +1,94 @@
+@@ -0,0 +1,133 @@
 +//! A session starts in bypass mode only inside the jail (Zed discussion #57402,
 +//! operator 2026-12-10 and 2026-12-12).
 +//!
@@ -298,20 +466,28 @@ index 0000000..89c66f0
 +//! Two rules, both decided at launch, when Zeo knows whether the start is jailed:
 +//! - a jailed project whose `agent_sandbox.projects.<root>.start_in_bypass` is on
 +//!   starts in `bypassPermissions`;
-+//! - outside the jail, a `bypassPermissions` default -- persisted with patch 0010's
-+//!   Shift gesture, globally -- is dropped, so the session starts in the agent's own
-+//!   default. Picking bypass in the thread by hand still works: only the default goes.
++//! - outside the jail, a bypass default -- persisted with patch 0010's Shift gesture,
++//!   globally -- is dropped, so the session starts in the agent's own default. This holds
++//!   for Codex and Gemini too, each under its own name for the mode (operator, 2026-12-30).
++//!   Picking bypass in the thread by hand still works: only the default goes.
++//!
++//! The connection reads its defaults from the settings, once as it opens and again on every
++//! change of them, so the rule is applied there too (`defaults_of_launch`): decided at launch
++//! only, it was overwritten before the first session.
 +//!
 +//! A thread that comes back is `recorded_bypass`'s (0680): the same rule, for its record.
 +
 +use collections::HashMap;
 +
 +use agent_client_protocol::v2::schema as acp_v2;
-+use settings::AgentConfigOptionValue;
++use agent_sandbox::{AgentSandboxSettings, launch};
++use gpui::App;
++use project::AgentId;
++use settings::{AgentConfigOptionValue, Settings as _};
 +
-+use crate::recorded_bypass::BYPASS_MODE_ID;
++use crate::recorded_bypass::{BYPASS_MODE_ID, BypassMode};
 +
-+/// The config option Plus exposes the permission mode through (`MODE_CONFIG_ID`).
++/// The config option Plus and Codex expose the permission mode through (`MODE_CONFIG_ID` in both).
 +pub(crate) const MODE_CONFIG_ID: &str = "mode";
 +
 +#[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -324,9 +500,39 @@ index 0000000..89c66f0
 +    BypassDroppedOutsideJail,
 +}
 +
++/// `default_mode` and `default_config_options`, read from the settings of now, as an agent started
++/// as `launch` may be given them. Unchanged for an agent no launch decided for.
++pub(crate) fn defaults_of_launch(
++    agent_id: &AgentId,
++    launch: Option<launch::LaunchId>,
++    default_mode: Option<acp_v2::SessionConfigValueId>,
++    default_config_options: HashMap<String, AgentConfigOptionValue>,
++    cx: &App,
++) -> (
++    Option<acp_v2::SessionConfigValueId>,
++    HashMap<String, AgentConfigOptionValue>,
++) {
++    let Some(launch) = launch else {
++        return (default_mode, default_config_options);
++    };
++    let start_in_bypass = launch::LaunchRegistry::launch(launch, cx).is_some_and(|record| {
++        let sandbox = AgentSandboxSettings::get_global(cx);
++        sandbox.start_in_bypass_for_key(launch::settings_key_now(&record, sandbox))
++    });
++    let (default_mode, default_config_options, _) = start_mode_defaults(
++        agent_id,
++        default_mode,
++        default_config_options,
++        launch.started_jailed(),
++        start_in_bypass,
++    );
++    (default_mode, default_config_options)
++}
++
 +/// The mode defaults a launch sends, given whether it is jailed and whether its
 +/// project asked to start in bypass.
 +pub(crate) fn start_mode_defaults(
++    agent_id: &AgentId,
 +    mut default_mode: Option<acp_v2::SessionConfigValueId>,
 +    mut default_config_options: HashMap<String, AgentConfigOptionValue>,
 +    jailed: bool,
@@ -356,15 +562,16 @@ index 0000000..89c66f0
 +        );
 +    }
 +
++    let bypass = BypassMode::of(agent_id).id;
 +    let mode_was_bypass = default_mode
 +        .as_ref()
-+        .is_some_and(|mode| mode.0.as_ref() == BYPASS_MODE_ID);
++        .is_some_and(|mode| mode.0.as_ref() == bypass);
 +    if mode_was_bypass {
 +        default_mode = None;
 +    }
 +    let option_was_bypass = default_config_options
 +        .get(MODE_CONFIG_ID)
-+        .is_some_and(|value| value.as_value_id() == Some(BYPASS_MODE_ID));
++        .is_some_and(|value| value.as_value_id() == Some(bypass));
 +    if option_was_bypass {
 +        default_config_options.remove(MODE_CONFIG_ID);
 +    }
@@ -381,19 +588,24 @@ index 0000000..89c66f0
 +mod jail_bypass_tests;
 diff --git a/crates/agent_servers/src/jail_bypass_tests.rs b/crates/agent_servers/src/jail_bypass_tests.rs
 new file mode 100644
-index 0000000..667f447
+index 0000000..747821a
 --- /dev/null
 +++ b/crates/agent_servers/src/jail_bypass_tests.rs
-@@ -0,0 +1,76 @@
+@@ -0,0 +1,113 @@
 +// Zed discussion #57402: bypass as a starting mode only inside the jail.
 +// Filter: `jail_bypass_tests`.
 +
 +use collections::HashMap;
 +
 +use agent_client_protocol::v2::schema as acp_v2;
++use project::AgentId;
 +use settings::AgentConfigOptionValue;
 +
 +use super::{BYPASS_MODE_ID, MODE_CONFIG_ID, StartModeOutcome, start_mode_defaults};
++
++fn claude() -> AgentId {
++    AgentId::new(project::agent_registry_store::ZEO_PLUS_AGENT_ID)
++}
 +
 +fn mode(id: &str) -> Option<acp_v2::SessionConfigValueId> {
 +    Some(acp_v2::SessionConfigValueId::new(id))
@@ -412,7 +624,7 @@ index 0000000..667f447
 +#[test]
 +fn jail_bypass_starts_a_jailed_project_in_bypass_when_asked() {
 +    let (mode_out, options_out, outcome) =
-+        start_mode_defaults(mode("default"), options("default"), true, true);
++        start_mode_defaults(&claude(), mode("default"), options("default"), true, true);
 +    assert_eq!(outcome, StartModeOutcome::BypassInJail);
 +    assert_eq!(mode_out, mode(BYPASS_MODE_ID));
 +    assert_eq!(
@@ -430,8 +642,13 @@ index 0000000..667f447
 +
 +#[test]
 +fn jail_bypass_leaves_a_jailed_project_that_did_not_ask() {
-+    let (mode_out, options_out, outcome) =
-+        start_mode_defaults(mode("acceptEdits"), options("acceptEdits"), true, false);
++    let (mode_out, options_out, outcome) = start_mode_defaults(
++        &claude(),
++        mode("acceptEdits"),
++        options("acceptEdits"),
++        true,
++        false,
++    );
 +    assert_eq!(outcome, StartModeOutcome::Unchanged);
 +    assert_eq!(mode_out, mode("acceptEdits"));
 +    assert_eq!(options_out, options("acceptEdits"));
@@ -446,7 +663,7 @@ index 0000000..667f447
 +    ] {
 +        // `start_in_bypass` is ignored outside the jail too.
 +        let (mode_out, options_out, outcome) =
-+            start_mode_defaults(start_mode, start_options, false, true);
++            start_mode_defaults(&claude(), start_mode, start_options, false, true);
 +        assert_eq!(outcome, StartModeOutcome::BypassDroppedOutsideJail);
 +        assert_eq!(mode_out, None);
 +        assert_eq!(options_out.get(MODE_CONFIG_ID), None);
@@ -455,11 +672,38 @@ index 0000000..667f447
 +
 +#[test]
 +fn jail_bypass_keeps_other_defaults_outside_the_jail() {
-+    let (mode_out, options_out, outcome) =
-+        start_mode_defaults(mode("plan"), options("acceptEdits"), false, false);
++    let (mode_out, options_out, outcome) = start_mode_defaults(
++        &claude(),
++        mode("plan"),
++        options("acceptEdits"),
++        false,
++        false,
++    );
 +    assert_eq!(outcome, StartModeOutcome::Unchanged);
 +    assert_eq!(mode_out, mode("plan"));
 +    assert_eq!(options_out, options("acceptEdits"));
++}
++
++/// Codex and Gemini have bypass under their own names, and another agent's name is not theirs.
++#[test]
++fn jail_bypass_drops_each_agents_own_bypass_outside_the_jail() {
++    let full_access = "agent-full-access";
++    for (agent, bypass, other) in [
++        (crate::CODEX_ID, full_access, "yolo"),
++        (crate::GEMINI_ID, "yolo", full_access),
++    ] {
++        let agent = AgentId::new(agent);
++        let (mode_out, options_out, outcome) =
++            start_mode_defaults(&agent, mode(bypass), options(bypass), false, false);
++        assert_eq!(outcome, StartModeOutcome::BypassDroppedOutsideJail);
++        assert_eq!(mode_out, None);
++        assert_eq!(options_out.get(MODE_CONFIG_ID), None);
++
++        let (mode_out, _, outcome) =
++            start_mode_defaults(&agent, mode(other), HashMap::default(), false, false);
++        assert_eq!(outcome, StartModeOutcome::Unchanged);
++        assert_eq!(mode_out, mode(other));
++    }
 +}
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
 index 05f216b..78095a1 100644

@@ -23,7 +23,7 @@ make that jail and does not know what it allows.
 ---
 
 diff --git a/crates/agent_servers/src/acp.rs b/crates/agent_servers/src/acp.rs
-index c75b122..96c6f5e 100644
+index e8b6179..12b06d5 100644
 --- a/crates/agent_servers/src/acp.rs
 +++ b/crates/agent_servers/src/acp.rs
 @@ -1,5 +1,6 @@
@@ -32,7 +32,7 @@ index c75b122..96c6f5e 100644
 +mod jail_requests;
  mod jail_servers;
  mod mcp_over_acp;
- mod restoring_config;
+ mod runtime;
 diff --git a/crates/agent_servers/src/acp/jail_requests.rs b/crates/agent_servers/src/acp/jail_requests.rs
 new file mode 100644
 index 0000000..a49cbe5
@@ -87,10 +87,10 @@ index 0000000..a49cbe5
 +    Ok(())
 +}
 diff --git a/crates/agent_servers/src/acp/v1.rs b/crates/agent_servers/src/acp/v1.rs
-index b3bc646..a59240c 100644
+index f049757..8d639f0 100644
 --- a/crates/agent_servers/src/acp/v1.rs
 +++ b/crates/agent_servers/src/acp/v1.rs
-@@ -1357,6 +1357,7 @@ impl AcpConnection {
+@@ -1368,6 +1368,7 @@ impl AcpConnection {
              &agent_id,
              cx.update(|cx| cx.has_flag::<AcpBetaFeatureFlag>()),
          );
@@ -98,7 +98,7 @@ index b3bc646..a59240c 100644
  
          let accepts_subagent_updates = client_capabilities.subagents.is_some();
          let auth_status = ConnectionAuthStatus::new();
-@@ -2729,6 +2730,9 @@ mod zeo_lsp_tests;
+@@ -2752,6 +2753,9 @@ mod zeo_lsp_tests;
  #[cfg(test)]
  mod mcp_over_acp_jail_tests;
  
@@ -108,7 +108,7 @@ index b3bc646..a59240c 100644
  #[derive(Clone, Debug, PartialEq, Eq)]
  struct SessionDirectories {
      cwd: PathBuf,
-@@ -12760,6 +12764,10 @@ fn handle_write_text_file(
+@@ -12783,6 +12787,10 @@ fn handle_write_text_file(
          Ok(t) => t,
          Err(e) => return respond_err(responder, e),
      };
@@ -119,7 +119,7 @@ index b3bc646..a59240c 100644
  
      cx.spawn(async move |cx| {
          let result: Result<_, agent_client_protocol::Error> = async {
-@@ -12795,6 +12803,10 @@ fn handle_read_text_file(
+@@ -12818,6 +12826,10 @@ fn handle_read_text_file(
          Ok(t) => t,
          Err(e) => return respond_err(responder, e),
      };
@@ -130,7 +130,7 @@ index b3bc646..a59240c 100644
  
      cx.spawn(async move |cx| {
          let cancellation = responder.cancellation();
-@@ -13066,6 +13078,10 @@ fn handle_create_terminal(
+@@ -13089,6 +13101,10 @@ fn handle_create_terminal(
          Ok(t) => t,
          Err(e) => return respond_err(responder, e),
      };

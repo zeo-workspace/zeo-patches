@@ -40,9 +40,14 @@ Next free number: `0682`.
   which is asked for its version first, so the ebuild's minimum stays at 0.4.0.
 - `0680` -- new (`claude-agent-acp-plus`, after `0679`), operator's rule of 2026-12-30 (parity item 310): a thread
   left in bypass reopens in bypass only when its agent runs in the jail. Outside it opens in the agent's own mode; the
-  record keeps the bypass until another mode is chosen. `0324` (`kekkai`) tells it where the agent runs.
-- `0681` -- new (`claude-agent-acp-plus`, after `0680`): the first prompt of a reopened thread waits, ten seconds at
-  most, for the answers to its recorded mode and options. The tui refuses a mode once a turn starts.
+  record keeps the bypass until another mode is chosen. Codex (`agent-full-access`) and Gemini (`yolo`) follow it too;
+  the jail runs neither, so they never get it back by themselves. `0324` (`kekkai`) tells it where the agent runs.
+- `0681` -- new (`claude-agent-acp-plus`, after `0680`): the first prompt of a thread waits, ten seconds at most, for
+  the answers to the mode and options Zeo gives it: the record of a reopened thread, the defaults of a new one. The
+  tui refuses a mode once a turn starts.
+- `0324` -- outside the jail the bypass default of Codex and Gemini is dropped too. **The rule itself did not hold:**
+  the connection read its defaults from the settings again as it opened, which brought a dropped bypass back outside
+  the jail and lost Start in Bypass inside it. It is applied to that reading now.
 - `0450` -- `session/rewind` over ACP v1 has its own messages, which the ACP crate drops from version 1 in 5.10.0
   (item 313). The JSON is the same, and the crate stays at 5.9.0.
 - `0070` -- header only: the tui no longer lists `session/fork` (item 308).

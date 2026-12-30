@@ -1648,9 +1648,10 @@
 # in the jail; outside, in the agent's own mode, and the record keeps the bypass until another mode is chosen. Without
 # the kekkai group nothing runs in a jail; 0324 answers for it there. On 0036, 0070 and 0528.
 0680-agent-servers-a-thread-left-in-bypass-reopens-in-bypass-only-in-the-jail.patch
-# 0681 (next, 2026-12-30, with item 310): the recorded mode and options are answered before a reopened thread's first
-# prompt goes out; the tui refuses a mode once a turn starts. On 0036, 0070 and 0680.
-0681-agent-servers-a-reopened-thread-s-first-prompt-waits-for-its-recorded-configuration.patch
+# 0681 (next, 2026-12-30, with item 310): a thread's first prompt goes out after the answers to the mode and options
+# Zeo gives it, the record of a reopened thread or the defaults of a new one; the tui refuses a mode once a turn starts.
+# On 0036, 0070 and 0680.
+0681-agent-servers-a-thread-s-first-prompt-waits-for-the-configuration-zeo-gives-it.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch
