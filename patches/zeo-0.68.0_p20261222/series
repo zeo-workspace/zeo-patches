@@ -1644,6 +1644,13 @@
 # 0679 (next, operator 2026-12-27): nine projects open and the same keys were nine windows. azukari 0.5 asks once for all
 # of them, and Zeo's window has a tick for each project. With azukari 0.4 it is as before. On 0675.
 0679-secret-questions-zeo-azukari-projects-that-ask-at-the-same-time-share-one-question.patch
+# 0680 (next, operator 2026-12-30, parity item 310): a thread left in bypass reopens in bypass only when its agent runs
+# in the jail; outside, in the agent's own mode, and the record keeps the bypass until another mode is chosen. Without
+# the kekkai group nothing runs in a jail; 0324 answers for it there. On 0036, 0070 and 0528.
+0680-agent-servers-a-thread-left-in-bypass-reopens-in-bypass-only-in-the-jail.patch
+# 0681 (next, 2026-12-30, with item 310): the recorded mode and options are answered before a reopened thread's first
+# prompt goes out; the tui refuses a mode once a turn starts. On 0036, 0070 and 0680.
+0681-agent-servers-a-reopened-thread-s-first-prompt-waits-for-its-recorded-configuration.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch

@@ -24,6 +24,11 @@ written by hand (operator, 2026-12-12): an unjailed agent never starts
 in bypass. The operator can still pick it in a running thread, as
 before.
 
+A thread that comes back follows 0680, which holds a recorded bypass back;
+this patch tells it whether the running agent was started in the jail, and
+there the thread has its bypass again, before its first prompt (0681)
+(2026-12-30; `restore_bypass_jail`, three tests).
+
 jail_bypass::start_mode_defaults decides it (four tests); custom.rs
 applies it after the launch is logged and logs agent_sandbox
 event=start_mode agent= jailed= outcome= when it changed anything.
@@ -91,8 +96,142 @@ index 0966b5d..7502929 100644
                          capabilities: project
                              .capabilities
                              .map(|own| ProjectCapabilities {
+diff --git a/crates/agent_servers/src/acp/v1.rs b/crates/agent_servers/src/acp/v1.rs
+index ddf3f5c..2da8a8e 100644
+--- a/crates/agent_servers/src/acp/v1.rs
++++ b/crates/agent_servers/src/acp/v1.rs
+@@ -2662,6 +2662,9 @@ mod restore_options_tests;
+ #[cfg(test)]
+ mod restore_bypass_tests;
+ 
++#[cfg(test)]
++mod restore_bypass_jail_tests;
++
+ #[cfg(test)]
+ mod restore_mode_tests;
+ 
+diff --git a/crates/agent_servers/src/acp/v1/mcp_over_acp_jail_tests.rs b/crates/agent_servers/src/acp/v1/mcp_over_acp_jail_tests.rs
+index 0d604a6..534c921 100644
+--- a/crates/agent_servers/src/acp/v1/mcp_over_acp_jail_tests.rs
++++ b/crates/agent_servers/src/acp/v1/mcp_over_acp_jail_tests.rs
+@@ -8,7 +8,7 @@ use super::mcp_over_acp_harness::{ProxyAgent, SERVER};
+ use super::*;
+ use agent_sandbox::launch::{LaunchRecord, LaunchRegistry, MemoryPort, Reason};
+ 
+-fn record(reason: Reason) -> LaunchRecord {
++pub(super) fn record(reason: Reason) -> LaunchRecord {
+     LaunchRecord {
+         agent_id: AgentId::new("Test"),
+         project_root: PathBuf::from("/a"),
+diff --git a/crates/agent_servers/src/acp/v1/reopened_config.rs b/crates/agent_servers/src/acp/v1/reopened_config.rs
+index 4b30215..c9e7354 100644
+--- a/crates/agent_servers/src/acp/v1/reopened_config.rs
++++ b/crates/agent_servers/src/acp/v1/reopened_config.rs
+@@ -6,8 +6,9 @@ use crate::recorded_bypass::{HeldBypass, hold_bypass};
+ impl AcpConnection {
+     /// Whether this connection's agent was started in the jail.
+     fn runs_in_jail(&self) -> bool {
+-        // Only the jail's patches (USE kekkai) start one there; 0324 answers for its launch.
+-        false
++        // Of the process, not of the project's settings: the switch may have changed since it started.
++        self.launch_id
++            .is_some_and(agent_sandbox::launch::LaunchId::started_jailed)
+     }
+ 
+     /// What of `recorded` to apply to a session the agent just opened, and the bypass left out
+diff --git a/crates/agent_servers/src/acp/v1/restore_bypass_jail_tests.rs b/crates/agent_servers/src/acp/v1/restore_bypass_jail_tests.rs
+new file mode 100644
+index 0000000..4a3e3ad
+--- /dev/null
++++ b/crates/agent_servers/src/acp/v1/restore_bypass_jail_tests.rs
+@@ -0,0 +1,85 @@
++//! Zeo 0680 with 0324: in the jail a thread recorded in bypass comes back in bypass, and what counts
++//! is where its agent runs now. Filter: `restore_bypass_jail`.
++
++use super::restore_bypass_tests::{mode_script, option_script, record_mode};
++use super::thread_config_test_support::*;
++use super::*;
++use crate::recorded_bypass::BYPASS_MODE_ID;
++use agent_sandbox::launch::{LaunchRegistry, Reason};
++
++/// The scripted agent, its connection started by a launch with `reason`.
++async fn launched(
++    script: AgentScript,
++    reason: Reason,
++    project: &Entity<Project>,
++    cx: &mut gpui::TestAppContext,
++) -> ConfigAgent {
++    let mut agent = ConfigAgent::connect(script, project.clone(), cx).await;
++    let launch =
++        cx.update(|cx| LaunchRegistry::register(mcp_over_acp_jail_tests::record(reason), cx));
++    Rc::get_mut(&mut agent.connection)
++        .expect("no session holds the connection yet")
++        .launch_id = Some(launch);
++    agent
++}
++
++#[gpui::test]
++async fn restore_bypass_jail_both_ways_send_it_again(cx: &mut gpui::TestAppContext) {
++    let project = init(cx).await;
++    record_mode("s-jail", BYPASS_MODE_ID, cx).await;
++
++    let agent = launched(option_script("default"), Reason::On, &project, cx).await;
++    let _loaded = agent.load("s-jail", cx).await;
++    assert_eq!(
++        agent.config_requests(),
++        [wire("mode", serde_json::json!(BYPASS_MODE_ID))]
++    );
++
++    // Again: the first agent has no session modes, and its answer was recorded without one.
++    record_mode("s-jail", BYPASS_MODE_ID, cx).await;
++    let agent = launched(mode_script("default"), Reason::On, &project, cx).await;
++    let _resumed = agent.resume("s-jail", cx).await;
++    assert_eq!(agent.mode_requests(), [BYPASS_MODE_ID]);
++}
++
++/// The whole way: left in bypass in the jail, reopened outside, used there, and in the jail again.
++#[gpui::test]
++async fn restore_bypass_jail_a_stay_outside_does_not_lose_it(cx: &mut gpui::TestAppContext) {
++    let project = init(cx).await;
++    record_mode("s-moves", BYPASS_MODE_ID, cx).await;
++
++    let outside = launched(option_script("default"), Reason::Off, &project, cx).await;
++    let _thread = outside.load("s-moves", cx).await;
++    assert_eq!(outside.config_requests(), Vec::new());
++    outside
++        .pick("s-moves", "model", id_value("opus"), cx)
++        .await
++        .expect("the model is accepted");
++
++    let jailed = launched(option_script("default"), Reason::On, &project, cx).await;
++    let _thread = jailed.load("s-moves", cx).await;
++    assert_eq!(
++        jailed.config_requests(),
++        [
++            wire("mode", serde_json::json!(BYPASS_MODE_ID)),
++            wire("model", serde_json::json!("opus")),
++        ]
++    );
++}
++
++/// The tui refuses a mode once a turn starts, so bypass goes before the first prompt (0681).
++#[gpui::test]
++async fn restore_bypass_jail_before_the_first_prompt(cx: &mut gpui::TestAppContext) {
++    let project = init(cx).await;
++    record_mode("s-order", BYPASS_MODE_ID, cx).await;
++    let mut script = option_script("default");
++    script.hold_accepted = true;
++    let agent = launched(script, Reason::On, &project, cx).await;
++    let _thread = agent.load("s-order", cx).await;
++    let prompt = agent.prompt("s-order", cx);
++    cx.run_until_parked();
++    assert_eq!(agent.changes_and_prompts(), ["mode"]);
++    agent.open_gate(cx);
++    prompt.await.expect("the prompt is answered");
++    assert_eq!(agent.changes_and_prompts(), ["mode", PROMPT]);
++}
 diff --git a/crates/agent_servers/src/agent_servers.rs b/crates/agent_servers/src/agent_servers.rs
-index 6be0857..e45d1c2 100644
+index 22c0f5d..b465f07 100644
 --- a/crates/agent_servers/src/agent_servers.rs
 +++ b/crates/agent_servers/src/agent_servers.rs
 @@ -1,5 +1,7 @@
@@ -142,10 +281,10 @@ index d468bba..fcbda33 100644
                  // Zeo §6.63: held until the launch ends, so the next jail reserves around it.
 diff --git a/crates/agent_servers/src/jail_bypass.rs b/crates/agent_servers/src/jail_bypass.rs
 new file mode 100644
-index 0000000..4215301
+index 0000000..89c66f0
 --- /dev/null
 +++ b/crates/agent_servers/src/jail_bypass.rs
-@@ -0,0 +1,92 @@
+@@ -0,0 +1,94 @@
 +//! A session starts in bypass mode only inside the jail (Zed discussion #57402,
 +//! operator 2026-12-10 and 2026-12-12).
 +//!
@@ -162,14 +301,16 @@ index 0000000..4215301
 +//! - outside the jail, a `bypassPermissions` default -- persisted with patch 0010's
 +//!   Shift gesture, globally -- is dropped, so the session starts in the agent's own
 +//!   default. Picking bypass in the thread by hand still works: only the default goes.
++//!
++//! A thread that comes back is `recorded_bypass`'s (0680): the same rule, for its record.
 +
 +use collections::HashMap;
 +
 +use agent_client_protocol::v2::schema as acp_v2;
 +use settings::AgentConfigOptionValue;
 +
-+/// Claude Code's mode id for "skip permission prompts" (Plus `session-mode.ts`).
-+pub(crate) const BYPASS_MODE_ID: &str = "bypassPermissions";
++use crate::recorded_bypass::BYPASS_MODE_ID;
++
 +/// The config option Plus exposes the permission mode through (`MODE_CONFIG_ID`).
 +pub(crate) const MODE_CONFIG_ID: &str = "mode";
 +
@@ -321,10 +462,10 @@ index 0000000..667f447
 +    assert_eq!(options_out, options("acceptEdits"));
 +}
 diff --git a/crates/settings_content/src/settings_content.rs b/crates/settings_content/src/settings_content.rs
-index 9450d2d..7a62453 100644
+index 05f216b..78095a1 100644
 --- a/crates/settings_content/src/settings_content.rs
 +++ b/crates/settings_content/src/settings_content.rs
-@@ -763,6 +763,13 @@ pub struct AgentSandboxProjectSettingsContent {
+@@ -765,6 +765,13 @@ pub struct AgentSandboxProjectSettingsContent {
      ///
      /// Default: false
      pub gpu: Option<bool>,
