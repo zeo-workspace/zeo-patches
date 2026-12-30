@@ -428,6 +428,9 @@
 # 0481 (0.64.1): the lock moves serde_json and wasmtime to the patch releases that fix published
 # advisories. UNGROUPED; drop it once Zed's own lock has them.
 0481-cargo-serde-json-1-0-157-and-wasmtime-48-0-12-carry-their-published-fixes.patch
+# 0682 (next): the lock moves zbus and zvariant to the releases that fix published advisories.
+# UNGROUPED; drop it once Zed's own lock has them.
+0682-cargo-zbus-5-19-2-and-6-10-0-and-zvariant-5-15-2-carry-their-published-fixes.patch
 # 0482 (zeo#1): <config>/hooks.json, hooks only the native agent runs, agent.claude_code_hooks to
 # leave Claude Code's out, and a notice when the file has a mistake. UNGROUPED, on 0343-0402.
 0482-agent-hooks-json-the-hooks-only-zeo-s-own-agent-runs-and-a-switch-for-claude-code-s.patch
