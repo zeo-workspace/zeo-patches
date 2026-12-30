@@ -33,6 +33,10 @@ bumps inside a range are summarised rather than listed one by one.
 
 Next free number: `0683`.
 
+## [0.69.0_p20261222] — 2026-12-30
+
+633 patches (`0679`-`0682` new) on Zed `f8d55a03`, as 0.68.0.
+
 ### Series
 
 - `0679` -- new (`claude-agent-acp-plus`, after `0675`, the only patch that touches the same files): one window
