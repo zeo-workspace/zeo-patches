@@ -33,7 +33,7 @@ bumps inside a range are summarised rather than listed one by one.
 
 Next free number: `0685`.
 
-## [0.69.0_p20261222] — 2026-12-30
+## [0.69.0_p20261222] — 2027-01-01
 
 635 patches (`0679`-`0684` new) on Zed `f8d55a03`, as 0.68.0.
 
