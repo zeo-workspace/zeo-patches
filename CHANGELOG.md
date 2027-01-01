@@ -31,11 +31,11 @@ bumps inside a range are summarised rather than listed one by one.
 
 ## [Unreleased]
 
-Next free number: `0683`.
+Next free number: `0685`.
 
 ## [0.69.0_p20261222] — 2026-12-30
 
-633 patches (`0679`-`0682` new) on Zed `f8d55a03`, as 0.68.0.
+635 patches (`0679`-`0684` new) on Zed `f8d55a03`, as 0.68.0.
 
 ### Series
 
@@ -56,6 +56,11 @@ Next free number: `0683`.
 - `0682` -- new, ungrouped, after `0481`: `zbus` 5.19.2 and 6.10.0 and `zvariant` 5.15.2 in the lock (item 321:
   RUSTSEC-2026-0724, -0740, -0741). **The ebuild's `CRATES` change with it**, four of them new, `libc` among the
   others. The crates are a day old: the seven-day wait is waived in this workspace.
+- `0683` -- new (`claude-agent-acp-plus`, after `0681`): `session/fork` carries the `_meta` of `session/new`. A
+  sub-thread's agent ran without `strictMcpConfig` and without Zeo's skills, and started the plugins' own MCP servers.
+  `0251` (`kekkai`) adds the jail's two arguments to it, so it changed too.
+- `0684` -- new (`azukari`, after `0676`): a running MCP server starts again when one of its secrets has another value
+  in azukari (`value_since_s`, 0.4.0 and later). One watch of azukari's folder for all projects, beside `0677`'s own.
 - `0450` -- `session/rewind` over ACP v1 has its own messages, which the ACP crate drops from version 1 in 5.10.0
   (item 313). The JSON is the same, and the crate stays at 5.9.0.
 - `0070` -- header only: the tui no longer lists `session/fork` (item 308).

@@ -1655,6 +1655,9 @@
 # Zeo gives it, the record of a reopened thread or the defaults of a new one; the tui refuses a mode once a turn starts.
 # On 0036, 0070 and 0680.
 0681-agent-servers-a-thread-s-first-prompt-waits-for-the-configuration-zeo-gives-it.patch
+# 0683 (next, 2027-01-01): `session/fork` carries the `_meta` of `session/new`. Without it a sub-thread's agent started the
+# plugins' own MCP servers and had none of Zeo's skills. With kekkai, 0251 gives it the jail's choices. On 0070, 0113 and 0147.
+0683-agent-servers-a-fork-carries-the-same-meta-as-a-new-session.patch
 
 # @feature: claude-code-ide
 0002-claude-code-ide-integration.patch
@@ -2214,6 +2217,9 @@
 # 0676 (next): 0270's references are `[azukari:VARIABLE:id]`; an entry with `secret://` does not start and says why; one
 # question for a project's servers. On 0270, 0307, 0311, 0488, 0649 and 0675.
 0676-project-context-server-agent-servers-an-mcp-server-s-references-are-those-of-azukari-0-4.patch
+# 0684 (next, operator 2027-01-01): a running MCP server starts again when one of its secrets has another value in azukari;
+# it kept the old key until the project was opened again. On 0306, 0675 and 0676.
+0684-project-an-mcp-server-starts-again-when-azukari-has-another-value-for-its-secret.patch
 
 # @feature: kekkai
 # @platform: linux,macos
